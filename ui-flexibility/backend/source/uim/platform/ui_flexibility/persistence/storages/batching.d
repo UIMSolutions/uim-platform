@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Document stores with batch support (IFlxUnitOfWork). The file store of
-/// uim-platform:service rewrites its whole snapshot on every write; inside
+/// uim.service rewrites its whole snapshot on every write; inside
 /// a batch, writes go to memory only and the snapshot is written once at
 /// the end — a bulk import of n records costs one file write, not n.
 module uim.platform.ui_flexibility.persistence.storages.batching;

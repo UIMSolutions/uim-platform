@@ -1,0 +1,107 @@
+/****************************************************************************************************************
+* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
+* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
+* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
+*****************************************************************************************************************/
+/// MongoDB storage (vibe.db.mongo): one MongoDB collection per document
+/// collection ("flx.changes", …); a document is
+///
+///   { _id: "<tenant>/<key>", tenant, key, doc: { …the record… } }
+///
+/// The records are flat JSON objects with well-known keys (contents are
+/// JSON texts), so they map to BSON without escaping. Writes are immediate
+/// (no multi-document transactions needed: the use cases tolerate partially
+/// applied batches the same way the file store does).
+module uim.platform.ui_flexibility.persistence.storages.mongo;
+
+import vibe.db.mongo.mongo : connectMongoDB;
+import vibe.db.mongo.client : MongoClient;
+import vibe.db.mongo.database : MongoDatabase;
+import vibe.db.mongo.collection : MongoCollection, ReplaceOptions;
+import vibe.data.bson : Bson;
+import uim.platform.ui_flexibility;
+
+mixin(ShowModule!());
+
+@safe:
+
+class MongoDocumentStore : IDocumentStore, IFlxUnitOfWork {
+  protected MongoClient client;
+  protected MongoDatabase database;
+  protected string databaseName;
+  protected bool[string] indexed;
+
+  /// uri: "mongodb://host:27017" (credentials and options as in the MongoDB URI format).
+  this(string uri, string databaseName) @trusted {
+    enforce(databaseName.length > 0, "storage 'mongodb' needs a mongoDatabase");
+    this.databaseName = databaseName;
+    client = connectMongoDB(uri);
+    database = client.getDatabase(databaseName);
+  }
+
+  string name() const {
+    return databaseName;
+  }
+
+  protected MongoCollection coll(string collection) @trusted {
+    auto c = database[collection];
+    if (collection !in indexed) {
+      indexed[collection] = true;
+      try {
+        import vibe.db.mongo.collection : IndexModel;
+
+        IndexModel model;
+        model.keys = Bson(["tenant": Bson(1)]);
+        c.createIndex(model);
+      } catch (Exception) {
+        // an index is an optimization; older servers or missing rights must not stop the service
+      }
+    }
+    return c;
+  }
+
+  protected static string documentId(string tenantId, string key) {
+    return tenantId ~ "/" ~ key;
+  }
+
+  // ── IDocumentStore ────────────────────────────────────────────────────────
+
+  Json[] all(string collection, string tenantId) @trusted {
+    Json[] docs;
+    foreach (b; coll(collection).find(["tenant": tenantId]))
+      docs ~= b["doc"].toJson;
+    return docs;
+  }
+
+  Json get(string collection, string tenantId, string key) @trusted {
+    auto b = coll(collection).findOne(["_id": documentId(tenantId, key)]);
+    if (b.isNull)
+      return Json(null);
+    return b["doc"].toJson;
+  }
+
+  void put(string collection, string tenantId, string key, Json document) @trusted {
+    auto b = Bson.emptyObject;
+    b["_id"] = Bson(documentId(tenantId, key));
+    b["tenant"] = Bson(tenantId);
+    b["key"] = Bson(key);
+    b["doc"] = Bson.fromJson(document);
+    ReplaceOptions options;
+    options.upsert = true;
+    coll(collection).replaceOne(["_id": documentId(tenantId, key)], b, options);
+  }
+
+  bool remove(string collection, string tenantId, string key) @trusted {
+    return coll(collection).deleteOne(["_id": documentId(tenantId, key)]).deletedCount > 0;
+  }
+
+  size_t count(string collection, string tenantId) @trusted {
+    return cast(size_t) coll(collection).countDocuments(["tenant": tenantId]);
+  }
+
+  // ── IFlxUnitOfWork ────────────────────────────────────────────────────────
+
+  void batch(scope void delegate() @safe work) {
+    work();
+  }
+}
