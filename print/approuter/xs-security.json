@@ -1,0 +1,31 @@
+{
+  "xsappname": "uim-print",
+  "tenant-mode": "dedicated",
+  "description": "UIM Print Service — print queues, printers, print clients, documents and print tasks",
+  "scopes": [
+    { "name": "$XSAPPNAME.Read", "description": "Read queues, printers, print clients, documents and print tasks" },
+    { "name": "$XSAPPNAME.Print", "description": "Upload documents, submit print tasks, manage the own tasks" },
+    { "name": "$XSAPPNAME.Operate", "description": "Operate all print tasks, pause and resume queues, set printer states" },
+    { "name": "$XSAPPNAME.Manage", "description": "Maintain queues, printers and print clients, issue client tokens" },
+    { "name": "$XSAPPNAME.Admin", "description": "Users and roles of the built-in login, audit log" }
+  ],
+  "role-templates": [
+    { "name": "Viewer", "description": "Read only", "scope-references": ["$XSAPPNAME.Read"] },
+    { "name": "PrintUser", "description": "Print documents and manage the own print tasks",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Print"] },
+    { "name": "Operator", "description": "Operate queues, printers and the print tasks of all users",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Print", "$XSAPPNAME.Operate"] },
+    { "name": "PrintManager", "description": "Maintain queues, printers and print clients",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Print", "$XSAPPNAME.Operate", "$XSAPPNAME.Manage"] },
+    { "name": "Administrator", "description": "Everything",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Print", "$XSAPPNAME.Operate", "$XSAPPNAME.Manage", "$XSAPPNAME.Admin"] }
+  ],
+  "role-collections": [
+    { "name": "PrintViewer", "role-template-references": ["$XSAPPNAME.Viewer"] },
+    { "name": "PrintUser", "role-template-references": ["$XSAPPNAME.PrintUser"] },
+    { "name": "PrintOperator", "role-template-references": ["$XSAPPNAME.Operator"] },
+    { "name": "PrintManager", "role-template-references": ["$XSAPPNAME.PrintManager"] },
+    { "name": "PrintAdministrator", "role-template-references": ["$XSAPPNAME.Administrator"] }
+  ],
+  "oauth2-configuration": { "redirect-uris": ["https://*.hana.ondemand.com/**", "http://localhost:5000/**"] }
+}

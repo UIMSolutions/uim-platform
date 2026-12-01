@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: print-service
+  namespace: uim-platform
+  labels:
+    app: print-service
+    part-of: uim-platform
+spec:
+  # sqlite / file storage live on one volume — keep one replica (mongodb: scale freely)
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: print-service
+  template:
+    metadata:
+      labels:
+        app: print-service
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 999
+      containers:
+      - name: print-service
+        image: uim-platform/print:latest
+        ports:
+        - containerPort: 8120
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: print-config
+        - secretRef:
+            name: print-secret
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8120
+          initialDelaySeconds: 5
+          periodSeconds: 30
+          timeoutSeconds: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8120
+          initialDelaySeconds: 3
+          periodSeconds: 10
+          timeoutSeconds: 3
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "1000m"
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: print-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: print-data
+  namespace: uim-platform
+  labels:
+    app: print-service
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi

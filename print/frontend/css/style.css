@@ -1,0 +1,5 @@
+/* Print Service — small additions to SAP Fiori 3 */
+.prtKpiTile { margin: 0 1rem 1rem 0; }
+.prtCode { font-family: "72Mono", Consolas, "Courier New", monospace; font-size: 0.8125rem; white-space: pre-wrap; }
+.prtLoginLogo { margin-bottom: 0.25rem; }
+.prtError { color: var(--sapNegativeTextColor, #b00); font-size: 0.875rem; }

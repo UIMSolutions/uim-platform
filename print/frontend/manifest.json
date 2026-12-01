@@ -1,0 +1,100 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "uim.print",
+    "type": "application",
+    "i18n": {
+      "bundleName": "uim.print.i18n.i18n",
+      "supportedLocales": ["", "de"],
+      "fallbackLocale": ""
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "2.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/print/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0",
+          "localUri": "localService/metadata.xml"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://print"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "uim.print.view.App",
+      "type": "XML",
+      "id": "root"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {},
+        "sap.ui.unified": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "uim.print.i18n.i18n",
+          "supportedLocales": ["", "de"],
+          "fallbackLocale": ""
+        }
+      }
+    },
+    "resources": {
+      "css": [{ "uri": "css/style.css" }]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "uim.print.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true
+      },
+      "routes": [
+        { "name": "overview", "pattern": "", "target": "overview" },
+        { "name": "tasks", "pattern": "tasks", "target": "tasks" },
+        { "name": "queues", "pattern": "queues", "target": "queues" },
+        { "name": "devices", "pattern": "devices/:tab:", "target": "devices" },
+        { "name": "documents", "pattern": "documents", "target": "documents" },
+        { "name": "admin", "pattern": "admin/:tab:", "target": "admin" }
+      ],
+      "targets": {
+        "overview": { "id": "overview", "name": "Overview", "level": 1 },
+        "tasks": { "id": "tasks", "name": "Tasks", "level": 2 },
+        "queues": { "id": "queues", "name": "Queues", "level": 2 },
+        "devices": { "id": "devices", "name": "Devices", "level": 2 },
+        "documents": { "id": "documents", "name": "Documents", "level": 2 },
+        "admin": { "id": "admin", "name": "Admin", "level": 2 }
+      }
+    }
+  }
+}

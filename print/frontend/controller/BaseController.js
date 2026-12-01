@@ -1,0 +1,466 @@
+sap.ui.define([
+  "sap/ui/core/mvc/Controller",
+  "sap/ui/core/UIComponent",
+  "sap/ui/core/routing/History",
+  "sap/ui/model/Filter",
+  "sap/ui/model/FilterOperator",
+  "sap/m/MessageBox",
+  "sap/m/MessageToast",
+  "sap/ui/core/Fragment",
+  "uim/print/model/formatter",
+  "uim/print/model/models",
+  "uim/print/model/session",
+  "uim/print/model/dialogs"
+], function (Controller, UIComponent, History, Filter, FilterOperator, MessageBox, MessageToast, Fragment, formatter, models,
+  session, DIALOGS) {
+  "use strict";
+
+  /**
+   * Shared behaviour of all pages: session (user menu, profile, language,
+   * password, logout), navigation, generic dialogs for create / edit,
+   * delete, unbound OData actions and table filters.
+   */
+  return Controller.extend("uim.print.controller.BaseController", {
+    formatter: formatter,
+
+    getRouter: function () {
+      return UIComponent.getRouterFor(this);
+    },
+
+    getModel: function (name) {
+      return this.getView().getModel(name) || this.getOwnerComponent().getModel(name);
+    },
+
+    text: function (key, args) {
+      return this.getOwnerComponent().getModel("i18n").getResourceBundle().getText(key, args);
+    },
+
+    toast: function (key, args) {
+      MessageToast.show(this.text(key, args));
+    },
+
+    token: function () {
+      return this.getModel("session").getProperty("/token");
+    },
+
+    serviceUrl: function () {
+      return this.getOwnerComponent().getManifestEntry("/sap.app/dataSources/mainService").uri;
+    },
+
+    /** Show the backend error (already in the UI language); an expired session (401) leads back to the login. */
+    showError: function (error) {
+      if (error && error.status === 401 && this.getModel("session").getProperty("/loginRequired")) {
+        MessageBox.warning(this.text("sessionExpired"), {
+          onClose: function () { this.getOwnerComponent().logout(); }.bind(this)
+        });
+        return;
+      }
+      MessageBox.error((error && error.message) || this.text("unknownError"));
+    },
+
+    // ── page / navigation ──────────────────────────────────────────────────
+    /** Register a route: sets the shell title, the selected tab and the navigation item. */
+    attachPage: function (route, titleKey, defaultTab, onMatched) {
+      this.getRouter().getRoute(route).attachPatternMatched(function (event) {
+        var args = event.getParameter("arguments") || {};
+        var tab = args.tab || defaultTab;
+        var view = this.getModel("view");
+        view.setProperty("/page", route);
+        view.setProperty("/pageTitle", this.text(titleKey));
+        view.setProperty("/tab", tab);
+        if (onMatched) {
+          onMatched.call(this, tab, args);
+        }
+      }, this);
+    },
+
+    /** IconTabBar selection → URL (keeps the browser history clean). */
+    onTabSelect: function (event) {
+      var view = this.getModel("view");
+      this.getRouter().navTo(view.getProperty("/page"), { tab: event.getParameter("key") }, true);
+    },
+
+    onNavBack: function () {
+      if (History.getInstance().getPreviousHash() !== undefined) {
+        window.history.go(-1);
+      } else {
+        this.getRouter().navTo("overview", {}, true);
+      }
+    },
+
+    onHome: function () {
+      this.getRouter().navTo("overview");
+    },
+
+    // ── session (built-in JWT login), profile and language ────────────────
+    onUserMenu: function (event) {
+      var source = event.getParameter("avatar") || event.getSource();
+      if (!this._userMenu) {
+        this._userMenu = Fragment.load({ id: this.getView().getId(), name: "uim.print.fragment.UserMenu", controller: this })
+          .then(function (menu) {
+            this.getView().addDependent(menu);
+            return menu;
+          }.bind(this));
+      }
+      this._userMenu.then(function (menu) { menu.openBy(source); });
+    },
+
+    onCloseUserMenu: function () {
+      if (this._userMenu) {
+        this._userMenu.then(function (menu) { menu.close(); });
+      }
+    },
+
+    onLogout: function () {
+      this.getOwnerComponent().logout();
+    },
+
+    /** Language switch: kept in the profile (built-in login) and for the next start; reloads the app. */
+    onLanguageSelect: function (event) {
+      var language = event.getParameter("item").getKey();
+      var s = this.getModel("session");
+      var save = s.getProperty("/loginRequired") && s.getProperty("/authenticated")
+        ? session.updateProfile(this.token(), { language: language }) : Promise.resolve();
+      save.then(function () {
+        session.switchLanguage(language);
+      }, this.showError.bind(this));
+    },
+
+    onEditProfile: function () {
+      this.onCloseUserMenu();
+      var s = this.getModel("session");
+      this.getModel("view").setProperty("/profile", {
+        displayName: s.getProperty("/displayName"), email: s.getProperty("/email"), language: s.getProperty("/language")
+      });
+      if (!this._profileDialog) {
+        this._profileDialog = Fragment.load({ id: this.getView().getId(), name: "uim.print.fragment.ProfileDialog",
+          controller: this }).then(function (dialog) {
+          this.getView().addDependent(dialog);
+          return dialog;
+        }.bind(this));
+      }
+      this._profileDialog.then(function (dialog) { dialog.open(); });
+    },
+
+    onSaveProfile: function () {
+      var p = this.getModel("view").getProperty("/profile");
+      session.updateProfile(this.token(), p).then(function (user) {
+        var s = this.getModel("session");
+        s.setProperty("/displayName", user.displayName);
+        s.setProperty("/initials", session.initials(user.displayName));
+        s.setProperty("/email", user.email);
+        this._profileDialog.then(function (dialog) { dialog.close(); });
+        this.toast("profileSaved");
+        session.switchLanguage(user.language);
+      }.bind(this), this.showError.bind(this));
+    },
+
+    onCloseProfile: function () {
+      this._profileDialog.then(function (dialog) { dialog.close(); });
+    },
+
+    onChangePassword: function () {
+      this.onCloseUserMenu();
+      if (!this._passwordDialog) {
+        this._passwordDialog = Fragment.load({ id: this.getView().getId(), name: "uim.print.fragment.PasswordDialog",
+          controller: this }).then(function (dialog) {
+          this.getView().addDependent(dialog);
+          return dialog;
+        }.bind(this));
+      }
+      this.getModel("view").setProperty("/password", { current: "", next: "", repeat: "" });
+      this._passwordDialog.then(function (dialog) { dialog.open(); });
+    },
+
+    onSavePassword: function () {
+      var p = this.getModel("view").getProperty("/password");
+      if (!p.current || !p.next) {
+        this.toast("requiredMissing");
+        return;
+      }
+      if (p.next !== p.repeat) {
+        this.toast("passwordMismatch");
+        return;
+      }
+      session.changePassword(this.token(), p.current, p.next).then(function () {
+        this._passwordDialog.then(function (dialog) { dialog.close(); });
+        this.toast("passwordChanged");
+      }.bind(this), this.showError.bind(this));
+    },
+
+    onClosePassword: function () {
+      this._passwordDialog.then(function (dialog) { dialog.close(); });
+    },
+
+    // ── helpers ────────────────────────────────────────────────────────────
+    /** Re-read everything that is bound to the OData model. */
+    refreshAll: function () {
+      this.getModel().refresh();
+    },
+
+    onRefresh: function () {
+      this.refreshAll();
+    },
+
+    setBusy: function (busy) {
+      this.getModel("view").setProperty("/busy", busy);
+    },
+
+    /** OK/Cancel confirmation; resolves only on OK. */
+    confirm: function (key, args) {
+      return new Promise(function (resolve) {
+        MessageBox.confirm(this.text(key, args), {
+          onClose: function (action) {
+            if (action === MessageBox.Action.OK) {
+              resolve();
+            }
+          }
+        });
+      }.bind(this));
+    },
+
+    /** Invoke an unbound OData action and refresh on success; resolves with the result. */
+    invokeAction: function (name, parameters) {
+      var operation = this.getModel().bindContext("/" + name + "(...)");
+      Object.keys(parameters || {}).forEach(function (key) {
+        if (parameters[key] !== "" && parameters[key] !== undefined && parameters[key] !== null) {
+          operation.setParameter(key, parameters[key]);
+        }
+      });
+      this.setBusy(true);
+      return operation.execute().then(function () {
+        this.refreshAll();
+        return operation.getBoundContext().getObject();
+      }.bind(this)).finally(function () {
+        this.setBusy(false);
+      }.bind(this));
+    },
+
+    /** Apply filters to the items of a (possibly suspended) table and resume it. */
+    applyFilters: function (tableId, filters) {
+      var binding = this.byId(tableId).getBinding("items");
+      binding.filter(filters);
+      if (binding.isSuspended()) {
+        binding.resume();
+      }
+    },
+
+    /** EQ filters from {property: value}; empty values are skipped. */
+    eqFilters: function (values) {
+      return Object.keys(values).filter(function (name) {
+        return values[name] !== "" && values[name] !== undefined && values[name] !== null;
+      }).map(function (name) {
+        return new Filter(name, FilterOperator.EQ, values[name]);
+      });
+    },
+
+    /** $search on the table named in the SearchField's customData. */
+    onSearch: function (event) {
+      var table = this.byId(event.getSource().data("table"));
+      var query = event.getParameter("query");
+      table.getBinding("items").changeParameters({ $search: query ? query : undefined });
+    },
+
+    // ── dialogs ─────────────────────────────────────────────────────────────
+    /** Prefill of a dialog opened from a toolbar (override). */
+    dialogPrefill: function () {
+      return {};
+    },
+
+    /** Open the dialog of a form key: reset the form to its defaults plus prefill, load the fragment once. */
+    openDialog: function (key, prefill) {
+      var def = DIALOGS[key];
+      this._dialogs = this._dialogs || {};
+      this._current = key;
+      this.getModel("view").setProperty("/form/" + key, Object.assign(models.emptyForms()[key], prefill || {}));
+      if (!this._dialogs[key]) {
+        this._dialogs[key] = Fragment.load({
+          id: this.getView().getId(),
+          name: "uim.print.fragment." + def.fragment,
+          controller: this
+        }).then(function (dialog) {
+          this.getView().addDependent(dialog);
+          return dialog;
+        }.bind(this));
+      }
+      return this._dialogs[key].then(function (dialog) {
+        this._openDialogControl = dialog;
+        dialog.open();
+        return dialog;
+      }.bind(this));
+    },
+
+    onOpenDialog: function (event) {
+      var key = event.getSource().data("dialog");
+      this.openDialog(key, this.dialogPrefill(key));
+    },
+
+    onCloseDialog: function () {
+      if (this._openDialogControl) {
+        this._openDialogControl.close();
+      }
+    },
+
+    /** Edit the selected row in its dialog (customData: table, dialog): copy the matching members. */
+    onEdit: function (event) {
+      var source = event.getSource();
+      var context = this.selected(source.data("table"));
+      if (context) {
+        this.editRow(source.data("dialog"), context.getObject());
+      }
+    },
+
+    /** Lists become text (one per line or comma separated), JSON contents are pretty printed. */
+    editRow: function (dialog, row) {
+      var form = models.emptyForms()[dialog];
+      var commaLists = ["roles", "scopes", "supportedFormats", "supportedPaperFormats"];
+      Object.keys(form).forEach(function (name) {
+        if (row[name] !== undefined && row[name] !== null) {
+          form[name] = Array.isArray(row[name]) ? row[name].join(commaLists.indexOf(name) >= 0 ? ", " : "\n") : row[name];
+        }
+      });
+      if (form.expiresAt) {
+        form.expiresAt = String(form.expiresAt).substring(0, 10); // DatePicker: yyyy-MM-dd
+      }
+      form.edit = true;
+      this.openDialog(dialog, form);
+    },
+
+    /** MultiComboBox of the user dialog → form text "EndUser, KeyUser". */
+    onUserRoles: function (event) {
+      this.getModel("view").setProperty("/form/user/roles", event.getSource().getSelectedKeys().join(", "));
+    },
+
+    /** MultiComboBox of the printer dialog → form text "pdf, zpl". */
+    onPrinterFormats: function (event) {
+      this.getModel("view").setProperty("/form/printer/supportedFormats", event.getSource().getSelectedKeys().join(", "));
+    },
+
+    /** MultiComboBox of the role dialog → form text "Read, Print". */
+    onRoleScopes: function (event) {
+      this.getModel("view").setProperty("/form/role/scopes", event.getSource().getSelectedKeys().join(", "));
+    },
+
+    /** The current form, or null (toast) if a required field is empty or a content is no JSON object. */
+    currentForm: function () {
+      var key = this._current;
+      var form = Object.assign({}, this.getModel("view").getProperty("/form/" + key));
+      var missing = (DIALOGS[key].required || []).some(function (name) {
+        return form[name] === "" || form[name] === undefined || form[name] === null;
+      });
+      if (missing) {
+        this.toast("requiredMissing");
+        return null;
+      }
+      return form;
+    },
+
+    /**
+     * Save the current dialog: an unbound action (def.action), an entity
+     * create (def.set) through a separate, unrendered list binding or a
+     * PATCH of an existing entity (def.patch). Closes and refreshes on success.
+     */
+    onSave: function () {
+      var form = this.currentForm();
+      if (!form) {
+        return;
+      }
+      var def = DIALOGS[this._current];
+      var done = function () {
+        this.onCloseDialog();
+        this.toast(def.action ? def.doneText : form.edit ? "saved" : "created");
+        this.refreshAll();
+      }.bind(this);
+      if (def.action) {
+        this.invokeAction(def.action, def.payload(form)).then(done, this.showError.bind(this));
+        return;
+      }
+      if (def.patch && def.patch(form)) {
+        this.setBusy(true);
+        session.patch(this.serviceUrl(), models.entityPath(def.set, def.patch(form)), def.payload(form), this.token())
+          .then(done, this.showError.bind(this)).finally(function () {
+            this.setBusy(false);
+          }.bind(this));
+        return;
+      }
+      var binding = this.getModel().bindList("/" + def.set);
+      var created = binding.create(def.payload(form), true);
+      this.setBusy(true);
+      created.created().then(done, function (error) {
+        if (!error.canceled) {
+          this.showError(error);
+        }
+        created.delete().catch(function () { /* transient context already gone */ });
+      }.bind(this)).finally(function () {
+        this.setBusy(false);
+        binding.destroy();
+      }.bind(this));
+    },
+
+    /** Selected row context of a table, or null (toast). */
+    selected: function (tableId) {
+      var item = this.byId(tableId).getSelectedItem();
+      if (!item) {
+        this.toast("selectFirst");
+        return null;
+      }
+      return item.getBindingContext();
+    },
+
+    /** Delete the selected row of the table named in the button's customData. */
+    onDelete: function (event) {
+      var context = this.selected(event.getSource().data("table"));
+      if (!context) {
+        return;
+      }
+      var name = context.getProperty("name") || context.getProperty("jobName") || context.getProperty("fileName")
+        || context.getProperty("id");
+      this.confirm("confirmDelete", [name]).then(function () {
+        return context.delete().then(function () {
+          this.toast("deleted");
+          this.refreshAll();
+        }.bind(this), this.showError.bind(this));
+      }.bind(this));
+    },
+
+    /** Selected row's object of a table (customData: table), or null (toast). */
+    selectedObject: function (tableId) {
+      var context = this.selected(tableId);
+      return context ? context.getObject() : null;
+    },
+
+    /** FileUploader → form members (Base64 content, file name, MIME type) of the current dialog. */
+    onFileChange: function (event) {
+      var file = event.getParameter("files") && event.getParameter("files")[0];
+      var key = this._current;
+      var view = this.getModel("view");
+      if (!file) {
+        view.setProperty("/form/" + key + "/content", "");
+        return;
+      }
+      view.setProperty("/form/" + key + "/fileName", file.name);
+      view.setProperty("/form/" + key + "/mimeType", file.type || "");
+      view.setProperty("/form/" + key + "/sizeBytes", file.size);
+      session.readBase64(file).then(function (base64) {
+        view.setProperty("/form/" + key + "/content", base64);
+      }, this.showError.bind(this));
+    },
+
+    onFileTooLarge: function () {
+      this.toast("fileTooLarge");
+    },
+
+    /** Download the document of the selected row (customData: table, idProperty). */
+    onDownload: function (event) {
+      var source = event.getSource();
+      var row = this.selectedObject(source.data("table"));
+      if (!row) {
+        return;
+      }
+      var id = row[source.data("idProperty") || "id"];
+      var name = row.fileName || row.documentName || id;
+      session.download("/api/v1/print/documents/" + encodeURIComponent(id) + "/content", this.token(), name)
+        .catch(this.showError.bind(this));
+    }
+  });
+});
