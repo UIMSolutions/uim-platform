@@ -1,0 +1,9 @@
+{
+  "name": "uim-ui-flexibility-approuter",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Approuter of the UIM UI Flexibility service (XSUAA login, routing, CSRF)",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node node_modules/@sap/approuter/approuter.js" },
+  "dependencies": { "@sap/approuter": "^20.0.0" }
+}

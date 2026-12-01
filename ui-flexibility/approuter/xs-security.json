@@ -1,0 +1,34 @@
+{
+  "xsappname": "uim-ui-flexibility",
+  "tenant-mode": "dedicated",
+  "description": "UIM UI Flexibility — key user adaptation, variants, versions and personalization of SAPUI5 apps",
+  "scopes": [
+    { "name": "$XSAPPNAME.Read", "description": "Read applications, adaptations, variants, versions and the flex data" },
+    { "name": "$XSAPPNAME.Personalize", "description": "Maintain the own personalization (USER layer)" },
+    { "name": "$XSAPPNAME.Adapt", "description": "Key user adaptation in the draft (CUSTOMER layer)" },
+    { "name": "$XSAPPNAME.Publish", "description": "Activate drafts, reactivate and delete versions" },
+    { "name": "$XSAPPNAME.Manage", "description": "Register applications, maintain delivered layers" },
+    { "name": "$XSAPPNAME.Admin", "description": "Users and roles of the built-in login, audit log, personalization of other users" }
+  ],
+  "role-templates": [
+    { "name": "Viewer", "description": "Read only", "scope-references": ["$XSAPPNAME.Read"] },
+    { "name": "EndUser", "description": "Personalize apps", "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Personalize"] },
+    { "name": "KeyUser", "description": "Adapt apps for all users in the draft",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Personalize", "$XSAPPNAME.Adapt"] },
+    { "name": "Publisher", "description": "Activate and discard drafts, reactivate versions",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Personalize", "$XSAPPNAME.Adapt", "$XSAPPNAME.Publish"] },
+    { "name": "Manager", "description": "Register applications and maintain delivered content",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Personalize", "$XSAPPNAME.Adapt", "$XSAPPNAME.Publish", "$XSAPPNAME.Manage"] },
+    { "name": "Administrator", "description": "Everything",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Personalize", "$XSAPPNAME.Adapt", "$XSAPPNAME.Publish", "$XSAPPNAME.Manage", "$XSAPPNAME.Admin"] }
+  ],
+  "role-collections": [
+    { "name": "UIFlexibilityViewer", "role-template-references": ["$XSAPPNAME.Viewer"] },
+    { "name": "UIFlexibilityEndUser", "role-template-references": ["$XSAPPNAME.EndUser"] },
+    { "name": "UIFlexibilityKeyUser", "role-template-references": ["$XSAPPNAME.KeyUser"] },
+    { "name": "UIFlexibilityPublisher", "role-template-references": ["$XSAPPNAME.Publisher"] },
+    { "name": "UIFlexibilityManager", "role-template-references": ["$XSAPPNAME.Manager"] },
+    { "name": "UIFlexibilityAdministrator", "role-template-references": ["$XSAPPNAME.Administrator"] }
+  ],
+  "oauth2-configuration": { "redirect-uris": ["https://*.hana.ondemand.com/**", "http://localhost:5000/**"] }
+}
