@@ -8,7 +8,7 @@ module uim.platform.ai_launchpad.infrastructure.container;
 
 import uim.platform.ai_launchpad;
 import uim.platform.ai_launchpad.presentation.odata.engine : launchpadEngine;
-import uim.platform.service.presentation.odata.engine : ODataEngine;
+// import uim.platform.service.presentation.odata.engine : ODataEngine;
 
 mixin(ShowModule!());
 

@@ -7,7 +7,7 @@
 /// into the application. Adapters resolve it; the application only reads it.
 module uim.platform.service.ports.services.context;
 
-import uim.platform.service;
+// import uim.platform.service;
 
 mixin(ShowModule!());
 

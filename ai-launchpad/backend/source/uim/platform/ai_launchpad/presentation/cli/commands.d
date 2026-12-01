@@ -8,8 +8,8 @@
 /// delete, invoke) plus AI Launchpad commands.
 module uim.platform.ai_launchpad.presentation.cli.commands;
 
-import uim.platform.service.presentation.cli;
-import uim.platform.service.presentation.odata;
+// import uim.platform.service.presentation.cli;
+// import uim.platform.service.presentation.odata;
 import uim.platform.ai_launchpad;
 
 mixin(ShowModule!());

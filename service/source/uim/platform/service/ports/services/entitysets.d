@@ -14,8 +14,8 @@
 /// EDM model (see uim.platform.service.presentation.odata.model).
 module uim.platform.service.ports.services.entitysets;
 
-import uim.platform.service;
-import uim.platform.service.ports.services.context;
+// import uim.platform.service;
+// import uim.platform.service.ports.services.context;
 
 mixin(ShowModule!());
 

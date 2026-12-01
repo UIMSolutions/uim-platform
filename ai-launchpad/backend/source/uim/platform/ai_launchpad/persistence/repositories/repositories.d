@@ -74,7 +74,7 @@ AilpRepositories createRepositories(IDocumentStore store) {
 
 ///
 unittest {
-  import uim.platform.service.persistence.storages.documents.memory : MemoryDocumentStore;
+  // import uim.platform.service.persistence.storages.documents.memory : MemoryDocumentStore;
 
   auto repos = createRepositories(new MemoryDocumentStore);
   auto t = TenantId("t");

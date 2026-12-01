@@ -12,7 +12,7 @@
 module uim.platform.ai_launchpad.presentation.gui;
 
 version (Have_gtk_d) {
-  public import uim.platform.service.presentation.gui;
+  public // import uim.platform.service.presentation.gui;
   import uim.platform.ai_launchpad;
 
   /// Run the GUI main loop (blocks). autoRefreshSeconds > 0 reloads the

@@ -15,7 +15,7 @@
 /// with a computed "…Text" companion for tables.
 module uim.platform.ai_launchpad.presentation.odata.model;
 
-import uim.platform.service.presentation.odata;
+// import uim.platform.service.presentation.odata;
 import uim.platform.ai_launchpad;
 
 mixin(ShowModule!());

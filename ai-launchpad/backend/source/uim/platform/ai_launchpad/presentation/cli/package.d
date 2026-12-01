@@ -6,6 +6,6 @@
 module uim.platform.ai_launchpad.presentation.cli;
 
 public {
-  import uim.platform.service.presentation.cli;
+  // import uim.platform.service.presentation.cli;
   import uim.platform.ai_launchpad.presentation.cli.commands;
 }

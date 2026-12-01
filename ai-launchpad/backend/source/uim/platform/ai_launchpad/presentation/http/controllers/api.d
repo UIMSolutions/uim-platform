@@ -41,7 +41,7 @@ import std.uuid : randomUUID;
 import vibe.http.router : URLRouter;
 import vibe.http.server : HTTPServerRequest, HTTPServerResponse;
 import vibe.stream.operations : readAllUTF8;
-import uim.platform.service.presentation.odata.engine : ODataEngine;
+// import uim.platform.service.presentation.odata.engine : ODataEngine;
 import uim.platform.ai_launchpad;
 
 mixin(ShowModule!());

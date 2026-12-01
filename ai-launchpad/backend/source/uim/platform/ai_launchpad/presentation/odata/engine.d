@@ -7,7 +7,7 @@
 /// the OData controller, the REST API, the CLI and the GUI.
 module uim.platform.ai_launchpad.presentation.odata.engine;
 
-import uim.platform.service.presentation.odata;
+// import uim.platform.service.presentation.odata;
 import uim.platform.ai_launchpad;
 
 mixin(ShowModule!());
