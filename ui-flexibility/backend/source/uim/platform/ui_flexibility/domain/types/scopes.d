@@ -10,9 +10,8 @@
 ///   Personalize  maintain the own personalization: USER layer changes and
 ///                variants, personalization settings (end user)
 ///   Adapt        key user adaptation: CUSTOMER layer changes and variants in
-///                the draft (implies Personalize)
-///   Publish      activate and discard drafts, reactivate and delete versions
-///                (implies Adapt)
+///                the draft, open and discard the draft (implies Personalize)
+///   Publish      activate drafts, reactivate and delete versions (implies Adapt)
 ///   Manage       register and maintain applications, VENDOR / PARTNER /
 ///                CUSTOMER_BASE layer content (implies Publish)
 ///   Admin        administration: users, roles, the audit log, the

@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ui-flexibility-config
+  namespace: uim-platform
+  labels:
+    app: ui-flexibility-service
+    part-of: uim-platform
+data:
+  UIFLEX_HOST: "0.0.0.0"
+  UIFLEX_PORT: "8098"
+  UIFLEX_AUTH_MODE: "jwt"
+  UIFLEX_DEFAULT_LANGUAGE: "en"
+  # sqlite on the volume (one replica) — or mongodb for several replicas:
+  #   UIFLEX_STORAGE: "mongodb" + UIFLEX_MONGO_URI in the secret, replicas > 1, no volume
+  UIFLEX_STORAGE: "sqlite"
+  UIFLEX_DATABASE_FILE: "/data/ui-flexibility.db"
+  UIFLEX_MONGO_DATABASE: "uim_ui_flexibility"
+  UIFLEX_FRONTEND_DIR: "/app/frontend"
+  UIFLEX_HOUSEKEEPING_INTERVAL_SECONDS: "3600"
