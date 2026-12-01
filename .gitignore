@@ -233,3 +233,4 @@ document-ai/backend/build/uim-document-ai-platform-service
 service/build/libuim-platform-service.a
 service/build/libuim-platform-service.a
 service/build/libuim-platform-service.a
+ui-flexibility/backend/build/uim-ui-flexibility-platform-service
