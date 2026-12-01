@@ -1,0 +1,26 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:u="sap.ui.unified">
+  <Dialog title="{= %{view>/form/document/edit} ? ${i18n>editDocument} : ${i18n>upload} }" contentWidth="34rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colFile}" required="true" visible="{= !%{view>/form/document/edit} }"/>
+      <u:FileUploader width="100%" change=".onFileChange" placeholder="{i18n>chooseFile}" sendXHR="false" useMultipart="false"
+        maximumFileSize="8" fileSizeExceed=".onFileTooLarge" visible="{= !%{view>/form/document/edit} }"/>
+      <Label text="{i18n>colFileName}" required="true"/>
+      <Input value="{view>/form/document/fileName}" enabled="{= !%{view>/form/document/edit} }"/>
+      <Label text="{i18n>colMimeType}"/>
+      <Input value="{view>/form/document/mimeType}" enabled="{= !%{view>/form/document/edit} }" placeholder="{i18n>mimeHint}"/>
+      <Label text="{i18n>colFormat}"/>
+      <Select selectedKey="{view>/form/document/format}" forceSelection="false" enabled="{= !%{view>/form/document/edit} }"
+        items="{path: 'view>/lists/formats', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colStorageUri}" visible="{= !%{view>/form/document/edit} }"/>
+      <Input value="{view>/form/document/storageUri}" placeholder="{i18n>storageUriHint}" visible="{= !%{view>/form/document/edit} }"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/document/description}" rows="2"/>
+      <Label text="{i18n>colExpires}"/>
+      <DatePicker value="{view>/form/document/expiresAt}" valueFormat="yyyy-MM-dd" placeholder="{i18n>expiresHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

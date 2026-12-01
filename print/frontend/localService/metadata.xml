@@ -1,0 +1,614 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.print" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Queue">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="printerId" Type="Edm.String"/>
+        <Property Name="printerName" Type="Edm.String"/>
+        <Property Name="location" Type="Edm.String"/>
+        <Property Name="costCenter" Type="Edm.String"/>
+        <Property Name="paperFormat" Type="Edm.String"/>
+        <Property Name="isDefault" Type="Edm.Boolean"/>
+        <Property Name="maxRetries" Type="Edm.Int32"/>
+        <Property Name="retentionDays" Type="Edm.Int32"/>
+        <Property Name="dispatching" Type="Edm.Boolean"/>
+        <Property Name="pendingTaskCount" Type="Edm.Int32"/>
+        <Property Name="openTaskCount" Type="Edm.Int32"/>
+        <Property Name="taskCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Printer">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="protocol" Type="Edm.String"/>
+        <Property Name="host" Type="Edm.String"/>
+        <Property Name="port" Type="Edm.Int32"/>
+        <Property Name="queueName" Type="Edm.String"/>
+        <Property Name="uri" Type="Edm.String"/>
+        <Property Name="location" Type="Edm.String"/>
+        <Property Name="model" Type="Edm.String"/>
+        <Property Name="vendor" Type="Edm.String"/>
+        <Property Name="supportedFormats" Type="Collection(Edm.String)"/>
+        <Property Name="supportedFormatsText" Type="Edm.String"/>
+        <Property Name="supportedPaperFormats" Type="Collection(Edm.String)"/>
+        <Property Name="supportedPaperFormatsText" Type="Edm.String"/>
+        <Property Name="colorCapable" Type="Edm.Boolean"/>
+        <Property Name="duplexCapable" Type="Edm.Boolean"/>
+        <Property Name="clientId" Type="Edm.String"/>
+        <Property Name="clientName" Type="Edm.String"/>
+        <Property Name="statusChangedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="queueCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Document">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="fileName" Type="Edm.String" Nullable="false"/>
+        <Property Name="mimeType" Type="Edm.String"/>
+        <Property Name="format" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="storageUri" Type="Edm.String"/>
+        <Property Name="sizeBytes" Type="Edm.Int64"/>
+        <Property Name="checksum" Type="Edm.String"/>
+        <Property Name="expiresAt" Type="Edm.String"/>
+        <Property Name="expired" Type="Edm.Boolean"/>
+        <Property Name="hasContent" Type="Edm.Boolean"/>
+        <Property Name="openTaskCount" Type="Edm.Int32"/>
+        <Property Name="taskCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Client">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="clientVersion" Type="Edm.String"/>
+        <Property Name="hostName" Type="Edm.String"/>
+        <Property Name="ipAddress" Type="Edm.String"/>
+        <Property Name="osType" Type="Edm.String"/>
+        <Property Name="osVersion" Type="Edm.String"/>
+        <Property Name="lastSeenAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="online" Type="Edm.Boolean"/>
+        <Property Name="hasToken" Type="Edm.Boolean"/>
+        <Property Name="tokenIssuedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="printerCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Task">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="jobName" Type="Edm.String"/>
+        <Property Name="queueId" Type="Edm.String"/>
+        <Property Name="queueName" Type="Edm.String"/>
+        <Property Name="documentId" Type="Edm.String" Nullable="false"/>
+        <Property Name="documentName" Type="Edm.String"/>
+        <Property Name="format" Type="Edm.String"/>
+        <Property Name="senderApplication" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="copies" Type="Edm.Int32"/>
+        <Property Name="paperFormat" Type="Edm.String"/>
+        <Property Name="colorPrint" Type="Edm.Boolean"/>
+        <Property Name="duplexPrint" Type="Edm.Boolean"/>
+        <Property Name="tray" Type="Edm.String"/>
+        <Property Name="priority" Type="Edm.Int32"/>
+        <Property Name="errorMessage" Type="Edm.String"/>
+        <Property Name="retryCount" Type="Edm.Int32"/>
+        <Property Name="clientId" Type="Edm.String"/>
+        <Property Name="printerId" Type="Edm.String"/>
+        <Property Name="printerName" Type="Edm.String"/>
+        <Property Name="fetchedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="finishedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="editable" Type="Edm.Boolean"/>
+        <Property Name="canRetry" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="queues" Type="Edm.Int32"/>
+        <Property Name="activeQueues" Type="Edm.Int32"/>
+        <Property Name="pausedQueues" Type="Edm.Int32"/>
+        <Property Name="printers" Type="Edm.Int32"/>
+        <Property Name="onlinePrinters" Type="Edm.Int32"/>
+        <Property Name="unavailablePrinters" Type="Edm.Int32"/>
+        <Property Name="clients" Type="Edm.Int32"/>
+        <Property Name="activeClients" Type="Edm.Int32"/>
+        <Property Name="documents" Type="Edm.Int32"/>
+        <Property Name="documentBytes" Type="Edm.Int64"/>
+        <Property Name="tasks" Type="Edm.Int32"/>
+        <Property Name="pendingTasks" Type="Edm.Int32"/>
+        <Property Name="inProgressTasks" Type="Edm.Int32"/>
+        <Property Name="printedTasks" Type="Edm.Int32"/>
+        <Property Name="failedTasks" Type="Edm.Int32"/>
+        <Property Name="cancelledTasks" Type="Edm.Int32"/>
+        <Property Name="printedLast24h" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="warningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="ClientTokenResult">
+        <Property Name="clientId" Type="Edm.String"/>
+        <Property Name="token" Type="Edm.String"/>
+      </ComplexType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+        <Property Name="tasks" Type="Edm.Int32"/>
+        <Property Name="documents" Type="Edm.Int32"/>
+        <Property Name="clients" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="queues" Type="Edm.Int32"/>
+        <Property Name="printers" Type="Edm.Int32"/>
+        <Property Name="clients" Type="Edm.Int32"/>
+        <Property Name="documents" Type="Edm.Int32"/>
+        <Property Name="tasks" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="SubmitPrintJob" IsBound="false">
+        <Parameter Name="fileName" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="mimeType" Type="Edm.String"/>
+        <Parameter Name="format" Type="Edm.String"/>
+        <Parameter Name="content" Type="Edm.String"/>
+        <Parameter Name="storageUri" Type="Edm.String"/>
+        <Parameter Name="description" Type="Edm.String"/>
+        <Parameter Name="expiresAt" Type="Edm.String"/>
+        <Parameter Name="queueId" Type="Edm.String"/>
+        <Parameter Name="jobName" Type="Edm.String"/>
+        <Parameter Name="senderApplication" Type="Edm.String"/>
+        <Parameter Name="copies" Type="Edm.Int32"/>
+        <Parameter Name="paperFormat" Type="Edm.String"/>
+        <Parameter Name="colorPrint" Type="Edm.Boolean"/>
+        <Parameter Name="duplexPrint" Type="Edm.Boolean"/>
+        <Parameter Name="tray" Type="Edm.String"/>
+        <Parameter Name="priority" Type="Edm.Int32"/>
+        <ReturnType Type="uim.print.Task"/>
+      </Action>
+      <Action Name="CancelTask" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.print.Task"/>
+      </Action>
+      <Action Name="RetryTask" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.print.Task"/>
+      </Action>
+      <Action Name="SetTaskStatus" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="errorMessage" Type="Edm.String"/>
+        <ReturnType Type="uim.print.Task"/>
+      </Action>
+      <Action Name="SetQueueStatus" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.print.Queue"/>
+      </Action>
+      <Action Name="SetPrinterStatus" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.print.Printer"/>
+      </Action>
+      <Action Name="IssueClientToken" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.print.ClientTokenResult"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.print.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.print.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.print.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.print.SeedResult"/>
+      </Action>
+      <EntityContainer Name="PrintService">
+        <EntitySet Name="Queues" EntityType="uim.print.Queue"/>
+        <EntitySet Name="Printers" EntityType="uim.print.Printer"/>
+        <EntitySet Name="Documents" EntityType="uim.print.Document"/>
+        <EntitySet Name="Clients" EntityType="uim.print.Client"/>
+        <EntitySet Name="Tasks" EntityType="uim.print.Task"/>
+        <EntitySet Name="Users" EntityType="uim.print.User"/>
+        <EntitySet Name="Roles" EntityType="uim.print.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.print.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.print.Statistic"/>
+        <ActionImport Name="SubmitPrintJob" Action="uim.print.SubmitPrintJob"/>
+        <ActionImport Name="CancelTask" Action="uim.print.CancelTask"/>
+        <ActionImport Name="RetryTask" Action="uim.print.RetryTask"/>
+        <ActionImport Name="SetTaskStatus" Action="uim.print.SetTaskStatus"/>
+        <ActionImport Name="SetQueueStatus" Action="uim.print.SetQueueStatus"/>
+        <ActionImport Name="SetPrinterStatus" Action="uim.print.SetPrinterStatus"/>
+        <ActionImport Name="IssueClientToken" Action="uim.print.IssueClientToken"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.print.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.print.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.print.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.print.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.print.ClientTokenResult/clientId"><Annotation Term="Common.Label" String="Print Client"/></Annotations>
+      <Annotations Target="uim.print.ClientTokenResult/token"><Annotation Term="Common.Label" String="Token"/></Annotations>
+      <Annotations Target="uim.print.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.print.Queue/id"><Annotation Term="Common.Label" String="Queue"/></Annotations>
+      <Annotations Target="uim.print.Queue/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.print.Queue/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.print.Queue/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.print.Queue/printerId"><Annotation Term="Common.Label" String="Printer"/></Annotations>
+      <Annotations Target="uim.print.Queue/printerName"><Annotation Term="Common.Label" String="Printer Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Queue/location"><Annotation Term="Common.Label" String="Location"/></Annotations>
+      <Annotations Target="uim.print.Queue/costCenter"><Annotation Term="Common.Label" String="Cost Center"/></Annotations>
+      <Annotations Target="uim.print.Queue/paperFormat"><Annotation Term="Common.Label" String="Paper Format"/></Annotations>
+      <Annotations Target="uim.print.Queue/isDefault"><Annotation Term="Common.Label" String="Default"/></Annotations>
+      <Annotations Target="uim.print.Queue/maxRetries"><Annotation Term="Common.Label" String="Max. Retries"/></Annotations>
+      <Annotations Target="uim.print.Queue/retentionDays"><Annotation Term="Common.Label" String="Retention (Days)"/></Annotations>
+      <Annotations Target="uim.print.Queue/dispatching"><Annotation Term="Common.Label" String="Dispatching"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Queue/pendingTaskCount"><Annotation Term="Common.Label" String="Pending"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Queue/openTaskCount"><Annotation Term="Common.Label" String="Open"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Queue/taskCount"><Annotation Term="Common.Label" String="Tasks"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Queue/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Queue/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Queue/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Queue/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Queue/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Queue">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Queue"/><PropertyValue Property="TypeNamePlural" String="Queues"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="printerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="isDefault"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="pendingTaskCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="location"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>printerId</PropertyPath><PropertyPath>isDefault</PropertyPath><PropertyPath>location</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.PrintService/Queues">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.Printer/id"><Annotation Term="Common.Label" String="Printer"/></Annotations>
+      <Annotations Target="uim.print.Printer/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.print.Printer/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.print.Printer/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.print.Printer/protocol"><Annotation Term="Common.Label" String="Protocol"/></Annotations>
+      <Annotations Target="uim.print.Printer/host"><Annotation Term="Common.Label" String="Host"/></Annotations>
+      <Annotations Target="uim.print.Printer/port"><Annotation Term="Common.Label" String="Port"/></Annotations>
+      <Annotations Target="uim.print.Printer/queueName"><Annotation Term="Common.Label" String="Device Queue"/></Annotations>
+      <Annotations Target="uim.print.Printer/uri"><Annotation Term="Common.Label" String="Device URI"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Printer/location"><Annotation Term="Common.Label" String="Location"/></Annotations>
+      <Annotations Target="uim.print.Printer/model"><Annotation Term="Common.Label" String="Model"/></Annotations>
+      <Annotations Target="uim.print.Printer/vendor"><Annotation Term="Common.Label" String="Vendor"/></Annotations>
+      <Annotations Target="uim.print.Printer/supportedFormats"><Annotation Term="Common.Label" String="Formats"/></Annotations>
+      <Annotations Target="uim.print.Printer/supportedFormatsText"><Annotation Term="Common.Label" String="Formats"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Printer/supportedPaperFormats"><Annotation Term="Common.Label" String="Paper Formats"/></Annotations>
+      <Annotations Target="uim.print.Printer/supportedPaperFormatsText"><Annotation Term="Common.Label" String="Paper Formats"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Printer/colorCapable"><Annotation Term="Common.Label" String="Color"/></Annotations>
+      <Annotations Target="uim.print.Printer/duplexCapable"><Annotation Term="Common.Label" String="Duplex"/></Annotations>
+      <Annotations Target="uim.print.Printer/clientId"><Annotation Term="Common.Label" String="Print Client"/></Annotations>
+      <Annotations Target="uim.print.Printer/clientName"><Annotation Term="Common.Label" String="Print Client Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Printer/statusChangedAt"><Annotation Term="Common.Label" String="Status Since"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Printer/queueCount"><Annotation Term="Common.Label" String="Queues"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Printer/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Printer/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Printer/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Printer/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Printer/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Printer">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Printer"/><PropertyValue Property="TypeNamePlural" String="Printers"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="protocol"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="host"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="location"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="clientName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="queueCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>protocol</PropertyPath><PropertyPath>clientId</PropertyPath><PropertyPath>colorCapable</PropertyPath><PropertyPath>duplexCapable</PropertyPath><PropertyPath>location</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.PrintService/Printers">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.Document/id"><Annotation Term="Common.Label" String="Document"/></Annotations>
+      <Annotations Target="uim.print.Document/fileName"><Annotation Term="Common.Label" String="File Name"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/mimeType"><Annotation Term="Common.Label" String="MIME Type"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/format"><Annotation Term="Common.Label" String="Format"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.print.Document/content"><Annotation Term="Common.Label" String="Content (Base64)"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/storageUri"><Annotation Term="Common.Label" String="Storage URI"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/sizeBytes"><Annotation Term="Common.Label" String="Size (Bytes)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/checksum"><Annotation Term="Common.Label" String="Checksum"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/expiresAt"><Annotation Term="Common.Label" String="Expires At"/></Annotations>
+      <Annotations Target="uim.print.Document/expired"><Annotation Term="Common.Label" String="Expired"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/hasContent"><Annotation Term="Common.Label" String="Content Stored"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/openTaskCount"><Annotation Term="Common.Label" String="Open Tasks"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/taskCount"><Annotation Term="Common.Label" String="Tasks"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Document">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Document"/><PropertyValue Property="TypeNamePlural" String="Documents"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="fileName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="fileName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="format"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sizeBytes"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdBy"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expiresAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="openTaskCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>format</PropertyPath><PropertyPath>mimeType</PropertyPath><PropertyPath>expired</PropertyPath><PropertyPath>createdBy</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.PrintService/Documents">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.Client/id"><Annotation Term="Common.Label" String="Print Client"/></Annotations>
+      <Annotations Target="uim.print.Client/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.print.Client/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.print.Client/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Client/clientVersion"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.print.Client/hostName"><Annotation Term="Common.Label" String="Host Name"/></Annotations>
+      <Annotations Target="uim.print.Client/ipAddress"><Annotation Term="Common.Label" String="IP Address"/></Annotations>
+      <Annotations Target="uim.print.Client/osType"><Annotation Term="Common.Label" String="Operating System"/></Annotations>
+      <Annotations Target="uim.print.Client/osVersion"><Annotation Term="Common.Label" String="OS Version"/></Annotations>
+      <Annotations Target="uim.print.Client/lastSeenAt"><Annotation Term="Common.Label" String="Last Seen"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Client/online"><Annotation Term="Common.Label" String="Online"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Client/hasToken"><Annotation Term="Common.Label" String="Token Issued"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Client/tokenIssuedAt"><Annotation Term="Common.Label" String="Token Issued At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Client/printerCount"><Annotation Term="Common.Label" String="Printers"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Client/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Client/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Client/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Client/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Client/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Client">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Print Client"/><PropertyValue Property="TypeNamePlural" String="Print Clients"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hostName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="clientVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastSeenAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="printerCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>osType</PropertyPath><PropertyPath>hasToken</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.PrintService/Clients">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.Task/id"><Annotation Term="Common.Label" String="Print Task"/></Annotations>
+      <Annotations Target="uim.print.Task/jobName"><Annotation Term="Common.Label" String="Job Name"/></Annotations>
+      <Annotations Target="uim.print.Task/queueId"><Annotation Term="Common.Label" String="Queue"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/queueName"><Annotation Term="Common.Label" String="Queue Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/documentId"><Annotation Term="Common.Label" String="Document"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/documentName"><Annotation Term="Common.Label" String="Document Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/format"><Annotation Term="Common.Label" String="Format"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/senderApplication"><Annotation Term="Common.Label" String="Sending Application"/></Annotations>
+      <Annotations Target="uim.print.Task/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/copies"><Annotation Term="Common.Label" String="Copies"/></Annotations>
+      <Annotations Target="uim.print.Task/paperFormat"><Annotation Term="Common.Label" String="Paper Format"/></Annotations>
+      <Annotations Target="uim.print.Task/colorPrint"><Annotation Term="Common.Label" String="Color"/></Annotations>
+      <Annotations Target="uim.print.Task/duplexPrint"><Annotation Term="Common.Label" String="Duplex"/></Annotations>
+      <Annotations Target="uim.print.Task/tray"><Annotation Term="Common.Label" String="Tray"/></Annotations>
+      <Annotations Target="uim.print.Task/priority"><Annotation Term="Common.Label" String="Priority"/></Annotations>
+      <Annotations Target="uim.print.Task/errorMessage"><Annotation Term="Common.Label" String="Error"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/retryCount"><Annotation Term="Common.Label" String="Retries"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/clientId"><Annotation Term="Common.Label" String="Print Client"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/printerId"><Annotation Term="Common.Label" String="Printer"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/printerName"><Annotation Term="Common.Label" String="Printer Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/fetchedAt"><Annotation Term="Common.Label" String="Fetched At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/finishedAt"><Annotation Term="Common.Label" String="Finished At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/editable"><Annotation Term="Common.Label" String="Editable"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/canRetry"><Annotation Term="Common.Label" String="Can Retry"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Task">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Print Task"/><PropertyValue Property="TypeNamePlural" String="Print Tasks"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="jobName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="jobName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="queueName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="copies"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="priority"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdBy"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>queueId</PropertyPath><PropertyPath>documentId</PropertyPath><PropertyPath>clientId</PropertyPath><PropertyPath>createdBy</PropertyPath><PropertyPath>senderApplication</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.PrintService/Tasks">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.print.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.print.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.print.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.print.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.print.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.print.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.print.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.PrintService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.print.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.print.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.print.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.print.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.PrintService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.print.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.print.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.print.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.print.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.print.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.print.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.print.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.print.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.print.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.PrintService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.print.Statistic/queues"><Annotation Term="Common.Label" String="Queues"/></Annotations>
+      <Annotations Target="uim.print.Statistic/activeQueues"><Annotation Term="Common.Label" String="Active Queues"/></Annotations>
+      <Annotations Target="uim.print.Statistic/pausedQueues"><Annotation Term="Common.Label" String="Paused Queues"/></Annotations>
+      <Annotations Target="uim.print.Statistic/printers"><Annotation Term="Common.Label" String="Printers"/></Annotations>
+      <Annotations Target="uim.print.Statistic/onlinePrinters"><Annotation Term="Common.Label" String="Online Printers"/></Annotations>
+      <Annotations Target="uim.print.Statistic/unavailablePrinters"><Annotation Term="Common.Label" String="Unavailable Printers"/></Annotations>
+      <Annotations Target="uim.print.Statistic/clients"><Annotation Term="Common.Label" String="Clients"/></Annotations>
+      <Annotations Target="uim.print.Statistic/activeClients"><Annotation Term="Common.Label" String="Active Clients"/></Annotations>
+      <Annotations Target="uim.print.Statistic/documents"><Annotation Term="Common.Label" String="Documents"/></Annotations>
+      <Annotations Target="uim.print.Statistic/documentBytes"><Annotation Term="Common.Label" String="Document Bytes"/></Annotations>
+      <Annotations Target="uim.print.Statistic/tasks"><Annotation Term="Common.Label" String="Tasks"/></Annotations>
+      <Annotations Target="uim.print.Statistic/pendingTasks"><Annotation Term="Common.Label" String="Pending Tasks"/></Annotations>
+      <Annotations Target="uim.print.Statistic/inProgressTasks"><Annotation Term="Common.Label" String="In Progress Tasks"/></Annotations>
+      <Annotations Target="uim.print.Statistic/printedTasks"><Annotation Term="Common.Label" String="Printed Tasks"/></Annotations>
+      <Annotations Target="uim.print.Statistic/failedTasks"><Annotation Term="Common.Label" String="Failed Tasks"/></Annotations>
+      <Annotations Target="uim.print.Statistic/cancelledTasks"><Annotation Term="Common.Label" String="Cancelled Tasks"/></Annotations>
+      <Annotations Target="uim.print.Statistic/printedLast24h"><Annotation Term="Common.Label" String="Printed (24 h)"/></Annotations>
+      <Annotations Target="uim.print.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.print.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.print.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.print.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.print.Statistic/warningsLast24h"><Annotation Term="Common.Label" String="Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.print.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="queues"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeQueues"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="pausedQueues"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="printers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="onlinePrinters"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="unavailablePrinters"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="clients"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeClients"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.print.PrintService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Print Service"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

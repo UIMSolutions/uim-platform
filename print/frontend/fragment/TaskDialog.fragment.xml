@@ -1,0 +1,38 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/task/edit} ? ${i18n>editTask} : ${i18n>newTask} }" contentWidth="34rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colDocument}" required="true"/>
+      <Select selectedKey="{view>/form/task/documentId}" forceSelection="false" width="100%" enabled="{= !%{view>/form/task/edit} }"
+        items="{path: '/Documents', parameters: {$orderby: 'createdAt desc', $select: 'id,fileName,format,expired'}, templateShareable: false}">
+        <core:Item key="{id}" text="{= %{fileName} + ' (' + %{format} + ')' }" enabled="{= !%{expired} }"/>
+      </Select>
+      <Label text="{i18n>colQueue}"/>
+      <Select selectedKey="{view>/form/task/queueId}" forceSelection="false" width="100%" enabled="{= !%{view>/form/task/edit} }"
+        items="{path: '/Queues', parameters: {$orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{= %{name} + (%{isDefault} ? ' ★' : '') }" enabled="{= %{status} !== 'inactive' }"/>
+      </Select>
+      <Label text="{i18n>colJob}"/>
+      <Input value="{view>/form/task/jobName}" placeholder="{i18n>jobNameHint}"/>
+      <Label text="{i18n>colSender}"/>
+      <Input value="{view>/form/task/senderApplication}"/>
+      <Label text="{i18n>colCopies}"/>
+      <StepInput value="{view>/form/task/copies}" min="1" max="999"/>
+      <Label text="{i18n>colPriority}"/>
+      <StepInput value="{view>/form/task/priority}" min="1" max="9" description="{i18n>priorityHint}"/>
+      <Label text="{i18n>colPaperFormat}"/>
+      <ComboBox value="{view>/form/task/paperFormat}" placeholder="{i18n>paperFormatHint}"
+        items="{path: 'view>/lists/paperFormats', templateShareable: false}">
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </ComboBox>
+      <Label text="{i18n>colOptions}"/>
+      <HBox>
+        <CheckBox text="{i18n>color}" selected="{view>/form/task/colorPrint}"/>
+        <CheckBox text="{i18n>duplex}" selected="{view>/form/task/duplexPrint}" class="sapUiSmallMarginBegin"/>
+      </HBox>
+      <Label text="{i18n>colTray}"/>
+      <Input value="{view>/form/task/tray}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,14 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Dialog title="{i18n>tokenTitle}" contentWidth="34rem" icon="sap-icon://key" state="Warning">
+    <VBox class="sapUiSmallMargin">
+      <MessageStrip text="{i18n>tokenOnce}" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <Label text="{i18n>colClient}"/>
+      <Text text="{view>/token/clientId}" class="sapUiSmallMarginBottom"/>
+      <Label text="{i18n>colToken}"/>
+      <TextArea value="{view>/token/token}" editable="false" width="100%" rows="2" class="prtCode"/>
+      <Text text="{i18n>tokenUsage}" class="sapUiSmallMarginTop"/>
+    </VBox>
+    <beginButton><Button text="{i18n>copy}" icon="sap-icon://copy" press=".onCopyToken"/></beginButton>
+    <endButton><Button text="{i18n>close}" press=".onCloseToken"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

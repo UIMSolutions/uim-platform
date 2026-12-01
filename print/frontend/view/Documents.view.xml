@@ -1,0 +1,53 @@
+<mvc:View controllerName="uim.print.controller.Documents"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="documentsPage" showHeader="false">
+    <content>
+      <Table id="documentsTable" class="sapUiResponsiveContentPadding" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+        noDataText="{i18n>noDocuments}" items="{path: '/Documents', parameters: {$orderby: 'createdAt desc'}}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <SearchField width="14rem" search=".onSearch" placeholder="{i18n>search}">
+              <customData><core:CustomData key="table" value="documentsTable"/></customData>
+            </SearchField>
+            <ToolbarSpacer/>
+            <Button text="{i18n>upload}" icon="sap-icon://upload" type="Emphasized" press=".onOpenDialog" visible="{session>/canPrint}">
+              <customData><core:CustomData key="dialog" value="document"/></customData>
+            </Button>
+            <Button text="{i18n>printDocument}" icon="sap-icon://print" press=".onPrintDocument" visible="{session>/canPrint}"/>
+            <Button text="{i18n>download}" icon="sap-icon://download" press=".onDownload">
+              <customData><core:CustomData key="table" value="documentsTable"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canPrint}">
+              <customData><core:CustomData key="table" value="documentsTable"/><core:CustomData key="dialog" value="document"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canPrint}">
+              <customData><core:CustomData key="table" value="documentsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colFileName}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colFormat}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colSize}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colOwner}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colExpires}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colOpenTasks}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colChecksum}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <ObjectIdentifier title="{fileName}" text="{description}"/>
+            <Text text="{= ${path: 'format', formatter: '.formatter.enumText'} + ' · ' + %{mimeType} }"/>
+            <Text text="{path: 'sizeBytes', formatter: '.formatter.bytes'}"/>
+            <Text text="{createdBy}"/>
+            <ObjectStatus text="{= %{expired} ? ${i18n>expired} : ${path: 'expiresAt', formatter: '.formatter.date'} }"
+              state="{= %{expired} ? 'Error' : 'None' }"/>
+            <Text text="{openTaskCount}"/>
+            <Text text="{= %{checksum} ? %{checksum}.substring(0, 19) + '…' : %{storageUri} }" tooltip="{checksum}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

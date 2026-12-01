@@ -1,0 +1,111 @@
+<mvc:View controllerName="uim.print.controller.Devices"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="devicesPage" showHeader="false">
+    <content>
+      <IconTabBar id="deviceTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- printers -->
+          <IconTabFilter key="printers" icon="sap-icon://machine" text="{i18n>tabPrinters}">
+            <Table id="printersTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noPrinters}"
+              items="{path: '/Printers', parameters: {$orderby: 'name'}}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="14rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="printersTable"/></customData>
+                  </SearchField>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/canManage}">
+                    <customData><core:CustomData key="dialog" value="printer"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="printersTable"/><core:CustomData key="dialog" value="printer"/></customData>
+                  </Button>
+                  <MenuButton text="{i18n>setStatus}" icon="sap-icon://workflow-tasks" visible="{session>/canOperate}">
+                    <menu>
+                      <Menu itemSelected=".onPrinterStatus" items="{path: 'view>/lists/printerStatuses', templateShareable: false}">
+                        <MenuItem key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"
+                          icon="{path: 'view>key', formatter: '.formatter.icon'}"/>
+                      </Menu>
+                    </menu>
+                  </MenuButton>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="printersTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colName}"/></Column>
+                <Column><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colUri}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colFormats}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colOptions}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colClient}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLocation}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colQueues}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{= %{vendor} ? %{vendor} + ' ' + %{model} : %{id} }"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{= %{uri} || ${path: 'protocol', formatter: '.formatter.enumText'} }" wrapping="true"/>
+                  <Text text="{= %{supportedFormatsText} || ${i18n>allFormats} }" wrapping="true"/>
+                  <Text text="{parts: ['colorCapable', 'duplexCapable'], formatter: '.formatter.capabilities'}"/>
+                  <Text text="{clientName}"/>
+                  <Text text="{location}"/>
+                  <Text text="{queueCount}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- print clients -->
+          <IconTabFilter key="clients" icon="sap-icon://it-host" text="{i18n>tabClients}">
+            <MessageStrip text="{i18n>clientsHint}" type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="clientsTable" mode="SingleSelectLeft" growing="true" noDataText="{i18n>noClients}"
+              items="{path: '/Clients', parameters: {$orderby: 'name'}}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/canManage}">
+                    <customData><core:CustomData key="dialog" value="client"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="clientsTable"/><core:CustomData key="dialog" value="client"/></customData>
+                  </Button>
+                  <Button text="{i18n>issueToken}" icon="sap-icon://key" press=".onIssueToken" visible="{session>/canManage}"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="clientsTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colName}"/></Column>
+                <Column><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colHost}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colVersion}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colLastSeen}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colToken}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colPrinters}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{id}"/>
+                  <ObjectStatus text="{= %{online} ? ${i18n>online} : ${path: 'status', formatter: '.formatter.enumText'} }"
+                    state="{= %{online} ? 'Success' : ${path: 'status', formatter: '.formatter.state'} }"
+                    icon="{= %{online} ? 'sap-icon://connected' : 'sap-icon://disconnected' }"/>
+                  <Text text="{= %{hostName} + (%{ipAddress} ? ' (' + %{ipAddress} + ')' : '') }"/>
+                  <Text text="{= %{clientVersion} + (%{osType} ? ' · ' + %{osType} : '') }"/>
+                  <Text text="{path: 'lastSeenAt', formatter: '.formatter.relativeTime'}"/>
+                  <ObjectStatus text="{= %{hasToken} ? ${i18n>tokenIssued} : ${i18n>noToken} }" state="{= %{hasToken} ? 'Success' : 'Warning' }"/>
+                  <Text text="{printerCount}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

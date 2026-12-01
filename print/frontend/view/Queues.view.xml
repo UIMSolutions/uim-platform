@@ -1,0 +1,61 @@
+<mvc:View controllerName="uim.print.controller.Queues"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="queuesPage" showHeader="false">
+    <content>
+      <Table id="queuesTable" class="sapUiResponsiveContentPadding" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+        noDataText="{i18n>noQueues}" items="{path: '/Queues', parameters: {$orderby: 'name'}}" itemPress=".onShowTasks">
+        <headerToolbar>
+          <OverflowToolbar>
+            <SearchField width="14rem" search=".onSearch" placeholder="{i18n>search}">
+              <customData><core:CustomData key="table" value="queuesTable"/></customData>
+            </SearchField>
+            <ToolbarSpacer/>
+            <Button text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="queue"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="queuesTable"/><core:CustomData key="dialog" value="queue"/></customData>
+            </Button>
+            <Button text="{i18n>pause}" icon="sap-icon://media-pause" press=".onQueueStatus" visible="{session>/canOperate}">
+              <customData><core:CustomData key="status" value="paused"/></customData>
+            </Button>
+            <Button text="{i18n>resume}" icon="sap-icon://media-play" press=".onQueueStatus" visible="{session>/canOperate}">
+              <customData><core:CustomData key="status" value="active"/></customData>
+            </Button>
+            <Button text="{i18n>deactivate}" icon="sap-icon://stop" press=".onQueueStatus" visible="{session>/canOperate}">
+              <customData><core:CustomData key="status" value="inactive"/></customData>
+            </Button>
+            <Button text="{i18n>showTasks}" icon="sap-icon://print" press=".onShowTasks"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="queuesTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colName}"/></Column>
+          <Column><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colPrinter}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colPending}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colOpen}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLocation}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colPaperFormat}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCostCenter}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Active">
+            <ObjectIdentifier title="{= %{name} + (%{isDefault} ? ' ★' : '') }" text="{= %{id} + (%{isDefault} ? ' · ' + ${i18n>defaultQueue} : '') }"/>
+            <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{= %{printerName} || ${i18n>noPrinter} }" state="{= %{printerName} ? 'None' : 'Warning' }"/>
+            <Text text="{pendingTaskCount}"/>
+            <Text text="{openTaskCount}"/>
+            <Text text="{location}"/>
+            <Text text="{paperFormat}"/>
+            <Text text="{costCenter}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

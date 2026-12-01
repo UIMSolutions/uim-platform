@@ -1,0 +1,87 @@
+<mvc:View controllerName="uim.print.controller.Tasks"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="tasksPage" showHeader="false">
+    <content>
+      <Table id="tasksTable" class="sapUiResponsiveContentPadding" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+        noDataText="{i18n>noTasks}" items="{path: '/Tasks', parameters: {$orderby: 'createdAt desc'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+              <customData><core:CustomData key="table" value="tasksTable"/></customData>
+            </SearchField>
+            <Select selectedKey="{view>/taskStatus}" change=".onFilter" width="10rem">
+              <core:Item key="" text="{i18n>allStatuses}"/>
+              <core:Item key="pending" text="{i18n>enum_pending}"/>
+              <core:Item key="fetched" text="{i18n>enum_fetched}"/>
+              <core:Item key="processing" text="{i18n>enum_processing}"/>
+              <core:Item key="printed" text="{i18n>enum_printed}"/>
+              <core:Item key="failed" text="{i18n>enum_failed}"/>
+              <core:Item key="cancelled" text="{i18n>enum_cancelled}"/>
+            </Select>
+            <ComboBox id="queueFilter" selectedKey="{view>/taskQueue}" selectionChange=".onFilter" change=".onFilter" width="12rem"
+              placeholder="{i18n>allQueues}" showClearIcon="true"
+              items="{path: '/Queues', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+              <core:Item key="{id}" text="{name}"/>
+            </ComboBox>
+            <ToolbarSpacer/>
+            <Button text="{i18n>newPrintJob}" icon="sap-icon://print" type="Emphasized" press=".onOpenDialog" visible="{session>/canPrint}">
+              <customData><core:CustomData key="dialog" value="print"/></customData>
+            </Button>
+            <Button text="{i18n>newTask}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canPrint}">
+              <customData><core:CustomData key="dialog" value="task"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canPrint}">
+              <customData><core:CustomData key="table" value="tasksTable"/><core:CustomData key="dialog" value="task"/></customData>
+            </Button>
+            <Button text="{i18n>cancelTask}" icon="sap-icon://decline" press=".onCancelTask" visible="{session>/canPrint}"/>
+            <Button text="{i18n>retryTask}" icon="sap-icon://redo" press=".onRetryTask" visible="{session>/canPrint}"/>
+            <MenuButton text="{i18n>setStatus}" icon="sap-icon://workflow-tasks" visible="{session>/canOperate}">
+              <menu>
+                <Menu itemSelected=".onSetTaskStatus" items="{path: 'view>/lists/taskStatuses', templateShareable: false}">
+                  <MenuItem key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"
+                    icon="{path: 'view>key', formatter: '.formatter.icon'}"/>
+                </Menu>
+              </menu>
+            </MenuButton>
+            <Button text="{i18n>download}" icon="sap-icon://download" press=".onDownload">
+              <customData><core:CustomData key="table" value="tasksTable"/><core:CustomData key="idProperty" value="documentId"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canPrint}">
+              <customData><core:CustomData key="table" value="tasksTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colJob}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colQueue}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colPrinter}"/></Column>
+          <Column><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colCopies}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colPriority}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colOptions}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colOwner}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCreated}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <ObjectIdentifier title="{jobName}" text="{= %{documentName} + (%{senderApplication} ? ' · ' + %{senderApplication} : '') }"/>
+            <Text text="{queueName}"/>
+            <Text text="{printerName}"/>
+            <VBox>
+              <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                icon="{path: 'status', formatter: '.formatter.icon'}"/>
+              <Text text="{errorMessage}" visible="{= !!%{errorMessage} }" class="prtError" wrapping="true"/>
+              <Text text="{parts: ['i18n>retries', 'retryCount'], formatter: '.retriesText'}" visible="{= %{retryCount} > 0 }"/>
+            </VBox>
+            <Text text="{copies}"/>
+            <Text text="{priority}"/>
+            <Text text="{= %{paperFormat} + (%{colorPrint} ? ' · ' + ${i18n>color} : '') + (%{duplexPrint} ? ' · ' + ${i18n>duplex} : '') }"/>
+            <Text text="{createdBy}"/>
+            <Text text="{path: 'createdAt', formatter: '.formatter.dateTime'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

@@ -1,0 +1,24 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/client/edit} ? ${i18n>editClient} : ${i18n>createClient} }" contentWidth="32rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}" required="true"/>
+      <Input value="{view>/form/client/id}" enabled="{= !%{view>/form/client/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/client/name}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/client/description}" rows="2"/>
+      <Label text="{i18n>colHost}"/>
+      <Input value="{view>/form/client/hostName}"/>
+      <Label text="{i18n>colIpAddress}"/>
+      <Input value="{view>/form/client/ipAddress}"/>
+      <Label text="{i18n>colVersion}"/>
+      <Input value="{view>/form/client/clientVersion}"/>
+      <Label text="{i18n>colOs}"/>
+      <Input value="{view>/form/client/osType}"/>
+      <Label text="{i18n>colOsVersion}"/>
+      <Input value="{view>/form/client/osVersion}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

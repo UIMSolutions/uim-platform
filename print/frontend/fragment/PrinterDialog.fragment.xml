@@ -1,0 +1,54 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/printer/edit} ? ${i18n>editPrinter} : ${i18n>createPrinter} }" contentWidth="36rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionGeneral}"/>
+      <Label text="{i18n>colId}" required="true"/>
+      <Input value="{view>/form/printer/id}" enabled="{= !%{view>/form/printer/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/printer/name}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/printer/description}" rows="2"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/printer/status}" items="{path: 'view>/lists/printerStatuses', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colLocation}"/>
+      <Input value="{view>/form/printer/location}"/>
+      <Label text="{i18n>colVendor}"/>
+      <Input value="{view>/form/printer/vendor}"/>
+      <Label text="{i18n>colModel}"/>
+      <Input value="{view>/form/printer/model}"/>
+      <core:Title text="{i18n>sectionConnection}"/>
+      <Label text="{i18n>colProtocol}"/>
+      <Select selectedKey="{view>/form/printer/protocol}" items="{path: 'view>/lists/protocols', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colHost}"/>
+      <Input value="{view>/form/printer/host}" placeholder="printer-01.example.com"/>
+      <Label text="{i18n>colPort}"/>
+      <StepInput value="{view>/form/printer/port}" min="0" max="65535" description="{i18n>portHint}"/>
+      <Label text="{i18n>colDeviceQueue}"/>
+      <Input value="{view>/form/printer/queueName}" placeholder="ipp/print"/>
+      <Label text="{i18n>colClient}"/>
+      <Select selectedKey="{view>/form/printer/clientId}" forceSelection="false" width="100%"
+        items="{path: '/Clients', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <core:Title text="{i18n>sectionCapabilities}"/>
+      <Label text="{i18n>colFormats}"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/printer/supportedFormats', formatter: '.formatter.splitList'}"
+        selectionFinish=".onPrinterFormats" placeholder="{i18n>allFormats}" items="{path: 'view>/lists/formats', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </MultiComboBox>
+      <Label text="{i18n>colPaperFormats}"/>
+      <Input value="{view>/form/printer/supportedPaperFormats}" placeholder="A4, Letter"/>
+      <Label text="{i18n>colOptions}"/>
+      <HBox>
+        <CheckBox text="{i18n>color}" selected="{view>/form/printer/colorCapable}"/>
+        <CheckBox text="{i18n>duplex}" selected="{view>/form/printer/duplexCapable}" class="sapUiSmallMarginBegin"/>
+      </HBox>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

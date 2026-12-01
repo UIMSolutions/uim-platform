@@ -1,0 +1,37 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/queue/edit} ? ${i18n>editQueue} : ${i18n>createQueue} }" contentWidth="34rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}" required="true"/>
+      <Input value="{view>/form/queue/id}" enabled="{= !%{view>/form/queue/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/queue/name}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/queue/description}" rows="2"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/queue/status}" items="{path: 'view>/lists/queueStatuses', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colPrinter}"/>
+      <Select selectedKey="{view>/form/queue/printerId}" forceSelection="false" width="100%"
+        items="{path: '/Printers', parameters: {$orderby: 'name', $select: 'id,name,status'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>colLocation}"/>
+      <Input value="{view>/form/queue/location}"/>
+      <Label text="{i18n>colCostCenter}"/>
+      <Input value="{view>/form/queue/costCenter}"/>
+      <Label text="{i18n>colPaperFormat}"/>
+      <ComboBox value="{view>/form/queue/paperFormat}" items="{path: 'view>/lists/paperFormats', templateShareable: false}">
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </ComboBox>
+      <Label text="{i18n>defaultQueue}"/>
+      <Switch state="{view>/form/queue/isDefault}"/>
+      <Label text="{i18n>colMaxRetries}"/>
+      <StepInput value="{view>/form/queue/maxRetries}" min="0" max="10"/>
+      <Label text="{i18n>colRetention}"/>
+      <StepInput value="{view>/form/queue/retentionDays}" min="1" max="365" description="{i18n>days}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

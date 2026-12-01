@@ -1,0 +1,117 @@
+<mvc:View controllerName="uim.print.controller.Overview"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button text="{i18n>newPrintJob}" icon="sap-icon://print" type="Emphasized" press=".onOpenDialog" visible="{session>/canPrint}">
+          <customData><core:CustomData key="dialog" value="print"/></customData>
+        </Button>
+        <Button text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <l:HorizontalLayout id="kpis" allowWrapping="true" class="sapUiSmallMargin" binding="{/Statistics}">
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_pendingTasks}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="tasks"/><core:CustomData key="kpi" value="pendingTasks"/></customData>
+          <TileContent><NumericContent value="{path: 'pendingTasks', formatter: '.formatter.count'}" icon="sap-icon://pending" withMargin="false"
+            valueColor="{parts: [{value: 'pendingTasks'}, {path: 'pendingTasks'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_inProgressTasks}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="tasks"/><core:CustomData key="kpi" value="inProgressTasks"/></customData>
+          <TileContent><NumericContent value="{path: 'inProgressTasks', formatter: '.formatter.count'}" icon="sap-icon://process" withMargin="false"
+            valueColor="{parts: [{value: 'inProgressTasks'}, {path: 'inProgressTasks'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_printedLast24h}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="tasks"/><core:CustomData key="kpi" value="printedLast24h"/></customData>
+          <TileContent><NumericContent value="{path: 'printedLast24h', formatter: '.formatter.count'}" icon="sap-icon://print" withMargin="false"
+            valueColor="{parts: [{value: 'printedLast24h'}, {path: 'printedLast24h'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_failedTasks}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="tasks"/><core:CustomData key="kpi" value="failedTasks"/></customData>
+          <TileContent><NumericContent value="{path: 'failedTasks', formatter: '.formatter.count'}" icon="sap-icon://error" withMargin="false"
+            valueColor="{parts: [{value: 'failedTasks'}, {path: 'failedTasks'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_queues}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="queues"/><core:CustomData key="kpi" value="queues"/></customData>
+          <TileContent><NumericContent value="{path: 'queues', formatter: '.formatter.count'}" icon="sap-icon://list" withMargin="false"
+            valueColor="{parts: [{value: 'queues'}, {path: 'queues'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_pausedQueues}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="queues"/><core:CustomData key="kpi" value="pausedQueues"/></customData>
+          <TileContent><NumericContent value="{path: 'pausedQueues', formatter: '.formatter.count'}" icon="sap-icon://media-pause" withMargin="false"
+            valueColor="{parts: [{value: 'pausedQueues'}, {path: 'pausedQueues'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_printers}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="devices"/><core:CustomData key="kpi" value="printers"/></customData>
+          <TileContent><NumericContent value="{path: 'printers', formatter: '.formatter.count'}" icon="sap-icon://machine" withMargin="false"
+            valueColor="{parts: [{value: 'printers'}, {path: 'printers'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_unavailablePrinters}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="devices"/><core:CustomData key="kpi" value="unavailablePrinters"/></customData>
+          <TileContent><NumericContent value="{path: 'unavailablePrinters', formatter: '.formatter.count'}" icon="sap-icon://disconnected" withMargin="false"
+            valueColor="{parts: [{value: 'unavailablePrinters'}, {path: 'unavailablePrinters'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_activeClients}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="devices"/><core:CustomData key="kpi" value="activeClients"/></customData>
+          <TileContent><NumericContent value="{path: 'activeClients', formatter: '.formatter.count'}" icon="sap-icon://connected" withMargin="false"
+            valueColor="{parts: [{value: 'activeClients'}, {path: 'activeClients'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_documents}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="documents"/><core:CustomData key="kpi" value="documents"/></customData>
+          <TileContent><NumericContent value="{path: 'documents', formatter: '.formatter.count'}" icon="sap-icon://documents" withMargin="false"
+            valueColor="{parts: [{value: 'documents'}, {path: 'documents'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_users}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin"/><core:CustomData key="kpi" value="users"/></customData>
+          <TileContent><NumericContent value="{path: 'users', formatter: '.formatter.count'}" icon="sap-icon://employee" withMargin="false"
+            valueColor="{parts: [{value: 'users'}, {path: 'users'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_lockedUsers}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin"/><core:CustomData key="kpi" value="lockedUsers"/></customData>
+          <TileContent><NumericContent value="{path: 'lockedUsers', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+            valueColor="{parts: [{value: 'lockedUsers'}, {path: 'lockedUsers'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="prtKpiTile" header="{i18n>kpi_warningsLast24h}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin"/><core:CustomData key="kpi" value="warningsLast24h"/></customData>
+          <TileContent><NumericContent value="{path: 'warningsLast24h', formatter: '.formatter.count'}" icon="sap-icon://message-warning" withMargin="false"
+            valueColor="{parts: [{value: 'warningsLast24h'}, {path: 'warningsLast24h'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+      </l:HorizontalLayout>
+      <Table id="recentTasks" class="sapUiSmallMargin" growing="true" growingThreshold="10" mode="None"
+        items="{path: '/Tasks', parameters: {$orderby: 'createdAt desc'}}" noDataText="{i18n>noTasks}"
+        itemPress=".onOpenTasks">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>recentTasks}" level="H3"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colJob}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colQueue}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colOwner}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCreated}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{jobName}" text="{documentName}"/>
+            <Text text="{queueName}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{createdBy}"/>
+            <Text text="{path: 'createdAt', formatter: '.formatter.relativeTime'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>
