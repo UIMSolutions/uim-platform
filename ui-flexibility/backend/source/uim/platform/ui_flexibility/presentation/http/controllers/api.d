@@ -257,6 +257,9 @@ class FlxApiController {
           catch (Exception e)
             throw new EntitySetException(413, "PayloadTooLarge", "The request body exceeds " ~ maxBody.to!string ~ " bytes");
           c.body = parseBody(text);
+          // contents may be sent as JSON (REST) — the EDM model holds them as text
+          if ("content" in c.body && (c.body["content"].isObject || c.body["content"].type == Json.Type.array))
+            c.body["content"] = c.body["content"].toString;
         } else
           c.body = Json.emptyObject;
         body = action(c);

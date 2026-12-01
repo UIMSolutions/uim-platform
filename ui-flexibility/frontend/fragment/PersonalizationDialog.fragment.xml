@@ -1,0 +1,29 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:code="sap.ui.codeeditor">
+  <Dialog title="{= %{view>/form/personalization/edit} ? ${i18n>editPersonalization} : ${i18n>createPersonalization} }"
+    contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3">
+      <Label text="{i18n>colControl}" required="true"/>
+      <Input value="{view>/form/personalization/controlId}" enabled="{= !%{view>/form/personalization/edit} }" placeholder="app--table"/>
+      <Label text="{i18n>colAspect}" required="true"/>
+      <ComboBox value="{view>/form/personalization/aspect}" selectedKey="{view>/form/personalization/aspect}"
+        enabled="{= !%{view>/form/personalization/edit} }">
+        <core:Item key="columns" text="{i18n>enum_columns}"/>
+        <core:Item key="sort" text="{i18n>enum_sort}"/>
+        <core:Item key="filter" text="{i18n>enum_filter}"/>
+        <core:Item key="group" text="{i18n>enum_group}"/>
+        <core:Item key="layout" text="{i18n>enum_layout}"/>
+        <core:Item key="aggregate" text="{i18n>enum_aggregate}"/>
+      </ComboBox>
+      <Label text="{i18n>colScope}"/>
+      <Select selectedKey="{view>/form/personalization/scope}">
+        <core:Item key="control" text="{i18n>enum_control}"/>
+        <core:Item key="page" text="{i18n>enum_page}"/>
+        <core:Item key="app" text="{i18n>enum_app}"/>
+      </Select>
+      <Label text="{i18n>colContent}"/>
+      <code:CodeEditor type="json" value="{view>/form/personalization/content}" height="10rem"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

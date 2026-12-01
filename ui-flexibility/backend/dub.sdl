@@ -49,6 +49,9 @@ configuration "gui" {
 	mainSourceFile "source/gui.d"
 	excludedSourceFiles "source/app.d" "source/cli.d"
 	dependency "gtk-d" version="~>3.11.0"
+	// the service library of uim-framework is built without gtk-d, so its
+	// entity browser (version Have_gtk_d) is compiled here
+	sourceFiles "$UIM_FRAMEWORK_PACKAGE_DIR/service/source/uim/service/presentation/gui/browser.d"
 }
 
 // ── Libraries / unit tests (dub test) ───────────────────────────────────────

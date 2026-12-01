@@ -1,0 +1,6 @@
+/* UI Flexibility — small additions to SAP Fiori 3 */
+.flxKpiTile { margin: 0 1rem 1rem 0; }
+.flxCode { font-family: "72Mono", Consolas, "Courier New", monospace; font-size: 0.8125rem; white-space: pre-wrap; }
+.flxLayerBadge { font-weight: bold; }
+.flxSectionTitle { margin: 1rem 0 0.5rem 0; }
+.flxLoginLogo { margin-bottom: 0.25rem; }

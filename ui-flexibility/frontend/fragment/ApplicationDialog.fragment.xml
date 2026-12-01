@@ -1,0 +1,35 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/application/edit} ? ${i18n>editApplication} : ${i18n>createApplication} }" contentWidth="36rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}" required="true"/>
+      <Input value="{view>/form/application/id}" enabled="{= !%{view>/form/application/edit} }" placeholder="{i18n>idApplication}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/application/name}"/>
+      <Label text="{i18n>colNamespace}"/>
+      <Input value="{view>/form/application/namespace}" placeholder="my.company.sales"/>
+      <Label text="{i18n>colAppVersion}"/>
+      <Input value="{view>/form/application/appVersion}"/>
+      <Label text="{i18n>colOwner}"/>
+      <Input value="{view>/form/application/owner}"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/application/status}">
+        <core:Item key="active" text="{i18n>enum_active}"/>
+        <core:Item key="inactive" text="{i18n>enum_inactive}"/>
+      </Select>
+      <Label text="{i18n>adaptationEnabled}"/>
+      <Switch state="{view>/form/application/adaptationEnabled}"/>
+      <Label text="{i18n>personalizationEnabled}"/>
+      <Switch state="{view>/form/application/personalizationEnabled}"/>
+      <Label text="{i18n>colValidity}"/>
+      <HBox>
+        <DatePicker value="{view>/form/application/validFrom}" valueFormat="yyyy-MM-dd" placeholder="{i18n>validFrom}" class="sapUiTinyMarginEnd"/>
+        <DatePicker value="{view>/form/application/validTo}" valueFormat="yyyy-MM-dd" placeholder="{i18n>validTo}"/>
+      </HBox>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/application/description}" rows="3"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

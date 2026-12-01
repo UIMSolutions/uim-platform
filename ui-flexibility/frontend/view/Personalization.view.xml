@@ -1,0 +1,115 @@
+<mvc:View controllerName="uim.uiflexibility.controller.Personalization"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="personalizationPage" showHeader="false">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>myPersonalization}" level="H2"/>
+        <Text text="{i18n>myPersonalizationIntro}" class="sapUiTinyMarginTop"/>
+      </VBox>
+      <IconTabBar id="personalizationTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false"
+        class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="settings" icon="sap-icon://user-settings" text="{i18n>tabSettings}">
+            <Table id="mySettingsTable" mode="SingleSelectLeft" growing="true" noDataText="{i18n>noPersonalization}"
+              items="{path: '/Personalizations', parameters: {$orderby: 'applicationId,controlId'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit">
+                    <customData><core:CustomData key="table" value="mySettingsTable"/><core:CustomData key="dialog" value="personalization"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete">
+                    <customData><core:CustomData key="table" value="mySettingsTable"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colApplication}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colControl}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAspect}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colContent}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colChanged}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{applicationName}" text="{applicationId}"/>
+                  <Text text="{controlId}"/>
+                  <Text text="{path: 'aspect', formatter: '.formatter.enumText'}"/>
+                  <Text text="{path: 'content', formatter: '.formatter.contentPreview'}" class="flxCode"/>
+                  <Text text="{path: 'updatedAt', formatter: '.formatter.relativeTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="variants" icon="sap-icon://filter" text="{i18n>tabMyVariants}">
+            <Table id="myVariantsTable" mode="SingleSelectLeft" growing="true" noDataText="{i18n>noVariants}"
+              items="{path: '/Variants', parameters: {$orderby: 'applicationId,name'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit">
+                    <customData><core:CustomData key="table" value="myVariantsTable"/><core:CustomData key="dialog" value="variant"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete">
+                    <customData><core:CustomData key="table" value="myVariantsTable"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colName}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colApplication}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colVariantManagement}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colVisibility}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{= ${isDefault} ? ${i18n>default} : '' }"/>
+                  <Text text="{applicationName}"/>
+                  <Text text="{persistencyKey}"/>
+                  <ObjectStatus text="{path: 'visibility', formatter: '.formatter.enumText'}" state="{path: 'visibility', formatter: '.formatter.state'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="changes" icon="sap-icon://edit" text="{i18n>tabMyChanges}">
+            <Table id="myChangesTable" mode="SingleSelectLeft" growing="true" noDataText="{i18n>noChanges}"
+              items="{path: '/Changes', parameters: {$orderby: 'applicationId,createdAt'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>showContent}" icon="sap-icon://syntax" press=".onShowContent">
+                    <customData><core:CustomData key="table" value="myChangesTable"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete">
+                    <customData><core:CustomData key="table" value="myChangesTable"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colApplication}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colChangeType}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colControl}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCreated}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <Text text="{applicationName}"/>
+                  <Text text="{changeType}"/>
+                  <Text text="{selector}"/>
+                  <Text text="{path: 'createdAt', formatter: '.formatter.relativeTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Label text="{i18n>resetFor}"/>
+        <ComboBox id="resetApplication" width="18rem" items="{path: '/Applications', parameters: {$orderby: 'name', $select: 'id,name'}}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <Button text="{i18n>resetPersonalization}" icon="sap-icon://reset" type="Reject" press=".onReset"/>
+      </OverflowToolbar>
+    </content>
+  </Page>
+</mvc:View>

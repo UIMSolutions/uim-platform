@@ -44,8 +44,41 @@ class PortProvider : IEntitySetProvider {
   }
 }
 
+/// The OData engine of uim.service with localized errors: the messages of
+/// the generic checks (scopes, unknown properties, types) follow the
+/// caller's language like the business messages.
+class FlxODataEngine : ODataEngine {
+  this(ODataServiceModel model) {
+    super(model);
+  }
+
+  override ODataPage query(const RequestContext ctx, string setName, const ODataQuery q) {
+    return translated!ODataPage(() => super.query(ctx, setName, q));
+  }
+
+  override Json read(const RequestContext ctx, string setName, string key) {
+    return translated!Json(() => super.read(ctx, setName, key));
+  }
+
+  override Json create(const RequestContext ctx, string setName, Json payload) {
+    return translated!Json(() => super.create(ctx, setName, payload));
+  }
+
+  override Json update(const RequestContext ctx, string setName, string key, Json payload) {
+    return translated!Json(() => super.update(ctx, setName, key, payload));
+  }
+
+  override void remove(const RequestContext ctx, string setName, string key) {
+    translated!void(() { super.remove(ctx, setName, key); });
+  }
+
+  override Json invoke(const RequestContext ctx, string actionName, Json parameters) {
+    return translated!Json(() => super.invoke(ctx, actionName, parameters));
+  }
+}
+
 ODataEngine flexibilityEngine(FlxPorts ports, IClock clock, size_t maxPageSize = 0) {
-  auto engine = new ODataEngine(flexibilityModel());
+  auto engine = new FlxODataEngine(flexibilityModel());
 
   Caller caller(const RequestContext ctx) {
     return callerOf(ctx, engine.enforceScopes);

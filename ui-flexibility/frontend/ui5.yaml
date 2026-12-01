@@ -1,0 +1,19 @@
+specVersion: "3.0"
+metadata:
+  name: uim.uiflexibility
+type: application
+framework:
+  name: OpenUI5
+  version: "1.120.21"
+  libraries:
+    - name: sap.m
+    - name: sap.f
+    - name: sap.tnt
+    - name: sap.ui.core
+    - name: sap.ui.layout
+    - name: sap.ui.codeeditor
+    - name: themelib_sap_fiori_3
+resources:
+  configuration:
+    paths:
+      webapp: .

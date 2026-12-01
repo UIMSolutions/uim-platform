@@ -1,0 +1,118 @@
+<mvc:View controllerName="uim.uiflexibility.controller.Overview"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourRoles', 'session>/scopes'], formatter: '.rolesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <l:HorizontalLayout id="kpis" allowWrapping="true" class="sapUiSmallMargin" binding="{/Statistics}">
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_applications}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="applications"/></customData>
+            <TileContent><NumericContent value="{path: 'applications', formatter: '.formatter.count'}" icon="sap-icon://product" withMargin="false"
+              valueColor="{parts: [{value: 'applications'}, {path: 'applications'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_activeApplications}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="activeApplications"/></customData>
+            <TileContent><NumericContent value="{path: 'activeApplications', formatter: '.formatter.count'}" icon="sap-icon://accept" withMargin="false"
+              valueColor="{parts: [{value: 'activeApplications'}, {path: 'activeApplications'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_changes}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="changes"/></customData>
+            <TileContent><NumericContent value="{path: 'changes', formatter: '.formatter.count'}" icon="sap-icon://edit" withMargin="false"
+              valueColor="{parts: [{value: 'changes'}, {path: 'changes'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_customerChanges}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="customerChanges"/></customData>
+            <TileContent><NumericContent value="{path: 'customerChanges', formatter: '.formatter.count'}" icon="sap-icon://customer" withMargin="false"
+              valueColor="{parts: [{value: 'customerChanges'}, {path: 'customerChanges'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_draftChanges}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="draftChanges"/></customData>
+            <TileContent><NumericContent value="{path: 'draftChanges', formatter: '.formatter.count'}" icon="sap-icon://request" withMargin="false"
+              valueColor="{parts: [{value: 'draftChanges'}, {path: 'draftChanges'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_userChanges}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="userChanges"/></customData>
+            <TileContent><NumericContent value="{path: 'userChanges', formatter: '.formatter.count'}" icon="sap-icon://person-placeholder" withMargin="false"
+              valueColor="{parts: [{value: 'userChanges'}, {path: 'userChanges'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_variants}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="variants"/></customData>
+            <TileContent><NumericContent value="{path: 'variants', formatter: '.formatter.count'}" icon="sap-icon://filter" withMargin="false"
+              valueColor="{parts: [{value: 'variants'}, {path: 'variants'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_versions}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="versions"/></customData>
+            <TileContent><NumericContent value="{path: 'versions', formatter: '.formatter.count'}" icon="sap-icon://history" withMargin="false"
+              valueColor="{parts: [{value: 'versions'}, {path: 'versions'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_drafts}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="drafts"/></customData>
+            <TileContent><NumericContent value="{path: 'drafts', formatter: '.formatter.count'}" icon="sap-icon://document-text" withMargin="false"
+              valueColor="{parts: [{value: 'drafts'}, {path: 'drafts'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_personalizations}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="personalizations"/></customData>
+            <TileContent><NumericContent value="{path: 'personalizations', formatter: '.formatter.count'}" icon="sap-icon://user-settings" withMargin="false"
+              valueColor="{parts: [{value: 'personalizations'}, {path: 'personalizations'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_personalizedUsers}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="personalizedUsers"/></customData>
+            <TileContent><NumericContent value="{path: 'personalizedUsers', formatter: '.formatter.count'}" icon="sap-icon://group" withMargin="false"
+              valueColor="{parts: [{value: 'personalizedUsers'}, {path: 'personalizedUsers'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_users}" frameType="OneByOne" visible="{session>/isAdmin}" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="users"/></customData>
+            <TileContent><NumericContent value="{path: 'users', formatter: '.formatter.count'}" icon="sap-icon://employee" withMargin="false"
+              valueColor="{parts: [{value: 'users'}, {path: 'users'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_lockedUsers}" frameType="OneByOne" visible="{session>/isAdmin}" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="lockedUsers"/></customData>
+            <TileContent><NumericContent value="{path: 'lockedUsers', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+              valueColor="{parts: [{value: 'lockedUsers'}, {path: 'lockedUsers'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="flxKpiTile" header="{i18n>kpi_warningsLast24h}" frameType="OneByOne" visible="{session>/isAdmin}" press=".onKpiPress">
+            <customData><core:CustomData key="kpi" value="warningsLast24h"/></customData>
+            <TileContent><NumericContent value="{path: 'warningsLast24h', formatter: '.formatter.count'}" icon="sap-icon://message-warning" withMargin="false"
+              valueColor="{parts: [{value: 'warningsLast24h'}, {path: 'warningsLast24h'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+      </l:HorizontalLayout>
+      <Table id="overviewApps" class="sapUiSmallMargin" growing="true" growingThreshold="10" mode="None"
+        items="{path: '/Applications', parameters: {$orderby: 'name'}}" noDataText="{i18n>noApplications}"
+        itemPress=".onOpenApplication">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navApplications}" level="H3"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colName}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colActiveVersion}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colDraft}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colChanges}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{id}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+            <Text text="{path: 'activeVersionNumber', formatter: '.formatter.versionNumber'}"/>
+            <ObjectStatus text="{= ${hasDraft} ? ${i18n>draftOpen} : '' }" state="Information" icon="{= ${hasDraft} ? 'sap-icon://request' : '' }"/>
+            <Text text="{path: 'changeCount', formatter: '.formatter.count'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

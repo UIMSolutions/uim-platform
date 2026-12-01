@@ -12,7 +12,7 @@ public {
   import uim.platform.ui_flexibility.domain.entities.application;
   import uim.platform.ui_flexibility.domain.entities.change;
   import uim.platform.ui_flexibility.domain.entities.variant;
-  import uim.platform.ui_flexibility.domain.entities.version;
+  import uim.platform.ui_flexibility.domain.entities.flex_version;
   import uim.platform.ui_flexibility.domain.entities.personalization;
   import uim.platform.ui_flexibility.domain.entities.role;
   import uim.platform.ui_flexibility.domain.entities.user_account;

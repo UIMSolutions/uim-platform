@@ -1,0 +1,60 @@
+<mvc:View controllerName="uim.uiflexibility.controller.Applications"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="applicationsPage" showHeader="false">
+    <content>
+      <Table id="applicationsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Applications', parameters: {$orderby: 'name', $count: true}}" noDataText="{i18n>noApplications}"
+        itemPress=".onOpenApplication">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navApplications}" level="H2"/>
+            <ToolbarSpacer/>
+            <SearchField width="14rem" search=".onSearch" placeholder="{i18n>search}">
+              <customData><core:CustomData key="table" value="applicationsTable"/></customData>
+            </SearchField>
+            <Select id="applicationStatusFilter" change=".onStatusFilter" width="10rem">
+              <core:Item key="" text="{i18n>allStatuses}"/>
+              <core:Item key="active" text="{i18n>enum_active}"/>
+              <core:Item key="inactive" text="{i18n>enum_inactive}"/>
+            </Select>
+            <Button text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="application"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="applicationsTable"/><core:CustomData key="dialog" value="application"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteApplication" visible="{session>/canManage}"/>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colName}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colNamespace}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colFeatures}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colActiveVersion}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colChanges}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colVariants}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colOwner}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{id}"/>
+            <Text text="{namespace}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{= ${served} ? '' : 'sap-icon://pending' }"/>
+            <HBox>
+              <core:Icon src="sap-icon://customer" tooltip="{i18n>adaptationEnabled}" visible="{adaptationEnabled}" class="sapUiTinyMarginEnd"/>
+              <core:Icon src="sap-icon://user-settings" tooltip="{i18n>personalizationEnabled}" visible="{personalizationEnabled}"/>
+            </HBox>
+            <ObjectNumber number="{path: 'activeVersionNumber', formatter: '.formatter.versionNumber'}"
+              unit="{= ${hasDraft} ? ${i18n>draftOpen} : '' }"/>
+            <Text text="{path: 'changeCount', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'variantCount', formatter: '.formatter.count'}"/>
+            <Text text="{owner}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

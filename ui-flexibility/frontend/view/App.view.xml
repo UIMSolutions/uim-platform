@@ -1,0 +1,40 @@
+<mvc:View controllerName="uim.uiflexibility.controller.App"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f" xmlns:tnt="sap.tnt" displayBlock="true" height="100%">
+  <tnt:ToolPage id="toolPage" sideExpanded="{= !${device>/system/phone} }">
+    <tnt:header>
+      <f:ShellBar id="shellBar" title="{i18n>appTitle}" secondTitle="{view>/pageTitle}" homeIcon="./css/logo.svg"
+        homeIconTooltip="{i18n>home}" homeIconPressed=".onHome" showMenuButton="true" menuButtonPressed=".onMenuPressed"
+        showNavButton="{= ${view>/page} === 'application' }" navButtonPressed=".onNavBack"
+        avatarPressed=".onAvatarPressed">
+        <f:profile>
+          <Avatar id="avatar" initials="{session>/initials}" displaySize="XS" tooltip="{session>/displayName}"/>
+        </f:profile>
+        <f:additionalContent>
+          <SegmentedButton id="languageSwitch" selectedKey="{session>/language}" selectionChange=".onLanguageSelect"
+            tooltip="{i18n>language}">
+            <items>
+              <SegmentedButtonItem key="en" text="EN" tooltip="English"/>
+              <SegmentedButtonItem key="de" text="DE" tooltip="Deutsch"/>
+            </items>
+          </SegmentedButton>
+        </f:additionalContent>
+      </f:ShellBar>
+    </tnt:header>
+    <tnt:sideContent>
+      <tnt:SideNavigation id="sideNavigation" itemSelect=".onNavItemSelect"
+        selectedKey="{= ${view>/page} === 'application' ? 'applications' : ${view>/page} }">
+        <tnt:NavigationList>
+          <tnt:NavigationListItem key="overview" text="{i18n>navOverview}" icon="sap-icon://home"/>
+          <tnt:NavigationListItem key="applications" text="{i18n>navApplications}" icon="sap-icon://product"/>
+          <tnt:NavigationListItem key="personalization" text="{i18n>navPersonalization}" icon="sap-icon://user-settings"
+            visible="{session>/canPersonalize}"/>
+          <tnt:NavigationListItem key="admin" text="{i18n>navAdmin}" icon="sap-icon://key-user-settings"
+            visible="{session>/isAdmin}"/>
+        </tnt:NavigationList>
+      </tnt:SideNavigation>
+    </tnt:sideContent>
+    <tnt:mainContents>
+      <App id="app" busy="{view>/busy}" busyIndicatorDelay="300"/>
+    </tnt:mainContents>
+  </tnt:ToolPage>
+</mvc:View>

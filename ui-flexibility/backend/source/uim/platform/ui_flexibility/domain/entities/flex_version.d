@@ -7,7 +7,7 @@
 /// Versions are snapshots: a new draft starts as a copy of the active
 /// version, key users edit the draft, activating it makes it the version all
 /// users get (the previous one becomes inactive and can be reactivated).
-module uim.platform.ui_flexibility.domain.entities.version;
+module uim.platform.ui_flexibility.domain.entities.flex_version;
 
 import uim.platform.ui_flexibility;
 

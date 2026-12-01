@@ -17,7 +17,7 @@ module uim.platform.ui_flexibility.persistence.storages.mongo;
 import vibe.db.mongo.mongo : connectMongoDB;
 import vibe.db.mongo.client : MongoClient;
 import vibe.db.mongo.database : MongoDatabase;
-import vibe.db.mongo.collection : MongoCollection, ReplaceOptions;
+import vibe.db.mongo.collection : MongoCollection;
 import vibe.data.bson : Bson;
 import uim.platform.ui_flexibility;
 
@@ -86,9 +86,18 @@ class MongoDocumentStore : IDocumentStore, IFlxUnitOfWork {
     b["tenant"] = Bson(tenantId);
     b["key"] = Bson(key);
     b["doc"] = Bson.fromJson(document);
-    ReplaceOptions options;
-    options.upsert = true;
-    coll(collection).replaceOne(["_id": documentId(tenantId, key)], b, options);
+    // replace, else insert: vibe.d's upsert expects ObjectID keys, ours are texts
+    auto c = coll(collection);
+    auto filter = ["_id": documentId(tenantId, key)];
+    if (c.replaceOne(filter, b).matchedCount > 0)
+      return;
+    try
+      c.insertOne(b);
+    catch (Exception e) {
+      // another instance inserted it in between: replace that one
+      if (c.replaceOne(filter, b).matchedCount == 0)
+        throw e;
+    }
   }
 
   bool remove(string collection, string tenantId, string key) @trusted {

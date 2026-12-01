@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:code="sap.ui.codeeditor">
+  <Dialog title="{= %{view>/form/change/edit} ? ${i18n>editChange} : ${i18n>createChange} }" contentWidth="40rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3">
+      <Label text="{i18n>colLayer}" required="true"/>
+      <Select selectedKey="{view>/form/change/layer}" enabled="{= !%{view>/form/change/edit} }">
+        <core:Item key="USER" text="{i18n>enum_USER}" enabled="{session>/canPersonalize}"/>
+        <core:Item key="CUSTOMER" text="{i18n>enum_CUSTOMER}" enabled="{session>/canAdapt}"/>
+        <core:Item key="CUSTOMER_BASE" text="{i18n>enum_CUSTOMER_BASE}" enabled="{session>/canManage}"/>
+        <core:Item key="PARTNER" text="{i18n>enum_PARTNER}" enabled="{session>/canManage}"/>
+        <core:Item key="VENDOR" text="{i18n>enum_VENDOR}" enabled="{session>/canManage}"/>
+      </Select>
+      <Label text=""/>
+      <Text text="{i18n>layerHint}"/>
+      <Label text="{i18n>colChangeType}" required="true"/>
+      <ComboBox value="{view>/form/change/changeType}" selectedKey="{view>/form/change/changeType}">
+        <core:Item key="rename" text="rename"/>
+        <core:Item key="hideControl" text="hideControl"/>
+        <core:Item key="unhideControl" text="unhideControl"/>
+        <core:Item key="moveControls" text="moveControls"/>
+        <core:Item key="addFields" text="addFields"/>
+        <core:Item key="addGroup" text="addGroup"/>
+        <core:Item key="addColumn" text="addColumn"/>
+        <core:Item key="removeColumn" text="removeColumn"/>
+        <core:Item key="stashControl" text="stashControl"/>
+        <core:Item key="propertyChange" text="propertyChange"/>
+        <core:Item key="addXML" text="addXML"/>
+      </ComboBox>
+      <Label text="{i18n>colControl}" required="true"/>
+      <Input value="{view>/form/change/selector}" placeholder="app--page--title"/>
+      <Label text="{i18n>colControlType}"/>
+      <Input value="{view>/form/change/controlType}" placeholder="sap.m.Title"/>
+      <Label text="{i18n>colDependentControls}"/>
+      <TextArea value="{view>/form/change/dependentSelectors}" rows="2" placeholder="{i18n>onePerLine}"/>
+      <Label text="{i18n>colContent}"/>
+      <code:CodeEditor type="json" value="{view>/form/change/content}" height="10rem"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,208 @@
+<mvc:View controllerName="uim.uiflexibility.controller.ApplicationDetail"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:code="sap.ui.codeeditor">
+  <Page id="applicationPage" showHeader="false">
+    <content>
+      <ObjectHeader id="applicationHeader" responsive="true" title="{name}" number="{path: 'activeVersionNumber', formatter: '.formatter.versionNumber'}"
+        numberUnit="{i18n>colActiveVersion}" backgroundDesign="Solid">
+        <statuses>
+          <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+          <ObjectStatus text="{i18n>draftOpen}" state="Information" icon="sap-icon://request" visible="{hasDraft}"/>
+          <ObjectStatus text="{i18n>notServed}" state="Warning" icon="sap-icon://pending" visible="{= !${served} }"/>
+        </statuses>
+        <attributes>
+          <ObjectAttribute title="{i18n>colId}" text="{id}"/>
+          <ObjectAttribute title="{i18n>colNamespace}" text="{namespace}"/>
+          <ObjectAttribute title="{i18n>colAppVersion}" text="{appVersion}"/>
+          <ObjectAttribute title="{i18n>colOwner}" text="{owner}"/>
+          <ObjectAttribute title="{i18n>colValidity}" text="{= (${validFrom} || '…') + ' – ' + (${validTo} || '…') }"/>
+          <ObjectAttribute title="{i18n>colDescription}" text="{description}"/>
+        </attributes>
+      </ObjectHeader>
+      <IconTabBar id="applicationTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" stretchContentHeight="false"
+        class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- versions: drafts and activation (CUSTOMER layer) -->
+          <IconTabFilter key="versions" icon="sap-icon://history" text="{i18n>tabVersions}" count="{versionCount}">
+            <MessageStrip text="{i18n>versionsHint}" type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="versionsTable" mode="SingleSelectLeft" growing="true" noDataText="{i18n>noVersions}"
+              items="{path: '/Versions', parameters: {$orderby: 'status,versionNumber desc'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>openDraft}" icon="sap-icon://request" press=".onOpenDraft" visible="{session>/canAdapt}"/>
+                  <Button text="{i18n>activate}" icon="sap-icon://activate" type="Emphasized" press=".onActivate" visible="{session>/canPublish}"/>
+                  <Button text="{i18n>discardDraft}" icon="sap-icon://undo" press=".onDiscardDraft" visible="{session>/canAdapt}"/>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canAdapt}">
+                    <customData><core:CustomData key="table" value="versionsTable"/><core:CustomData key="dialog" value="version"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canPublish}">
+                    <customData><core:CustomData key="table" value="versionsTable"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="6rem"><Text text="{i18n>colVersion}"/></Column>
+                <Column><Text text="{i18n>colTitle}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colChanges}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colVariants}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colActivated}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectNumber number="{path: 'versionNumber', formatter: '.formatter.versionNumber'}" emphasized="{= ${status} === 'active' }"/>
+                  <ObjectIdentifier title="{title}" text="{description}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+                  <Text text="{changeCount}"/>
+                  <Text text="{variantCount}"/>
+                  <Text text="{= ${activatedAt} ? ${path: 'activatedAt', formatter: '.formatter.dateTime'} + ' · ' + ${activatedBy} : '' }"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- changes in all layers -->
+          <IconTabFilter key="changes" icon="sap-icon://edit" text="{i18n>tabChanges}" count="{changeCount}">
+            <Table id="changesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noChanges}"
+              items="{path: '/Changes', parameters: {$orderby: 'createdAt'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Select id="layerFilter" selectedKey="{view>/layerFilter}" change=".onLayerFilter" width="12rem">
+                    <core:Item key="" text="{i18n>allLayers}"/>
+                    <core:Item key="VENDOR" text="{i18n>enum_VENDOR}"/>
+                    <core:Item key="PARTNER" text="{i18n>enum_PARTNER}"/>
+                    <core:Item key="CUSTOMER_BASE" text="{i18n>enum_CUSTOMER_BASE}"/>
+                    <core:Item key="CUSTOMER" text="{i18n>enum_CUSTOMER}"/>
+                    <core:Item key="USER" text="{i18n>enum_USER}"/>
+                  </Select>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/canPersonalize}">
+                    <customData><core:CustomData key="dialog" value="change"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canPersonalize}">
+                    <customData><core:CustomData key="table" value="changesTable"/><core:CustomData key="dialog" value="change"/></customData>
+                  </Button>
+                  <Button text="{i18n>showContent}" icon="sap-icon://syntax" press=".onShowContent">
+                    <customData><core:CustomData key="table" value="changesTable"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canPersonalize}">
+                    <customData><core:CustomData key="table" value="changesTable"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="9rem"><Text text="{i18n>colLayer}"/></Column>
+                <Column><Text text="{i18n>colChangeType}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colControl}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colContent}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colVersion}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCreated}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectStatus text="{path: 'layer', formatter: '.formatter.enumText'}" state="{path: 'layer', formatter: '.formatter.layerState'}" inverted="true"/>
+                  <ObjectIdentifier title="{changeType}" text="{controlType}"/>
+                  <Text text="{selector}" wrapping="true"/>
+                  <Text text="{path: 'content', formatter: '.formatter.contentPreview'}" class="flxCode"/>
+                  <ObjectStatus text="{= ${versionStatus} ? ${path: 'versionStatus', formatter: '.formatter.enumText'} : (${userId} || '') }"
+                    state="{path: 'versionStatus', formatter: '.formatter.state'}" icon="{= ${editable} ? '' : 'sap-icon://locked' }"/>
+                  <Text text="{= ${path: 'createdAt', formatter: '.formatter.relativeTime'} + ' · ' + ${createdBy} }"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- variants -->
+          <IconTabFilter key="variants" icon="sap-icon://filter" text="{i18n>tabVariants}" count="{variantCount}">
+            <Table id="variantsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noVariants}"
+              items="{path: '/Variants', parameters: {$orderby: 'persistencyKey,name'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/canPersonalize}">
+                    <customData><core:CustomData key="dialog" value="variant"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canPersonalize}">
+                    <customData><core:CustomData key="table" value="variantsTable"/><core:CustomData key="dialog" value="variant"/></customData>
+                  </Button>
+                  <Button text="{i18n>showContent}" icon="sap-icon://syntax" press=".onShowContent">
+                    <customData><core:CustomData key="table" value="variantsTable"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canPersonalize}">
+                    <customData><core:CustomData key="table" value="variantsTable"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colName}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colVariantManagement}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colLayer}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colVisibility}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colOwner}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{= ${isDefault} ? ${i18n>default} : '' }"/>
+                  <ObjectIdentifier title="{persistencyKey}" text="{path: 'variantType', formatter: '.formatter.enumText'}"/>
+                  <ObjectStatus text="{path: 'layer', formatter: '.formatter.enumText'}" state="{path: 'layer', formatter: '.formatter.layerState'}" inverted="true"/>
+                  <ObjectStatus text="{path: 'visibility', formatter: '.formatter.enumText'}" state="{path: 'visibility', formatter: '.formatter.state'}"/>
+                  <Text text="{= ${userId} || ${createdBy} }"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- personalization of the caller for this application -->
+          <IconTabFilter key="personalization" icon="sap-icon://user-settings" text="{i18n>tabMyPersonalization}"
+            visible="{session>/canPersonalize}">
+            <Table id="personalizationsTable" mode="SingleSelectLeft" growing="true" noDataText="{i18n>noPersonalization}"
+              items="{path: '/Personalizations', parameters: {$orderby: 'controlId,aspect'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog">
+                    <customData><core:CustomData key="dialog" value="personalization"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit">
+                    <customData><core:CustomData key="table" value="personalizationsTable"/><core:CustomData key="dialog" value="personalization"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete">
+                    <customData><core:CustomData key="table" value="personalizationsTable"/></customData>
+                  </Button>
+                  <Button text="{i18n>resetPersonalization}" icon="sap-icon://reset" type="Reject" press=".onResetPersonalization"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colControl}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAspect}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colScope}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colContent}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colChanged}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <Text text="{controlId}"/>
+                  <Text text="{path: 'aspect', formatter: '.formatter.enumText'}"/>
+                  <Text text="{path: 'scope', formatter: '.formatter.enumText'}"/>
+                  <Text text="{path: 'content', formatter: '.formatter.contentPreview'}" class="flxCode"/>
+                  <Text text="{path: 'updatedAt', formatter: '.formatter.relativeTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- what a SAPUI5 app gets: the flex data -->
+          <IconTabFilter key="flexdata" icon="sap-icon://source-code" text="{i18n>tabFlexData}">
+            <OverflowToolbar>
+              <Label text="{i18n>previewDraft}" visible="{session>/canAdapt}"/>
+              <Switch state="{view>/flexData/draft}" change=".onLoadFlexData" visible="{session>/canAdapt}"/>
+              <ToolbarSpacer/>
+              <ObjectStatus text="{= ${i18n>flexDataSummary} + ': ' + ${view>/flexData/changes} + ' / ' + ${view>/flexData/variants} + ' / ' + ${view>/flexData/personalization} }"/>
+              <ObjectStatus text="{view>/flexData/etag}" icon="sap-icon://tag" tooltip="ETag"/>
+              <Button text="{i18n>reload}" icon="sap-icon://refresh" press=".onLoadFlexData"/>
+            </OverflowToolbar>
+            <MessageStrip text="{i18n>flexDataHint}" type="Information" showIcon="true" class="sapUiSmallMarginTopBottom"/>
+            <code:CodeEditor id="flexDataEditor" type="json" value="{view>/flexData/text}" editable="false" height="28rem"
+              busy="{view>/flexData/busy}"/>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>
