@@ -60,14 +60,22 @@ class ManageChangesUseCase : ResourceInteractor!(FlexChange, FlexChangeId, Chang
         e.userId = ownerFor(i.userId, caller);
       else if (i.userId.strip.length)
         throw FlxException.invalid("error.userIdLayer");
-      if (e.isVersioned)
-        e.versionId = ensureDraft(t, app.id, caller.user).id;
     }
     e.changeType = i.changeType.strip;
     e.selector = i.selector.strip;
     e.controlType = i.controlType.strip;
     e.content = canonicalJsonObject(i.content, "content", policy.maxContentBytes);
     e.dependentSelectors = i.dependentSelectors.map!(s => s.strip).filter!(s => s.length > 0).array;
+    if (creating && e.isVersioned) {
+      // open the draft only for a valid change
+      e.versionId = FlexVersionId("pending");
+      e.validate(policy.maxContentBytes);
+      e.versionId = ensureDraft(t, e.applicationId, caller.user).id;
+    }
+  }
+
+  protected override void check(TenantId t, const FlexChange e) {
+    e.validate(policy.maxContentBytes);
   }
 
   protected override bool visible(const FlexChange e, const Caller caller) {
