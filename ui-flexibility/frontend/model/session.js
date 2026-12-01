@@ -217,7 +217,7 @@ sap.ui.define([
         authenticated: !!session,
         user: user.id || (config.loginRequired ? "" : "anonymous"), // open mode: the actor of the backend
         displayName: name,
-        initials: initials(name || (config.loginRequired ? "" : "Dev")),
+        initials: name ? initials(name) : "", // no name: the avatar shows its person icon
         email: user.email || "",
         tenant: user.tenant || config.defaultTenant || "",
         language: currentLanguage(),

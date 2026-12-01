@@ -1,0 +1,566 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.uiflexibility" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Application">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="namespace" Type="Edm.String"/>
+        <Property Name="appVersion" Type="Edm.String"/>
+        <Property Name="owner" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adaptationEnabled" Type="Edm.Boolean"/>
+        <Property Name="personalizationEnabled" Type="Edm.Boolean"/>
+        <Property Name="validFrom" Type="Edm.String"/>
+        <Property Name="validTo" Type="Edm.String"/>
+        <Property Name="served" Type="Edm.Boolean"/>
+        <Property Name="activeVersionId" Type="Edm.String"/>
+        <Property Name="activeVersionNumber" Type="Edm.Int32"/>
+        <Property Name="draftVersionId" Type="Edm.String"/>
+        <Property Name="hasDraft" Type="Edm.Boolean"/>
+        <Property Name="changeCount" Type="Edm.Int32"/>
+        <Property Name="variantCount" Type="Edm.Int32"/>
+        <Property Name="versionCount" Type="Edm.Int32"/>
+        <Property Name="personalizationCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Change">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationId" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationName" Type="Edm.String"/>
+        <Property Name="layer" Type="Edm.String"/>
+        <Property Name="changeType" Type="Edm.String" Nullable="false"/>
+        <Property Name="selector" Type="Edm.String" Nullable="false"/>
+        <Property Name="controlType" Type="Edm.String"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="dependentSelectors" Type="Collection(Edm.String)"/>
+        <Property Name="dependentSelectorsText" Type="Edm.String"/>
+        <Property Name="versionId" Type="Edm.String"/>
+        <Property Name="versionNumber" Type="Edm.Int32"/>
+        <Property Name="versionStatus" Type="Edm.String"/>
+        <Property Name="userId" Type="Edm.String"/>
+        <Property Name="editable" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Variant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationId" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationName" Type="Edm.String"/>
+        <Property Name="persistencyKey" Type="Edm.String" Nullable="false"/>
+        <Property Name="variantType" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="layer" Type="Edm.String"/>
+        <Property Name="visibility" Type="Edm.String"/>
+        <Property Name="isDefault" Type="Edm.Boolean"/>
+        <Property Name="executeOnSelect" Type="Edm.Boolean"/>
+        <Property Name="versionId" Type="Edm.String"/>
+        <Property Name="versionStatus" Type="Edm.String"/>
+        <Property Name="userId" Type="Edm.String"/>
+        <Property Name="editable" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Version">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationId" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationName" Type="Edm.String"/>
+        <Property Name="versionNumber" Type="Edm.Int32"/>
+        <Property Name="title" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="basedOnVersionId" Type="Edm.String"/>
+        <Property Name="activatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="activatedBy" Type="Edm.String"/>
+        <Property Name="changeCount" Type="Edm.Int32"/>
+        <Property Name="variantCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Personalization">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationId" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationName" Type="Edm.String"/>
+        <Property Name="userId" Type="Edm.String"/>
+        <Property Name="controlId" Type="Edm.String" Nullable="false"/>
+        <Property Name="scope" Type="Edm.String"/>
+        <Property Name="aspect" Type="Edm.String"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="applications" Type="Edm.Int32"/>
+        <Property Name="activeApplications" Type="Edm.Int32"/>
+        <Property Name="changes" Type="Edm.Int32"/>
+        <Property Name="deliveredChanges" Type="Edm.Int32"/>
+        <Property Name="customerChanges" Type="Edm.Int32"/>
+        <Property Name="userChanges" Type="Edm.Int32"/>
+        <Property Name="draftChanges" Type="Edm.Int32"/>
+        <Property Name="variants" Type="Edm.Int32"/>
+        <Property Name="publicVariants" Type="Edm.Int32"/>
+        <Property Name="versions" Type="Edm.Int32"/>
+        <Property Name="drafts" Type="Edm.Int32"/>
+        <Property Name="personalizations" Type="Edm.Int32"/>
+        <Property Name="personalizedUsers" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="warningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="DiscardResult">
+        <Property Name="versionId" Type="Edm.String"/>
+        <Property Name="changes" Type="Edm.Int32"/>
+        <Property Name="variants" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="ResetResult">
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="userId" Type="Edm.String"/>
+        <Property Name="personalizations" Type="Edm.Int32"/>
+        <Property Name="changes" Type="Edm.Int32"/>
+        <Property Name="variants" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="FlexDataResult">
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="available" Type="Edm.Boolean"/>
+        <Property Name="versionId" Type="Edm.String"/>
+        <Property Name="versionNumber" Type="Edm.Int32"/>
+        <Property Name="draft" Type="Edm.Boolean"/>
+        <Property Name="etag" Type="Edm.String"/>
+        <Property Name="changeCount" Type="Edm.Int32"/>
+        <Property Name="variantCount" Type="Edm.Int32"/>
+        <Property Name="personalizationCount" Type="Edm.Int32"/>
+        <Property Name="payload" Type="Edm.String"/>
+      </ComplexType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="applications" Type="Edm.Int32"/>
+        <Property Name="changes" Type="Edm.Int32"/>
+        <Property Name="variants" Type="Edm.Int32"/>
+        <Property Name="versions" Type="Edm.Int32"/>
+        <Property Name="personalizations" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="OpenDraft" IsBound="false">
+        <Parameter Name="applicationId" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.uiflexibility.Version"/>
+      </Action>
+      <Action Name="DiscardDraft" IsBound="false">
+        <Parameter Name="applicationId" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.uiflexibility.DiscardResult"/>
+      </Action>
+      <Action Name="ActivateVersion" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="title" Type="Edm.String"/>
+        <ReturnType Type="uim.uiflexibility.Version"/>
+      </Action>
+      <Action Name="ResetPersonalization" IsBound="false">
+        <Parameter Name="applicationId" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="userId" Type="Edm.String"/>
+        <ReturnType Type="uim.uiflexibility.ResetResult"/>
+      </Action>
+      <Action Name="LoadFlexData" IsBound="false">
+        <Parameter Name="applicationId" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="draft" Type="Edm.Boolean"/>
+        <ReturnType Type="uim.uiflexibility.FlexDataResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.uiflexibility.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.uiflexibility.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.uiflexibility.SeedResult"/>
+      </Action>
+      <EntityContainer Name="UiFlexibilityService">
+        <EntitySet Name="Applications" EntityType="uim.uiflexibility.Application"/>
+        <EntitySet Name="Changes" EntityType="uim.uiflexibility.Change"/>
+        <EntitySet Name="Variants" EntityType="uim.uiflexibility.Variant"/>
+        <EntitySet Name="Versions" EntityType="uim.uiflexibility.Version"/>
+        <EntitySet Name="Personalizations" EntityType="uim.uiflexibility.Personalization"/>
+        <EntitySet Name="Users" EntityType="uim.uiflexibility.User"/>
+        <EntitySet Name="Roles" EntityType="uim.uiflexibility.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.uiflexibility.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.uiflexibility.Statistic"/>
+        <ActionImport Name="OpenDraft" Action="uim.uiflexibility.OpenDraft"/>
+        <ActionImport Name="DiscardDraft" Action="uim.uiflexibility.DiscardDraft"/>
+        <ActionImport Name="ActivateVersion" Action="uim.uiflexibility.ActivateVersion"/>
+        <ActionImport Name="ResetPersonalization" Action="uim.uiflexibility.ResetPersonalization"/>
+        <ActionImport Name="LoadFlexData" Action="uim.uiflexibility.LoadFlexData"/>
+        <ActionImport Name="UnlockUser" Action="uim.uiflexibility.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.uiflexibility.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.uiflexibility.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.uiflexibility.DiscardResult/versionId"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.uiflexibility.DiscardResult/changes"><Annotation Term="Common.Label" String="Changes"/></Annotations>
+      <Annotations Target="uim.uiflexibility.DiscardResult/variants"><Annotation Term="Common.Label" String="Variants"/></Annotations>
+      <Annotations Target="uim.uiflexibility.ResetResult/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.uiflexibility.ResetResult/userId"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.uiflexibility.ResetResult/personalizations"><Annotation Term="Common.Label" String="Personalizations"/></Annotations>
+      <Annotations Target="uim.uiflexibility.ResetResult/changes"><Annotation Term="Common.Label" String="Changes"/></Annotations>
+      <Annotations Target="uim.uiflexibility.ResetResult/variants"><Annotation Term="Common.Label" String="Variants"/></Annotations>
+      <Annotations Target="uim.uiflexibility.FlexDataResult/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.uiflexibility.FlexDataResult/available"><Annotation Term="Common.Label" String="Available"/></Annotations>
+      <Annotations Target="uim.uiflexibility.FlexDataResult/versionId"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.uiflexibility.FlexDataResult/versionNumber"><Annotation Term="Common.Label" String="Version No."/></Annotations>
+      <Annotations Target="uim.uiflexibility.FlexDataResult/draft"><Annotation Term="Common.Label" String="Draft"/></Annotations>
+      <Annotations Target="uim.uiflexibility.FlexDataResult/etag"><Annotation Term="Common.Label" String="ETag"/></Annotations>
+      <Annotations Target="uim.uiflexibility.FlexDataResult/changeCount"><Annotation Term="Common.Label" String="Changes"/></Annotations>
+      <Annotations Target="uim.uiflexibility.FlexDataResult/variantCount"><Annotation Term="Common.Label" String="Variants"/></Annotations>
+      <Annotations Target="uim.uiflexibility.FlexDataResult/personalizationCount"><Annotation Term="Common.Label" String="Personalizations"/></Annotations>
+      <Annotations Target="uim.uiflexibility.FlexDataResult/payload"><Annotation Term="Common.Label" String="Flex Data"/></Annotations>
+      <Annotations Target="uim.uiflexibility.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/id"><Annotation Term="Common.Label" String="Application ID"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/namespace"><Annotation Term="Common.Label" String="Namespace"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/appVersion"><Annotation Term="Common.Label" String="App Version"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/owner"><Annotation Term="Common.Label" String="Owner"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/adaptationEnabled"><Annotation Term="Common.Label" String="Adaptation"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/personalizationEnabled"><Annotation Term="Common.Label" String="Personalization"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/validFrom"><Annotation Term="Common.Label" String="Valid From"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/validTo"><Annotation Term="Common.Label" String="Valid To"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/served"><Annotation Term="Common.Label" String="Served"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/activeVersionId"><Annotation Term="Common.Label" String="Active Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/activeVersionNumber"><Annotation Term="Common.Label" String="Active Version No."/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/draftVersionId"><Annotation Term="Common.Label" String="Draft"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/hasDraft"><Annotation Term="Common.Label" String="Draft Open"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/changeCount"><Annotation Term="Common.Label" String="Changes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/variantCount"><Annotation Term="Common.Label" String="Variants"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/versionCount"><Annotation Term="Common.Label" String="Versions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/personalizationCount"><Annotation Term="Common.Label" String="Personalizations"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Application">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Application"/><PropertyValue Property="TypeNamePlural" String="Applications"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeVersionNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hasDraft"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="changeCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="variantCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>owner</PropertyPath><PropertyPath>adaptationEnabled</PropertyPath><PropertyPath>personalizationEnabled</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.UiFlexibilityService/Applications">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.Change/id"><Annotation Term="Common.Label" String="Change"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/applicationId"><Annotation Term="Common.Label" String="Application"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/applicationName"><Annotation Term="Common.Label" String="Application Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/layer"><Annotation Term="Common.Label" String="Layer"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/changeType"><Annotation Term="Common.Label" String="Change Type"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/selector"><Annotation Term="Common.Label" String="Control"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/controlType"><Annotation Term="Common.Label" String="Control Type"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/content"><Annotation Term="Common.Label" String="Content"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/dependentSelectors"><Annotation Term="Common.Label" String="Dependent Controls"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/dependentSelectorsText"><Annotation Term="Common.Label" String="Dependent Controls"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/versionId"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/versionNumber"><Annotation Term="Common.Label" String="Version No."/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/versionStatus"><Annotation Term="Common.Label" String="Version Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/userId"><Annotation Term="Common.Label" String="User"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/editable"><Annotation Term="Common.Label" String="Editable"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Change">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Change"/><PropertyValue Property="TypeNamePlural" String="Changes"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="changeType"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="selector"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applicationName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="layer"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="changeType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="selector"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="versionStatus"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>applicationId</PropertyPath><PropertyPath>layer</PropertyPath><PropertyPath>changeType</PropertyPath><PropertyPath>versionId</PropertyPath><PropertyPath>versionStatus</PropertyPath><PropertyPath>userId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.UiFlexibilityService/Changes">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/id"><Annotation Term="Common.Label" String="Variant"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/applicationId"><Annotation Term="Common.Label" String="Application"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/applicationName"><Annotation Term="Common.Label" String="Application Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/persistencyKey"><Annotation Term="Common.Label" String="Variant Management"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/variantType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/content"><Annotation Term="Common.Label" String="Content"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/layer"><Annotation Term="Common.Label" String="Layer"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/visibility"><Annotation Term="Common.Label" String="Visibility"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/isDefault"><Annotation Term="Common.Label" String="Default"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/executeOnSelect"><Annotation Term="Common.Label" String="Apply Automatically"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/versionId"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/versionStatus"><Annotation Term="Common.Label" String="Version Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/userId"><Annotation Term="Common.Label" String="Owner"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/editable"><Annotation Term="Common.Label" String="Editable"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Variant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Variant"/><PropertyValue Property="TypeNamePlural" String="Variants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="persistencyKey"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applicationName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="persistencyKey"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="variantType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="layer"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="visibility"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="isDefault"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userId"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>applicationId</PropertyPath><PropertyPath>layer</PropertyPath><PropertyPath>variantType</PropertyPath><PropertyPath>visibility</PropertyPath><PropertyPath>versionStatus</PropertyPath><PropertyPath>userId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.UiFlexibilityService/Variants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.Version/id"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/applicationId"><Annotation Term="Common.Label" String="Application"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/applicationName"><Annotation Term="Common.Label" String="Application Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/versionNumber"><Annotation Term="Common.Label" String="Version No."/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/title"><Annotation Term="Common.Label" String="Title"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/basedOnVersionId"><Annotation Term="Common.Label" String="Based On"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/activatedAt"><Annotation Term="Common.Label" String="Activated At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/activatedBy"><Annotation Term="Common.Label" String="Activated By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/changeCount"><Annotation Term="Common.Label" String="Changes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/variantCount"><Annotation Term="Common.Label" String="Variants"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Version">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Version"/><PropertyValue Property="TypeNamePlural" String="Versions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="title"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applicationName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="versionNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="title"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="changeCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="variantCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activatedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>applicationId</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.UiFlexibilityService/Versions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/id"><Annotation Term="Common.Label" String="Personalization"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/applicationId"><Annotation Term="Common.Label" String="Application"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/applicationName"><Annotation Term="Common.Label" String="Application Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/userId"><Annotation Term="Common.Label" String="User"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/controlId"><Annotation Term="Common.Label" String="Control"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/scope"><Annotation Term="Common.Label" String="Scope"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/aspect"><Annotation Term="Common.Label" String="Aspect"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/content"><Annotation Term="Common.Label" String="Settings"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Personalization">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Personalization"/><PropertyValue Property="TypeNamePlural" String="Personalizations"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="controlId"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="aspect"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applicationName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="controlId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="aspect"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scope"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="updatedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>applicationId</PropertyPath><PropertyPath>userId</PropertyPath><PropertyPath>aspect</PropertyPath><PropertyPath>scope</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.UiFlexibilityService/Personalizations">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.UiFlexibilityService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.UiFlexibilityService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.uiflexibility.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.UiFlexibilityService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/applications"><Annotation Term="Common.Label" String="Applications"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/activeApplications"><Annotation Term="Common.Label" String="Active Applications"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/changes"><Annotation Term="Common.Label" String="Changes"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/deliveredChanges"><Annotation Term="Common.Label" String="Delivered Changes"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/customerChanges"><Annotation Term="Common.Label" String="Customer Changes"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/userChanges"><Annotation Term="Common.Label" String="User Changes"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/draftChanges"><Annotation Term="Common.Label" String="Draft Changes"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/variants"><Annotation Term="Common.Label" String="Variants"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/publicVariants"><Annotation Term="Common.Label" String="Public Variants"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/versions"><Annotation Term="Common.Label" String="Versions"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/drafts"><Annotation Term="Common.Label" String="Drafts"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/personalizations"><Annotation Term="Common.Label" String="Personalizations"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/personalizedUsers"><Annotation Term="Common.Label" String="Personalized Users"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic/warningsLast24h"><Annotation Term="Common.Label" String="Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.uiflexibility.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeApplications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="changes"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deliveredChanges"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="customerChanges"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userChanges"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="draftChanges"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="variants"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.uiflexibility.UiFlexibilityService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="UI Flexibility"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

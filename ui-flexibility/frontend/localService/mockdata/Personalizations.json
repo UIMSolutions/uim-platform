@@ -1,0 +1,32 @@
+[
+  {
+    "updatedAt": "2026-12-01T20:27:26Z",
+    "id": "6f36106213ff446c",
+    "userId": "anonymous",
+    "applicationName": "Manage Sales Orders",
+    "createdAt": "2026-12-01T20:27:26Z",
+    "createdBy": "anonymous",
+    "scope": "control",
+    "content": "{\"visible\":[\"OrderId\",\"Customer\",\"NetAmount\",\"Status\"],\"widths\":{\"Customer\":\"16rem\"}}",
+    "applicationId": "sales.orders.manage",
+    "controlId": "sales--orderTable",
+    "aspect": "columns",
+    "tenantId": "default",
+    "updatedBy": "anonymous"
+  },
+  {
+    "updatedAt": "2026-12-01T20:27:26Z",
+    "id": "b291361332404172",
+    "userId": "anonymous",
+    "applicationName": "Manage Sales Orders",
+    "createdAt": "2026-12-01T20:27:26Z",
+    "createdBy": "anonymous",
+    "scope": "control",
+    "content": "{\"sorters\":[{\"descending\":true,\"path\":\"CreatedAt\"}]}",
+    "applicationId": "sales.orders.manage",
+    "controlId": "sales--orderTable",
+    "aspect": "sort",
+    "tenantId": "default",
+    "updatedBy": "anonymous"
+  }
+]

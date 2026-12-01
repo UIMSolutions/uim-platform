@@ -1,0 +1,113 @@
+[
+  {
+    "updatedAt": "2026-12-01T20:27:21Z",
+    "id": "Viewer",
+    "scopes": [
+      "Read"
+    ],
+    "scopesText": "Read",
+    "createdAt": "2026-12-01T20:27:21Z",
+    "createdBy": "system",
+    "name": "Viewer",
+    "builtIn": true,
+    "userCount": 0,
+    "description": "Read applications, adaptations, variants and versions",
+    "tenantId": "default",
+    "updatedBy": "system"
+  },
+  {
+    "updatedAt": "2026-12-01T20:27:21Z",
+    "id": "EndUser",
+    "scopes": [
+      "Read",
+      "Personalize"
+    ],
+    "scopesText": "Read, Personalize",
+    "createdAt": "2026-12-01T20:27:21Z",
+    "createdBy": "system",
+    "name": "End User",
+    "builtIn": true,
+    "userCount": 0,
+    "description": "Personalize apps: own views, columns and settings",
+    "tenantId": "default",
+    "updatedBy": "system"
+  },
+  {
+    "updatedAt": "2026-12-01T20:27:21Z",
+    "id": "KeyUser",
+    "scopes": [
+      "Read",
+      "Personalize",
+      "Adapt"
+    ],
+    "scopesText": "Read, Personalize, Adapt",
+    "createdAt": "2026-12-01T20:27:21Z",
+    "createdBy": "system",
+    "name": "Key User",
+    "builtIn": true,
+    "userCount": 0,
+    "description": "Adapt apps for all users in the draft (CUSTOMER layer); personalize",
+    "tenantId": "default",
+    "updatedBy": "system"
+  },
+  {
+    "updatedAt": "2026-12-01T20:27:21Z",
+    "id": "Publisher",
+    "scopes": [
+      "Read",
+      "Personalize",
+      "Adapt",
+      "Publish"
+    ],
+    "scopesText": "Read, Personalize, Adapt, Publish",
+    "createdAt": "2026-12-01T20:27:21Z",
+    "createdBy": "system",
+    "name": "Adaptation Publisher",
+    "builtIn": true,
+    "userCount": 0,
+    "description": "Activate and discard drafts, reactivate versions; adapt",
+    "tenantId": "default",
+    "updatedBy": "system"
+  },
+  {
+    "updatedAt": "2026-12-01T20:27:21Z",
+    "id": "Manager",
+    "scopes": [
+      "Read",
+      "Personalize",
+      "Adapt",
+      "Publish",
+      "Manage"
+    ],
+    "scopesText": "Read, Personalize, Adapt, Publish, Manage",
+    "createdAt": "2026-12-01T20:27:21Z",
+    "createdBy": "system",
+    "name": "Flexibility Manager",
+    "builtIn": true,
+    "userCount": 0,
+    "description": "Register applications and maintain delivered content; publish and adapt",
+    "tenantId": "default",
+    "updatedBy": "system"
+  },
+  {
+    "updatedAt": "2026-12-01T20:27:21Z",
+    "id": "Administrator",
+    "scopes": [
+      "Read",
+      "Personalize",
+      "Adapt",
+      "Publish",
+      "Manage",
+      "Admin"
+    ],
+    "scopesText": "Read, Personalize, Adapt, Publish, Manage, Admin",
+    "createdAt": "2026-12-01T20:27:21Z",
+    "createdBy": "system",
+    "name": "Administrator",
+    "builtIn": true,
+    "userCount": 0,
+    "description": "Everything, including users, roles and the audit log",
+    "tenantId": "default",
+    "updatedBy": "system"
+  }
+]

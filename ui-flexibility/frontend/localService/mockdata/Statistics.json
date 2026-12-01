@@ -1,0 +1,21 @@
+{
+  "activeApplications": 2,
+  "applications": 3,
+  "changes": 9,
+  "customerChanges": 6,
+  "deliveredChanges": 2,
+  "draftChanges": 3,
+  "drafts": 1,
+  "lockedUsers": 0,
+  "logEntriesLast24h": 21,
+  "personalizations": 2,
+  "personalizedUsers": 1,
+  "publicVariants": 3,
+  "roles": 6,
+  "tenantId": "default",
+  "userChanges": 1,
+  "users": 0,
+  "variants": 4,
+  "versions": 2,
+  "warningsLast24h": 0
+}
