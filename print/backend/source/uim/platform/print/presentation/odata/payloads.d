@@ -171,6 +171,16 @@ UpdateUserRequest updateUserRequest(const RequestContext ctx, string key, Json p
   return r;
 }
 
+/// Upload a document and submit a task (SubmitPrintJob, REST POST /print).
+PrintJobCommand printJobCommandOf(const RequestContext ctx, bool enforce, Json p) {
+  PrintJobCommand c;
+  c.tenantId = tenantOf(ctx);
+  c.caller = callerOf(ctx, enforce);
+  changesOf!DocumentInput(p).applyTo(c.document);
+  c.task = changesOf!TaskInput(p);
+  return c;
+}
+
 /// Short lists (roles, scopes): an array, or a text split at new lines, commas and blanks.
 string[] listOf(Json p, string key) @trusted {
   if (key in p && p[key].type == Json.Type.string)

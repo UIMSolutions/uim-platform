@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// MongoDB storage (vibe.db.mongo): one MongoDB collection per document
-/// collection ("flx.changes", …); a document is
+/// collection ("prt.tasks", …); a document is
 ///
 ///   { _id: "<tenant>/<key>", tenant, key, doc: { …the record… } }
 ///

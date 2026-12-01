@@ -16,22 +16,12 @@ mixin(ShowModule!());
 
 @safe:
 
-private immutable string[string] mimeByFormat;
-
-shared static this() {
-  mimeByFormat = [
-    "pdf": "application/pdf",
-    "postscript": "application/postscript",
-    "pcl": "application/vnd.hp-pcl",
-    "zpl": "application/vnd.zebra-zpl",
-    "png": "image/png",
-    "jpeg": "image/jpeg",
-    "tiff": "image/tiff",
-    "text": "text/plain",
-    "html": "text/html",
-    "raw": "application/octet-stream"
+/// Format → typical MIME type (compile-time table: no module constructor).
+private enum string[2][] mimeByFormat = [
+    ["pdf", "application/pdf"], ["postscript", "application/postscript"], ["pcl", "application/vnd.hp-pcl"],
+    ["zpl", "application/vnd.zebra-zpl"], ["png", "image/png"], ["jpeg", "image/jpeg"], ["tiff", "image/tiff"],
+    ["text", "text/plain"], ["html", "text/html"], ["raw", "application/octet-stream"]
   ];
-}
 
 /// "type/subtype" with token characters (parameters after ';' allowed).
 bool isValidMimeType(string mime) pure {
@@ -51,19 +41,23 @@ bool isValidMimeType(string mime) pure {
 }
 
 /// The typical MIME type of a format.
-string mimeTypeOf(DocumentFormat f) @trusted {
-  return mimeByFormat.get(cast(string) f, "application/octet-stream");
+string mimeTypeOf(DocumentFormat f) {
+  foreach (pair; mimeByFormat)
+    if (pair[0] == cast(string) f)
+      return pair[1];
+  return "application/octet-stream";
 }
 
-/// The format of a MIME type or file name (raw if unknown).
+/// The format of a MIME type or (for unknown or generic types) the file name; raw if unknown.
 DocumentFormat formatOf(string mimeType, string fileName = "") @trusted {
   auto m = mimeType.strip.toLower;
   auto semicolon = m.indexOf(';');
   if (semicolon >= 0)
     m = m[0 .. semicolon].strip;
-  foreach (f, mime; mimeByFormat)
-    if (mime == m)
-      return f.to!DocumentFormat;
+  if (m != "application/octet-stream") // generic: the file name tells more
+    foreach (pair; mimeByFormat)
+      if (pair[1] == m)
+        return pair[0].to!DocumentFormat;
   if (m == "application/x-zpl" || m == "text/x-zpl")
     return DocumentFormat.zpl;
   if (m == "image/jpg")
@@ -129,5 +123,5 @@ unittest {
   assert(facts.sizeBytes == 5 && facts.checksum == "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824");
   assert(failsWith(PrtErrorKind.invalid, () { inspectContent("not base64!", 100); }));
   assert(failsWith(PrtErrorKind.invalid, () { inspectContent("aGVsbG8=", 4); }));
-  assert(cast(string) decodeContent("aGVs\nbG8=") == "hello");
+  assert(decodeContent("aGVs\nbG8=") == cast(const(ubyte)[]) "hello");
 }
