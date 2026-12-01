@@ -71,7 +71,7 @@ sap.ui.define([
 
     /** NumericContent colour of a KPI: warnings and locked users stand out. */
     kpiColor: function (kpi, value) {
-      if (!value) {
+      if (!Number(value)) {
         return "Neutral";
       }
       return kpi === "warningsLast24h" || kpi === "lockedUsers" ? "Critical" : kpi === "draftChanges" ? "Good" : "Neutral";
