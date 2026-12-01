@@ -13,4 +13,7 @@ frontend/node_modules/
 frontend/dist/
 mta_archives/
 *.mtar
+<<<<<<< HEAD
 .yamlink/
+=======
+>>>>>>> f6a967a063708e71d3e406f3c49ba5bccd2e49e4
