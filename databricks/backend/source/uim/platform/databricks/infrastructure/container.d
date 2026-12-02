@@ -1,0 +1,82 @@
+/****************************************************************************************************************
+* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
+* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
+* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
+*****************************************************************************************************************/
+/// Composition root shared by the server, the CLI and the GUI.
+module uim.platform.databricks.infrastructure.container;
+
+import uim.platform.databricks;
+import uim.platform.databricks.presentation.odata.engine : databricksEngine;
+
+mixin(ShowModule!());
+
+@safe:
+
+class DbxContainer {
+  DbxConfig config;
+  StorageSetup storage;
+  IDocumentStore store;
+  IDbxUnitOfWork unitOfWork;
+  IClock clock;
+  LoggingAuditTrail audit;
+  DbxRepositories repositories;
+  DbxPorts ports;
+  HousekeepingMetrics metrics;
+  ODataEngine engine; /// drives OData, REST, CLI and GUI
+  SecuritySetup security; /// authentication mode, verifier and token issuer
+
+  /// storage / clock may be injected (tests); defaults follow the configuration.
+  this(DbxConfig config, StorageSetup storage = StorageSetup.init, IClock clock = null) {
+    this.config = config;
+    setDefaultLanguage(config.defaultLanguage);
+    if (storage.store is null)
+      storage = createStorage(config.storage);
+    this.storage = storage;
+    store = storage.store;
+    unitOfWork = storage.unitOfWork !is null ? storage.unitOfWork : new ImmediateDbxUnitOfWork;
+    this.clock = clock !is null ? clock : new SystemClock;
+    metrics = new HousekeepingMetrics;
+
+    // driven adapters
+    repositories = createRepositories(store);
+    audit = new LoggingAuditTrail(config.persistAuditLog ? repositories.logs : null, this.clock);
+
+    // security (token verification and issuing, password hashing)
+    security = configureSecurity(config);
+    auto hasher = new Pbkdf2PasswordHasher(config.passwordIterations);
+
+    // application
+    auto p = config.policy;
+    T wire(T, Args...)(Args extra) {
+      return new T(repositories, this.clock, audit, unitOfWork, p, extra);
+    }
+
+    ports.workspaces = wire!ManageWorkspacesUseCase();
+    ports.clusters = wire!ManageClustersUseCase();
+    ports.warehouses = wire!ManageWarehousesUseCase();
+    ports.notebooks = wire!ManageNotebooksUseCase();
+    ports.jobs = wire!ManageJobsUseCase();
+    ports.runs = wire!ManageRunsUseCase();
+    ports.tables = wire!ManageTablesUseCase();
+    ports.dataProducts = wire!ManageDataProductsUseCase();
+    ports.experiments = wire!ManageExperimentsUseCase();
+    ports.models = wire!ManageModelsUseCase();
+    ports.housekeeping = wire!HousekeepingUseCase();
+    auto access = wire!AccessUseCase(cast(IPasswordHasher) hasher, security.issuer);
+    ports.authentication = access;
+    ports.users = access;
+    ports.roles = wire!ManageRolesUseCase();
+    ports.auditLog = wire!AuditLogUseCase();
+    ports.statistics = new DbxStatisticsService(repositories, this.clock);
+
+    // one engine for all management adapters; the HTTP server switches on
+    // scope enforcement (CLI and GUI are trusted local adapters)
+    engine = databricksEngine(ports, this.clock, config.maxPageSize);
+  }
+
+  /// Built-in roles of a tenant (idempotent).
+  void bootstrapTenant(string tenant) {
+    ports.roles.ensureBuiltInRoles(TenantId(tenant));
+  }
+}
