@@ -13,7 +13,8 @@
 module neko.platform.architecture;
 
 public {
-  import uim.platform.service;
+  import uim.service;
+
   import neko.platform.architecture.domain;
   import neko.platform.architecture.ports;
   import neko.platform.architecture.application;

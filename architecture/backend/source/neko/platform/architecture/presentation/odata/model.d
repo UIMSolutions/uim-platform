@@ -11,7 +11,7 @@
 /// Govern (lifecycle decisions through the ChangeStatus action).
 module neko.platform.architecture.presentation.odata.model;
 
-import uim.platform.service.presentation.odata;
+import uim.service.presentation.odata;
 import neko.platform.architecture;
 
 mixin(ShowModule!());

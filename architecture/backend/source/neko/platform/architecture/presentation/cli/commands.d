@@ -8,8 +8,8 @@
 /// delete, invoke) plus architecture specific commands.
 module neko.platform.architecture.presentation.cli.commands;
 
-import uim.platform.service.presentation.cli;
-import uim.platform.service.presentation.odata;
+import uim.service.presentation.cli;
+import uim.service.presentation.odata;
 import neko.platform.architecture;
 
 mixin(ShowModule!());

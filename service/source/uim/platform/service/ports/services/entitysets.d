@@ -11,11 +11,11 @@
 /// service gets all three front ends from a single implementation.
 ///
 /// Rows are exchanged as flat JSON objects whose property names match the
-/// EDM model (see uim.platform.service.presentation.odata.model).
-module uim.platform.service.ports.services.entitysets;
+/// EDM model (see uim.service.presentation.odata.model).
+module uim.service.ports.services.entitysets;
 
-// import uim.platform.service;
-// import uim.platform.service.ports.services.context;
+// import uim.service;
+// import uim.service.ports.services.context;
 
 mixin(ShowModule!());
 

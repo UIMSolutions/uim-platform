@@ -7,7 +7,7 @@
 /// the OData controller, the REST facade, the CLI and the GUI.
 module neko.platform.architecture.presentation.odata.engine;
 
-import uim.platform.service.presentation.odata;
+import uim.service.presentation.odata;
 import neko.platform.architecture;
 
 mixin(ShowModule!());

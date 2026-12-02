@@ -8,5 +8,5 @@
 module neko.platform.architecture.ports.storages;
 
 public {
-  import uim.platform.service.ports.storages.documents : IDocumentStore;
+  import uim.service.ports.storages.documents : IDocumentStore;
 }

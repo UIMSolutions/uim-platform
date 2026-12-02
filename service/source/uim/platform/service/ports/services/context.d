@@ -5,9 +5,9 @@
 *****************************************************************************************************************/
 /// Caller context passed from every driving adapter (HTTP, OData, CLI, GUI)
 /// into the application. Adapters resolve it; the application only reads it.
-module uim.platform.service.ports.services.context;
+module uim.service.ports.services.context;
 
-// import uim.platform.service;
+// import uim.service;
 
 mixin(ShowModule!());
 

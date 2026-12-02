@@ -1,60 +1,79 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: uim-databricks
+  name: databricks-service
   namespace: uim-platform
   labels:
-    app: uim-databricks
+    app: databricks-service
+    part-of: uim-platform
 spec:
+  # sqlite / file storage live on one volume — keep one replica (mongodb: scale freely)
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
-      app: uim-databricks
+      app: databricks-service
   template:
     metadata:
       labels:
-        app: uim-databricks
+        app: databricks-service
     spec:
       securityContext:
         runAsNonRoot: true
-        seccompProfile:
-          type: RuntimeDefault
+        fsGroup: 999
       containers:
-      - name: uim-databricks
-        image: uim-databricks-platform-service:latest
-        imagePullPolicy: IfNotPresent
+      - name: databricks-service
+        image: uim-platform/databricks:latest
         ports:
         - containerPort: 8104
-          name: http
+          protocol: TCP
         envFrom:
         - configMapRef:
             name: databricks-config
-        resources:
-          requests:
-            cpu: "100m"
-            memory: "128Mi"
-          limits:
-            cpu: "500m"
-            memory: "512Mi"
-        securityContext:
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
-          capabilities:
-            drop:
-            - ALL
+        - secretRef:
+            name: databricks-secret
+        volumeMounts:
+        - name: data
+          mountPath: /data
         livenessProbe:
           httpGet:
-            path: /api/v1/health
-            port: 8104
-          initialDelaySeconds: 10
-          periodSeconds: 30
-          timeoutSeconds: 5
-          failureThreshold: 3
-        readinessProbe:
-          httpGet:
-            path: /api/v1/health
+            path: /health
             port: 8104
           initialDelaySeconds: 5
+          periodSeconds: 30
+          timeoutSeconds: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8104
+          initialDelaySeconds: 3
           periodSeconds: 10
           timeoutSeconds: 3
-          failureThreshold: 3
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "1000m"
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: databricks-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: databricks-data
+  namespace: uim-platform
+  labels:
+    app: databricks-service
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi

@@ -6,7 +6,7 @@
 module neko.platform.architecture.presentation.odata;
 
 public {
-  import uim.platform.service.presentation.odata;
+  import uim.service.presentation.odata;
   import neko.platform.architecture.presentation.odata.model;
   import neko.platform.architecture.presentation.odata.errors;
   import neko.platform.architecture.presentation.odata.payloads;

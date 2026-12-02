@@ -4,7 +4,18 @@ metadata:
   name: databricks-config
   namespace: uim-platform
   labels:
-    app: uim-databricks
+    app: databricks-service
+    part-of: uim-platform
 data:
   DATABRICKS_HOST: "0.0.0.0"
   DATABRICKS_PORT: "8104"
+  DATABRICKS_AUTH_MODE: "jwt"
+  DATABRICKS_DEFAULT_LANGUAGE: "en"
+  # sqlite on the volume (one replica) — or mongodb for several replicas:
+  #   DATABRICKS_STORAGE: "mongodb" + DATABRICKS_MONGO_URI in the secret, replicas > 1, no volume
+  DATABRICKS_STORAGE: "sqlite"
+  DATABRICKS_DATABASE_FILE: "/data/databricks.db"
+  DATABRICKS_MONGO_DATABASE: "uim_databricks"
+  DATABRICKS_FRONTEND_DIR: "/app/frontend"
+  DATABRICKS_HOUSEKEEPING_INTERVAL_SECONDS: "600"
+  DATABRICKS_RUN_RETENTION_DAYS: "30"

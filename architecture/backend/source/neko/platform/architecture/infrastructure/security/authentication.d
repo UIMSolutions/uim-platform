@@ -13,7 +13,7 @@
 module neko.platform.architecture.infrastructure.security.authentication;
 
 import vibe.http.server : HTTPServerRequest;
-import uim.platform.service.infrastructure.security.context;
+import uim.service.infrastructure.security.context;
 import neko.platform.architecture;
 
 mixin(ShowModule!());

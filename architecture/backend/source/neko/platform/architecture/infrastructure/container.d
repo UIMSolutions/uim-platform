@@ -8,7 +8,7 @@ module neko.platform.architecture.infrastructure.container;
 
 import neko.platform.architecture;
 import neko.platform.architecture.presentation.odata.engine : architectureEngine;
-import uim.platform.service.presentation.odata.engine : ODataEngine;
+import uim.service.presentation.odata.engine : ODataEngine;
 
 mixin(ShowModule!());
 

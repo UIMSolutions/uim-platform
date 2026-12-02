@@ -6,6 +6,6 @@
 module neko.platform.architecture.presentation.cli;
 
 public {
-  import uim.platform.service.presentation.cli;
+  import uim.service.presentation.cli;
   import neko.platform.architecture.presentation.cli.commands;
 }
