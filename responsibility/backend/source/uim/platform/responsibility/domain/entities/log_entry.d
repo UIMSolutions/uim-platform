@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// An entry of the audit log: what happened (event type, e.g.
-/// "run.started"), to which resource (subject), by whom (createdBy) and
+/// "rule.created"), to which resource (subject), by whom (createdBy) and
 /// when (createdAt). Entries carry ids, states and changed field names —
-/// never passwords, tokens or notebook sources.
+/// never passwords or tokens.
 module uim.platform.responsibility.domain.entities.log_entry;
 
 import uim.platform.responsibility;
@@ -38,7 +38,6 @@ struct LogEntry {
 LogCategory categoryOf(string eventType) pure {
   auto dot = eventType.indexOf('.');
   auto prefix = dot > 0 ? eventType[0 .. dot] : eventType;
-  auto action = dot > 0 ? eventType[dot + 1 .. $] : "";
   switch (prefix) {
   case "login":
   case "password":
@@ -48,22 +47,18 @@ LogCategory categoryOf(string eventType) pure {
   case "role":
   case "log":
     return LogCategory.administration;
-  case "workspace":
+  case "category":
+  case "teamType":
+  case "team":
+  case "member":
+  case "function":
+    return LogCategory.organization;
+  case "context":
+  case "rule":
+  case "definition":
     return LogCategory.configuration;
-  case "cluster":
-  case "warehouse":
-    // starting and stopping compute is operations, maintaining it configuration
-    return ["created", "updated", "deleted"].canFind(action) ? LogCategory.configuration : LogCategory.operations;
-  case "notebook":
-  case "job":
-  case "experiment":
-  case "model":
-    return LogCategory.development;
-  case "run":
-    return LogCategory.operations;
-  case "table":
-  case "dataProduct":
-    return LogCategory.data;
+  case "determination":
+    return LogCategory.determination;
   default:
     return LogCategory.system;
   }
@@ -74,8 +69,7 @@ LogSeverity severityOf(string eventType) pure {
   if (eventType.endsWith(".error"))
     return LogSeverity.error;
   if (eventType.endsWith(".failed") || eventType.endsWith(".locked") || eventType.endsWith(".deleted")
-    || eventType.endsWith(".cancelled") || eventType.endsWith(".purged") || eventType.endsWith(".timedOut")
-    || eventType.endsWith(".terminated") || eventType.endsWith(".stopped") || eventType.endsWith(".autoTerminated"))
+    || eventType.endsWith(".purged") || eventType.endsWith(".noAgentFound") || eventType.endsWith(".expired"))
     return LogSeverity.warning;
   return LogSeverity.info;
 }
@@ -83,12 +77,12 @@ LogSeverity severityOf(string eventType) pure {
 ///
 unittest {
   assert(categoryOf("login.failed") == LogCategory.security && severityOf("login.failed") == LogSeverity.warning);
-  assert(categoryOf("run.started") == LogCategory.operations && severityOf("run.started") == LogSeverity.info);
-  assert(categoryOf("cluster.created") == LogCategory.configuration && categoryOf("cluster.started") == LogCategory.operations);
-  assert(categoryOf("table.created") == LogCategory.data && categoryOf("dataProduct.synced") == LogCategory.data);
-  assert(categoryOf("model.stageChanged") == LogCategory.development && categoryOf("user.created") == LogCategory.administration);
-  assert(categoryOf("seed") == LogCategory.system && severityOf("run.failed") == LogSeverity.warning);
-  assert(severityOf("cluster.autoTerminated") == LogSeverity.warning);
+  assert(categoryOf("team.created") == LogCategory.organization && severityOf("team.created") == LogSeverity.info);
+  assert(categoryOf("member.deleted") == LogCategory.organization && severityOf("member.deleted") == LogSeverity.warning);
+  assert(categoryOf("rule.updated") == LogCategory.configuration && categoryOf("definition.created") == LogCategory.configuration);
+  assert(categoryOf("determination.noAgentFound") == LogCategory.determination);
+  assert(severityOf("determination.noAgentFound") == LogSeverity.warning && severityOf("determination.error") == LogSeverity.error);
+  assert(categoryOf("user.created") == LogCategory.administration && categoryOf("seed") == LogCategory.system);
   LogEntry e;
   e.id = LogEntryId("x");
   assert(failsWith(RspErrorKind.invalid, () { e.validate(); }));

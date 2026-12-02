@@ -9,11 +9,6 @@ targetPath "build"
 sourcePaths "source"
 importPaths "source"
 
-// Shared platform library: uim-framework 26.11, vibe-d 0.10.x, generic OData v4 engine,
-// CLI and GtkD entity browser.
-dependency "service" path="../../service"
-// uim-framework is pinned to 26.11.1: 26.11.2 renamed uim.services → uim.service and the
-// shared service library is not ported yet (lift to ~>26.11.2 together with ../../service).
 dependency "uim-framework" version="==26.11.1"
 dependency "vibe-d" version="~>0.10.5"
 

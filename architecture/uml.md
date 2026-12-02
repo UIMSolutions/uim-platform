@@ -1,7 +1,7 @@
 # UML — Architecture Repository
 
 Diagrams of the architecture repository service (`architecture/backend`, module
-`uim.platform.architecture`), drawn with Mermaid. Entity fields, port names, state transitions and
+`neko.platform.architecture`), drawn with Mermaid. Entity fields, port names, state transitions and
 adapters are taken from the source code.
 
 Contents

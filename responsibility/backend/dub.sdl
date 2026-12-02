@@ -1,0 +1,74 @@
+name "responsibility"
+description "Responsibility Platform Service (SAP Responsibility / SAP Business Data Cloud style) — workspaces, clusters, SQL warehouses, notebooks, jobs and job runs, Unity Catalog tables, SAP BDC data products, MLflow experiments and models. D/vibe.d backend with REST, OData v4 (SAP Fiori), built-in JWT login with users and roles, CLI and GtkD GUI; storage in memory, a JSON file, SQLite or MongoDB"
+homepage "https://github.com/UIMSolutions/uim-platform"
+authors "Ozan Nurettin Süel" "UI Manufaktur (R.I.P)"
+copyright "Copyright © 2018-2026, Ozan Nurettin Süel"
+license "Apache-2.0"
+
+targetPath "build"
+sourcePaths "source"
+importPaths "source"
+
+// uim-framework brings uim.service: generic OData v4 engine, document stores,
+// HS256/RS256 token verification, configuration loader, CLI and GtkD browser.
+// vibe-d includes vibe.db.mongo (storage "mongodb").
+dependency "uim-framework" version="~>26.11.3"
+dependency "vibe-d" version="~>0.10.5"
+
+// storage "sqlite" / "database" (etc.c.sqlite3 of Phobos)
+libs "sqlite3"
+
+buildRequirements "allowWarnings" "silenceDeprecations"
+
+// ── HTTP server: REST (/api/v1/responsibility) + OData v4 (/odata/v4/responsibility) + Fiori (/app) + /auth ──
+// dub build            (or --config=defaultRun)
+// ./build/uim-responsibility-platform-service
+configuration "defaultRun" {
+	targetType "executable"
+	targetName "uim-responsibility-platform-service"
+	mainSourceFile "source/app.d"
+	excludedSourceFiles "source/cli.d" "source/gui.d"
+}
+
+// ── Command line interface ──────────────────────────────────────────────────
+// dub build --config=cli
+// ./build/uim-responsibility-cli help
+configuration "cli" {
+	targetType "executable"
+	targetName "uim-responsibility-cli"
+	mainSourceFile "source/cli.d"
+	excludedSourceFiles "source/app.d" "source/gui.d"
+}
+
+// ── Desktop GUI (GtkD 3 / GTK 3.24) ─────────────────────────────────────────
+// dub build --config=gui
+// ./build/uim-responsibility-gui [--tenant=<id>] [--storage=file --data-file=<path>]
+configuration "gui" {
+	targetType "executable"
+	targetName "uim-responsibility-gui"
+	mainSourceFile "source/gui.d"
+	excludedSourceFiles "source/app.d" "source/cli.d"
+	dependency "gtk-d" version="~>3.11.0"
+	// the service library of uim-framework is built without gtk-d, so its
+	// entity browser (version Have_gtk_d) is compiled here
+	sourceFiles "$UIM_FRAMEWORK_PACKAGE_DIR/service/source/uim/service/presentation/gui/browser.d"
+}
+
+// ── Libraries / unit tests (dub test) ───────────────────────────────────────
+configuration "defaultTest" {
+	targetType "library"
+	sourcePaths "tests"
+	excludedSourceFiles "source/app.d" "source/cli.d" "source/gui.d"
+}
+
+configuration "modules" {
+	targetType "library"
+	versions "show_module"
+	excludedSourceFiles "source/app.d" "source/cli.d" "source/gui.d"
+}
+
+configuration "tests" {
+	targetType "library"
+	versions "show_module" "show_test"
+	excludedSourceFiles "source/app.d" "source/cli.d" "source/gui.d"
+}

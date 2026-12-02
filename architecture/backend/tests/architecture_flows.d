@@ -14,7 +14,7 @@ import vibe.http.common : httpMethodFromString;
 import vibe.inet.message : InetHeaderMap;
 import vibe.inet.url : URL;
 import vibe.stream.memory : createMemoryOutputStream, createMemoryStream;
-import uim.platform.architecture;
+import neko.platform.architecture;
 
 @safe:
 

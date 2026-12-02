@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// A role of the built-in login: a named set of scopes assigned to users.
-/// The built-in roles (Viewer, EndUser, KeyUser, Publisher, Manager,
+/// The built-in roles (Viewer, Determiner, TeamManager, ResponsibilityManager,
 /// Administrator) mirror the role templates of xs-security.json; they
 /// cannot be deleted and the Administrator role always keeps all scopes.
 module uim.platform.responsibility.domain.entities.role;
@@ -46,5 +46,5 @@ unittest {
   assert(failsWith(RspErrorKind.invalid, () { r.validate(); }));
   r.scopes = ["Read", "Admin"];
   r.validate();
-  assert(r.grants("Admin") && !r.grants("Manage"));
+  assert(r.grants("Admin") && !r.grants("Configure"));
 }
