@@ -13,159 +13,62 @@ mixin(ShowModule!());
 
 @safe:
 
-/// Operational state of a workspace. Only running workspaces start compute
-/// (clusters, SQL warehouses) and run jobs.
-enum WorkspaceStatus : string {
-  provisioning = "provisioning",
-  running = "running",
-  stopped = "stopped",
-  failed = "failed"
+/// How a rule finds the agents (see domain.services.determination):
+enum RuleType : string {
+  directAssignment = "directAssignment", /// the listed agents (users) of the rule
+  teamBased = "teamBased", /// the members of the rule's team (roles, functions)
+  businessRule = "businessRule", /// like teamBased (or the listed agents), only if the expression matches the object
+  hierarchical = "hierarchical" /// the team's members, else the members of the parent teams (escalation)
 }
 
-enum WorkspaceTier : string {
-  standard = "standard",
-  premium = "premium",
-  enterprise = "enterprise"
-}
-
-enum CloudProvider : string {
-  aws = "aws",
-  azure = "azure",
-  gcp = "gcp"
-}
-
-/// Life cycle of a cluster (see domain.services.compute):
-///   terminated → pending → running ⇄ restarting | resizing; → terminating → terminated; any → error
-enum ClusterState : string {
-  pending = "pending",
-  running = "running",
-  restarting = "restarting",
-  resizing = "resizing",
-  terminating = "terminating",
-  terminated = "terminated",
-  error_ = "error"
-}
-
-/// all-purpose (interactive), job or pipeline (Delta Live Tables) compute.
-enum ClusterType : string {
-  interactive = "interactive",
-  job = "job",
-  pipeline = "pipeline"
-}
-
-enum NotebookLanguage : string {
-  python = "python",
-  scala = "scala",
-  r = "r",
-  sql = "sql"
-}
-
-/// Export / storage format of a notebook.
-enum NotebookFormat : string {
-  source = "source",
-  jupyter = "jupyter",
-  html = "html",
-  dbc = "dbc"
-}
-
-/// A paused job keeps its schedule but cannot be run.
-enum JobStatus : string {
+/// Only active rules are evaluated; drafts can be simulated by name only.
+enum RuleStatus : string {
   active = "active",
-  paused = "paused"
+  inactive = "inactive",
+  draft = "draft"
 }
 
-/// What a job runs.
-enum JobTaskType : string {
-  notebook = "notebook", /// a workspace notebook (notebookPath)
-  sparkJar = "spark-jar", /// main class of a JAR (entryPoint)
-  sparkPython = "spark-python", /// a Python file (entryPoint)
-  pipeline = "pipeline", /// a Delta Live Tables pipeline (entryPoint = pipeline id)
-  sql = "sql" /// a SQL query on a SQL warehouse (warehouseId, entryPoint = query)
-}
-
-/// Life cycle of a job run (see domain.services.runs):
-///   queued → running → succeeded | failed | timedOut;  queued | running → cancelled;  queued → skipped
-enum RunState : string {
-  queued = "queued", /// waiting for a free slot (maxConcurrentRuns)
-  running = "running",
-  succeeded = "succeeded",
-  failed = "failed",
-  timedOut = "timedOut",
-  cancelled = "cancelled",
-  skipped = "skipped"
-}
-
-enum RunTrigger : string {
-  manual = "manual", /// started by a user (RunJob)
-  periodic = "periodic", /// started by the schedule
-  retry = "retry" /// a repair of a failed or timed-out run
-}
-
-enum TableType : string {
-  managed = "managed", /// storage managed by Unity Catalog
-  external = "external", /// data in an external location (storageLocation)
-  view = "view" /// a query over other tables (viewDefinition)
-}
-
-enum TableFormat : string {
-  delta = "delta",
-  parquet = "parquet",
-  csv = "csv",
-  json = "json",
-  orc = "orc",
-  avro = "avro",
-  text = "text"
-}
-
-/// Availability of an SAP BDC data product in the workspace.
-enum DataProductStatus : string {
-  pending = "pending", /// shared, not yet synchronized
-  available = "available",
-  unavailable = "unavailable"
-}
-
-enum ShareMode : string {
-  readOnly = "readOnly",
-  readWrite = "readWrite"
-}
-
-enum ExperimentStage : string {
+enum TeamStatus : string {
   active = "active",
+  inactive = "inactive",
   archived = "archived"
 }
 
-/// Stage of the latest version of a registered model (see domain.services.models).
-enum ModelStage : string {
-  none_ = "none",
-  staging = "staging",
-  production = "production",
-  archived = "archived"
+/// RACI role of a team member.
+enum MemberRole : string {
+  responsible = "responsible",
+  accountable = "accountable",
+  consulted = "consulted",
+  informed = "informed"
 }
 
-enum WarehouseType : string {
-  classic = "classic",
-  pro = "pro",
-  serverless = "serverless"
+enum FunctionStatus : string {
+  active = "active",
+  inactive = "inactive"
 }
 
-/// T-shirt sizes of SQL warehouses (cluster size of one warehouse cluster).
-enum WarehouseSize : string {
-  xxSmall = "2X-Small",
-  xSmall = "X-Small",
-  small = "Small",
-  medium = "Medium",
-  large = "Large",
-  xLarge = "X-Large",
-  xxLarge = "2X-Large",
-  xxxLarge = "3X-Large",
-  xxxxLarge = "4X-Large"
+enum ContextStatus : string {
+  active = "active",
+  inactive = "inactive"
 }
 
-enum WarehouseState : string {
-  starting = "starting",
-  running = "running",
-  stopping = "stopping",
-  stopped = "stopped"
+enum DefinitionStatus : string {
+  active = "active",
+  inactive = "inactive"
+}
+
+/// Where a team or a definition applies. A regional / site definition applies
+/// to objects whose attribute "region" / "site" equals its scope value.
+enum AssignmentScope : string {
+  global_ = "global",
+  regional = "regional",
+  site = "site"
+}
+
+enum DeterminationStatus : string {
+  success = "success", /// at least one agent
+  noAgentFound = "noAgentFound", /// valid request, nobody responsible
+  error_ = "error" /// the request could not be evaluated (unknown or inactive context, …)
 }
 
 enum LogSeverity : string {
@@ -178,20 +81,15 @@ enum LogSeverity : string {
 enum LogCategory : string {
   security = "security", /// login, password, tokens
   administration = "administration", /// users, roles, log purge
-  configuration = "configuration", /// workspaces, clusters, SQL warehouses
-  development = "development", /// notebooks, jobs, experiments, models
-  operations = "operations", /// job runs, starting and stopping compute
-  data = "data", /// tables and data products
+  organization = "organization", /// categories, team types, teams, members, functions
+  configuration = "configuration", /// contexts, rules, definitions
+  determination = "determination", /// agent determinations
   system = "system" /// start, demo content, housekeeping
 }
 
-/// Spark runtime versions offered by the UI (others may be used).
-enum string[] knownSparkVersions = ["15.4.x-scala2.12", "16.4.x-scala2.12", "17.3.x-scala2.13", "17.3.x-photon-scala2.13"];
+/// The RACI roles that are responsible by default (rules without roles).
+enum MemberRole[] defaultAgentRoles = [MemberRole.responsible, MemberRole.accountable];
 
-/// Node types offered by the UI (others may be used).
-enum string[] knownNodeTypes = ["i3.xlarge", "i3.2xlarge", "m5d.xlarge", "r5d.2xlarge", "Standard_DS3_v2",
-    "Standard_E8ds_v5", "n2-highmem-4"];
-
-/// Regions offered by the UI (others may be used).
-enum string[] knownRegions = ["eu-central-1", "eu-west-1", "us-east-1", "westeurope", "germanywestcentral",
-    "europe-west3"];
+/// Attribute names that select regional and site definitions.
+enum string regionAttribute = "region";
+enum string siteAttribute = "site";

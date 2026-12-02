@@ -51,11 +51,11 @@ E domainEnumOr(E)(string text, E fallback) if (is(E : string) && is(E == enum)) 
 
 ///
 unittest {
-  assert(parseDomainEnum!RunState("SUCCEEDED", "state") == RunState.succeeded);
-  assert(parseDomainEnum!WarehouseSize("2x-small", "size") == WarehouseSize.xxSmall);
-  assert(parseDomainEnum!JobTaskType("spark_python", "taskType") == JobTaskType.sparkPython);
-  assert(parseDomainEnumOr!WorkspaceStatus("", WorkspaceStatus.running, "status") == WorkspaceStatus.running);
-  assert(domainEnumOr!ClusterState("garbage", ClusterState.terminated) == ClusterState.terminated);
-  assert(failsWith(RspErrorKind.invalid, () { parseDomainEnum!NotebookLanguage("cobol", "language"); }));
-  assert(domainEnumValues!ModelStage == ["none", "staging", "production", "archived"]);
+  assert(parseDomainEnum!RuleType("TEAM_BASED", "ruleType") == RuleType.teamBased);
+  assert(parseDomainEnum!MemberRole("Accountable", "role") == MemberRole.accountable);
+  assert(parseDomainEnum!AssignmentScope("global", "scope") == AssignmentScope.global_);
+  assert(parseDomainEnumOr!TeamStatus("", TeamStatus.active, "status") == TeamStatus.active);
+  assert(domainEnumOr!DeterminationStatus("garbage", DeterminationStatus.error_) == DeterminationStatus.error_);
+  assert(failsWith(RspErrorKind.invalid, () { parseDomainEnum!RuleStatus("deleted", "status"); }));
+  assert(domainEnumValues!MemberRole == ["responsible", "accountable", "consulted", "informed"]);
 }

@@ -1,0 +1,944 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.responsibility" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Workspace">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="region" Type="Edm.String" Nullable="false"/>
+        <Property Name="cloudProvider" Type="Edm.String"/>
+        <Property Name="tier" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="url" Type="Edm.String"/>
+        <Property Name="effectiveUrl" Type="Edm.String"/>
+        <Property Name="storageRoot" Type="Edm.String"/>
+        <Property Name="credentialId" Type="Edm.String"/>
+        <Property Name="statusChangedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="clusterCount" Type="Edm.Int32"/>
+        <Property Name="runningClusterCount" Type="Edm.Int32"/>
+        <Property Name="warehouseCount" Type="Edm.Int32"/>
+        <Property Name="notebookCount" Type="Edm.Int32"/>
+        <Property Name="jobCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Cluster">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceId" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceName" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="clusterType" Type="Edm.String"/>
+        <Property Name="state" Type="Edm.String"/>
+        <Property Name="sparkVersion" Type="Edm.String"/>
+        <Property Name="nodeType" Type="Edm.String"/>
+        <Property Name="driverNodeType" Type="Edm.String"/>
+        <Property Name="numWorkers" Type="Edm.Int32"/>
+        <Property Name="autoscaleEnabled" Type="Edm.Boolean"/>
+        <Property Name="autoscaleMinWorkers" Type="Edm.Int32"/>
+        <Property Name="autoscaleMaxWorkers" Type="Edm.Int32"/>
+        <Property Name="autoTerminationMinutes" Type="Edm.Int32"/>
+        <Property Name="photonEnabled" Type="Edm.Boolean"/>
+        <Property Name="tags" Type="Collection(Edm.String)"/>
+        <Property Name="tagsText" Type="Edm.String"/>
+        <Property Name="stateMessage" Type="Edm.String"/>
+        <Property Name="startedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="terminatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="lastActivityAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="activeWorkers" Type="Edm.Int32"/>
+        <Property Name="workersText" Type="Edm.String"/>
+        <Property Name="jobCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Warehouse">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceId" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceName" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="warehouseType" Type="Edm.String"/>
+        <Property Name="size" Type="Edm.String"/>
+        <Property Name="state" Type="Edm.String"/>
+        <Property Name="minClusters" Type="Edm.Int32"/>
+        <Property Name="maxClusters" Type="Edm.Int32"/>
+        <Property Name="autoStopMinutes" Type="Edm.Int32"/>
+        <Property Name="photonEnabled" Type="Edm.Boolean"/>
+        <Property Name="tags" Type="Collection(Edm.String)"/>
+        <Property Name="tagsText" Type="Edm.String"/>
+        <Property Name="jdbcUrl" Type="Edm.String"/>
+        <Property Name="startedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="stoppedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="lastActivityAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="jobCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Notebook">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceId" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceName" Type="Edm.String"/>
+        <Property Name="path" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="format" Type="Edm.String"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="revision" Type="Edm.Int32"/>
+        <Property Name="sizeBytes" Type="Edm.Int64"/>
+        <Property Name="jobCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Job">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceId" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceName" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="taskType" Type="Edm.String"/>
+        <Property Name="notebookPath" Type="Edm.String"/>
+        <Property Name="entryPoint" Type="Edm.String"/>
+        <Property Name="clusterId" Type="Edm.String"/>
+        <Property Name="clusterName" Type="Edm.String"/>
+        <Property Name="warehouseId" Type="Edm.String"/>
+        <Property Name="warehouseName" Type="Edm.String"/>
+        <Property Name="schedule" Type="Edm.String"/>
+        <Property Name="timezone" Type="Edm.String"/>
+        <Property Name="maxRetries" Type="Edm.Int32"/>
+        <Property Name="retryIntervalSeconds" Type="Edm.Int32"/>
+        <Property Name="timeoutSeconds" Type="Edm.Int32"/>
+        <Property Name="maxConcurrentRuns" Type="Edm.Int32"/>
+        <Property Name="parameters" Type="Edm.String"/>
+        <Property Name="emailOnFailure" Type="Edm.String"/>
+        <Property Name="scheduled" Type="Edm.Boolean"/>
+        <Property Name="runCount" Type="Edm.Int32"/>
+        <Property Name="activeRunCount" Type="Edm.Int32"/>
+        <Property Name="lastRunState" Type="Edm.String"/>
+        <Property Name="lastRunAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Run">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="jobId" Type="Edm.String"/>
+        <Property Name="jobName" Type="Edm.String"/>
+        <Property Name="workspaceId" Type="Edm.String"/>
+        <Property Name="runNumber" Type="Edm.Int32"/>
+        <Property Name="state" Type="Edm.String"/>
+        <Property Name="trigger" Type="Edm.String"/>
+        <Property Name="attempt" Type="Edm.Int32"/>
+        <Property Name="retryOf" Type="Edm.String"/>
+        <Property Name="clusterId" Type="Edm.String"/>
+        <Property Name="warehouseId" Type="Edm.String"/>
+        <Property Name="parameters" Type="Edm.String"/>
+        <Property Name="stateMessage" Type="Edm.String"/>
+        <Property Name="startedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="endedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="durationSeconds" Type="Edm.Int64"/>
+        <Property Name="active" Type="Edm.Boolean"/>
+        <Property Name="canRetry" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Table">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceId" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceName" Type="Edm.String"/>
+        <Property Name="catalogName" Type="Edm.String"/>
+        <Property Name="schemaName" Type="Edm.String"/>
+        <Property Name="tableName" Type="Edm.String" Nullable="false"/>
+        <Property Name="fullName" Type="Edm.String"/>
+        <Property Name="tableType" Type="Edm.String"/>
+        <Property Name="format" Type="Edm.String"/>
+        <Property Name="storageLocation" Type="Edm.String"/>
+        <Property Name="viewDefinition" Type="Edm.String"/>
+        <Property Name="columns" Type="Collection(Edm.String)"/>
+        <Property Name="columnsText" Type="Edm.String"/>
+        <Property Name="comment" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="DataProduct">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceId" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceName" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="provider" Type="Edm.String"/>
+        <Property Name="sourceSystem" Type="Edm.String"/>
+        <Property Name="version" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="shareMode" Type="Edm.String"/>
+        <Property Name="targetCatalog" Type="Edm.String"/>
+        <Property Name="targetSchema" Type="Edm.String"/>
+        <Property Name="tags" Type="Collection(Edm.String)"/>
+        <Property Name="tagsText" Type="Edm.String"/>
+        <Property Name="target" Type="Edm.String"/>
+        <Property Name="lastSyncAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="syncCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Experiment">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceId" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceName" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="artifactLocation" Type="Edm.String"/>
+        <Property Name="effectiveArtifactLocation" Type="Edm.String"/>
+        <Property Name="lifecycleStage" Type="Edm.String"/>
+        <Property Name="tags" Type="Collection(Edm.String)"/>
+        <Property Name="tagsText" Type="Edm.String"/>
+        <Property Name="modelCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Model">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceId" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaceName" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="experimentId" Type="Edm.String"/>
+        <Property Name="experimentName" Type="Edm.String"/>
+        <Property Name="stage" Type="Edm.String"/>
+        <Property Name="latestVersion" Type="Edm.Int32"/>
+        <Property Name="source" Type="Edm.String"/>
+        <Property Name="tags" Type="Collection(Edm.String)"/>
+        <Property Name="tagsText" Type="Edm.String"/>
+        <Property Name="stageChangedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="workspaces" Type="Edm.Int32"/>
+        <Property Name="runningWorkspaces" Type="Edm.Int32"/>
+        <Property Name="clusters" Type="Edm.Int32"/>
+        <Property Name="runningClusters" Type="Edm.Int32"/>
+        <Property Name="activeWorkers" Type="Edm.Int32"/>
+        <Property Name="warehouses" Type="Edm.Int32"/>
+        <Property Name="runningWarehouses" Type="Edm.Int32"/>
+        <Property Name="notebooks" Type="Edm.Int32"/>
+        <Property Name="jobs" Type="Edm.Int32"/>
+        <Property Name="scheduledJobs" Type="Edm.Int32"/>
+        <Property Name="pausedJobs" Type="Edm.Int32"/>
+        <Property Name="runs" Type="Edm.Int32"/>
+        <Property Name="activeRuns" Type="Edm.Int32"/>
+        <Property Name="succeededRunsLast24h" Type="Edm.Int32"/>
+        <Property Name="failedRunsLast24h" Type="Edm.Int32"/>
+        <Property Name="tables" Type="Edm.Int32"/>
+        <Property Name="dataProducts" Type="Edm.Int32"/>
+        <Property Name="availableDataProducts" Type="Edm.Int32"/>
+        <Property Name="experiments" Type="Edm.Int32"/>
+        <Property Name="models" Type="Edm.Int32"/>
+        <Property Name="productionModels" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="warningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+        <Property Name="runs" Type="Edm.Int32"/>
+        <Property Name="timedOutRuns" Type="Edm.Int32"/>
+        <Property Name="terminatedClusters" Type="Edm.Int32"/>
+        <Property Name="stoppedWarehouses" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="workspaces" Type="Edm.Int32"/>
+        <Property Name="clusters" Type="Edm.Int32"/>
+        <Property Name="warehouses" Type="Edm.Int32"/>
+        <Property Name="notebooks" Type="Edm.Int32"/>
+        <Property Name="jobs" Type="Edm.Int32"/>
+        <Property Name="runs" Type="Edm.Int32"/>
+        <Property Name="tables" Type="Edm.Int32"/>
+        <Property Name="dataProducts" Type="Edm.Int32"/>
+        <Property Name="experiments" Type="Edm.Int32"/>
+        <Property Name="models" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="SetWorkspaceStatus" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.responsibility.Workspace"/>
+      </Action>
+      <Action Name="StartCluster" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.responsibility.Cluster"/>
+      </Action>
+      <Action Name="TerminateCluster" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.responsibility.Cluster"/>
+      </Action>
+      <Action Name="RestartCluster" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.responsibility.Cluster"/>
+      </Action>
+      <Action Name="ResizeCluster" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="numWorkers" Type="Edm.Int32" Nullable="false"/>
+        <ReturnType Type="uim.responsibility.Cluster"/>
+      </Action>
+      <Action Name="StartWarehouse" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.responsibility.Warehouse"/>
+      </Action>
+      <Action Name="StopWarehouse" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.responsibility.Warehouse"/>
+      </Action>
+      <Action Name="RunJob" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="parameters" Type="Edm.String"/>
+        <ReturnType Type="uim.responsibility.Run"/>
+      </Action>
+      <Action Name="CancelRun" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.responsibility.Run"/>
+      </Action>
+      <Action Name="RetryRun" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.responsibility.Run"/>
+      </Action>
+      <Action Name="SetRunState" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="state" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="message" Type="Edm.String"/>
+        <ReturnType Type="uim.responsibility.Run"/>
+      </Action>
+      <Action Name="SyncDataProduct" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.responsibility.DataProduct"/>
+      </Action>
+      <Action Name="TransitionModelStage" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="stage" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.responsibility.Model"/>
+      </Action>
+      <Action Name="RegisterModelVersion" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="source" Type="Edm.String"/>
+        <ReturnType Type="uim.responsibility.Model"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.responsibility.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.responsibility.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.responsibility.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.responsibility.SeedResult"/>
+      </Action>
+      <EntityContainer Name="ResponsibilityService">
+        <EntitySet Name="Workspaces" EntityType="uim.responsibility.Workspace"/>
+        <EntitySet Name="Clusters" EntityType="uim.responsibility.Cluster"/>
+        <EntitySet Name="Warehouses" EntityType="uim.responsibility.Warehouse"/>
+        <EntitySet Name="Notebooks" EntityType="uim.responsibility.Notebook"/>
+        <EntitySet Name="Jobs" EntityType="uim.responsibility.Job"/>
+        <EntitySet Name="Runs" EntityType="uim.responsibility.Run"/>
+        <EntitySet Name="Tables" EntityType="uim.responsibility.Table"/>
+        <EntitySet Name="DataProducts" EntityType="uim.responsibility.DataProduct"/>
+        <EntitySet Name="Experiments" EntityType="uim.responsibility.Experiment"/>
+        <EntitySet Name="Models" EntityType="uim.responsibility.Model"/>
+        <EntitySet Name="Users" EntityType="uim.responsibility.User"/>
+        <EntitySet Name="Roles" EntityType="uim.responsibility.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.responsibility.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.responsibility.Statistic"/>
+        <ActionImport Name="SetWorkspaceStatus" Action="uim.responsibility.SetWorkspaceStatus"/>
+        <ActionImport Name="StartCluster" Action="uim.responsibility.StartCluster"/>
+        <ActionImport Name="TerminateCluster" Action="uim.responsibility.TerminateCluster"/>
+        <ActionImport Name="RestartCluster" Action="uim.responsibility.RestartCluster"/>
+        <ActionImport Name="ResizeCluster" Action="uim.responsibility.ResizeCluster"/>
+        <ActionImport Name="StartWarehouse" Action="uim.responsibility.StartWarehouse"/>
+        <ActionImport Name="StopWarehouse" Action="uim.responsibility.StopWarehouse"/>
+        <ActionImport Name="RunJob" Action="uim.responsibility.RunJob"/>
+        <ActionImport Name="CancelRun" Action="uim.responsibility.CancelRun"/>
+        <ActionImport Name="RetryRun" Action="uim.responsibility.RetryRun"/>
+        <ActionImport Name="SetRunState" Action="uim.responsibility.SetRunState"/>
+        <ActionImport Name="SyncDataProduct" Action="uim.responsibility.SyncDataProduct"/>
+        <ActionImport Name="TransitionModelStage" Action="uim.responsibility.TransitionModelStage"/>
+        <ActionImport Name="RegisterModelVersion" Action="uim.responsibility.RegisterModelVersion"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.responsibility.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.responsibility.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.responsibility.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.responsibility.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.responsibility.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/id"><Annotation Term="Common.Label" String="Workspace"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/region"><Annotation Term="Common.Label" String="Region"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/cloudProvider"><Annotation Term="Common.Label" String="Cloud"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/tier"><Annotation Term="Common.Label" String="Tier"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/url"><Annotation Term="Common.Label" String="URL"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/effectiveUrl"><Annotation Term="Common.Label" String="Workspace URL"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/storageRoot"><Annotation Term="Common.Label" String="Storage Root"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/credentialId"><Annotation Term="Common.Label" String="Credential"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/statusChangedAt"><Annotation Term="Common.Label" String="Status Since"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/clusterCount"><Annotation Term="Common.Label" String="Clusters"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/runningClusterCount"><Annotation Term="Common.Label" String="Running Clusters"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/warehouseCount"><Annotation Term="Common.Label" String="SQL Warehouses"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/notebookCount"><Annotation Term="Common.Label" String="Notebooks"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/jobCount"><Annotation Term="Common.Label" String="Jobs"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Workspace">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Workspace"/><PropertyValue Property="TypeNamePlural" String="Workspaces"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="cloudProvider"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tier"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="runningClusterCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="jobCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>cloudProvider</PropertyPath><PropertyPath>tier</PropertyPath><PropertyPath>region</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/Workspaces">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.Cluster/id"><Annotation Term="Common.Label" String="Cluster"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/workspaceId"><Annotation Term="Common.Label" String="Workspace"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/workspaceName"><Annotation Term="Common.Label" String="Workspace Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/clusterType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/state"><Annotation Term="Common.Label" String="State"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/sparkVersion"><Annotation Term="Common.Label" String="Spark Version"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/nodeType"><Annotation Term="Common.Label" String="Worker Type"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/driverNodeType"><Annotation Term="Common.Label" String="Driver Type"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/numWorkers"><Annotation Term="Common.Label" String="Workers"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/autoscaleEnabled"><Annotation Term="Common.Label" String="Autoscaling"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/autoscaleMinWorkers"><Annotation Term="Common.Label" String="Min. Workers"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/autoscaleMaxWorkers"><Annotation Term="Common.Label" String="Max. Workers"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/autoTerminationMinutes"><Annotation Term="Common.Label" String="Auto Termination (min)"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/photonEnabled"><Annotation Term="Common.Label" String="Photon"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/tags"><Annotation Term="Common.Label" String="Tags"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/tagsText"><Annotation Term="Common.Label" String="Tags"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/stateMessage"><Annotation Term="Common.Label" String="State Message"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/startedAt"><Annotation Term="Common.Label" String="Started At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/terminatedAt"><Annotation Term="Common.Label" String="Terminated At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/lastActivityAt"><Annotation Term="Common.Label" String="Last Activity"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/activeWorkers"><Annotation Term="Common.Label" String="Active Workers"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/workersText"><Annotation Term="Common.Label" String="Size"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/jobCount"><Annotation Term="Common.Label" String="Jobs"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Cluster">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Cluster"/><PropertyValue Property="TypeNamePlural" String="Clusters"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="state"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="workspaceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="state"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="clusterType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="workersText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sparkVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="nodeType"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>workspaceId</PropertyPath><PropertyPath>state</PropertyPath><PropertyPath>clusterType</PropertyPath><PropertyPath>photonEnabled</PropertyPath><PropertyPath>createdBy</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/Clusters">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/id"><Annotation Term="Common.Label" String="SQL Warehouse"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/workspaceId"><Annotation Term="Common.Label" String="Workspace"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/workspaceName"><Annotation Term="Common.Label" String="Workspace Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/warehouseType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/size"><Annotation Term="Common.Label" String="Size"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/state"><Annotation Term="Common.Label" String="State"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/minClusters"><Annotation Term="Common.Label" String="Min. Clusters"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/maxClusters"><Annotation Term="Common.Label" String="Max. Clusters"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/autoStopMinutes"><Annotation Term="Common.Label" String="Auto Stop (min)"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/photonEnabled"><Annotation Term="Common.Label" String="Photon"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/tags"><Annotation Term="Common.Label" String="Tags"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/tagsText"><Annotation Term="Common.Label" String="Tags"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/jdbcUrl"><Annotation Term="Common.Label" String="JDBC URL"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/startedAt"><Annotation Term="Common.Label" String="Started At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/stoppedAt"><Annotation Term="Common.Label" String="Stopped At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/lastActivityAt"><Annotation Term="Common.Label" String="Last Activity"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/jobCount"><Annotation Term="Common.Label" String="Jobs"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Warehouse">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="SQL Warehouse"/><PropertyValue Property="TypeNamePlural" String="SQL Warehouses"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="state"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="workspaceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="state"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="warehouseType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="size"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="maxClusters"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="autoStopMinutes"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>workspaceId</PropertyPath><PropertyPath>state</PropertyPath><PropertyPath>warehouseType</PropertyPath><PropertyPath>size</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/Warehouses">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.Notebook/id"><Annotation Term="Common.Label" String="Notebook"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/workspaceId"><Annotation Term="Common.Label" String="Workspace"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/workspaceName"><Annotation Term="Common.Label" String="Workspace Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/path"><Annotation Term="Common.Label" String="Path"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/format"><Annotation Term="Common.Label" String="Format"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/content"><Annotation Term="Common.Label" String="Source"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/revision"><Annotation Term="Common.Label" String="Revision"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/sizeBytes"><Annotation Term="Common.Label" String="Size (Bytes)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/jobCount"><Annotation Term="Common.Label" String="Jobs"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Notebook">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Notebook"/><PropertyValue Property="TypeNamePlural" String="Notebooks"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="path"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="path"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="workspaceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="revision"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdBy"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="updatedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>workspaceId</PropertyPath><PropertyPath>language</PropertyPath><PropertyPath>format</PropertyPath><PropertyPath>createdBy</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/Notebooks">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.Job/id"><Annotation Term="Common.Label" String="Job"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/workspaceId"><Annotation Term="Common.Label" String="Workspace"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/workspaceName"><Annotation Term="Common.Label" String="Workspace Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/taskType"><Annotation Term="Common.Label" String="Task Type"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/notebookPath"><Annotation Term="Common.Label" String="Notebook"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/entryPoint"><Annotation Term="Common.Label" String="Entry Point"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/clusterId"><Annotation Term="Common.Label" String="Cluster"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/clusterName"><Annotation Term="Common.Label" String="Cluster Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/warehouseId"><Annotation Term="Common.Label" String="SQL Warehouse"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/warehouseName"><Annotation Term="Common.Label" String="SQL Warehouse Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/schedule"><Annotation Term="Common.Label" String="Schedule (Cron)"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/timezone"><Annotation Term="Common.Label" String="Time Zone"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/maxRetries"><Annotation Term="Common.Label" String="Max. Retries"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/retryIntervalSeconds"><Annotation Term="Common.Label" String="Retry Interval (s)"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/timeoutSeconds"><Annotation Term="Common.Label" String="Timeout (s)"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/maxConcurrentRuns"><Annotation Term="Common.Label" String="Max. Concurrent Runs"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/parameters"><Annotation Term="Common.Label" String="Parameters (JSON)"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/emailOnFailure"><Annotation Term="Common.Label" String="E-Mail on Failure"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/scheduled"><Annotation Term="Common.Label" String="Scheduled"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/runCount"><Annotation Term="Common.Label" String="Runs"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/activeRunCount"><Annotation Term="Common.Label" String="Active Runs"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/lastRunState"><Annotation Term="Common.Label" String="Last Run"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/lastRunAt"><Annotation Term="Common.Label" String="Last Run At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Job">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Job"/><PropertyValue Property="TypeNamePlural" String="Jobs"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="taskType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="workspaceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="taskType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="schedule"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastRunState"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeRunCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>workspaceId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>taskType</PropertyPath><PropertyPath>clusterId</PropertyPath><PropertyPath>warehouseId</PropertyPath><PropertyPath>createdBy</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/Jobs">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.Run/id"><Annotation Term="Common.Label" String="Run"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/jobId"><Annotation Term="Common.Label" String="Job"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/jobName"><Annotation Term="Common.Label" String="Job Name"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/workspaceId"><Annotation Term="Common.Label" String="Workspace"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/runNumber"><Annotation Term="Common.Label" String="Run"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/state"><Annotation Term="Common.Label" String="State"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/trigger"><Annotation Term="Common.Label" String="Trigger"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/attempt"><Annotation Term="Common.Label" String="Attempt"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/retryOf"><Annotation Term="Common.Label" String="Retry Of"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/clusterId"><Annotation Term="Common.Label" String="Cluster"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/warehouseId"><Annotation Term="Common.Label" String="SQL Warehouse"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/parameters"><Annotation Term="Common.Label" String="Parameters (JSON)"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/stateMessage"><Annotation Term="Common.Label" String="State Message"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/startedAt"><Annotation Term="Common.Label" String="Started At"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/endedAt"><Annotation Term="Common.Label" String="Ended At"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/durationSeconds"><Annotation Term="Common.Label" String="Duration (s)"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/active"><Annotation Term="Common.Label" String="Active"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/canRetry"><Annotation Term="Common.Label" String="Can Retry"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Run/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Run">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Job Run"/><PropertyValue Property="TypeNamePlural" String="Job Runs"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="jobName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="state"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="jobName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="runNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="state"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="trigger"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="attempt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="startedAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="durationSeconds"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdBy"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>jobId</PropertyPath><PropertyPath>workspaceId</PropertyPath><PropertyPath>state</PropertyPath><PropertyPath>trigger</PropertyPath><PropertyPath>clusterId</PropertyPath><PropertyPath>createdBy</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/Runs">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.Table/id"><Annotation Term="Common.Label" String="Table"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/workspaceId"><Annotation Term="Common.Label" String="Workspace"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/workspaceName"><Annotation Term="Common.Label" String="Workspace Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/catalogName"><Annotation Term="Common.Label" String="Catalog"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/schemaName"><Annotation Term="Common.Label" String="Schema"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/tableName"><Annotation Term="Common.Label" String="Table Name"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/fullName"><Annotation Term="Common.Label" String="Full Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/tableType"><Annotation Term="Common.Label" String="Type"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/format"><Annotation Term="Common.Label" String="Format"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/storageLocation"><Annotation Term="Common.Label" String="Storage Location"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/viewDefinition"><Annotation Term="Common.Label" String="View Definition"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/columns"><Annotation Term="Common.Label" String="Columns"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/columnsText"><Annotation Term="Common.Label" String="Columns"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/comment"><Annotation Term="Common.Label" String="Comment"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Table">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Table"/><PropertyValue Property="TypeNamePlural" String="Tables"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="fullName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="comment"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="fullName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tableType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="format"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="workspaceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdBy"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="comment"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>workspaceId</PropertyPath><PropertyPath>catalogName</PropertyPath><PropertyPath>schemaName</PropertyPath><PropertyPath>tableType</PropertyPath><PropertyPath>format</PropertyPath><PropertyPath>createdBy</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/Tables">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/id"><Annotation Term="Common.Label" String="Data Product"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/workspaceId"><Annotation Term="Common.Label" String="Workspace"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/workspaceName"><Annotation Term="Common.Label" String="Workspace Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/provider"><Annotation Term="Common.Label" String="Provider"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/sourceSystem"><Annotation Term="Common.Label" String="Source System"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/version"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/shareMode"><Annotation Term="Common.Label" String="Share Mode"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/targetCatalog"><Annotation Term="Common.Label" String="Target Catalog"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/targetSchema"><Annotation Term="Common.Label" String="Target Schema"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/tags"><Annotation Term="Common.Label" String="Tags"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/tagsText"><Annotation Term="Common.Label" String="Tags"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/target"><Annotation Term="Common.Label" String="Target"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/lastSyncAt"><Annotation Term="Common.Label" String="Last Sync"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/syncCount"><Annotation Term="Common.Label" String="Syncs"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.DataProduct">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Data Product"/><PropertyValue Property="TypeNamePlural" String="Data Products"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="provider"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="provider"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="version"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="target"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastSyncAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>workspaceId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>provider</PropertyPath><PropertyPath>shareMode</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/DataProducts">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.Experiment/id"><Annotation Term="Common.Label" String="Experiment"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/workspaceId"><Annotation Term="Common.Label" String="Workspace"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/workspaceName"><Annotation Term="Common.Label" String="Workspace Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/artifactLocation"><Annotation Term="Common.Label" String="Artifact Location"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/effectiveArtifactLocation"><Annotation Term="Common.Label" String="Artifacts"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/lifecycleStage"><Annotation Term="Common.Label" String="Lifecycle"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/tags"><Annotation Term="Common.Label" String="Tags"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/tagsText"><Annotation Term="Common.Label" String="Tags"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/modelCount"><Annotation Term="Common.Label" String="Models"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Experiment">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Experiment"/><PropertyValue Property="TypeNamePlural" String="Experiments"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="workspaceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lifecycleStage"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="modelCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdBy"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>workspaceId</PropertyPath><PropertyPath>lifecycleStage</PropertyPath><PropertyPath>createdBy</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/Experiments">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.Model/id"><Annotation Term="Common.Label" String="Model"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/workspaceId"><Annotation Term="Common.Label" String="Workspace"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/workspaceName"><Annotation Term="Common.Label" String="Workspace Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/experimentId"><Annotation Term="Common.Label" String="Experiment"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/experimentName"><Annotation Term="Common.Label" String="Experiment Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/stage"><Annotation Term="Common.Label" String="Stage"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/latestVersion"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/source"><Annotation Term="Common.Label" String="Source"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/tags"><Annotation Term="Common.Label" String="Tags"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/tagsText"><Annotation Term="Common.Label" String="Tags"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/stageChangedAt"><Annotation Term="Common.Label" String="Stage Since"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Model/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Model">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Model"/><PropertyValue Property="TypeNamePlural" String="Models"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="stage"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="workspaceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="stage"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="latestVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="experimentName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdBy"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>workspaceId</PropertyPath><PropertyPath>stage</PropertyPath><PropertyPath>experimentId</PropertyPath><PropertyPath>createdBy</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/Models">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.responsibility.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.responsibility.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.responsibility.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.responsibility.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.responsibility.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.responsibility.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.responsibility.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.responsibility.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.responsibility.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.responsibility.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.responsibility.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.responsibility.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/workspaces"><Annotation Term="Common.Label" String="Workspaces"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/runningWorkspaces"><Annotation Term="Common.Label" String="Running Workspaces"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/clusters"><Annotation Term="Common.Label" String="Clusters"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/runningClusters"><Annotation Term="Common.Label" String="Running Clusters"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/activeWorkers"><Annotation Term="Common.Label" String="Active Workers"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/warehouses"><Annotation Term="Common.Label" String="Warehouses"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/runningWarehouses"><Annotation Term="Common.Label" String="Running Warehouses"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/notebooks"><Annotation Term="Common.Label" String="Notebooks"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/jobs"><Annotation Term="Common.Label" String="Jobs"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/scheduledJobs"><Annotation Term="Common.Label" String="Scheduled Jobs"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/pausedJobs"><Annotation Term="Common.Label" String="Paused Jobs"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/runs"><Annotation Term="Common.Label" String="Runs"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/activeRuns"><Annotation Term="Common.Label" String="Active Runs"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/succeededRunsLast24h"><Annotation Term="Common.Label" String="Succeeded Runs (24 h)"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/failedRunsLast24h"><Annotation Term="Common.Label" String="Failed Runs (24 h)"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/tables"><Annotation Term="Common.Label" String="Tables"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/dataProducts"><Annotation Term="Common.Label" String="Data Products"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/availableDataProducts"><Annotation Term="Common.Label" String="Available Data Products"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/experiments"><Annotation Term="Common.Label" String="Experiments"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/models"><Annotation Term="Common.Label" String="Models"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/productionModels"><Annotation Term="Common.Label" String="Production Models"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic/warningsLast24h"><Annotation Term="Common.Label" String="Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.responsibility.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="workspaces"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="runningWorkspaces"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="clusters"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="runningClusters"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeWorkers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="warehouses"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="runningWarehouses"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="notebooks"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.responsibility.ResponsibilityService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Responsibility Platform Service"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

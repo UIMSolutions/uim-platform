@@ -47,7 +47,7 @@ class ResponsibilityException : Exception {
     return new ResponsibilityException(RspErrorKind.invalid, key, args);
   }
 
-  /// "<Term> '<id>' not found" — term: catalog term key ("queue", "task", …).
+  /// "<Term> '<id>' not found" — term: catalog term key ("team", "rule", …).
   static ResponsibilityException notFound(string term, string id) {
     return new ResponsibilityException(RspErrorKind.notFound, "error.notFound", ["@term." ~ term, id]);
   }
@@ -105,12 +105,12 @@ void requireRange(long value, long min, long max, string field) {
 
 ///
 unittest {
-  auto e = RspException.notFound("cluster", "etl");
-  assert(e.msg == "Cluster 'etl' not found", e.msg);
-  assert(e.localized("de") == "Cluster 'etl' wurde nicht gefunden", e.localized("de"));
-  assert(failsWith(RspErrorKind.notFound, () { throw RspException.notFound("job", "x"); }));
+  auto e = RspException.notFound("team", "ap");
+  assert(e.msg == "Team 'ap' not found", e.msg);
+  assert(e.localized("de") == "Team 'ap' wurde nicht gefunden", e.localized("de"));
+  assert(failsWith(RspErrorKind.notFound, () { throw RspException.notFound("rule", "x"); }));
   assert(!failsWith(RspErrorKind.conflict, () {}));
   assert(failsWith(RspErrorKind.invalid, () { requireText(" ", "name"); }));
   assert(failsWith(RspErrorKind.invalid, () { requireMaxLength("abc", 2, "name"); }));
-  assert(failsWith(RspErrorKind.invalid, () { requireRange(0, 1, 999, "numWorkers"); }));
+  assert(failsWith(RspErrorKind.invalid, () { requireRange(0, 1, 999, "priority"); }));
 }

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Responsibility Platform</title>
+  <link rel="icon" href="css/logo.svg" type="image/svg+xml">
+  <script>
+    // UI language: the user's choice (stored by the language switch / the profile), else the browser's
+    (function () {
+      var language;
+      try { language = window.localStorage.getItem("uim.responsibility.language"); } catch (e) { /* private mode */ }
+      if (language === "en" || language === "de") {
+        window["sap-ui-config"] = { language: language };
+        document.documentElement.lang = language;
+      }
+    }());
+  </script>
+  <script id="sap-ui-bootstrap"
+    src="https://sdk.openui5.org/1.120.21/resources/sap-ui-core.js"
+    data-sap-ui-theme="sap_fiori_3"
+    data-sap-ui-resource-roots='{ "uim.responsibility": "./" }'
+    data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"
+    data-sap-ui-compat-version="edge"
+    data-sap-ui-async="true"
+    data-sap-ui-frame-options="trusted"></script>
+</head>
+<body class="sapUiBody" id="content">
+  <div data-sap-ui-component data-name="uim.responsibility" data-id="container" data-settings='{"id": "responsibility"}' style="height: 100%"></div>
+</body>
+</html>

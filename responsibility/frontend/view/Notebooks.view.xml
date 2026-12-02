@@ -1,0 +1,53 @@
+<mvc:View controllerName="uim.responsibility.controller.Notebooks"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="notebooksPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+            <Table id="notebooksTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noNotebooks}"
+              items="{path: '/Notebooks', parameters: {$orderby: 'path'}, suspended: true}" itemPress=".onShowSource">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="notebooksTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/workspace}" selectionChange=".onWorkspaceFilter" change=".onWorkspaceFilter" width="13rem"
+                    placeholder="{i18n>allWorkspaces}" showClearIcon="true"
+                    items="{path: '/Workspaces', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canDevelop}" type="Emphasized">
+                    <customData><core:CustomData key="dialog" value="notebook"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="notebooksTable"/><core:CustomData key="dialog" value="notebook"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="notebooksTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colPath}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colLanguage}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colWorkspace}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colRevision}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colSize}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colOwner}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colChanged}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Active">
+                  <ObjectIdentifier title="{name}" text="{path}"/>
+                  <Text text="{path: 'language', formatter: '.formatter.enumText'}"/>
+                  <Text text="{workspaceName}"/>
+                  <Text text="{revision}"/>
+                  <Text text="{path: 'sizeBytes', formatter: '.formatter.bytes'}"/>
+                  <Text text="{createdBy}"/>
+                  <Text text="{path: 'updatedAt', formatter: '.formatter.relativeTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+    </content>
+  </Page>
+</mvc:View>

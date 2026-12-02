@@ -6,17 +6,16 @@
 /// Authorization scopes (XSUAA local scope names; the built-in login maps
 /// roles to the same names) and the caller of a use case.
 ///
-///   Read     read every object of the tenant and the KPIs
-///   Develop  data engineering and data science: create notebooks, jobs,
-///            tables, experiments and models; change and delete the own ones;
-///            start the own clusters and run the own jobs
-///   Operate  operate the platform: start and stop every cluster and SQL
-///            warehouse, run and cancel every job, report run states, sync
-///            data products, promote models to production (implies Develop)
-///   Manage   maintain workspaces, clusters, SQL warehouses and data
-///            products; change or delete any object; housekeeping and demo
-///            content (implies Operate)
-///   Admin    administration: users, roles and the audit log
+///   Read       read teams, members, functions, contexts, rules, definitions,
+///              determination logs and the KPIs; simulate a determination
+///   Determine  determine the responsible agents of a business object (the
+///              scope of applications and technical users; every call is logged)
+///   Maintain   maintain team categories, team types, teams, team members and
+///              member functions (the organization)
+///   Configure  maintain responsibility contexts, rules and definitions;
+///              housekeeping and demo content (implies Maintain)
+///   Admin      administration: users, roles, the audit log and purging
+///              determination logs
 module uim.platform.responsibility.domain.types.scopes;
 
 import uim.platform.responsibility;
@@ -26,12 +25,12 @@ mixin(ShowModule!());
 @safe:
 
 enum string readScope = "Read";
-enum string developScope = "Develop";
-enum string operateScope = "Operate";
-enum string manageScope = "Manage";
+enum string determineScope = "Determine";
+enum string maintainScope = "Maintain";
+enum string configureScope = "Configure";
 enum string adminScope = "Admin";
 
-enum string[] knownScopes = [readScope, developScope, operateScope, manageScope, adminScope];
+enum string[] knownScopes = [readScope, determineScope, maintainScope, configureScope, adminScope];
 
 /// The canonical name of a scope ("" if unknown; case insensitive).
 string canonicalScope(string name) {
@@ -45,7 +44,7 @@ string canonicalScope(string name) {
 }
 
 /// Validated, de-duplicated scopes in canonical order. Every scope implies
-/// Read; Manage → Operate → Develop.
+/// Read; Configure implies Maintain.
 string[] normalizeScopes(const string[] scopes) {
   bool[string] wanted;
   foreach (s; scopes) {
@@ -58,10 +57,8 @@ string[] normalizeScopes(const string[] scopes) {
   }
   if (wanted.length)
     wanted[readScope] = true;
-  if (manageScope in wanted)
-    wanted[operateScope] = true;
-  if (operateScope in wanted)
-    wanted[developScope] = true;
+  if (configureScope in wanted)
+    wanted[maintainScope] = true;
   string[] result;
   foreach (k; knownScopes)
     if (k in wanted)
@@ -72,8 +69,8 @@ string[] normalizeScopes(const string[] scopes) {
 /// Who calls a use case. `trusted` callers (CLI, GUI, the worker, an HTTP
 /// server without authentication) pass every scope check; otherwise the
 /// scopes come from the verified token. The OData engine checks the scope of
-/// the entity set; the use cases check what depends on the data (the owner
-/// of a notebook, job, table, experiment or model).
+/// the entity set and of the actions; the use cases check again (CLI, GUI
+/// and tests call them directly).
 struct Caller {
   UserId user;
   string[] scopes;
@@ -95,7 +92,7 @@ struct Caller {
     return c;
   }
 
-  /// Scopes are matched exactly or by their local part ("app!t1.Develop" → Develop).
+  /// Scopes are matched exactly or by their local part ("app!t1.Maintain" → Maintain).
   bool has(string scope_) const {
     if (trusted)
       return true;
@@ -113,30 +110,18 @@ struct Caller {
     if (!has(scope_))
       throw RspException.forbidden("error.missingScope", scope_);
   }
-
-  /// The owner may act with `own` (e.g. Develop); everybody else needs `others` (e.g. Manage).
-  void requireOwnerOr(UserId owner, string own, string others) const {
-    if (trusted)
-      return;
-    if (owner == user && has(own))
-      return;
-    if (!has(others))
-      throw RspException.forbidden(owner == user ? "error.missingScope" : "error.notOwner", owner == user ? own : others);
-  }
 }
 
 ///
 unittest {
-  assert(normalizeScopes(["manage", " admin "]) == knownScopes);
-  assert(normalizeScopes(["operate"]) == ["Read", "Develop", "Operate"]);
-  assert(normalizeScopes(["Admin"]) == ["Read", "Admin"]);
+  assert(normalizeScopes(["configure", " admin "]) == ["Read", "Maintain", "Configure", "Admin"]);
+  assert(normalizeScopes(["determine"]) == ["Read", "Determine"]);
+  assert(normalizeScopes(knownScopes) == knownScopes);
   assert(normalizeScopes([]).length == 0 && normalizeScopes(["Read"]) == ["Read"]);
-  assert(canonicalScope("DEVELOP") == "Develop" && canonicalScope("root") == "");
+  assert(canonicalScope("MAINTAIN") == "Maintain" && canonicalScope("root") == "");
   assert(failsWith(RspErrorKind.invalid, () { normalizeScopes(["root"]); }));
-  auto c = Caller.withScopes("ada", ["xsapp!t1.Develop", "Read"]);
-  assert(c.has("Develop") && c.has("Read") && !c.has("Operate"));
-  c.requireOwnerOr(UserId("ada"), developScope, manageScope);
-  assert(failsWith(RspErrorKind.forbidden, () { c.requireOwnerOr(UserId("bob"), developScope, manageScope); }));
-  assert(failsWith(RspErrorKind.forbidden, () { c.require(manageScope); }));
+  auto c = Caller.withScopes("ada", ["xsapp!t1.Maintain", "Read"]);
+  assert(c.has("Maintain") && c.has("Read") && !c.has("Configure"));
+  assert(failsWith(RspErrorKind.forbidden, () { c.require(configureScope); }));
   assert(Caller.system.has(adminScope));
 }

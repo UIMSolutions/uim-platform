@@ -1,0 +1,128 @@
+<mvc:View controllerName="uim.responsibility.controller.Workflows"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="workflowsPage" showHeader="false">
+    <content>
+      <IconTabBar selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="jobs" icon="sap-icon://process" text="{i18n>tabJobs}">
+            <Table id="jobsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noJobs}"
+              items="{path: '/Jobs', parameters: {$orderby: 'name'}, suspended: true}" itemPress=".onShowRuns">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="jobsTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/workspace}" selectionChange=".onWorkspaceFilter" change=".onWorkspaceFilter" width="13rem"
+                    placeholder="{i18n>allWorkspaces}" showClearIcon="true"
+                    items="{path: '/Workspaces', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canDevelop}" type="Emphasized">
+                    <customData><core:CustomData key="dialog" value="job"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="jobsTable"/><core:CustomData key="dialog" value="job"/></customData>
+                  </Button>
+                  <Button text="{i18n>runNow}" icon="sap-icon://media-play" press=".onRowDialog" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="jobsTable"/><core:CustomData key="dialog" value="runJob"/></customData>
+                  </Button>
+                  <Button text="{i18n>showRuns}" icon="sap-icon://history" press=".onShowRuns">
+                    <customData><core:CustomData key="table" value="jobsTable"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="jobsTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colName}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colTask}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colSchedule}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLastRun}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colActiveRuns}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCompute}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colOwner}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Active">
+                  <ObjectIdentifier title="{name}" text="{= %{id} + ' · ' + %{workspaceName} }"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{= ${path: 'taskType', formatter: '.formatter.enumText'} + ': ' + (%{notebookPath} || %{entryPoint} || '') }" wrapping="true"/>
+                  <Text text="{= %{schedule} ? %{schedule} + ' (' + %{timezone} + ')' : ${i18n>manualOnly} }"/>
+                  <ObjectStatus text="{path: 'lastRunState', formatter: '.formatter.enumText'}" state="{path: 'lastRunState', formatter: '.formatter.state'}"
+                    icon="{path: 'lastRunState', formatter: '.formatter.icon'}"/>
+                  <Text text="{activeRunCount}"/>
+                  <Text text="{= %{warehouseName} || %{clusterName} || ${i18n>jobCluster} }"/>
+                  <Text text="{createdBy}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="runs" icon="sap-icon://history" text="{i18n>tabRuns}">
+            <Table id="runsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noRuns}"
+              items="{path: '/Runs', parameters: {$orderby: 'createdAt desc'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="runsTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/workspace}" selectionChange=".onWorkspaceFilter" change=".onWorkspaceFilter" width="13rem"
+                    placeholder="{i18n>allWorkspaces}" showClearIcon="true"
+                    items="{path: '/Workspaces', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <ToolbarSpacer/>
+<Select selectedKey="{view>/runState}" forceSelection="false" change=".onWorkspaceFilter" width="10rem" items="{path: 'view>/lists/runStates', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </Select>
+                  <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearRunFilters"/>
+                  <Button text="{i18n>cancel}" icon="sap-icon://decline" press=".onRowAction" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="runsTable"/><core:CustomData key="action" value="CancelRun"/><core:CustomData key="confirm" value="confirmCancelRun"/></customData>
+                  </Button>
+                  <Button text="{i18n>repair}" icon="sap-icon://redo" press=".onRowAction" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="runsTable"/><core:CustomData key="action" value="RetryRun"/></customData>
+                  </Button>
+                  <Button text="{i18n>markSucceeded}" icon="sap-icon://accept" press=".onRowAction" visible="{session>/canOperate}">
+                    <customData><core:CustomData key="table" value="runsTable"/><core:CustomData key="action" value="SetRunState"/><core:CustomData key="param" value="state"/><core:CustomData key="value" value="succeeded"/></customData>
+                  </Button>
+                  <Button text="{i18n>markFailed}" icon="sap-icon://error" press=".onRowAction" visible="{session>/canOperate}">
+                    <customData><core:CustomData key="table" value="runsTable"/><core:CustomData key="action" value="SetRunState"/><core:CustomData key="param" value="state"/><core:CustomData key="value" value="failed"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="runsTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colJob}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colState}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colTrigger}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colStarted}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colDuration}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colOwner}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colMessage}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Inactive">
+                  <ObjectIdentifier title="{jobName}" text="{= '#' + %{runNumber} + (%{attempt} > 1 ? ' · ' + ${i18n>attempt} + ' ' + %{attempt} : '') }"/>
+                  <ObjectStatus text="{path: 'state', formatter: '.formatter.enumText'}" state="{path: 'state', formatter: '.formatter.state'}"
+                    icon="{path: 'state', formatter: '.formatter.icon'}"/>
+                  <Text text="{path: 'trigger', formatter: '.formatter.enumText'}"/>
+                  <Text text="{path: 'startedAt', formatter: '.formatter.dateTime'}"/>
+                  <Text text="{path: 'durationSeconds', formatter: '.formatter.duration'}"/>
+                  <Text text="{createdBy}"/>
+                  <Text text="{stateMessage}" wrapping="true"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

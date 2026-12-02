@@ -1,0 +1,60 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/job/edit} ? ${i18n>editJob} : ${i18n>createJob} }" contentWidth="44rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colWorkspace}" required="true"/>
+      <Select selectedKey="{view>/form/job/workspaceId}" forceSelection="false" width="100%" enabled="{= !%{view>/form/job/edit} }"
+        items="{path: '/Workspaces', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/job/id}" enabled="{= !%{view>/form/job/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/job/name}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/job/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/job/status}" items="{path: 'view>/lists/jobStatuses', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colTaskType}"/>
+      <Select selectedKey="{view>/form/job/taskType}" items="{path: 'view>/lists/taskTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colNotebookPath}" required="true" visible="{= %{view>/form/job/taskType} === 'notebook' }"/>
+      <Select selectedKey="{view>/form/job/notebookPath}" forceSelection="false" width="100%" visible="{= %{view>/form/job/taskType} === 'notebook' }"
+        items="{path: '/Notebooks', parameters: {$orderby: 'path', $select: 'id,path'}, templateShareable: false}">
+        <core:Item key="{path}" text="{path}"/>
+      </Select>
+      <Label text="{i18n>colEntryPoint}" required="true" visible="{= %{view>/form/job/taskType} !== 'notebook' }"/>
+      <TextArea value="{view>/form/job/entryPoint}" rows="2" width="100%" class="rspCode" visible="{= %{view>/form/job/taskType} !== 'notebook' }" placeholder="{i18n>entryPointHint}"/>
+      <Label text="{i18n>colCluster}" visible="{= %{view>/form/job/taskType} !== 'sql' }"/>
+      <Select selectedKey="{view>/form/job/clusterId}" forceSelection="false" width="100%" visible="{= %{view>/form/job/taskType} !== 'sql' }"
+        items="{path: '/Clusters', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>colWarehouse}" required="true" visible="{= %{view>/form/job/taskType} === 'sql' }"/>
+      <Select selectedKey="{view>/form/job/warehouseId}" forceSelection="false" width="100%" visible="{= %{view>/form/job/taskType} === 'sql' }"
+        items="{path: '/Warehouses', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>colSchedule}"/>
+      <Input value="{view>/form/job/schedule}" placeholder="{i18n>cronHint}"/>
+      <Label text="{i18n>colTimezone}"/>
+      <Input value="{view>/form/job/timezone}"/>
+      <Label text="{i18n>colMaxRetries}"/>
+      <StepInput value="{view>/form/job/maxRetries}" min="0" max="10"/>
+      <Label text="{i18n>colRetryInterval}"/>
+      <StepInput value="{view>/form/job/retryIntervalSeconds}" min="0" max="3600" description="{i18n>seconds}"/>
+      <Label text="{i18n>colTimeout}"/>
+      <StepInput value="{view>/form/job/timeoutSeconds}" min="0" max="604800" description="{i18n>secondsOff}"/>
+      <Label text="{i18n>colMaxConcurrent}"/>
+      <StepInput value="{view>/form/job/maxConcurrentRuns}" min="1" max="1000"/>
+      <Label text="{i18n>colParameters}"/>
+      <TextArea value="{view>/form/job/parameters}" rows="3" width="100%" class="rspCode" placeholder="{i18n>jsonHint}"/>
+      <Label text="{i18n>colEmailOnFailure}"/>
+      <Input value="{view>/form/job/emailOnFailure}" type="Email"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>
