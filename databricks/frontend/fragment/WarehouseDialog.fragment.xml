@@ -1,0 +1,37 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/warehouse/edit} ? ${i18n>editWarehouse} : ${i18n>createWarehouse} }" contentWidth="36rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colWorkspace}" required="true"/>
+      <Select selectedKey="{view>/form/warehouse/workspaceId}" forceSelection="false" width="100%" enabled="{= !%{view>/form/warehouse/edit} }"
+        items="{path: '/Workspaces', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/warehouse/id}" enabled="{= !%{view>/form/warehouse/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/warehouse/name}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/warehouse/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colType}"/>
+      <Select selectedKey="{view>/form/warehouse/warehouseType}" items="{path: 'view>/lists/warehouseTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colSize}"/>
+      <Select selectedKey="{view>/form/warehouse/size}" items="{path: 'view>/lists/warehouseSizes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>minClusters}"/>
+      <StepInput value="{view>/form/warehouse/minClusters}" min="1" max="30"/>
+      <Label text="{i18n>maxClusters}"/>
+      <StepInput value="{view>/form/warehouse/maxClusters}" min="1" max="30"/>
+      <Label text="{i18n>colAutoStop}"/>
+      <StepInput value="{view>/form/warehouse/autoStopMinutes}" min="0" max="10080" description="{i18n>minutesOff}"/>
+      <Label text="{i18n>photon}"/>
+      <Switch state="{view>/form/warehouse/photonEnabled}"/>
+      <Label text="{i18n>colTags}"/>
+      <Input value="{view>/form/warehouse/tags}" placeholder="{i18n>tagsHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

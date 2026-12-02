@@ -1,0 +1,28 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/model/edit} ? ${i18n>editModel} : ${i18n>createModel} }" contentWidth="36rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colWorkspace}" required="true"/>
+      <Select selectedKey="{view>/form/model/workspaceId}" forceSelection="false" width="100%" enabled="{= !%{view>/form/model/edit} }"
+        items="{path: '/Workspaces', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/model/id}" enabled="{= !%{view>/form/model/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/model/name}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/model/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colExperiment}"/>
+      <Select selectedKey="{view>/form/model/experimentId}" forceSelection="false" width="100%"
+        items="{path: '/Experiments', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>colSource}"/>
+      <Input value="{view>/form/model/source}" placeholder="{i18n>sourceHint}"/>
+      <Label text="{i18n>colTags}"/>
+      <Input value="{view>/form/model/tags}" placeholder="{i18n>tagsHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

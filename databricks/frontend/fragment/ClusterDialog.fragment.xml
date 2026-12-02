@@ -1,0 +1,49 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/cluster/edit} ? ${i18n>editCluster} : ${i18n>createCluster} }" contentWidth="36rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colWorkspace}" required="true"/>
+      <Select selectedKey="{view>/form/cluster/workspaceId}" forceSelection="false" width="100%" enabled="{= !%{view>/form/cluster/edit} }"
+        items="{path: '/Workspaces', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/cluster/id}" enabled="{= !%{view>/form/cluster/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/cluster/name}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/cluster/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colType}"/>
+      <Select selectedKey="{view>/form/cluster/clusterType}" items="{path: 'view>/lists/clusterTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colRuntime}" required="true"/>
+      <ComboBox value="{view>/form/cluster/sparkVersion}" items="{path: 'view>/lists/sparkVersions', templateShareable: false}" width="100%">
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </ComboBox>
+      <Label text="{i18n>colNodeType}" required="true"/>
+      <ComboBox value="{view>/form/cluster/nodeType}" items="{path: 'view>/lists/nodeTypes', templateShareable: false}" width="100%">
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </ComboBox>
+      <Label text="{i18n>colDriverType}"/>
+      <ComboBox value="{view>/form/cluster/driverNodeType}" items="{path: 'view>/lists/nodeTypes', templateShareable: false}" width="100%">
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </ComboBox>
+      <Label text="{i18n>autoscaling}"/>
+      <Switch state="{view>/form/cluster/autoscaleEnabled}"/>
+      <Label text="{i18n>colWorkers}" visible="{= !%{view>/form/cluster/autoscaleEnabled} }"/>
+      <StepInput value="{view>/form/cluster/numWorkers}" min="0" max="1000" visible="{= !%{view>/form/cluster/autoscaleEnabled} }"/>
+      <Label text="{i18n>minWorkers}" visible="{view>/form/cluster/autoscaleEnabled}"/>
+      <StepInput value="{view>/form/cluster/autoscaleMinWorkers}" min="0" max="1000" visible="{view>/form/cluster/autoscaleEnabled}"/>
+      <Label text="{i18n>maxWorkers}" visible="{view>/form/cluster/autoscaleEnabled}"/>
+      <StepInput value="{view>/form/cluster/autoscaleMaxWorkers}" min="1" max="1000" visible="{view>/form/cluster/autoscaleEnabled}"/>
+      <Label text="{i18n>colAutoTermination}"/>
+      <StepInput value="{view>/form/cluster/autoTerminationMinutes}" min="0" max="43200" description="{i18n>minutesOff}"/>
+      <Label text="{i18n>photon}"/>
+      <Switch state="{view>/form/cluster/photonEnabled}"/>
+      <Label text="{i18n>colTags}"/>
+      <Input value="{view>/form/cluster/tags}" placeholder="{i18n>tagsHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

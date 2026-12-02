@@ -1,0 +1,111 @@
+<mvc:View controllerName="uim.databricks.controller.Data"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="dataPage" showHeader="false">
+    <content>
+      <IconTabBar selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="tables" icon="sap-icon://table-view" text="{i18n>tabTables}">
+            <Table id="tablesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noTables}"
+              items="{path: '/Tables', parameters: {$orderby: 'fullName'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="tablesTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/workspace}" selectionChange=".onWorkspaceFilter" change=".onWorkspaceFilter" width="13rem"
+                    placeholder="{i18n>allWorkspaces}" showClearIcon="true"
+                    items="{path: '/Workspaces', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canDevelop}" type="Emphasized">
+                    <customData><core:CustomData key="dialog" value="table"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="tablesTable"/><core:CustomData key="dialog" value="table"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="tablesTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colFullName}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colType}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colFormat}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colWorkspace}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLocation}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colOwner}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colComment}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Inactive">
+                  <ObjectIdentifier title="{fullName}" text="{columnsText}"/>
+                  <Text text="{path: 'tableType', formatter: '.formatter.enumText'}"/>
+                  <Text text="{format}"/>
+                  <Text text="{workspaceName}"/>
+                  <Text text="{storageLocation}" wrapping="true"/>
+                  <Text text="{createdBy}"/>
+                  <Text text="{comment}" wrapping="true"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="dataProducts" icon="sap-icon://share-2" text="{i18n>tabDataProducts}">
+            <Table id="dataProductsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noDataProducts}"
+              items="{path: '/DataProducts', parameters: {$orderby: 'name'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="dataProductsTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/workspace}" selectionChange=".onWorkspaceFilter" change=".onWorkspaceFilter" width="13rem"
+                    placeholder="{i18n>allWorkspaces}" showClearIcon="true"
+                    items="{path: '/Workspaces', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canManage}" type="Emphasized">
+                    <customData><core:CustomData key="dialog" value="dataProduct"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="dataProductsTable"/><core:CustomData key="dialog" value="dataProduct"/></customData>
+                  </Button>
+                  <Button text="{i18n>sync}" icon="sap-icon://synchronize" press=".onRowAction" visible="{session>/canOperate}">
+                    <customData><core:CustomData key="table" value="dataProductsTable"/><core:CustomData key="action" value="SyncDataProduct"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="dataProductsTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colName}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colProvider}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colVersion}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colTarget}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLastSync}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colShareMode}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Inactive">
+                  <ObjectIdentifier title="{name}" text="{= %{id} + ' · ' + %{workspaceName} }"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{= %{provider} + (%{sourceSystem} ? ' (' + %{sourceSystem} + ')' : '') }"/>
+                  <Text text="{version}"/>
+                  <Text text="{target}" class="dbxCode"/>
+                  <Text text="{path: 'lastSyncAt', formatter: '.formatter.relativeTime'}"/>
+                  <Text text="{path: 'shareMode', formatter: '.formatter.enumText'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

@@ -1,0 +1,17 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{i18n>editProfile}" contentWidth="26rem">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}"/>
+      <Input value="{view>/profile/displayName}"/>
+      <Label text="{i18n>colEmail}"/>
+      <Input value="{view>/profile/email}" type="Email"/>
+      <Label text="{i18n>language}"/>
+      <Select selectedKey="{view>/profile/language}">
+        <core:Item key="en" text="English"/>
+        <core:Item key="de" text="Deutsch"/>
+      </Select>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSaveProfile"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseProfile"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>
