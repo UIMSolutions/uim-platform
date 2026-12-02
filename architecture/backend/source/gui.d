@@ -8,8 +8,8 @@
 ///   dub run --config=gui -- [--tenant=<id>] [--data-file=<path>] [--refresh=<seconds>]
 module gui;
 
-import uim.platform.architecture;
-import uim.platform.architecture.presentation.gui;
+import neko.platform.architecture;
+import neko.platform.architecture.presentation.gui;
 
 version (unittest) {
 } else {

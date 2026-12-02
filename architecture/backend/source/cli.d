@@ -11,7 +11,7 @@
 ///   ./build/uim-architecture-cli impact tbb-postgres
 module cli;
 
-import uim.platform.architecture;
+import neko.platform.architecture;
 
 version (unittest) {
 } else {

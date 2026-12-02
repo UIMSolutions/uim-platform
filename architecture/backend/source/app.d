@@ -10,7 +10,7 @@
 ///   Health  /health, /api/v1/health
 module app;
 
-import uim.platform.architecture;
+import neko.platform.architecture;
 
 @safe:
 
