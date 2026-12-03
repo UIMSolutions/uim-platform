@@ -1,30 +1,30 @@
 {
   "xsappname": "uim-responsibility",
   "tenant-mode": "dedicated",
-  "description": "UIM Responsibility Platform Service — workspaces, compute, notebooks, jobs, data and machine learning",
+  "description": "UIM Responsibility Management — teams, members, responsibility contexts, rules, definitions and agent determination",
   "scopes": [
-    { "name": "$XSAPPNAME.Read", "description": "Read workspaces, compute, notebooks, jobs, runs, data and models" },
-    { "name": "$XSAPPNAME.Develop", "description": "Own notebooks, jobs, tables, experiments and models; own clusters and runs" },
-    { "name": "$XSAPPNAME.Operate", "description": "Start and stop all compute, run all jobs, report runs, sync data products, promote models" },
-    { "name": "$XSAPPNAME.Manage", "description": "Maintain workspaces, clusters, SQL warehouses and data products; everybody's objects" },
-    { "name": "$XSAPPNAME.Admin", "description": "Users and roles of the built-in login, audit log" }
+    { "name": "$XSAPPNAME.Read", "description": "Read teams, responsibilities and determination logs; simulate determinations" },
+    { "name": "$XSAPPNAME.Determine", "description": "Determine responsible agents (applications and technical users)" },
+    { "name": "$XSAPPNAME.Maintain", "description": "Maintain team categories, team types, teams, members and functions" },
+    { "name": "$XSAPPNAME.Configure", "description": "Configure responsibility contexts, rules and definitions (includes Maintain)" },
+    { "name": "$XSAPPNAME.Admin", "description": "Users and roles of the built-in login, audit and determination log" }
   ],
   "role-templates": [
-    { "name": "Viewer", "description": "Read only", "scope-references": ["$XSAPPNAME.Read"] },
-    { "name": "Developer", "description": "Data engineering and data science",
-      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Develop"] },
-    { "name": "Operator", "description": "Operate compute, jobs, data products and models",
-      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Develop", "$XSAPPNAME.Operate"] },
-    { "name": "PlatformManager", "description": "Maintain workspaces, compute and data products",
-      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Develop", "$XSAPPNAME.Operate", "$XSAPPNAME.Manage"] },
+    { "name": "Viewer", "description": "Read only, simulate determinations", "scope-references": ["$XSAPPNAME.Read"] },
+    { "name": "Determiner", "description": "Agent determination for applications",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Determine"] },
+    { "name": "TeamManager", "description": "Maintain the organization",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Maintain"] },
+    { "name": "ResponsibilityManager", "description": "Maintain the organization and configure responsibilities",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Determine", "$XSAPPNAME.Maintain", "$XSAPPNAME.Configure"] },
     { "name": "Administrator", "description": "Everything",
-      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Develop", "$XSAPPNAME.Operate", "$XSAPPNAME.Manage", "$XSAPPNAME.Admin"] }
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Determine", "$XSAPPNAME.Maintain", "$XSAPPNAME.Configure", "$XSAPPNAME.Admin"] }
   ],
   "role-collections": [
     { "name": "ResponsibilityViewer", "role-template-references": ["$XSAPPNAME.Viewer"] },
-    { "name": "ResponsibilityDeveloper", "role-template-references": ["$XSAPPNAME.Developer"] },
-    { "name": "ResponsibilityOperator", "role-template-references": ["$XSAPPNAME.Operator"] },
-    { "name": "ResponsibilityPlatformManager", "role-template-references": ["$XSAPPNAME.PlatformManager"] },
+    { "name": "ResponsibilityDeterminer", "role-template-references": ["$XSAPPNAME.Determiner"] },
+    { "name": "ResponsibilityTeamManager", "role-template-references": ["$XSAPPNAME.TeamManager"] },
+    { "name": "ResponsibilityManager", "role-template-references": ["$XSAPPNAME.ResponsibilityManager"] },
     { "name": "ResponsibilityAdministrator", "role-template-references": ["$XSAPPNAME.Administrator"] }
   ],
   "oauth2-configuration": { "redirect-uris": ["https://*.hana.ondemand.com/**", "http://localhost:5000/**"] }

@@ -1,7 +1,7 @@
 _schema-version: "3.3"
 ID: uim-responsibility
 version: 2.0.0
-description: UIM Responsibility Platform Service — D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+description: UIM Responsibility Management Service — D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
 
 parameters:
   enable-parallel-deployments: true

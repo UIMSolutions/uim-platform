@@ -1,4 +1,4 @@
-# Build context: the print directory (backend + frontend):
+# Build context: the responsibility directory (backend + frontend):
 #   docker build -f backend/Dockerfile -t uim-platform/responsibility .
 #   docker run -p 8118:8118 -e RESPONSIBILITY_JWT_SECRET=... -e RESPONSIBILITY_ADMIN_PASSWORD=... -v responsibility-data:/data uim-platform/responsibility
 FROM dlang2/ldc-ubuntu:1.40.1 AS build

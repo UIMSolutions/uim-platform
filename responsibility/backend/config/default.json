@@ -13,7 +13,7 @@
   "apiPath": "/api/v1",
   "odataPath": "/odata/v4/responsibility",
   "maxPageSize": 500,
-  "maxRequestBytes": 4194304,
+  "maxRequestBytes": 1048576,
   "authMode": "jwt",
   "jwtSecret": "",
   "tokenTtlSeconds": 3600,
@@ -23,11 +23,13 @@
   "maxFailedLogins": 5,
   "lockSeconds": 900,
   "minPasswordLength": 10,
-  "maxNotebookBytes": 1048576,
-  "runRetentionDays": 30,
   "logRetentionDays": 30,
+  "determinationRetentionDays": 90,
+  "memberRetentionDays": 365,
   "persistAuditLog": true,
   "frontendDir": "../frontend",
   "housekeepingIntervalSeconds": 300,
-  "workerTenants": ["default"]
+  "workerTenants": [
+    "default"
+  ]
 }
