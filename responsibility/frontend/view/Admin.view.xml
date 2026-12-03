@@ -102,10 +102,9 @@
                     <core:Item key="" text="{i18n>allCategories}"/>
                     <core:Item key="security" text="{i18n>enum_security}"/>
                     <core:Item key="administration" text="{i18n>enum_administration}"/>
+                    <core:Item key="organization" text="{i18n>enum_organization}"/>
                     <core:Item key="configuration" text="{i18n>enum_configuration}"/>
-                    <core:Item key="development" text="{i18n>enum_development}"/>
-                    <core:Item key="operations" text="{i18n>enum_operations}"/>
-                    <core:Item key="data" text="{i18n>enum_data}"/>
+                    <core:Item key="determination" text="{i18n>enum_determination}"/>
                     <core:Item key="system" text="{i18n>enum_system}"/>
                   </Select>
                   <ToolbarSpacer/>

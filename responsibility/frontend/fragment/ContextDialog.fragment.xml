@@ -1,0 +1,22 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/context/edit} ? ${i18n>editContext} : ${i18n>createContext} }" contentWidth="36rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/context/id}" enabled="{= !%{view>/form/context/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/context/name}"/>
+      <Label text="{i18n>colObjectType}" required="true"/>
+      <Input value="{view>/form/context/objectType}" placeholder="sap.mm.PurchaseOrder"/>
+      <Label text="{i18n>colNamespace}"/>
+      <Input value="{view>/form/context/namespace}" placeholder="com.sap.procurement"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/context/status}" items="{path: 'view>/lists/contextStatuses', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/context/description}" rows="2" width="100%"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

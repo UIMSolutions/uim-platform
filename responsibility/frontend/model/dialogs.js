@@ -26,6 +26,11 @@ sap.ui.define([
     return p;
   }
 
+  function lists(p, names) {
+    names.forEach(function (n) { p[n] = models.list(p[n]); });
+    return p;
+  }
+
   /**
    * A maintained resource: create with a compact payload (POST), change
    * with every editable member (PATCH) — empty texts clear optional values.
@@ -48,58 +53,26 @@ sap.ui.define([
     };
   }
 
-  /** An unbound action with the id of the selected row and the form members. */
-  function action(fragment, name, required, doneText, transform) {
-    return {
-      fragment: fragment, action: name, required: required, doneText: doneText,
-      payload: function (f) {
-        var p = compact(without(f, ["edit", "name"]));
-        return transform ? transform(p) : p;
-      }
-    };
-  }
-
   /**
    * Dialog key → fragment, target (set = create via POST, patch = PATCH of
-   * the entity with that key, action = unbound OData action), required form
-   * fields and payload builder.
+   * the entity with that key), required form fields and payload builder.
    */
   return {
-    workspace: resource("WorkspaceDialog", "Workspaces", ["id", "name", "region"], null, ["status"]),
-    cluster: resource("ClusterDialog", "Clusters", ["workspaceId", "name", "sparkVersion", "nodeType"], function (p) {
-      p.tags = models.list(p.tags);
-      return numbers(p, ["numWorkers", "autoscaleMinWorkers", "autoscaleMaxWorkers", "autoTerminationMinutes"]);
-    }, ["workspaceId"]),
-    warehouse: resource("WarehouseDialog", "Warehouses", ["workspaceId", "name"], function (p) {
-      p.tags = models.list(p.tags);
-      return numbers(p, ["minClusters", "maxClusters", "autoStopMinutes"]);
-    }, ["workspaceId"]),
-    notebook: resource("NotebookDialog", "Notebooks", ["workspaceId", "path"], null, ["workspaceId"]),
-    job: resource("JobDialog", "Jobs", ["workspaceId", "name"], function (p) {
-      return numbers(p, ["maxRetries", "retryIntervalSeconds", "timeoutSeconds", "maxConcurrentRuns"]);
-    }, ["workspaceId"]),
-    table: resource("TableDialog", "Tables", ["workspaceId", "tableName"], function (p) {
-      p.columns = models.lines(p.columns);
-      return p;
-    }, ["workspaceId", "catalogName", "schemaName", "tableName", "tableType"]),
-    dataProduct: resource("DataProductDialog", "DataProducts", ["workspaceId", "name"], function (p) {
-      p.tags = models.list(p.tags);
-      return p;
-    }, ["workspaceId"]),
-    experiment: resource("ExperimentDialog", "Experiments", ["workspaceId", "name"], function (p) {
-      p.tags = models.list(p.tags);
-      return p;
-    }, ["workspaceId"]),
-    model: resource("ModelDialog", "Models", ["workspaceId", "name"], function (p) {
-      p.tags = models.list(p.tags);
-      return p;
-    }, ["workspaceId"]),
-    resize: action("ResizeDialog", "ResizeCluster", ["id", "numWorkers"], "clusterResized", function (p) {
-      p.numWorkers = Number(p.numWorkers) || 0;
-      return p;
-    }),
-    runJob: action("RunJobDialog", "RunJob", ["id"], "runStarted"),
-    version: action("VersionDialog", "RegisterModelVersion", ["id"], "versionRegistered"),
+    // organization (Maintain)
+    category: resource("CategoryDialog", "Categories", ["name"]),
+    teamType: resource("TeamTypeDialog", "TeamTypes", ["name", "categoryId"]),
+    team: resource("TeamDialog", "Teams", ["name", "teamTypeId"], null, ["status"]),
+    member: resource("MemberDialog", "Members", ["teamId", "userId"], null, ["teamId"]),
+    "function": resource("FunctionDialog", "Functions", ["name"]),
+    // responsibilities (Configure)
+    context: resource("ContextDialog", "Contexts", ["name", "objectType"]),
+    rule: resource("RuleDialog", "Rules", ["contextId", "name", "ruleType"], function (p) {
+      return numbers(lists(p, ["agents", "functionIds", "roles"]), ["priority", "maxLevels"]);
+    }, ["contextId"]),
+    definition: resource("DefinitionDialog", "Definitions", ["contextId", "name"], function (p) {
+      return numbers(lists(p, ["functionIds"]), ["priority"]);
+    }, ["contextId"]),
+    // identity and access management (Admin)
     role: resource("RoleDialog", "Roles", ["id", "name", "scopes"], function (p) {
       p.scopes = models.list(p.scopes);
       return p;

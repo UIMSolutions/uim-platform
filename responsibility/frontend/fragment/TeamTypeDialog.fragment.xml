@@ -1,0 +1,21 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/teamType/edit} ? ${i18n>editTeamType} : ${i18n>createTeamType} }" contentWidth="36rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/teamType/id}" enabled="{= !%{view>/form/teamType/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/teamType/name}"/>
+      <Label text="{i18n>colCode}"/>
+      <Input value="{view>/form/teamType/code}"/>
+      <Label text="{i18n>colCategory}" required="true"/>
+      <ComboBox selectedKey="{view>/form/teamType/categoryId}" width="100%" showClearIcon="false"
+        items="{path: '/Categories', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/teamType/description}" rows="2" width="100%"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

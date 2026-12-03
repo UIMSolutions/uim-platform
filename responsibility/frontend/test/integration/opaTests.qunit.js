@@ -9,48 +9,48 @@ sap.ui.require([
 
   /**
    * Journey against the real backend in open mode with demo content
-   * (POST /api/v1/responsibility/demo-data): overview → job runs → compute.
+   * (POST /api/v1/responsibility/demo-data): overview → determination log → organization.
    */
   Opa5.extendConfig({ autoWait: true, timeout: 45, viewNamespace: "uim.responsibility.view." });
 
   QUnit.module("Responsibility journey");
 
-  opaTest("The overview lists the latest job runs", function (Given, When, Then) {
+  opaTest("The overview lists the latest determinations", function (Given, When, Then) {
     Given.iStartMyUIComponent({ componentConfig: { name: "uim.responsibility", async: true } });
     Then.waitFor({
-      id: "recentRuns", viewName: "Overview",
+      id: "recentDeterminations", viewName: "Overview",
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "job runs are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "determinations are listed");
       }
     });
   });
 
-  opaTest("A run row leads to the job runs", function (Given, When, Then) {
+  opaTest("A determination row leads to the determination log", function (Given, When, Then) {
     When.waitFor({
-      id: "recentRuns", viewName: "Overview",
+      id: "recentDeterminations", viewName: "Overview",
       success: function (table) {
         new Press().executeOn(table.getItems()[0]);
       }
     });
     Then.waitFor({
-      id: "runsTable", viewName: "Workflows",
+      id: "determinationsTable", viewName: "Determination",
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "the job runs are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "the determination log is listed");
       }
     });
   });
 
-  opaTest("The compute page lists the clusters", function (Given, When, Then) {
+  opaTest("The organization page lists the teams", function (Given, When, Then) {
     When.waitFor({
       id: "sideNavigation", viewName: "App",
       success: function (nav) {
-        nav.fireItemSelect({ item: nav.getItem().getItems()[2] });
+        nav.fireItemSelect({ item: nav.getItem().getItems()[1] });
       }
     });
     Then.waitFor({
-      id: "clustersTable", viewName: "Compute",
+      id: "teamsTable", viewName: "Organization",
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "clusters are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "teams are listed");
       }
     });
     Then.iTeardownMyUIComponent();

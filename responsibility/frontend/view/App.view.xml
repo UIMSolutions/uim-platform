@@ -23,12 +23,9 @@
       <tnt:SideNavigation id="sideNavigation" itemSelect=".onNavItemSelect" selectedKey="{view>/page}">
         <tnt:NavigationList>
           <tnt:NavigationListItem key="overview" text="{i18n>navOverview}" icon="sap-icon://home"/>
-          <tnt:NavigationListItem key="workspaces" text="{i18n>navWorkspaces}" icon="sap-icon://cloud"/>
-          <tnt:NavigationListItem key="compute" text="{i18n>navCompute}" icon="sap-icon://it-host"/>
-          <tnt:NavigationListItem key="notebooks" text="{i18n>navNotebooks}" icon="sap-icon://notes"/>
-          <tnt:NavigationListItem key="workflows" text="{i18n>navWorkflows}" icon="sap-icon://process"/>
-          <tnt:NavigationListItem key="data" text="{i18n>navData}" icon="sap-icon://database"/>
-          <tnt:NavigationListItem key="ml" text="{i18n>navMl}" icon="sap-icon://lab"/>
+          <tnt:NavigationListItem key="organization" text="{i18n>navOrganization}" icon="sap-icon://org-chart"/>
+          <tnt:NavigationListItem key="responsibilities" text="{i18n>navResponsibilities}" icon="sap-icon://decision"/>
+          <tnt:NavigationListItem key="determination" text="{i18n>navDetermination}" icon="sap-icon://customer-and-supplier"/>
           <tnt:NavigationListItem key="admin" text="{i18n>navAdmin}" icon="sap-icon://key-user-settings"
             visible="{session>/isAdmin}"/>
         </tnt:NavigationList>

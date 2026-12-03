@@ -1,0 +1,53 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/definition/edit} ? ${i18n>editDefinition} : ${i18n>createDefinition} }" contentWidth="44rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colContext}" required="true"/>
+      <ComboBox selectedKey="{view>/form/definition/contextId}" width="100%" showClearIcon="false" enabled="{= !%{view>/form/definition/edit} }"
+        items="{path: '/Contexts', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/definition/id}" enabled="{= !%{view>/form/definition/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/definition/name}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/definition/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/definition/status}" items="{path: 'view>/lists/definitionStatuses', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colScope}"/>
+      <Select selectedKey="{view>/form/definition/scope}" items="{path: 'view>/lists/assignmentScopes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colScopeValue}" required="{= %{view>/form/definition/scope} !== 'global' }"/>
+      <Input value="{view>/form/definition/scopeValue}" enabled="{= %{view>/form/definition/scope} !== 'global' }"
+        placeholder="{= %{view>/form/definition/scope} === 'site' ? ${i18n>siteHint} : ${i18n>regionHint} }"/>
+      <Label text="{i18n>colRule}"/>
+      <ComboBox selectedKey="{view>/form/definition/ruleId}" width="100%" showClearIcon="true"
+        items="{path: '/Rules', parameters: {$orderby: 'name', $select: 'id,name,contextId'}, templateShareable: false}">
+        <core:ListItem key="{id}" text="{name}" additionalText="{contextId}"/>
+      </ComboBox>
+      <Label text="{i18n>colTeam}"/>
+      <ComboBox selectedKey="{view>/form/definition/teamId}" width="100%" showClearIcon="true"
+        items="{path: '/Teams', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Text text="{i18n>definitionTargetHint}"/>
+      <Label text="{i18n>colFunctions}"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/definition/functionIds', formatter: '.formatter.splitList'}" selectionFinish=".onListSelect"
+        items="{path: '/Functions', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <customData><core:CustomData key="target" value="/form/definition/functionIds"/></customData>
+        <core:Item key="{id}" text="{name}"/>
+      </MultiComboBox>
+      <Label text="{i18n>colPriority}"/>
+      <StepInput value="{view>/form/definition/priority}" min="0" max="100000" description="{i18n>priorityHint}"/>
+      <Label text="{i18n>colValidFrom}"/>
+      <DatePicker value="{view>/form/definition/validFrom}" valueFormat="yyyy-MM-dd"/>
+      <Label text="{i18n>colValidTo}"/>
+      <DatePicker value="{view>/form/definition/validTo}" valueFormat="yyyy-MM-dd"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

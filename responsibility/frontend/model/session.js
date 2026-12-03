@@ -16,7 +16,7 @@ sap.ui.define([
   var KEY = "uim.responsibility.session";
   var LANGUAGE_KEY = "uim.responsibility.language";
   var LANGUAGES = ["en", "de"];
-  var ALL_SCOPES = ["Read", "Develop", "Operate", "Manage", "Admin"];
+  var ALL_SCOPES = ["Read", "Determine", "Maintain", "Configure", "Admin"];
 
   function readStored() {
     try {
@@ -112,8 +112,8 @@ sap.ui.define([
     createSessionModel: function () {
       return new JSONModel({
         mode: "open", loginRequired: false, authenticated: false, user: "", displayName: "", initials: "?", email: "",
-        tenant: "", language: currentLanguage(), roles: [], scopes: ALL_SCOPES.slice(), isAdmin: true, canManage: true,
-        canOperate: true, canDevelop: true, token: "", expiresAt: 0
+        tenant: "", language: currentLanguage(), roles: [], scopes: ALL_SCOPES.slice(), isAdmin: true, canConfigure: true,
+        canMaintain: true, canDetermine: true, token: "", expiresAt: 0
       });
     },
 
@@ -268,9 +268,9 @@ sap.ui.define([
         roles: user.roles || [],
         scopes: scopes,
         isAdmin: has("Admin"),
-        canManage: has("Manage"),
-        canOperate: has("Operate") || has("Manage"),
-        canDevelop: has("Develop") || has("Operate") || has("Manage"),
+        canConfigure: has("Configure"),
+        canMaintain: has("Maintain") || has("Configure"), // Configure includes Maintain
+        canDetermine: has("Determine"),
         token: (session && session.token) || "",
         expiresAt: (session && session.expiresAt) || 0
       });

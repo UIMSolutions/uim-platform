@@ -1,0 +1,230 @@
+<mvc:View controllerName="uim.responsibility.controller.Organization"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="organizationPage" showHeader="false">
+    <content>
+      <IconTabBar selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="teams" icon="sap-icon://group" text="{i18n>tabTeams}">
+            <Table id="teamsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noTeams}"
+              items="{path: '/Teams', parameters: {$orderby: 'path'}, suspended: true}" itemPress=".onShowMembers">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="teamsTable"/></customData>
+                  </SearchField>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canMaintain}" type="Emphasized">
+                    <customData><core:CustomData key="dialog" value="team"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="teamsTable"/><core:CustomData key="dialog" value="team"/></customData>
+                  </Button>
+                  <Button text="{i18n>activate}" icon="sap-icon://status-positive" press=".onRowAction" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="teamsTable"/><core:CustomData key="action" value="SetTeamStatus"/><core:CustomData key="param" value="status"/><core:CustomData key="value" value="active"/></customData>
+                  </Button>
+                  <Button text="{i18n>deactivate}" icon="sap-icon://status-inactive" press=".onRowAction" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="teamsTable"/><core:CustomData key="action" value="SetTeamStatus"/><core:CustomData key="param" value="status"/><core:CustomData key="value" value="inactive"/></customData>
+                  </Button>
+                  <Button text="{i18n>archive}" icon="sap-icon://attachment-zip-file" press=".onRowAction" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="teamsTable"/><core:CustomData key="action" value="SetTeamStatus"/><core:CustomData key="param" value="status"/><core:CustomData key="value" value="archived"/><core:CustomData key="confirm" value="confirmArchive"/></customData>
+                  </Button>
+                  <Button text="{i18n>showMembers}" icon="sap-icon://employee" press=".onShowMembers">
+                    <customData><core:CustomData key="table" value="teamsTable"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="teamsTable"/></customData>
+                  </Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colTeam}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colTeamType}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colScope}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colHierarchy}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colMembers}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colUsage}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{name}" text="{= %{id} + (%{email} ? ' · ' + %{email} : '') }"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{= %{teamTypeName} + ' · ' + %{categoryName} }"/>
+                  <Text text="{= ${path: 'scope', formatter: '.formatter.enumText'} + (%{scopeValue} ? ': ' + %{scopeValue} : '') }"/>
+                  <Text text="{path}" wrapping="true"/>
+                  <Text text="{= %{validMemberCount} + ' / ' + %{memberCount} }"/>
+                  <Text text="{usageCount}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="members" icon="sap-icon://employee" text="{i18n>tabMembers}">
+            <Table id="membersTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noMembers}"
+              items="{path: '/Members', parameters: {$orderby: 'teamName,displayName'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="membersTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/memberTeam}" selectionChange=".onMemberFilter" change=".onMemberFilter" width="13rem"
+                    placeholder="{i18n>allTeams}" showClearIcon="true"
+                    items="{path: '/Teams', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <Select selectedKey="{view>/memberRole}" change=".onMemberFilter" width="11rem" forceSelection="false"
+                    items="{path: 'view>/lists/memberRoles', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </Select>
+                  <Button tooltip="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearMemberFilters"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canMaintain}" type="Emphasized">
+                    <customData><core:CustomData key="dialog" value="member"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="membersTable"/><core:CustomData key="dialog" value="member"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="membersTable"/></customData>
+                  </Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colMember}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colTeam}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colRaciRole}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colFunction}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colValidity}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colValid}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Inactive">
+                  <ObjectIdentifier title="{displayName}" text="{= %{userId} + (%{email} &amp;&amp; %{email} !== %{userId} ? ' · ' + %{email} : '') }"/>
+                  <Text text="{teamName}"/>
+                  <ObjectStatus text="{path: 'role', formatter: '.formatter.enumText'}" state="{path: 'role', formatter: '.formatter.state'}"/>
+                  <Text text="{functionName}"/>
+                  <Text text="{parts: ['validFrom', 'validTo'], formatter: '.formatter.validity'}"/>
+                  <ObjectStatus text="{= %{valid} ? ${i18n>yes} : ${i18n>expired} }" state="{= %{valid} ? 'Success' : 'Warning' }"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="functions" icon="sap-icon://role" text="{i18n>tabFunctions}">
+            <Table id="functionsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noFunctions}"
+              items="{path: '/Functions', parameters: {$orderby: 'name'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="functionsTable"/></customData>
+                  </SearchField>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canMaintain}" type="Emphasized">
+                    <customData><core:CustomData key="dialog" value="function"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="functionsTable"/><core:CustomData key="dialog" value="function"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="functionsTable"/></customData>
+                  </Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colName}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colCode}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colDescription}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colMembers}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Inactive">
+                  <ObjectIdentifier title="{name}" text="{id}"/>
+                  <Text text="{code}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{description}" wrapping="true"/>
+                  <Text text="{memberCount}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="categories" icon="sap-icon://folder-blank" text="{i18n>tabCategories}">
+            <Table id="categoriesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noCategories}"
+              items="{path: '/Categories', parameters: {$orderby: 'name'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canMaintain}" type="Emphasized">
+                    <customData><core:CustomData key="dialog" value="category"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="categoriesTable"/><core:CustomData key="dialog" value="category"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="categoriesTable"/></customData>
+                  </Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colName}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colCode}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colDescription}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colTeamTypes}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colTeams}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Inactive">
+                  <ObjectIdentifier title="{name}" text="{id}"/>
+                  <Text text="{code}"/>
+                  <Text text="{description}" wrapping="true"/>
+                  <Text text="{teamTypeCount}"/>
+                  <Text text="{teamCount}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="teamTypes" icon="sap-icon://dimension" text="{i18n>tabTeamTypes}">
+            <Table id="teamTypesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noTeamTypes}"
+              items="{path: '/TeamTypes', parameters: {$orderby: 'name'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canMaintain}" type="Emphasized">
+                    <customData><core:CustomData key="dialog" value="teamType"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="teamTypesTable"/><core:CustomData key="dialog" value="teamType"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canMaintain}">
+                    <customData><core:CustomData key="table" value="teamTypesTable"/></customData>
+                  </Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colName}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colCode}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colCategory}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colDescription}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colTeams}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Inactive">
+                  <ObjectIdentifier title="{name}" text="{id}"/>
+                  <Text text="{code}"/>
+                  <Text text="{categoryName}"/>
+                  <Text text="{description}" wrapping="true"/>
+                  <Text text="{teamCount}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

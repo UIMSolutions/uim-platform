@@ -1,44 +1,31 @@
 sap.ui.define([
   "sap/ui/core/format/DateFormat",
-  "sap/ui/core/format/NumberFormat",
-  "sap/ui/core/format/FileSizeFormat"
-], function (DateFormat, NumberFormat, FileSizeFormat) {
+  "sap/ui/core/format/NumberFormat"
+], function (DateFormat, NumberFormat) {
   "use strict";
 
   var dateTime = DateFormat.getDateTimeInstance({ style: "medium" });
   var relative = DateFormat.getDateTimeInstance({ relative: true, relativeScale: "auto" });
   var integer = NumberFormat.getIntegerInstance({ groupingEnabled: true });
-  var size = FileSizeFormat.getInstance({ maxFractionDigits: 1 });
 
   /** Status value → sap.ui.core.ValueState / IndicationColor */
   var STATES = {
-    // workspaces
-    provisioning: "Information", running: "Success", stopped: "None", failed: "Error",
-    // clusters
-    pending: "Information", restarting: "Warning", resizing: "Warning", terminating: "Warning", terminated: "None",
-    error: "Error",
-    // SQL warehouses
-    starting: "Information", stopping: "Warning",
-    // jobs and runs
-    active: "Success", paused: "Warning", queued: "Information", succeeded: "Success", timedOut: "Error",
-    cancelled: "None", skipped: "None",
-    // data products
-    available: "Success", unavailable: "Error",
-    // models
-    none: "None", staging: "Warning", production: "Success", archived: "None",
+    // teams, functions, contexts, rules, definitions
+    active: "Success", inactive: "Warning", archived: "None", draft: "Information",
+    // determinations
+    success: "Success", noAgentFound: "Warning", error: "Error",
+    // RACI roles
+    responsible: "Success", accountable: "Information", consulted: "None", informed: "None",
     // log severities
     info: "Information", warning: "Warning"
   };
 
   var ICONS = {
-    provisioning: "sap-icon://pending", running: "sap-icon://media-play", stopped: "sap-icon://stop",
-    failed: "sap-icon://error", pending: "sap-icon://pending", restarting: "sap-icon://synchronize",
-    resizing: "sap-icon://resize", terminating: "sap-icon://stop", terminated: "sap-icon://stop", error: "sap-icon://error",
-    starting: "sap-icon://pending", stopping: "sap-icon://stop", paused: "sap-icon://media-pause",
-    queued: "sap-icon://lateness", succeeded: "sap-icon://accept", timedOut: "sap-icon://fob-watch",
-    cancelled: "sap-icon://decline", skipped: "sap-icon://media-forward", available: "sap-icon://connected",
-    unavailable: "sap-icon://disconnected", staging: "sap-icon://lab", production: "sap-icon://shipping-status",
-    archived: "sap-icon://attachment-zip-file"
+    active: "sap-icon://status-positive", inactive: "sap-icon://status-inactive", archived: "sap-icon://attachment-zip-file",
+    draft: "sap-icon://request", success: "sap-icon://accept", noAgentFound: "sap-icon://warning", error: "sap-icon://error",
+    directAssignment: "sap-icon://employee", teamBased: "sap-icon://group", businessRule: "sap-icon://decision",
+    hierarchical: "sap-icon://org-chart", global: "sap-icon://world", regional: "sap-icon://map-2",
+    site: "sap-icon://building"
   };
 
   return {
@@ -50,7 +37,7 @@ sap.ui.define([
       return ICONS[value] || "";
     },
 
-    /** Value → translated text ("enum_running", "enum_spark-jar"), the value itself if unknown. */
+    /** Value → translated text ("enum_teamBased", "enum_noAgentFound"), the value itself if unknown. */
     enumText: function (value) {
       if (value === undefined || value === null || value === "") {
         return "";
@@ -83,36 +70,36 @@ sap.ui.define([
       return value === undefined || value === null ? "" : integer.format(value);
     },
 
-    /** 2048 → "2 KB" */
-    bytes: function (value) {
-      return value === undefined || value === null || value === "" ? "" : size.format(Number(value));
-    },
-
-    /** 3725 → "1:02:05", 59 → "0:59" */
-    duration: function (seconds) {
-      if (seconds === undefined || seconds === null || seconds === "") {
-        return "";
-      }
-      var s = Math.max(0, Math.floor(Number(seconds)));
-      var h = Math.floor(s / 3600);
-      var m = Math.floor((s % 3600) / 60);
-      var r = s % 60;
-      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-      return h > 0 ? h + ":" + pad(m) + ":" + pad(r) : m + ":" + pad(r);
-    },
 
     /** NumericContent colour of a KPI: failures, warnings and locks stand out. */
     kpiColor: function (kpi, value) {
       if (!Number(value)) {
         return "Neutral";
       }
-      if (["failedRunsLast24h", "warningsLast24h", "lockedUsers"].indexOf(kpi) >= 0) {
+      if (["failedDeterminationsLast24h", "lockedUsers"].indexOf(kpi) >= 0) {
         return "Error";
       }
-      if (kpi === "activeRuns") {
+      if (kpi === "warningsLast24h") {
         return "Critical";
       }
-      return ["succeededRunsLast24h", "productionModels", "runningClusters"].indexOf(kpi) >= 0 ? "Good" : "Neutral";
+      return ["determinationsLast24h", "activeRules", "activeDefinitions"].indexOf(kpi) >= 0 ? "Good" : "Neutral";
+    },
+
+    /** 1534 µs → "1.5 ms" */
+    micros: function (value) {
+      if (value === undefined || value === null || value === "") {
+        return "";
+      }
+      var v = Number(value);
+      return v < 1000 ? v + " µs" : (v / 1000).toFixed(1) + " ms";
+    },
+
+    /** Validity "2026-01-01 – 2026-12-31", open ends as "…" */
+    validity: function (from, to) {
+      if (!from && !to) {
+        return "";
+      }
+      return (from || "…") + " – " + (to || "…");
     },
 
     /** "a, b" → ["a", "b"] (MultiComboBox selectedKeys from a form text) */

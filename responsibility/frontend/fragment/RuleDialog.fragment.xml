@@ -1,0 +1,54 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/rule/edit} ? ${i18n>editRule} : ${i18n>createRule} }" contentWidth="44rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colContext}" required="true"/>
+      <ComboBox selectedKey="{view>/form/rule/contextId}" width="100%" showClearIcon="false" enabled="{= !%{view>/form/rule/edit} }"
+        items="{path: '/Contexts', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/rule/id}" enabled="{= !%{view>/form/rule/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/rule/name}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/rule/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colRuleType}"/>
+      <Select selectedKey="{view>/form/rule/ruleType}" items="{path: 'view>/lists/ruleTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/rule/status}" items="{path: 'view>/lists/ruleStatuses', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colPriority}"/>
+      <StepInput value="{view>/form/rule/priority}" min="0" max="100000" description="{i18n>priorityHint}"/>
+      <Label text="{i18n>colCondition}" required="true" visible="{= %{view>/form/rule/ruleType} === 'businessRule' }"/>
+      <TextArea value="{view>/form/rule/expression}" rows="3" width="100%" class="rspCode" visible="{= %{view>/form/rule/ruleType} === 'businessRule' }"
+        placeholder="{i18n>expressionHint}"/>
+      <Label text="{i18n>colTeam}" required="{= %{view>/form/rule/ruleType} === 'teamBased' || %{view>/form/rule/ruleType} === 'hierarchical' }" visible="{= %{view>/form/rule/ruleType} !== 'directAssignment' }"/>
+      <ComboBox selectedKey="{view>/form/rule/teamId}" width="100%" showClearIcon="true" visible="{= %{view>/form/rule/ruleType} !== 'directAssignment' }"
+        items="{path: '/Teams', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>colAgents}" required="{= %{view>/form/rule/ruleType} === 'directAssignment' }" visible="{= %{view>/form/rule/ruleType} === 'directAssignment' || %{view>/form/rule/ruleType} === 'businessRule' }"/>
+      <TextArea value="{view>/form/rule/agents}" rows="3" width="100%" visible="{= %{view>/form/rule/ruleType} === 'directAssignment' || %{view>/form/rule/ruleType} === 'businessRule' }"
+        placeholder="{i18n>agentsHint}"/>
+      <Label text="{i18n>colRaciRoles}"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/rule/roles', formatter: '.formatter.splitList'}" selectionFinish=".onListSelect"
+        items="{path: 'view>/lists/memberRoles', templateShareable: false}" placeholder="{i18n>rolesDefault}" visible="{= %{view>/form/rule/ruleType} !== 'directAssignment' }">
+        <customData><core:CustomData key="target" value="/form/rule/roles"/></customData>
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </MultiComboBox>
+      <Label text="{i18n>colFunctions}"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/rule/functionIds', formatter: '.formatter.splitList'}" selectionFinish=".onListSelect"
+        items="{path: '/Functions', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}" visible="{= %{view>/form/rule/ruleType} !== 'directAssignment' }">
+        <customData><core:CustomData key="target" value="/form/rule/functionIds"/></customData>
+        <core:Item key="{id}" text="{name}"/>
+      </MultiComboBox>
+      <Label text="{i18n>colMaxLevels}" visible="{= %{view>/form/rule/ruleType} === 'hierarchical' }"/>
+      <StepInput value="{view>/form/rule/maxLevels}" min="0" max="10" visible="{= %{view>/form/rule/ruleType} === 'hierarchical' }"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

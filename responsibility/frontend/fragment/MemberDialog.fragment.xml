@@ -1,0 +1,32 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/member/edit} ? ${i18n>editMember} : ${i18n>createMember} }" contentWidth="36rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colTeam}" required="true"/>
+      <ComboBox selectedKey="{view>/form/member/teamId}" width="100%" showClearIcon="false" enabled="{= !%{view>/form/member/edit} }"
+        items="{path: '/Teams', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>colUser}" required="true"/>
+      <Input value="{view>/form/member/userId}" placeholder="{i18n>userHint}"/>
+      <Label text="{i18n>colName}"/>
+      <Input value="{view>/form/member/displayName}"/>
+      <Label text="{i18n>colEmail}"/>
+      <Input value="{view>/form/member/email}" type="Email"/>
+      <Label text="{i18n>colRaciRole}"/>
+      <Select selectedKey="{view>/form/member/role}" items="{path: 'view>/lists/memberRoles', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colFunction}"/>
+      <ComboBox selectedKey="{view>/form/member/functionId}" width="100%" showClearIcon="true"
+        items="{path: '/Functions', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>colValidFrom}"/>
+      <DatePicker value="{view>/form/member/validFrom}" valueFormat="yyyy-MM-dd"/>
+      <Label text="{i18n>colValidTo}"/>
+      <DatePicker value="{view>/form/member/validTo}" valueFormat="yyyy-MM-dd"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,116 @@
+<mvc:View controllerName="uim.responsibility.controller.Determination"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout"
+  xmlns:form="sap.ui.layout.form">
+  <Page id="determinationPage" showHeader="false">
+    <content>
+      <IconTabBar selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="determine" icon="sap-icon://customer-and-supplier" text="{i18n>tabDetermine}">
+            <l:Grid defaultSpan="XL6 L6 M12 S12" class="sapUiSmallMarginTop">
+              <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4" title="{i18n>determineTitle}">
+                <Label text="{i18n>colContext}"/>
+                <ComboBox selectedKey="{view>/determination/contextId}" width="100%" showClearIcon="true" placeholder="{i18n>contextOrType}"
+                  items="{path: '/Contexts', parameters: {$orderby: 'name', $select: 'id,name,objectType'}, templateShareable: false}">
+                  <core:ListItem key="{id}" text="{name}" additionalText="{objectType}"/>
+                </ComboBox>
+                <Label text="{i18n>colObjectType}"/>
+                <Input value="{view>/determination/objectType}" placeholder="sap.mm.PurchaseOrder"/>
+                <Label text="{i18n>colObject}"/>
+                <Input value="{view>/determination/objectId}" placeholder="4500000123"/>
+                <Label text="{i18n>colAttributes}"/>
+                <TextArea value="{view>/determination/attributes}" rows="6" width="100%" class="rspCode" placeholder="{i18n>attributesHint}"/>
+                <Label text="{i18n>colRaciRoles}"/>
+                <MultiComboBox selectedKeys="{path: 'view>/determination/roles', formatter: '.formatter.splitList'}" selectionFinish=".onListSelect"
+                  placeholder="{i18n>rolesDefault}" items="{path: 'view>/lists/memberRoles', templateShareable: false}">
+                  <customData><core:CustomData key="target" value="/determination/roles"/></customData>
+                  <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                </MultiComboBox>
+                <Label text="{i18n>simulateAt}"/>
+                <DatePicker value="{view>/determination/at}" valueFormat="yyyy-MM-dd" placeholder="{i18n>today}"/>
+                <Label/>
+                <HBox wrap="Wrap">
+                  <Button text="{i18n>simulate}" icon="sap-icon://simulate" press=".onSimulate" class="sapUiTinyMarginEnd"/>
+                  <Button text="{i18n>determine}" icon="sap-icon://customer-and-supplier" type="Emphasized" press=".onDetermine"
+                    visible="{session>/canDetermine}" class="sapUiTinyMarginEnd"/>
+                  <Button text="{i18n>reset}" icon="sap-icon://reset" press=".onResetDetermination"/>
+                </HBox>
+              </form:SimpleForm>
+              <VBox class="sapUiSmallMargin">
+                <Title text="{i18n>resultTitle}" level="H3"/>
+                <Text text="{i18n>resultEmpty}" visible="{= !${view>/determination/result} }" class="sapUiSmallMarginTop"/>
+                <VBox visible="{= !!${view>/determination/result} }">
+                  <ObjectStatus id="resultStatus" class="sapUiSmallMarginTop sapMObjectStatusLarge"
+                    text="{path: 'view>/determination/result/status', formatter: '.formatter.enumText'}"
+                    state="{path: 'view>/determination/result/status', formatter: '.formatter.state'}"
+                    icon="{path: 'view>/determination/result/status', formatter: '.formatter.icon'}"/>
+                  <Text text="{view>/determination/result/message}" class="sapUiTinyMarginTop"/>
+                  <MessageStrip text="{i18n>simulationHint}" type="Information" showIcon="true" class="sapUiTinyMarginTop"
+                    visible="{= !!${view>/determination/result/simulated} }"/>
+                  <List id="resultAgents" headerText="{i18n>colAgents}" class="sapUiSmallMarginTop" noDataText="{i18n>noAgents}"
+                    items="{path: 'view>/determination/result/agentDetails', templateShareable: false}">
+                    <StandardListItem title="{view>}" icon="sap-icon://employee" wrapping="true"/>
+                  </List>
+                  <ObjectAttribute title="{i18n>colContext}" text="{view>/determination/result/contextName}" class="sapUiSmallMarginTop"/>
+                  <ObjectAttribute title="{i18n>colRule}" text="{view>/determination/result/ruleName}"/>
+                  <ObjectAttribute title="{i18n>colDefinition}" text="{view>/determination/result/definitionName}"/>
+                  <ObjectAttribute title="{i18n>colTeam}" text="{view>/determination/result/teamName}"/>
+                  <ObjectAttribute title="{i18n>colEvaluatedRules}" text="{view>/determination/result/evaluatedRules}"/>
+                  <ObjectAttribute title="{i18n>colDuration}" text="{path: 'view>/determination/result/durationMicros', formatter: '.formatter.micros'}"/>
+                </VBox>
+              </VBox>
+            </l:Grid>
+          </IconTabFilter>
+          <IconTabFilter key="log" icon="sap-icon://activity-items" text="{i18n>tabDeterminationLog}">
+            <Table id="determinationsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noDeterminations}"
+              items="{path: '/DeterminationLogs', parameters: {$orderby: 'createdAt desc'}, suspended: true}" itemPress=".onLogDetails">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="determinationsTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/logContext}" selectionChange=".onLogFilter" change=".onLogFilter" width="13rem"
+                    placeholder="{i18n>allContexts}" showClearIcon="true"
+                    items="{path: '/Contexts', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <Select selectedKey="{view>/logStatus}" change=".onLogFilter" width="11rem" forceSelection="false"
+                    items="{path: 'view>/lists/determinationStatuses', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </Select>
+                  <Button tooltip="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearLogFilters"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>purgeDeterminations}" icon="sap-icon://delete" press=".onPurgeDeterminations" visible="{session>/isAdmin}"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/isAdmin}">
+                    <customData><core:CustomData key="table" value="determinationsTable"/></customData>
+                  </Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="11rem"><Text text="{i18n>colTime}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colObject}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colAgents}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colRule}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCaller}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colMessage}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Active">
+                  <Text text="{path: 'createdAt', formatter: '.formatter.dateTime'}"/>
+                  <ObjectIdentifier title="{contextName}" text="{= (%{objectId} || '–') + ' · ' + (%{objectType} || '') }"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{agentsText}" wrapping="true"/>
+                  <Text text="{= (%{ruleName} || '') + (%{definitionName} ? ' (' + %{definitionName} + ')' : '') }" wrapping="true"/>
+                  <Text text="{callerApp}"/>
+                  <Text text="{message}" wrapping="true"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

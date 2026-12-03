@@ -5,7 +5,10 @@
     "type": "application",
     "i18n": {
       "bundleName": "uim.responsibility.i18n.i18n",
-      "supportedLocales": ["", "de"],
+      "supportedLocales": [
+        "",
+        "de"
+      ],
       "fallbackLocale": ""
     },
     "title": "{{appTitle}}",
@@ -27,7 +30,7 @@
   "sap.ui": {
     "technology": "UI5",
     "icons": {
-      "icon": "sap-icon://database"
+      "icon": "sap-icon://org-chart"
     },
     "deviceTypes": {
       "desktop": true,
@@ -60,13 +63,20 @@
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
           "bundleName": "uim.responsibility.i18n.i18n",
-          "supportedLocales": ["", "de"],
+          "supportedLocales": [
+            "",
+            "de"
+          ],
           "fallbackLocale": ""
         }
       }
     },
     "resources": {
-      "css": [{ "uri": "css/style.css" }]
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
     },
     "routing": {
       "config": {
@@ -79,24 +89,58 @@
         "async": true
       },
       "routes": [
-        { "name": "overview", "pattern": "", "target": "overview" },
-        { "name": "workspaces", "pattern": "workspaces", "target": "workspaces" },
-        { "name": "compute", "pattern": "compute/:tab:", "target": "compute" },
-        { "name": "notebooks", "pattern": "notebooks", "target": "notebooks" },
-        { "name": "workflows", "pattern": "workflows/:tab:", "target": "workflows" },
-        { "name": "data", "pattern": "data/:tab:", "target": "data" },
-        { "name": "ml", "pattern": "ml/:tab:", "target": "ml" },
-        { "name": "admin", "pattern": "admin/:tab:", "target": "admin" }
+        {
+          "name": "overview",
+          "pattern": "",
+          "target": "overview"
+        },
+        {
+          "name": "organization",
+          "pattern": "organization/:tab:",
+          "target": "organization"
+        },
+        {
+          "name": "responsibilities",
+          "pattern": "responsibilities/:tab:",
+          "target": "responsibilities"
+        },
+        {
+          "name": "determination",
+          "pattern": "determination/:tab:",
+          "target": "determination"
+        },
+        {
+          "name": "admin",
+          "pattern": "admin/:tab:",
+          "target": "admin"
+        }
       ],
       "targets": {
-        "overview": { "id": "overview", "name": "Overview", "level": 1 },
-        "workspaces": { "id": "workspaces", "name": "Workspaces", "level": 2 },
-        "compute": { "id": "compute", "name": "Compute", "level": 2 },
-        "notebooks": { "id": "notebooks", "name": "Notebooks", "level": 2 },
-        "workflows": { "id": "workflows", "name": "Workflows", "level": 2 },
-        "data": { "id": "data", "name": "Data", "level": 2 },
-        "ml": { "id": "ml", "name": "MachineLearning", "level": 2 },
-        "admin": { "id": "admin", "name": "Admin", "level": 2 }
+        "overview": {
+          "id": "overview",
+          "name": "Overview",
+          "level": 1
+        },
+        "organization": {
+          "id": "organization",
+          "name": "Organization",
+          "level": 2
+        },
+        "responsibilities": {
+          "id": "responsibilities",
+          "name": "Responsibilities",
+          "level": 2
+        },
+        "determination": {
+          "id": "determination",
+          "name": "Determination",
+          "level": 2
+        },
+        "admin": {
+          "id": "admin",
+          "name": "Admin",
+          "level": 2
+        }
       }
     }
   }

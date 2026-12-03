@@ -310,10 +310,10 @@ sap.ui.define([
       }
     },
 
-    /** Lists become text (one per line or comma separated), JSON contents are pretty printed. */
+    /** Lists become text (agents one per line, roles / scopes / functions comma separated). */
     editRow: function (dialog, row) {
       var form = models.emptyForms()[dialog];
-      var commaLists = ["roles", "scopes", "tags"];
+      var commaLists = ["roles", "scopes", "functionIds"];
       Object.keys(form).forEach(function (name) {
         if (row[name] !== undefined && row[name] !== null) {
           form[name] = Array.isArray(row[name]) ? row[name].join(commaLists.indexOf(name) >= 0 ? ", " : "\n") : row[name];
@@ -323,17 +323,23 @@ sap.ui.define([
       this.openDialog(dialog, form);
     },
 
-    /** MultiComboBox of the user dialog → form text "EndUser, KeyUser". */
+    /** A MultiComboBox (customData target = form path, e.g. "/form/rule/roles") → form text "a, b". */
+    onListSelect: function (event) {
+      var source = event.getSource();
+      this.getModel("view").setProperty(source.data("target"), source.getSelectedKeys().join(", "));
+    },
+
+    /** MultiComboBox of the user dialog → form text "Viewer, TeamManager". */
     onUserRoles: function (event) {
       this.getModel("view").setProperty("/form/user/roles", event.getSource().getSelectedKeys().join(", "));
     },
 
-    /** MultiComboBox of the role dialog → form text "Read, Print". */
+    /** MultiComboBox of the role dialog → form text "Read, Maintain". */
     onRoleScopes: function (event) {
       this.getModel("view").setProperty("/form/role/scopes", event.getSource().getSelectedKeys().join(", "));
     },
 
-    /** The current form, or null (toast) if a required field is empty or a content is no JSON object. */
+    /** The current form, or null (toast) if a required field is empty. */
     currentForm: function () {
       var key = this._current;
       var form = Object.assign({}, this.getModel("view").getProperty("/form/" + key));
@@ -405,8 +411,8 @@ sap.ui.define([
       if (!context) {
         return;
       }
-      var name = context.getProperty("name") || context.getProperty("fullName") || context.getProperty("path")
-        || context.getProperty("jobName") || context.getProperty("id");
+      var name = context.getProperty("name") || context.getProperty("displayName") || context.getProperty("objectId")
+        || context.getProperty("id");
       this.confirm("confirmDelete", [name]).then(function () {
         return context.delete().then(function () {
           this.toast("deleted");
@@ -423,7 +429,7 @@ sap.ui.define([
 
     /**
      * Run an action on the selected row of a table (customData: table,
-     * action, optional param/value pairs: "status"/"stopped", "stage"/…,
+     * action, optional param/value pairs: "status"/"inactive",
      * optional confirm = i18n key); toast "done_<action>" with the row name.
      */
     onRowAction: function (event) {
@@ -439,12 +445,11 @@ sap.ui.define([
       }
       var run = function () {
         this.invokeAction(action, parameters).then(function (r) {
-          this.toast("done_" + action, [r.name || r.jobName || r.id, this.formatter.enumText.call(this,
-            r.state || r.status || r.stage || "")]);
+          this.toast("done_" + action, [r.name || r.id, this.formatter.enumText.call(this, r.status || "")]);
         }.bind(this), this.showError.bind(this));
       }.bind(this);
       if (source.data("confirm")) {
-        this.confirm(source.data("confirm"), [row.name || row.jobName || row.id]).then(run);
+        this.confirm(source.data("confirm"), [row.name || row.id]).then(run);
       } else {
         run();
       }
@@ -461,7 +466,7 @@ sap.ui.define([
 
     /** Prefill of an action dialog from the selected row (override). */
     actionPrefill: function (dialog, row) {
-      return { id: row.id, name: row.name || row.jobName || row.id };
+      return { id: row.id, name: row.name || row.id };
     }
   });
 });
