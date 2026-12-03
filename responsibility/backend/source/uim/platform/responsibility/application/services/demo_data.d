@@ -3,11 +3,13 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Demo content of an empty tenant: a running analytics workspace and a
-/// stopped sandbox, clusters and SQL warehouses, notebooks, jobs with runs
-/// in every state, Unity Catalog tables, SAP BDC data products, an MLflow
-/// experiment and registered models — created through the driving ports, so
-/// every business rule applies.
+/// Demo content of an empty tenant: a small finance, procurement and IT
+/// organization (categories, team types, a team hierarchy, members with
+/// RACI roles and functions), three contexts (purchase order approval,
+/// supplier invoice verification, IT incidents) with business, team based,
+/// hierarchical and direct rules, regional and site definitions, and a few
+/// logged determinations — created through the driving ports, so every
+/// business rule applies.
 module uim.platform.responsibility.application.services.demo_data;
 
 import uim.platform.responsibility;
@@ -18,209 +20,158 @@ mixin(ShowModule!());
 
 SeedResult seedDemoData(RspPorts ports, TenantId t, UserId actor) {
   auto system = Caller.system(actor.value);
-  if (ports.workspaces.list(t, system).length > 0)
+  if (ports.teams.list(t, system).length > 0 || ports.contexts.list(t, system).length > 0)
     throw RspException.ruleViolation("rule.seedNotEmpty", t.value);
   SeedResult r;
 
-  // ── workspaces ──────────────────────────────────────────────────────────
-  void workspace(string id, string name, string region, string cloud, string tier, string root) {
-    WorkspaceInput i;
+  // ── organization ────────────────────────────────────────────────────────
+  void category(string id, string name, string code) {
+    ports.categories.create(createCommand(t, system, id, CategoryInput(name, name ~ " teams", code)));
+    r.categories++;
+  }
+
+  category("finance", "Finance", "FIN");
+  category("procurement", "Procurement", "PROC");
+  category("it", "IT", "IT");
+
+  void teamType(string id, string name, string code, string category) {
+    ports.teamTypes.create(createCommand(t, system, id, TeamTypeInput(name, "", code, category)));
+    r.teamTypes++;
+  }
+
+  teamType("cost-center-team", "Cost-center team", "CCT", "finance");
+  teamType("purchasing-group", "Purchasing group", "PGRP", "procurement");
+  teamType("it-support", "IT support group", "ITSUP", "it");
+
+  void function_(string id, string name, string code) {
+    ports.functions.create(createCommand(t, system, id, FunctionInput(name, "", code)));
+    r.functions++;
+  }
+
+  function_("approver", "Approver", "APPR");
+  function_("reviewer", "Reviewer", "REVW");
+  function_("buyer", "Buyer", "BUY");
+  function_("dispatcher", "Dispatcher", "DISP");
+
+  void team(string id, string name, string type, string parent, string scope_, string scopeValue, string email) {
+    TeamInput i;
     i.name = name;
-    i.description = name ~ " (" ~ region ~ ")";
-    i.region = region;
-    i.cloudProvider = cloud;
-    i.tier = tier;
-    i.storageRoot = root;
-    i.credentialId = id ~ "-credential";
-    ports.workspaces.create(createCommand(t, system, id, i));
-    r.workspaces++;
+    i.description = name;
+    i.teamTypeId = type;
+    i.parentTeamId = parent;
+    i.scope_ = scope_;
+    i.scopeValue = scopeValue;
+    i.email = email;
+    ports.teams.create(createCommand(t, system, id, i));
+    r.teams++;
   }
 
-  workspace("analytics", "Analytics", "eu-central-1", "aws", "premium", "s3://uim-analytics-root/workspace");
-  workspace("sandbox", "Sandbox", "westeurope", "azure", "standard", "abfss://root@uimsandbox.dfs.core.windows.net/");
+  team("cfo-office", "CFO Office", "cost-center-team", "", "global", "", "cfo-office@example.com");
+  team("finance", "Finance Controlling", "cost-center-team", "cfo-office", "global", "", "controlling@example.com");
+  team("ap", "Accounts Payable", "cost-center-team", "finance", "global", "", "ap@example.com");
+  team("ap-emea", "Accounts Payable EMEA", "cost-center-team", "ap", "regional", "EMEA", "ap-emea@example.com");
+  team("buyers-emea", "Buyers EMEA", "purchasing-group", "", "regional", "EMEA", "buyers-emea@example.com");
+  team("buyers-apj", "Buyers APJ", "purchasing-group", "", "regional", "APJ", "buyers-apj@example.com");
+  team("service-desk", "IT Service Desk Walldorf", "it-support", "", "site", "Walldorf", "servicedesk@example.com");
 
-  // ── compute ─────────────────────────────────────────────────────────────
-  void cluster(string ws, string id, string name, string type, string node, int workers, bool autoscale, int minW,
-    int maxW, bool photon, string[] tags, bool start) {
-    ClusterInput i;
-    i.workspaceId = ws;
+  void member(string team, string user, string name, string role, string function_, string validTo = "") {
+    MemberInput i;
+    i.teamId = team;
+    i.userId = user;
+    i.displayName = name;
+    i.email = user;
+    i.role = role;
+    i.functionId = function_;
+    i.validTo = validTo;
+    ports.members.create(createCommand(t, system, "", i));
+    r.members++;
+  }
+
+  member("cfo-office", "clara.cfo@example.com", "Clara Cfo", "accountable", "approver");
+  member("finance", "frank.fin@example.com", "Frank Fin", "responsible", "reviewer");
+  member("ap", "ada.ap@example.com", "Ada Ap", "responsible", "approver");
+  member("ap", "ben.ap@example.com", "Ben Ap", "consulted", "reviewer");
+  member("ap-emea", "emil.emea@example.com", "Emil Emea", "informed", "reviewer");
+  member("buyers-emea", "berta.buyer@example.com", "Berta Buyer", "responsible", "buyer");
+  member("buyers-emea", "anton.approver@example.com", "Anton Approver", "accountable", "approver");
+  member("buyers-apj", "yuki.buyer@example.com", "Yuki Buyer", "responsible", "buyer");
+  member("buyers-apj", "old.buyer@example.com", "Old Buyer", "responsible", "buyer", "2025-12-31");
+  member("service-desk", "dora.desk@example.com", "Dora Desk", "responsible", "dispatcher");
+  member("service-desk", "ivan.it@example.com", "Ivan IT", "informed", "");
+
+  // ── responsibilities ────────────────────────────────────────────────────
+  void context(string id, string name, string objectType, string namespace_) {
+    ports.contexts.create(createCommand(t, system, id, ContextInput(name, name, objectType, namespace_)));
+    r.contexts++;
+  }
+
+  context("po-approval", "Purchase order approval", "sap.mm.PurchaseOrder", "com.sap.procurement");
+  context("invoice-verification", "Supplier invoice verification", "sap.fi.SupplierInvoice", "com.sap.finance");
+  context("it-incident", "IT incident dispatching", "sap.it.Incident", "com.sap.it");
+
+  void rule(string id, string context, string name, string type, int priority, string team, string[] agents,
+    string expression, string[] functions = null, string[] roles = null, int maxLevels = 3) {
+    RuleInput i;
+    i.contextId = context;
     i.name = name;
-    i.clusterType = type;
-    i.nodeType = node;
-    i.numWorkers = workers;
-    i.autoscaleEnabled = autoscale;
-    i.autoscaleMinWorkers = minW;
-    i.autoscaleMaxWorkers = maxW;
-    i.photonEnabled = photon;
-    i.sparkVersion = photon ? "17.3.x-photon-scala2.13" : "16.4.x-scala2.12";
-    i.tags = tags;
-    ports.clusters.create(createCommand(t, system, id, i));
-    if (start)
-      ports.clusters.start(t, ClusterId(id), system);
-    r.clusters++;
+    i.ruleType = type;
+    i.priority = priority;
+    i.teamId = team;
+    i.agents = agents;
+    i.expression = expression;
+    i.functionIds = functions;
+    i.roles = roles;
+    i.maxLevels = maxLevels;
+    ports.rules.create(createCommand(t, system, id, i));
+    r.rules++;
   }
 
-  cluster("analytics", "etl-cluster", "ETL cluster", "job", "i3.2xlarge", 4, true, 2, 8, true, ["team=data-eng"], true);
-  cluster("analytics", "shared-bi", "Shared BI cluster", "interactive", "m5d.xlarge", 2, false, 1, 8, false,
-    ["team=bi"], true);
-  cluster("analytics", "ml-cluster", "ML training cluster", "interactive", "r5d.2xlarge", 6, false, 1, 8, false,
-    ["team=data-science", "gpu=false"], false);
-  cluster("sandbox", "sandbox-cluster", "Sandbox cluster", "interactive", "Standard_DS3_v2", 1, false, 1, 8, false, [], false);
-  ports.workspaces.setStatus(t, WorkspaceId("sandbox"), "stopped", system);
+  rule("po-large", "po-approval", "Large orders: CFO office", "businessRule", 10, "cfo-office", null,
+    "amount > 100000");
+  rule("po-buyers-emea", "po-approval", "EMEA buyers", "teamBased", 50, "buyers-emea", null, "", null, null);
+  rule("po-buyers-apj", "po-approval", "APJ buyers", "teamBased", 50, "buyers-apj", null, "");
+  rule("po-fallback", "po-approval", "Procurement lead", "directAssignment", 900, "", ["procurement.lead@example.com"],
+    "");
+  rule("invoice-ap", "invoice-verification", "Accounts payable approvers", "hierarchical", 50, "ap-emea", null, "",
+    ["approver"], null, 2);
+  rule("incident-desk", "it-incident", "Service desk dispatchers", "teamBased", 50, "service-desk", null, "", null,
+    ["responsible"]);
 
-  void warehouse(string id, string name, string type, string size, int maxClusters, int autoStop, bool start) {
-    WarehouseInput i;
-    i.workspaceId = "analytics";
+  void definition(string id, string context, string name, string rule, string team, string scope_, string scopeValue,
+    string validFrom = "") {
+    DefinitionInput i;
+    i.contextId = context;
     i.name = name;
-    i.warehouseType = type;
-    i.size = size;
-    i.maxClusters = maxClusters;
-    i.autoStopMinutes = autoStop;
-    ports.warehouses.create(createCommand(t, system, id, i));
-    if (start)
-      ports.warehouses.start(t, SqlWarehouseId(id), system);
-    r.warehouses++;
+    i.ruleId = rule;
+    i.teamId = team;
+    i.scope_ = scope_;
+    i.scopeValue = scopeValue;
+    i.validFrom = validFrom;
+    ports.definitions.create(createCommand(t, system, id, i));
+    r.definitions++;
   }
 
-  warehouse("bi-warehouse", "BI warehouse", "pro", "Medium", 3, 45, true);
-  warehouse("serverless-adhoc", "Serverless ad-hoc", "serverless", "Small", 1, 10, false);
+  definition("po-emea", "po-approval", "EMEA purchase orders", "po-buyers-emea", "", "regional", "EMEA", "2026-01-01");
+  definition("po-apj", "po-approval", "APJ purchase orders", "po-buyers-apj", "", "regional", "APJ", "2026-01-01");
+  definition("incident-walldorf", "it-incident", "Incidents in Walldorf", "incident-desk", "", "site", "Walldorf");
 
-  // ── notebooks ───────────────────────────────────────────────────────────
-  void notebook(string id, string path, string language, string description, string content) {
-    NotebookInput i;
-    i.workspaceId = "analytics";
-    i.path = path;
-    i.language = language;
-    i.description = description;
-    i.content = content;
-    ports.notebooks.create(createCommand(t, system, id, i));
-    r.notebooks++;
+  // ── a few determinations for the log ────────────────────────────────────
+  void determine(string context, string objectId, string attributes) {
+    DetermineRequest d;
+    d.tenantId = t;
+    d.caller = system;
+    d.contextId = context;
+    d.objectId = objectId;
+    d.callerApp = "demo";
+    d.attributes = attributes;
+    ports.determination.determine(d);
+    r.determinations++;
   }
 
-  notebook("ingest-orders", "/Repos/etl/ingest_orders", "python", "Load the SAP sales orders into the bronze layer",
-    "orders = spark.read.table(\"sap_bdc.sales_orders.orders\")\norders.write.mode(\"append\").saveAsTable(\"main.sales.orders\")\n");
-  notebook("aggregate-sales", "/Repos/etl/aggregate_sales", "sql", "Daily revenue per sales organization",
-    "CREATE OR REPLACE TABLE main.sales.daily_revenue AS\nSELECT order_date, sales_org, SUM(net_amount) AS revenue\nFROM main.sales.orders GROUP BY ALL;\n");
-  notebook("churn-training", "/Users/ada/churn_training", "python", "Train the customer churn classifier",
-    "import mlflow\nmlflow.set_experiment(\"/Users/ada/churn\")\nwith mlflow.start_run():\n    mlflow.log_metric(\"auc\", 0.91)\n");
-
-  // ── jobs and runs ───────────────────────────────────────────────────────
-  void job(string id, string name, string taskType, string notebookPath, string entryPoint, string clusterId,
-    string warehouseId, string schedule, int maxRetries, int maxConcurrent, string status = "active") {
-    JobInput i;
-    i.workspaceId = "analytics";
-    i.name = name;
-    i.taskType = taskType;
-    i.notebookPath = notebookPath;
-    i.entryPoint = entryPoint;
-    i.clusterId = clusterId;
-    i.warehouseId = warehouseId;
-    i.schedule = schedule;
-    i.maxRetries = maxRetries;
-    i.maxConcurrentRuns = maxConcurrent;
-    i.timeoutSeconds = 3600;
-    i.emailOnFailure = "data-eng@example.com";
-    i.status = status;
-    ports.jobs.create(createCommand(t, system, id, i));
-    r.jobs++;
-  }
-
-  job("nightly-ingest", "Nightly order ingestion", "notebook", "/Repos/etl/ingest_orders", "", "etl-cluster", "",
-    "0 0 2 * * ?", 2, 1);
-  job("daily-sales-report", "Daily sales report", "sql", "", "SELECT * FROM main.sales.daily_revenue", "",
-    "bi-warehouse", "0 30 6 * * ?", 0, 1);
-  job("churn-retraining", "Weekly churn retraining", "notebook", "/Users/ada/churn_training", "", "", "", "0 0 3 ? * MON",
-    1, 1, "paused");
-
-  JobRun runJob(string jobId) {
-    r.runs++;
-    return ports.jobs.run(t, JobId(jobId), "", system);
-  }
-
-  void report(JobRun x, string state, string message = "") {
-    ports.runs.setState(t, x.id, state, message, system);
-  }
-
-  report(runJob("nightly-ingest"), "succeeded");
-  auto failed = runJob("nightly-ingest");
-  report(failed, "failed", "AnalysisException: table main.sales.orders is locked");
-  ports.runs.retry(t, failed.id, system); // attempt 2, running
-  r.runs++;
-  runJob("nightly-ingest"); // queued: one run at a time
-  report(runJob("daily-sales-report"), "succeeded");
-
-  // ── data ────────────────────────────────────────────────────────────────
-  void table(string id, string schema, string name, string type, string format, string location, string view,
-    string[] columns, string comment) {
-    TableInput i;
-    i.workspaceId = "analytics";
-    i.catalogName = "main";
-    i.schemaName = schema;
-    i.tableName = name;
-    i.tableType = type;
-    i.format = format;
-    i.storageLocation = location;
-    i.viewDefinition = view;
-    i.columns = columns;
-    i.comment = comment;
-    ports.tables.create(createCommand(t, system, id, i));
-    r.tables++;
-  }
-
-  table("sales-orders", "sales", "orders", "managed", "delta", "", "", [
-      "order_id BIGINT", "order_date DATE", "sales_org STRING", "customer_id BIGINT", "net_amount DECIMAL(15,2)"
-    ], "Sales orders (bronze) from SAP S/4HANA");
-  table("sales-customers", "sales", "customers", "managed", "delta", "", "", [
-      "customer_id BIGINT", "name STRING", "country STRING"
-    ], "Customer master data");
-  table("raw-clickstream", "raw", "clickstream", "external", "parquet", "s3://uim-lake/raw/clickstream/", "", [
-      "event_time TIMESTAMP", "session_id STRING", "url STRING"
-    ], "Web shop clickstream (external)");
-  table("daily-revenue", "sales", "daily_revenue_v", "view", "delta", "",
-    "SELECT order_date, sales_org, SUM(net_amount) AS revenue FROM main.sales.orders GROUP BY ALL", [], "Daily revenue");
-
-  void product(string id, string name, string provider, string source, string schema, bool sync) {
-    DataProductInput i;
-    i.workspaceId = "analytics";
-    i.name = name;
-    i.description = name ~ " shared from " ~ provider;
-    i.provider = provider;
-    i.sourceSystem = source;
-    i.targetSchema = schema;
-    i.tags = ["bdc", "sap"];
-    ports.dataProducts.create(createCommand(t, system, id, i));
-    if (sync)
-      ports.dataProducts.sync(t, DataProductId(id), system);
-    r.dataProducts++;
-  }
-
-  product("sap-sales-orders", "Sales Orders", "SAP S/4HANA Cloud", "S4H-100", "sales_orders", true);
-  product("sap-cost-centers", "Cost Centers", "SAP S/4HANA Cloud", "S4H-100", "cost_centers", true);
-  product("sap-workforce", "Workforce", "SAP SuccessFactors", "SFSF-EU10", "workforce", false);
-
-  // ── machine learning ────────────────────────────────────────────────────
-  ExperimentInput x;
-  x.workspaceId = "analytics";
-  x.name = "/Users/ada/churn";
-  x.description = "Customer churn prediction";
-  x.tags = ["use-case=churn"];
-  ports.experiments.create(createCommand(t, system, "churn", x));
-  r.experiments++;
-
-  void model(string id, string name, string experiment, string source, string[] stages...) {
-    ModelInput i;
-    i.workspaceId = "analytics";
-    i.name = name;
-    i.description = name.replace("_", " ");
-    i.experimentId = experiment;
-    i.source = source;
-    ports.models.create(createCommand(t, system, id, i));
-    foreach (s; stages)
-      ports.models.transitionStage(t, MlModelId(id), s, system);
-    r.models++;
-  }
-
-  model("churn-classifier", "churn_classifier", "churn", "runs:/5f2c1e/model", "staging", "production");
-  model("demand-forecast", "demand_forecast", "", "dbfs:/models/demand_forecast/1", "staging");
+  determine("po-approval", "4500000123", `{"amount": 250000, "region": "EMEA", "companyCode": "1000"}`);
+  determine("po-approval", "4500000124", `{"amount": 8000, "region": "EMEA", "companyCode": "1000"}`);
+  determine("po-approval", "4500000125", `{"amount": 12000, "region": "AMER", "companyCode": "3000"}`);
+  determine("invoice-verification", "5105600001", `{"amount": 1200, "region": "EMEA"}`);
+  determine("it-incident", "INC-0815", `{"site": "Berlin", "priority": "high"}`);
   return r;
 }

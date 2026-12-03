@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Driven port for grouping many writes (cascades, housekeeping, demo
-/// content, fetching a batch of tasks) so that the storage persists them at once:
+/// content) so that the storage persists them at once:
 /// the file store writes its snapshot once per batch, SQLite commits one
 /// transaction. IDocumentStore itself is the shared port of uim.service.
 module uim.platform.responsibility.ports.storages.unit_of_work;

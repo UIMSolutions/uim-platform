@@ -7,8 +7,9 @@
 ///
 ///   dub run --config=cli -- help
 ///   ./build/uim-responsibility-cli seed --data-file=data/responsibility.json
-///   ./build/uim-responsibility-cli clusters --workspace=analytics --database-file=data/responsibility.db
-///   ./build/uim-responsibility-cli run nightly-ingest --parameters='{"date":"2026-12-01"}'
+///   ./build/uim-responsibility-cli teams --database-file=data/responsibility.db
+///   ./build/uim-responsibility-cli determine po-approval --object=4500000123 --attributes='{"amount":250000}'
+///   ./build/uim-responsibility-cli simulate sap.mm.PurchaseOrder --attributes='{"region":"EMEA"}' --at=2026-12-01
 ///   ./build/uim-responsibility-cli logs --severity=warning --lang=de
 module cli;
 

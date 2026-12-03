@@ -18,21 +18,19 @@ struct PurgeResult {
 
 struct HousekeepingResult {
   long logEntries; /// audit log entries beyond the retention
-  long runs; /// finished runs beyond the retention
-  long timedOutRuns; /// running longer than the timeout of their job
-  long terminatedClusters; /// idle longer than their auto termination
-  long stoppedWarehouses; /// idle longer than their auto stop
+  long determinationLogs; /// determination log entries beyond the retention
+  long expiredMembers; /// memberships expired longer than the member retention
+  long expiredDefinitions; /// definitions past their validity, set inactive
 }
 
 struct SeedResult {
-  long workspaces;
-  long clusters;
-  long warehouses;
-  long notebooks;
-  long jobs;
-  long runs;
-  long tables;
-  long dataProducts;
-  long experiments;
-  long models;
+  long categories;
+  long teamTypes;
+  long teams;
+  long members;
+  long functions;
+  long contexts;
+  long rules;
+  long definitions;
+  long determinations;
 }

@@ -7,11 +7,13 @@
 /// OData v4 endpoint ($metadata incl. Fiori UI annotations), the REST API,
 /// the CLI and the GtkD GUI.
 ///
-/// Entity set scopes (read / write): the use cases check in addition the
-/// owner of notebooks, jobs, runs, tables, experiments and models (Develop:
-/// own, Operate / Manage: all). Timestamps are Edm.DateTimeOffset; list
-/// valued attributes are collections of strings with a computed "…Text"
-/// companion for tables. User passwords are write-only.
+/// Entity set scopes (read / write): the organization needs Maintain, the
+/// responsibilities Configure, the determination log Admin (delete only),
+/// users, roles and the audit log Admin. Determining needs Determine, a
+/// simulation Read. Timestamps are Edm.DateTimeOffset; validity dates are
+/// texts (an ISO date or timestamp); list valued attributes are
+/// collections of strings with a computed "…Text" companion for tables.
+/// User passwords are write-only.
 module uim.platform.responsibility.presentation.odata.model;
 
 import uim.platform.responsibility;
@@ -37,247 +39,191 @@ private ODataEntitySetDef listed(ODataEntitySetDef set, string name, string labe
   return set.collection(name, Edm.string_, label).property(name ~ "Text", Edm.string_, label).computed(name ~ "Text");
 }
 
-/// The workspace reference and its computed name.
-private ODataEntitySetDef inWorkspace(ODataEntitySetDef set) {
-  return set.property("workspaceId", Edm.string_, "Workspace", false)
-    .property("workspaceName", Edm.string_, "Workspace Name")
-    .computed("workspaceName")
-    .immutableProps("workspaceId");
-}
-
 ODataServiceModel responsibilityModel() {
-  auto m = new ODataServiceModel(odataNamespace, "ResponsibilityService", "Responsibility Platform Service");
+  auto m = new ODataServiceModel(odataNamespace, "ResponsibilityService", "Responsibility Management Service");
 
-  // ── workspaces ──────────────────────────────────────────────────────────
-  audited(m.entitySet("Workspaces", "Workspace")
-      .property("id", Edm.string_, "Workspace", false)
+  // ── organization ────────────────────────────────────────────────────────
+  audited(m.entitySet("Categories", "Category")
+      .property("id", Edm.string_, "Category", false)
       .property("name", Edm.string_, "Name", false)
       .property("description", Edm.string_, "Description")
-      .property("region", Edm.string_, "Region", false)
-      .property("cloudProvider", Edm.string_, "Cloud")
-      .property("tier", Edm.string_, "Tier")
+      .property("code", Edm.string_, "Code")
+      .property("teamTypeCount", Edm.int32, "Team Types")
+      .property("teamCount", Edm.int32, "Teams")
+      .computed("teamTypeCount", "teamCount"))
+    .writable()
+    .titled("Team Category", "Team Categories", "name", "code")
+    .columns("name", "code", "description", "teamTypeCount", "teamCount")
+    .filters("code")
+    .scopes(readScope, maintainScope);
+
+  audited(m.entitySet("TeamTypes", "TeamType")
+      .property("id", Edm.string_, "Team Type", false)
+      .property("name", Edm.string_, "Name", false)
+      .property("description", Edm.string_, "Description")
+      .property("code", Edm.string_, "Code")
+      .property("categoryId", Edm.string_, "Category", false)
+      .property("categoryName", Edm.string_, "Category Name")
+      .property("teamCount", Edm.int32, "Teams")
+      .computed("categoryName", "teamCount"))
+    .writable()
+    .titled("Team Type", "Team Types", "name", "code")
+    .columns("name", "code", "categoryName", "teamCount")
+    .filters("categoryId", "code")
+    .scopes(readScope, maintainScope);
+
+  audited(m.entitySet("Teams", "Team")
+      .property("id", Edm.string_, "Team", false)
+      .property("name", Edm.string_, "Name", false)
+      .property("description", Edm.string_, "Description")
+      .property("teamTypeId", Edm.string_, "Team Type")
+      .property("teamTypeName", Edm.string_, "Team Type Name")
+      .property("categoryId", Edm.string_, "Category")
+      .property("categoryName", Edm.string_, "Category Name")
+      .property("parentTeamId", Edm.string_, "Parent Team")
+      .property("parentTeamName", Edm.string_, "Parent Team Name")
+      .property("path", Edm.string_, "Hierarchy")
       .property("status", Edm.string_, "Status")
-      .property("url", Edm.string_, "URL")
-      .property("effectiveUrl", Edm.string_, "Workspace URL")
-      .property("storageRoot", Edm.string_, "Storage Root")
-      .property("credentialId", Edm.string_, "Credential")
-      .property("statusChangedAt", Edm.dateTimeOffset, "Status Since")
-      .property("clusterCount", Edm.int32, "Clusters")
-      .property("runningClusterCount", Edm.int32, "Running Clusters")
-      .property("warehouseCount", Edm.int32, "SQL Warehouses")
-      .property("notebookCount", Edm.int32, "Notebooks")
-      .property("jobCount", Edm.int32, "Jobs")
-      .computed("effectiveUrl", "statusChangedAt", "clusterCount", "runningClusterCount", "warehouseCount",
-        "notebookCount", "jobCount"))
+      .property("scope", Edm.string_, "Scope")
+      .property("scopeValue", Edm.string_, "Region / Site")
+      .property("email", Edm.string_, "E-Mail")
+      .property("memberCount", Edm.int32, "Members")
+      .property("validMemberCount", Edm.int32, "Valid Members")
+      .property("childCount", Edm.int32, "Sub-teams")
+      .property("usageCount", Edm.int32, "Rules and Definitions")
+      .computed("teamTypeName", "categoryName", "parentTeamName", "path", "memberCount", "validMemberCount",
+        "childCount", "usageCount"))
     .writable()
-    .titled("Workspace", "Workspaces", "name", "region")
-    .columns("name", "id", "status", "cloudProvider", "region", "tier", "runningClusterCount", "jobCount")
-    .filters("status", "cloudProvider", "tier", "region")
-    .scopes(readScope, manageScope);
+    .titled("Team", "Teams", "name", "path")
+    .columns("name", "status", "teamTypeName", "parentTeamName", "scope", "validMemberCount")
+    .filters("status", "teamTypeId", "categoryId", "parentTeamId", "scope")
+    .scopes(readScope, maintainScope);
 
-  // ── compute ─────────────────────────────────────────────────────────────
-  audited(listed(inWorkspace(m.entitySet("Clusters", "Cluster")
-      .property("id", Edm.string_, "Cluster", false)
-      .property("name", Edm.string_, "Name", false))
-      .property("description", Edm.string_, "Description")
-      .property("clusterType", Edm.string_, "Type")
-      .property("state", Edm.string_, "State")
-      .property("sparkVersion", Edm.string_, "Spark Version")
-      .property("nodeType", Edm.string_, "Worker Type")
-      .property("driverNodeType", Edm.string_, "Driver Type")
-      .property("numWorkers", Edm.int32, "Workers")
-      .property("autoscaleEnabled", Edm.boolean, "Autoscaling")
-      .property("autoscaleMinWorkers", Edm.int32, "Min. Workers")
-      .property("autoscaleMaxWorkers", Edm.int32, "Max. Workers")
-      .property("autoTerminationMinutes", Edm.int32, "Auto Termination (min)")
-      .property("photonEnabled", Edm.boolean, "Photon"), "tags", "Tags")
-      .property("stateMessage", Edm.string_, "State Message")
-      .property("startedAt", Edm.dateTimeOffset, "Started At")
-      .property("terminatedAt", Edm.dateTimeOffset, "Terminated At")
-      .property("lastActivityAt", Edm.dateTimeOffset, "Last Activity")
-      .property("activeWorkers", Edm.int32, "Active Workers")
-      .property("workersText", Edm.string_, "Size")
-      .property("jobCount", Edm.int32, "Jobs")
-      .computed("state", "stateMessage", "startedAt", "terminatedAt", "lastActivityAt", "activeWorkers", "workersText",
-        "jobCount"))
+  audited(m.entitySet("Members", "Member")
+      .property("id", Edm.string_, "Member", false)
+      .property("teamId", Edm.string_, "Team", false)
+      .property("teamName", Edm.string_, "Team Name")
+      .property("userId", Edm.string_, "User", false)
+      .property("displayName", Edm.string_, "Name")
+      .property("email", Edm.string_, "E-Mail")
+      .property("functionId", Edm.string_, "Function")
+      .property("functionName", Edm.string_, "Function Name")
+      .property("role", Edm.string_, "RACI Role")
+      .property("validFrom", Edm.string_, "Valid From")
+      .property("validTo", Edm.string_, "Valid To")
+      .property("valid", Edm.boolean, "Valid Today")
+      .computed("teamName", "functionName", "valid")
+      .immutableProps("teamId"))
     .writable()
-    .titled("Cluster", "Clusters", "name", "state")
-    .columns("name", "workspaceName", "state", "clusterType", "workersText", "sparkVersion", "nodeType")
-    .filters("workspaceId", "state", "clusterType", "photonEnabled", "createdBy")
-    .scopes(readScope, manageScope);
+    .titled("Team Member", "Team Members", "displayName", "role")
+    .columns("displayName", "userId", "teamName", "role", "functionName", "validTo", "valid")
+    .filters("teamId", "role", "functionId", "userId", "valid")
+    .scopes(readScope, maintainScope);
 
-  audited(listed(inWorkspace(m.entitySet("Warehouses", "Warehouse")
-      .property("id", Edm.string_, "SQL Warehouse", false)
-      .property("name", Edm.string_, "Name", false))
+  audited(m.entitySet("Functions", "MemberFunction")
+      .property("id", Edm.string_, "Function", false)
+      .property("name", Edm.string_, "Name", false)
       .property("description", Edm.string_, "Description")
-      .property("warehouseType", Edm.string_, "Type")
-      .property("size", Edm.string_, "Size")
-      .property("state", Edm.string_, "State")
-      .property("minClusters", Edm.int32, "Min. Clusters")
-      .property("maxClusters", Edm.int32, "Max. Clusters")
-      .property("autoStopMinutes", Edm.int32, "Auto Stop (min)")
-      .property("photonEnabled", Edm.boolean, "Photon"), "tags", "Tags")
-      .property("jdbcUrl", Edm.string_, "JDBC URL")
-      .property("startedAt", Edm.dateTimeOffset, "Started At")
-      .property("stoppedAt", Edm.dateTimeOffset, "Stopped At")
-      .property("lastActivityAt", Edm.dateTimeOffset, "Last Activity")
-      .property("jobCount", Edm.int32, "Jobs")
-      .computed("state", "jdbcUrl", "startedAt", "stoppedAt", "lastActivityAt", "jobCount"))
-    .writable()
-    .titled("SQL Warehouse", "SQL Warehouses", "name", "state")
-    .columns("name", "workspaceName", "state", "warehouseType", "size", "maxClusters", "autoStopMinutes")
-    .filters("workspaceId", "state", "warehouseType", "size")
-    .scopes(readScope, manageScope);
-
-  // ── development ─────────────────────────────────────────────────────────
-  audited(inWorkspace(m.entitySet("Notebooks", "Notebook")
-      .property("id", Edm.string_, "Notebook", false))
-      .property("path", Edm.string_, "Path", false)
-      .property("name", Edm.string_, "Name")
-      .property("description", Edm.string_, "Description")
-      .property("language", Edm.string_, "Language")
-      .property("format", Edm.string_, "Format")
-      .property("content", Edm.string_, "Source")
-      .property("revision", Edm.int32, "Revision")
-      .property("sizeBytes", Edm.int64, "Size (Bytes)")
-      .property("jobCount", Edm.int32, "Jobs")
-      .computed("revision", "sizeBytes", "jobCount"))
-    .writable()
-    .titled("Notebook", "Notebooks", "name", "path")
-    .columns("name", "path", "language", "workspaceName", "revision", "createdBy", "updatedAt")
-    .filters("workspaceId", "language", "format", "createdBy")
-    .scopes(readScope, developScope);
-
-  audited(inWorkspace(m.entitySet("Jobs", "Job")
-      .property("id", Edm.string_, "Job", false)
-      .property("name", Edm.string_, "Name", false))
-      .property("description", Edm.string_, "Description")
+      .property("code", Edm.string_, "Code")
       .property("status", Edm.string_, "Status")
-      .property("taskType", Edm.string_, "Task Type")
-      .property("notebookPath", Edm.string_, "Notebook")
-      .property("entryPoint", Edm.string_, "Entry Point")
-      .property("clusterId", Edm.string_, "Cluster")
-      .property("clusterName", Edm.string_, "Cluster Name")
-      .property("warehouseId", Edm.string_, "SQL Warehouse")
-      .property("warehouseName", Edm.string_, "SQL Warehouse Name")
-      .property("schedule", Edm.string_, "Schedule (Cron)")
-      .property("timezone", Edm.string_, "Time Zone")
-      .property("maxRetries", Edm.int32, "Max. Retries")
-      .property("retryIntervalSeconds", Edm.int32, "Retry Interval (s)")
-      .property("timeoutSeconds", Edm.int32, "Timeout (s)")
-      .property("maxConcurrentRuns", Edm.int32, "Max. Concurrent Runs")
-      .property("parameters", Edm.string_, "Parameters (JSON)")
-      .property("emailOnFailure", Edm.string_, "E-Mail on Failure")
-      .property("scheduled", Edm.boolean, "Scheduled")
-      .property("runCount", Edm.int32, "Runs")
-      .property("activeRunCount", Edm.int32, "Active Runs")
-      .property("lastRunState", Edm.string_, "Last Run")
-      .property("lastRunAt", Edm.dateTimeOffset, "Last Run At")
-      .computed("clusterName", "warehouseName", "scheduled", "runCount", "activeRunCount", "lastRunState", "lastRunAt"))
+      .property("memberCount", Edm.int32, "Members")
+      .computed("memberCount"))
     .writable()
-    .titled("Job", "Jobs", "name", "taskType")
-    .columns("name", "workspaceName", "status", "taskType", "schedule", "lastRunState", "activeRunCount")
-    .filters("workspaceId", "status", "taskType", "clusterId", "warehouseId", "createdBy")
-    .scopes(readScope, developScope);
+    .titled("Member Function", "Member Functions", "name", "code")
+    .columns("name", "code", "status", "memberCount")
+    .filters("status", "code")
+    .scopes(readScope, maintainScope);
 
-  audited(m.entitySet("Runs", "Run")
-      .property("id", Edm.string_, "Run", false)
-      .property("jobId", Edm.string_, "Job")
-      .property("jobName", Edm.string_, "Job Name")
-      .property("workspaceId", Edm.string_, "Workspace")
-      .property("runNumber", Edm.int32, "Run")
-      .property("state", Edm.string_, "State")
-      .property("trigger", Edm.string_, "Trigger")
-      .property("attempt", Edm.int32, "Attempt")
-      .property("retryOf", Edm.string_, "Retry Of")
-      .property("clusterId", Edm.string_, "Cluster")
-      .property("warehouseId", Edm.string_, "SQL Warehouse")
-      .property("parameters", Edm.string_, "Parameters (JSON)")
-      .property("stateMessage", Edm.string_, "State Message")
-      .property("startedAt", Edm.dateTimeOffset, "Started At")
-      .property("endedAt", Edm.dateTimeOffset, "Ended At")
-      .property("durationSeconds", Edm.int64, "Duration (s)")
-      .property("active", Edm.boolean, "Active")
-      .property("canRetry", Edm.boolean, "Can Retry"))
+  // ── responsibilities ────────────────────────────────────────────────────
+  audited(m.entitySet("Contexts", "Context")
+      .property("id", Edm.string_, "Context", false)
+      .property("name", Edm.string_, "Name", false)
+      .property("description", Edm.string_, "Description")
+      .property("objectType", Edm.string_, "Object Type", false)
+      .property("namespace", Edm.string_, "Namespace")
+      .property("status", Edm.string_, "Status")
+      .property("ruleCount", Edm.int32, "Rules")
+      .property("definitionCount", Edm.int32, "Definitions")
+      .property("determinationCount", Edm.int32, "Determinations")
+      .computed("ruleCount", "definitionCount", "determinationCount"))
+    .writable()
+    .titled("Responsibility Context", "Responsibility Contexts", "name", "objectType")
+    .columns("name", "objectType", "namespace", "status", "ruleCount", "definitionCount")
+    .filters("status", "namespace", "objectType")
+    .scopes(readScope, configureScope);
+
+  audited(listed(listed(listed(m.entitySet("Rules", "Rule")
+      .property("id", Edm.string_, "Rule", false)
+      .property("contextId", Edm.string_, "Context", false)
+      .property("contextName", Edm.string_, "Context Name")
+      .property("name", Edm.string_, "Name", false)
+      .property("description", Edm.string_, "Description")
+      .property("ruleType", Edm.string_, "Rule Type")
+      .property("status", Edm.string_, "Status")
+      .property("priority", Edm.int32, "Priority")
+      .property("teamId", Edm.string_, "Team")
+      .property("teamName", Edm.string_, "Team Name"), "agents", "Agents"), "functionIds", "Functions"), "roles",
+      "RACI Roles")
+      .property("expression", Edm.string_, "Condition")
+      .property("maxLevels", Edm.int32, "Escalation Levels")
+      .property("definitionCount", Edm.int32, "Definitions")
+      .computed("contextName", "teamName", "definitionCount")
+      .immutableProps("contextId"))
+    .writable()
+    .titled("Responsibility Rule", "Responsibility Rules", "name", "ruleType")
+    .columns("name", "contextName", "ruleType", "status", "priority", "teamName", "expression")
+    .filters("contextId", "ruleType", "status", "teamId")
+    .scopes(readScope, configureScope);
+
+  audited(listed(m.entitySet("Definitions", "Definition")
+      .property("id", Edm.string_, "Definition", false)
+      .property("contextId", Edm.string_, "Context", false)
+      .property("contextName", Edm.string_, "Context Name")
+      .property("name", Edm.string_, "Name", false)
+      .property("description", Edm.string_, "Description")
+      .property("ruleId", Edm.string_, "Rule")
+      .property("ruleName", Edm.string_, "Rule Name")
+      .property("teamId", Edm.string_, "Team")
+      .property("teamName", Edm.string_, "Team Name")
+      .property("status", Edm.string_, "Status")
+      .property("scope", Edm.string_, "Scope")
+      .property("scopeValue", Edm.string_, "Region / Site")
+      .property("priority", Edm.int32, "Priority")
+      .property("validFrom", Edm.string_, "Valid From")
+      .property("validTo", Edm.string_, "Valid To"), "functionIds", "Functions")
+      .property("effective", Edm.boolean, "Effective Today")
+      .computed("contextName", "ruleName", "teamName", "effective")
+      .immutableProps("contextId"))
+    .writable()
+    .titled("Responsibility Definition", "Responsibility Definitions", "name", "scopeValue")
+    .columns("name", "contextName", "scope", "scopeValue", "ruleName", "teamName", "validFrom", "effective")
+    .filters("contextId", "ruleId", "teamId", "status", "scope")
+    .scopes(readScope, configureScope);
+
+  audited(listed(listed(m.entitySet("DeterminationLogs", "DeterminationLog")
+      .property("id", Edm.string_, "Determination", false)
+      .property("contextId", Edm.string_, "Context")
+      .property("contextName", Edm.string_, "Context Name")
+      .property("objectType", Edm.string_, "Object Type")
+      .property("objectId", Edm.string_, "Object")
+      .property("callerApp", Edm.string_, "Calling Application")
+      .property("attributes", Edm.string_, "Attributes (JSON)")
+      .property("status", Edm.string_, "Status"), "agents", "Agents"), "agentDetails", "Agent Details")
+      .property("ruleId", Edm.string_, "Rule")
+      .property("ruleName", Edm.string_, "Rule Name")
+      .property("definitionId", Edm.string_, "Definition")
+      .property("definitionName", Edm.string_, "Definition Name")
+      .property("teamId", Edm.string_, "Team")
+      .property("teamName", Edm.string_, "Team Name")
+      .property("evaluatedRules", Edm.int32, "Evaluated Rules")
+      .property("message", Edm.string_, "Message")
+      .property("durationMicros", Edm.int64, "Duration (µs)")
+      .property("simulated", Edm.boolean, "Simulation"))
     .writable(false, false, true)
-    .titled("Job Run", "Job Runs", "jobName", "state")
-    .columns("jobName", "runNumber", "state", "trigger", "attempt", "startedAt", "durationSeconds", "createdBy")
-    .filters("jobId", "workspaceId", "state", "trigger", "clusterId", "createdBy")
-    .scopes(readScope, manageScope);
-
-  // ── data ────────────────────────────────────────────────────────────────
-  audited(listed(inWorkspace(m.entitySet("Tables", "Table")
-      .property("id", Edm.string_, "Table", false))
-      .property("catalogName", Edm.string_, "Catalog")
-      .property("schemaName", Edm.string_, "Schema")
-      .property("tableName", Edm.string_, "Table Name", false)
-      .property("fullName", Edm.string_, "Full Name")
-      .property("tableType", Edm.string_, "Type")
-      .property("format", Edm.string_, "Format")
-      .property("storageLocation", Edm.string_, "Storage Location")
-      .property("viewDefinition", Edm.string_, "View Definition"), "columns", "Columns")
-      .property("comment", Edm.string_, "Comment")
-      .computed("fullName")
-      .immutableProps("catalogName", "schemaName", "tableName", "tableType"))
-    .writable()
-    .titled("Table", "Tables", "fullName", "comment")
-    .columns("fullName", "tableType", "format", "workspaceName", "createdBy", "comment")
-    .filters("workspaceId", "catalogName", "schemaName", "tableType", "format", "createdBy")
-    .scopes(readScope, developScope);
-
-  audited(listed(inWorkspace(m.entitySet("DataProducts", "DataProduct")
-      .property("id", Edm.string_, "Data Product", false)
-      .property("name", Edm.string_, "Name", false))
-      .property("description", Edm.string_, "Description")
-      .property("provider", Edm.string_, "Provider")
-      .property("sourceSystem", Edm.string_, "Source System")
-      .property("version", Edm.string_, "Version")
-      .property("status", Edm.string_, "Status")
-      .property("shareMode", Edm.string_, "Share Mode")
-      .property("targetCatalog", Edm.string_, "Target Catalog")
-      .property("targetSchema", Edm.string_, "Target Schema"), "tags", "Tags")
-      .property("target", Edm.string_, "Target")
-      .property("lastSyncAt", Edm.dateTimeOffset, "Last Sync")
-      .property("syncCount", Edm.int32, "Syncs")
-      .computed("target", "lastSyncAt", "syncCount"))
-    .writable()
-    .titled("Data Product", "Data Products", "name", "provider")
-    .columns("name", "provider", "status", "version", "target", "lastSyncAt")
-    .filters("workspaceId", "status", "provider", "shareMode")
-    .scopes(readScope, manageScope);
-
-  // ── machine learning ────────────────────────────────────────────────────
-  audited(listed(inWorkspace(m.entitySet("Experiments", "Experiment")
-      .property("id", Edm.string_, "Experiment", false)
-      .property("name", Edm.string_, "Name", false))
-      .property("description", Edm.string_, "Description")
-      .property("artifactLocation", Edm.string_, "Artifact Location")
-      .property("effectiveArtifactLocation", Edm.string_, "Artifacts")
-      .property("lifecycleStage", Edm.string_, "Lifecycle"), "tags", "Tags")
-      .property("modelCount", Edm.int32, "Models")
-      .computed("effectiveArtifactLocation", "modelCount"))
-    .writable()
-    .titled("Experiment", "Experiments", "name", "description")
-    .columns("name", "workspaceName", "lifecycleStage", "modelCount", "createdBy")
-    .filters("workspaceId", "lifecycleStage", "createdBy")
-    .scopes(readScope, developScope);
-
-  audited(listed(inWorkspace(m.entitySet("Models", "Model")
-      .property("id", Edm.string_, "Model", false)
-      .property("name", Edm.string_, "Name", false))
-      .property("description", Edm.string_, "Description")
-      .property("experimentId", Edm.string_, "Experiment")
-      .property("experimentName", Edm.string_, "Experiment Name")
-      .property("stage", Edm.string_, "Stage")
-      .property("latestVersion", Edm.int32, "Version")
-      .property("source", Edm.string_, "Source"), "tags", "Tags")
-      .property("stageChangedAt", Edm.dateTimeOffset, "Stage Since")
-      .computed("experimentName", "stage", "latestVersion", "stageChangedAt"))
-    .writable()
-    .titled("Model", "Models", "name", "stage")
-    .columns("name", "workspaceName", "stage", "latestVersion", "experimentName", "createdBy")
-    .filters("workspaceId", "stage", "experimentId", "createdBy")
-    .scopes(readScope, developScope);
+    .titled("Determination", "Determination Log", "objectId", "status")
+    .columns("createdAt", "contextName", "objectId", "status", "agentsText", "ruleName", "callerApp")
+    .filters("contextId", "status", "objectType", "callerApp", "ruleId", "teamId", "createdBy")
+    .scopes(readScope, adminScope);
 
   // ── identity and access management ──────────────────────────────────────
   audited(listed(listed(m.entitySet("Users", "User")
@@ -330,7 +276,7 @@ ODataServiceModel responsibilityModel() {
     .property("tenantId", Edm.string_, "Tenant", false);
   foreach (name; statisticNames)
     stats.property(name, Edm.int32, statisticLabel(name));
-  stats.titled("Statistics", "Statistics", "tenantId").scopes(readScope, manageScope);
+  stats.titled("Statistics", "Statistics", "tenantId").scopes(readScope, configureScope);
 
   // ── result types ────────────────────────────────────────────────────────
   m.complexType("PurgeResult").property("entries", Edm.int32, "Entries");
@@ -342,41 +288,31 @@ ODataServiceModel responsibilityModel() {
     seed.property(name, Edm.int32);
 
   // ── actions ─────────────────────────────────────────────────────────────
-  m.action("SetWorkspaceStatus", "Workspace").parameter("id", Edm.string_, false)
-    .parameter("status", Edm.string_, false).labelled("Set Status").requires(manageScope);
-  m.action("StartCluster", "Cluster").parameter("id", Edm.string_, false).labelled("Start").requires(developScope);
-  m.action("TerminateCluster", "Cluster").parameter("id", Edm.string_, false).labelled("Terminate").requires(developScope);
-  m.action("RestartCluster", "Cluster").parameter("id", Edm.string_, false).labelled("Restart").requires(developScope);
-  m.action("ResizeCluster", "Cluster").parameter("id", Edm.string_, false).parameter("numWorkers", Edm.int32, false)
-    .labelled("Resize").requires(developScope);
-  m.action("StartWarehouse", "Warehouse").parameter("id", Edm.string_, false).labelled("Start").requires(operateScope);
-  m.action("StopWarehouse", "Warehouse").parameter("id", Edm.string_, false).labelled("Stop").requires(operateScope);
-  m.action("RunJob", "Run").parameter("id", Edm.string_, false).parameter("parameters", Edm.string_)
-    .labelled("Run Now").requires(developScope);
-  m.action("CancelRun", "Run").parameter("id", Edm.string_, false).labelled("Cancel").requires(developScope);
-  m.action("RetryRun", "Run").parameter("id", Edm.string_, false).labelled("Repair Run").requires(developScope);
-  m.action("SetRunState", "Run").parameter("id", Edm.string_, false).parameter("state", Edm.string_, false)
-    .parameter("message", Edm.string_).labelled("Report State").requires(operateScope);
-  m.action("SyncDataProduct", "DataProduct").parameter("id", Edm.string_, false).labelled("Synchronize")
-    .requires(operateScope);
-  m.action("TransitionModelStage", "Model").parameter("id", Edm.string_, false).parameter("stage", Edm.string_, false)
-    .labelled("Transition Stage").requires(developScope);
-  m.action("RegisterModelVersion", "Model").parameter("id", Edm.string_, false).parameter("source", Edm.string_)
-    .labelled("Register Version").requires(developScope);
-  m.action("RunHousekeeping", "HousekeepingResult").labelled("Clean Up").requires(manageScope);
+  m.action("SetTeamStatus", "Team").parameter("id", Edm.string_, false).parameter("status", Edm.string_, false)
+    .labelled("Set Status").requires(maintainScope);
+  m.action("SetRuleStatus", "Rule").parameter("id", Edm.string_, false).parameter("status", Edm.string_, false)
+    .labelled("Set Status").requires(configureScope);
+  m.action("DetermineAgents", "DeterminationLog").parameter("contextId").parameter("objectType")
+    .parameter("objectId").parameter("callerApp").parameter("attributes").parameter("roles")
+    .labelled("Determine Agents").requires(determineScope);
+  m.action("SimulateDetermination", "DeterminationLog").parameter("contextId").parameter("objectType")
+    .parameter("objectId").parameter("attributes").parameter("roles").parameter("at")
+    .labelled("Simulate").requires(readScope);
+  m.action("PurgeDeterminationLogs", "PurgeResult").labelled("Purge Old Determinations").requires(adminScope);
+  m.action("RunHousekeeping", "HousekeepingResult").labelled("Clean Up").requires(configureScope);
   m.action("UnlockUser", "User").parameter("id", Edm.string_, false).labelled("Unlock").requires(adminScope);
   m.action("PurgeLogs", "PurgeResult").labelled("Purge Old Entries").requires(adminScope);
-  m.action("SeedDemoData", "SeedResult").labelled("Create Demo Content").requires(manageScope);
+  m.action("SeedDemoData", "SeedResult").labelled("Create Demo Content").requires(configureScope);
   return m;
 }
 
 /// Members of SeedResult / HousekeepingResult.
 enum string[] seedResultNames = [
-    "workspaces", "clusters", "warehouses", "notebooks", "jobs", "runs", "tables", "dataProducts", "experiments", "models"
+    "categories", "teamTypes", "teams", "members", "functions", "contexts", "rules", "definitions", "determinations"
   ];
-enum string[] housekeepingResultNames = ["logEntries", "runs", "timedOutRuns", "terminatedClusters", "stoppedWarehouses"];
+enum string[] housekeepingResultNames = ["logEntries", "determinationLogs", "expiredMembers", "expiredDefinitions"];
 
-/// "activeRuns" → "Active Runs", "failedRunsLast24h" → "Failed Runs (24 h)"
+/// "activeTeams" → "Active Teams", "failedDeterminationsLast24h" → "Failed Determinations (24 h)"
 string statisticLabel(string name) {
   import std.uni : isUpper, toUpper;
 
@@ -404,11 +340,12 @@ unittest {
 
   auto m = responsibilityModel();
   m.validate();
-  assert(m.has("Runs") && m.find("Statistics").singleton && m.find("LogEntries").key == "id");
-  assert(!m.find("Runs").insertable && m.find("Runs").deletable && m.find("Tables").propertyOf("tableName").immutable_);
-  assert(m.find("Clusters").propertyOf("state").computed && m.find("Jobs").propertyOf("workspaceId").immutable_);
-  assert(m.findAction("RunJob").returnEdmType == "uim.responsibility.Run");
-  assert(statisticLabel("failedRunsLast24h") == "Failed Runs (24 h)" && statisticLabel("activeRuns") == "Active Runs");
+  assert(m.has("Rules") && m.find("Statistics").singleton && m.find("LogEntries").key == "id");
+  assert(!m.find("DeterminationLogs").insertable && m.find("DeterminationLogs").deletable);
+  assert(m.find("Members").propertyOf("teamId").immutable_ && m.find("Rules").propertyOf("contextName").computed);
+  assert(m.findAction("DetermineAgents").returnEdmType == "uim.responsibility.DeterminationLog");
+  assert(statisticLabel("failedDeterminationsLast24h") == "Failed Determinations (24 h)");
+  assert(statisticLabel("activeTeams") == "Active Teams");
   string[] seed, housekeeping;
   static foreach (name; FieldNameTuple!SeedResult)
     seed ~= name;

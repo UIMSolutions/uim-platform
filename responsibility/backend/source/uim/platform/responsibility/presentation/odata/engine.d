@@ -105,10 +105,10 @@ ODataEngine responsibilityEngine(RspPorts ports, IClock clock, size_t maxPageSiz
   // ── lookups (the system view: facts, not visibility) ────────────────────
   auto system = Caller.system();
 
-  string[string] workspaceNames(TenantId t) {
+  string[string] namesOf(E)(E[] items) {
     string[string] names;
-    foreach (w; ports.workspaces.list(t, system))
-      names[w.id.value] = w.name;
+    foreach (x; items)
+      names[x.id.value] = x.name;
     return names;
   }
 
@@ -121,118 +121,109 @@ ODataEngine responsibilityEngine(RspPorts ports, IClock clock, size_t maxPageSiz
   }
 
   // ── row builders with derived facts ─────────────────────────────────────
-  Json[] workspaceRows(TenantId t, Workspace[] items) {
-    WorkspaceCounts[string] counts;
-    void add(string ws, scope void delegate(ref WorkspaceCounts) @safe f) {
-      auto c = counts.get(ws, WorkspaceCounts.init);
-      f(c);
-      counts[ws] = c;
+  Json[] categoryRows(TenantId t, TeamCategory[] items) {
+    auto types = countBy!TeamType(ports.teamTypes.list(t, system), (const TeamType x) => x.categoryId.value);
+    auto teams = countBy!Team(ports.teams.list(t, system), (const Team x) => x.categoryId.value);
+    return items.map!(c => categoryRow(c, types.get(c.id.value, 0), teams.get(c.id.value, 0))).array;
+  }
+
+  Json[] teamTypeRows(TenantId t, TeamType[] items) {
+    auto categories = namesOf(ports.categories.list(t, system));
+    auto teams = countBy!Team(ports.teams.list(t, system), (const Team x) => x.teamTypeId.value);
+    return items.map!(x => teamTypeRow(x, categories.get(x.categoryId.value, ""), teams.get(x.id.value, 0))).array;
+  }
+
+  Json[] teamRows(TenantId t, Team[] items) {
+    auto all = ports.teams.list(t, system);
+    Team[string] byId;
+    foreach (x; all)
+      byId[x.id.value] = x;
+    auto types = namesOf(ports.teamTypes.list(t, system));
+    auto categories = namesOf(ports.categories.list(t, system));
+    auto children = countBy!Team(all, (const Team x) => x.parentTeamId.value);
+    auto now = clock.now;
+    long[string] members, valid;
+    foreach (m; ports.members.list(t, system)) {
+      members[m.teamId.value]++;
+      if (m.isValidAt(now))
+        valid[m.teamId.value]++;
+    }
+    long[string] usage;
+    foreach (r; ports.rules.list(t, system))
+      usage[r.teamId.value]++;
+    foreach (d; ports.definitions.list(t, system))
+      usage[d.teamId.value]++;
+    TeamId parentOf(TeamId id) {
+      return byId.get(id.value, Team.init).parentTeamId;
     }
 
-    foreach (c; ports.clusters.list(t, system))
-      add(c.workspaceId.value, (ref WorkspaceCounts x) {
-        x.clusters++;
-        if (c.state == ClusterState.running)
-          x.runningClusters++;
-      });
-    foreach (w; ports.warehouses.list(t, system))
-      add(w.workspaceId.value, (ref WorkspaceCounts x) { x.warehouses++; });
-    foreach (n; ports.notebooks.list(t, system))
-      add(n.workspaceId.value, (ref WorkspaceCounts x) { x.notebooks++; });
-    foreach (j; ports.jobs.list(t, system))
-      add(j.workspaceId.value, (ref WorkspaceCounts x) { x.jobs++; });
-    return items.map!(w => workspaceRow(w, counts.get(w.id.value, WorkspaceCounts.init))).array;
-  }
-
-  Json[] clusterRows(TenantId t, Cluster[] items) {
-    auto names = workspaceNames(t);
-    auto jobs = countBy!Job(ports.jobs.list(t, system), (const Job j) => j.clusterId.value);
-    return items.map!(c => clusterRow(c, names.get(c.workspaceId.value, ""), jobs.get(c.id.value, 0))).array;
-  }
-
-  Json[] warehouseRows(TenantId t, SqlWarehouse[] items) {
-    string[string] names, urls;
-    foreach (w; ports.workspaces.list(t, system)) {
-      names[w.id.value] = w.name;
-      urls[w.id.value] = w.effectiveUrl;
-    }
-    auto jobs = countBy!Job(ports.jobs.list(t, system), (const Job j) => j.warehouseId.value);
-    return items.map!(w => warehouseRow(w, names.get(w.workspaceId.value, ""), urls.get(w.workspaceId.value, ""),
-        jobs.get(w.id.value, 0))).array;
-  }
-
-  Json[] notebookRows(TenantId t, Notebook[] items) {
-    auto names = workspaceNames(t);
-    long[string] jobs;
-    foreach (j; ports.jobs.list(t, system))
-      if (j.taskType == JobTaskType.notebook)
-        jobs[j.workspaceId.value ~ ":" ~ j.notebookPath]++;
-    return items.map!(n => notebookRow(n, names.get(n.workspaceId.value, ""), jobs.get(n.workspaceId.value ~ ":" ~ n.path,
-        0))).array;
-  }
-
-  Json[] jobRows(TenantId t, Job[] items) {
-    auto names = workspaceNames(t);
-    string[string] clusters, warehouses;
-    foreach (c; ports.clusters.list(t, system))
-      clusters[c.id.value] = c.name;
-    foreach (w; ports.warehouses.list(t, system))
-      warehouses[w.id.value] = w.name;
-    JobFacts[string] facts;
-    foreach (r; ports.runs.list(t, system)) {
-      auto f = facts.get(r.jobId.value, JobFacts.init);
-      f.runs++;
-      if (r.isActive)
-        f.activeRuns++;
-      if (r.createdAt >= f.lastRunAt) {
-        f.lastRunAt = r.createdAt;
-        f.lastRunState = cast(string) r.state;
-      }
-      facts[r.jobId.value] = f;
-    }
-    return items.map!((j) {
-      auto f = facts.get(j.id.value, JobFacts.init);
-      f.workspaceName = names.get(j.workspaceId.value, "");
-      f.clusterName = clusters.get(j.clusterId.value, "");
-      f.warehouseName = warehouses.get(j.warehouseId.value, "");
-      return jobRow(j, f);
+    return items.map!((x) {
+      TeamFacts f;
+      f.teamTypeName = types.get(x.teamTypeId.value, "");
+      f.categoryName = categories.get(x.categoryId.value, "");
+      f.parentTeamName = byId.get(x.parentTeamId.value, Team.init).name;
+      string[] path = [x.name];
+      foreach (a; ancestorsOf(x.id, &parentOf, maxHierarchyLevels * 2))
+        path = byId.get(a.value, Team.init).name ~ path;
+      f.path = path.join(" / ");
+      f.members = members.get(x.id.value, 0);
+      f.validMembers = valid.get(x.id.value, 0);
+      f.children = children.get(x.id.value, 0);
+      f.usage = usage.get(x.id.value, 0);
+      return teamRow(x, f);
     }).array;
   }
 
-  Json[] runRows(TenantId t, JobRun[] items) {
-    string[string] names;
-    int[string] retries;
-    foreach (j; ports.jobs.list(t, system)) {
-      names[j.id.value] = j.name;
-      retries[j.id.value] = j.maxRetries;
-    }
+  Json[] memberRows(TenantId t, TeamMember[] items) {
+    auto teams = namesOf(ports.teams.list(t, system));
+    auto functions = namesOf(ports.functions.list(t, system));
     auto now = clock.now;
-    return items.map!(r => runRow(r, names.get(r.jobId.value, ""), retries.get(r.jobId.value, 0), now)).array;
-  }
-
-  Json[] tableRows(TenantId t, DeltaTable[] items) {
-    auto names = workspaceNames(t);
-    return items.map!(x => tableRow(x, names.get(x.workspaceId.value, ""))).array;
-  }
-
-  Json[] dataProductRows(TenantId t, DataProduct[] items) {
-    auto names = workspaceNames(t);
-    return items.map!(d => dataProductRow(d, names.get(d.workspaceId.value, ""))).array;
-  }
-
-  Json[] experimentRows(TenantId t, MlExperiment[] items) {
-    auto names = workspaceNames(t);
-    auto models = countBy!MlModel(ports.models.list(t, system), (const MlModel m) => m.experimentId.value);
-    return items.map!(e => experimentRow(e, names.get(e.workspaceId.value, ""), models.get(e.id.value, 0))).array;
-  }
-
-  Json[] modelRows(TenantId t, MlModel[] items) {
-    auto names = workspaceNames(t);
-    string[string] experiments;
-    foreach (e; ports.experiments.list(t, system))
-      experiments[e.id.value] = e.name;
-    return items.map!(m => modelRow(m, names.get(m.workspaceId.value, ""), experiments.get(m.experimentId.value, "")))
+    return items.map!(m => memberRow(m, teams.get(m.teamId.value, ""), functions.get(m.functionId.value, ""), now))
       .array;
+  }
+
+  Json[] functionRows(TenantId t, MemberFunction[] items) {
+    auto members = countBy!TeamMember(ports.members.list(t, system), (const TeamMember m) => m.functionId.value);
+    return items.map!(f => functionRow(f, members.get(f.id.value, 0))).array;
+  }
+
+  Json[] contextRows(TenantId t, ResponsibilityContext[] items) {
+    auto rules = countBy!ResponsibilityRule(ports.rules.list(t, system), (const ResponsibilityRule r) => r.contextId.value);
+    auto definitions = countBy!ResponsibilityDefinition(ports.definitions.list(t, system),
+      (const ResponsibilityDefinition d) => d.contextId.value);
+    auto determinations = countBy!DeterminationLog(ports.determinationLogs.list(t, system),
+      (const DeterminationLog l) => l.contextId.value);
+    return items.map!(c => contextRow(c, rules.get(c.id.value, 0), definitions.get(c.id.value, 0),
+        determinations.get(c.id.value, 0))).array;
+  }
+
+  Json[] ruleRows(TenantId t, ResponsibilityRule[] items) {
+    auto contexts = namesOf(ports.contexts.list(t, system));
+    auto teams = namesOf(ports.teams.list(t, system));
+    auto definitions = countBy!ResponsibilityDefinition(ports.definitions.list(t, system),
+      (const ResponsibilityDefinition d) => d.ruleId.value);
+    return items.map!(r => ruleRow(r, contexts.get(r.contextId.value, ""), teams.get(r.teamId.value, ""),
+        definitions.get(r.id.value, 0))).array;
+  }
+
+  Json[] definitionRows(TenantId t, ResponsibilityDefinition[] items) {
+    auto contexts = namesOf(ports.contexts.list(t, system));
+    auto rules = namesOf(ports.rules.list(t, system));
+    auto teams = namesOf(ports.teams.list(t, system));
+    auto now = clock.now;
+    return items.map!(d => definitionRow(d, contexts.get(d.contextId.value, ""), rules.get(d.ruleId.value, ""),
+        teams.get(d.teamId.value, ""), now)).array;
+  }
+
+  Json[] determinationRows(TenantId t, DeterminationLog[] items, bool simulated = false) {
+    auto contexts = namesOf(ports.contexts.list(t, system));
+    auto rules = namesOf(ports.rules.list(t, system));
+    auto definitions = namesOf(ports.definitions.list(t, system));
+    auto teams = namesOf(ports.teams.list(t, system));
+    auto language = currentLanguage;
+    return items.map!(l => determinationRow(l, DeterminationNames(contexts.get(l.contextId.value, ""),
+        rules.get(l.ruleId.value, ""), definitions.get(l.definitionId.value, ""), teams.get(l.teamId.value, "")),
+        simulated, language)).array;
   }
 
   Json[] roleRows(TenantId t, Role[] items) {
@@ -248,34 +239,33 @@ ODataEngine responsibilityEngine(RspPorts ports, IClock clock, size_t maxPageSiz
   }
 
   // ── entity sets ─────────────────────────────────────────────────────────
-  engine.provide("Workspaces", resourceProvider(
-      cast(IManageResource!(Workspace, WorkspaceId, WorkspaceInput)) ports.workspaces, &workspaceRows));
-  engine.provide("Clusters", resourceProvider(
-      cast(IManageResource!(Cluster, ClusterId, ClusterInput)) ports.clusters, &clusterRows));
-  engine.provide("Warehouses", resourceProvider(
-      cast(IManageResource!(SqlWarehouse, SqlWarehouseId, WarehouseInput)) ports.warehouses, &warehouseRows));
-  engine.provide("Notebooks", resourceProvider(
-      cast(IManageResource!(Notebook, NotebookId, NotebookInput)) ports.notebooks, &notebookRows));
-  engine.provide("Jobs", resourceProvider(cast(IManageResource!(Job, JobId, JobInput)) ports.jobs, &jobRows));
-  engine.provide("Tables", resourceProvider(
-      cast(IManageResource!(DeltaTable, DeltaTableId, TableInput)) ports.tables, &tableRows));
-  engine.provide("DataProducts", resourceProvider(
-      cast(IManageResource!(DataProduct, DataProductId, DataProductInput)) ports.dataProducts, &dataProductRows));
-  engine.provide("Experiments", resourceProvider(
-      cast(IManageResource!(MlExperiment, MlExperimentId, ExperimentInput)) ports.experiments, &experimentRows));
-  engine.provide("Models", resourceProvider(
-      cast(IManageResource!(MlModel, MlModelId, ModelInput)) ports.models, &modelRows));
+  engine.provide("Categories", resourceProvider(
+      cast(IManageResource!(TeamCategory, TeamCategoryId, CategoryInput)) ports.categories, &categoryRows));
+  engine.provide("TeamTypes", resourceProvider(
+      cast(IManageResource!(TeamType, TeamTypeId, TeamTypeInput)) ports.teamTypes, &teamTypeRows));
+  engine.provide("Teams", resourceProvider(cast(IManageResource!(Team, TeamId, TeamInput)) ports.teams, &teamRows));
+  engine.provide("Members", resourceProvider(
+      cast(IManageResource!(TeamMember, TeamMemberId, MemberInput)) ports.members, &memberRows));
+  engine.provide("Functions", resourceProvider(
+      cast(IManageResource!(MemberFunction, MemberFunctionId, FunctionInput)) ports.functions, &functionRows));
+  engine.provide("Contexts", resourceProvider(cast(IManageResource!(ResponsibilityContext, ResponsibilityContextId,
+      ContextInput)) ports.contexts, &contextRows));
+  engine.provide("Rules", resourceProvider(cast(IManageResource!(ResponsibilityRule, ResponsibilityRuleId,
+      RuleInput)) ports.rules, &ruleRows));
+  engine.provide("Definitions", resourceProvider(cast(IManageResource!(ResponsibilityDefinition,
+      ResponsibilityDefinitionId, DefinitionInput)) ports.definitions, &definitionRows));
   engine.provide("Roles", resourceProvider(cast(IManageResource!(Role, RoleId, RoleInput)) ports.roles, &roleRows));
 
-  auto runs = new DelegateEntitySetProvider;
-  runs.onList = (const RequestContext ctx) => runRows(tenantOf(ctx), ports.runs.list(tenantOf(ctx), caller(ctx)));
-  runs.onGet = (const RequestContext ctx, string key) => runRows(tenantOf(ctx), [
-    ports.runs.get(tenantOf(ctx), JobRunId(key), caller(ctx))
+  auto determinations = new DelegateEntitySetProvider;
+  determinations.onList = (const RequestContext ctx) => determinationRows(tenantOf(ctx),
+    ports.determinationLogs.list(tenantOf(ctx), caller(ctx)));
+  determinations.onGet = (const RequestContext ctx, string key) => determinationRows(tenantOf(ctx), [
+    ports.determinationLogs.get(tenantOf(ctx), DeterminationLogId(key), caller(ctx))
   ])[0];
-  runs.onRemove = (const RequestContext ctx, string key) {
-    ports.runs.remove(tenantOf(ctx), JobRunId(key), caller(ctx));
+  determinations.onRemove = (const RequestContext ctx, string key) {
+    ports.determinationLogs.remove(tenantOf(ctx), DeterminationLogId(key), caller(ctx));
   };
-  engine.provide("Runs", new PortProvider(runs));
+  engine.provide("DeterminationLogs", new PortProvider(determinations));
 
   auto users = new DelegateEntitySetProvider;
   users.onList = (const RequestContext ctx) {
@@ -312,32 +302,18 @@ ODataEngine responsibilityEngine(RspPorts ports, IClock clock, size_t maxPageSiz
     return rows(tenantOf(ctx), [e])[0];
   }
 
-  action("SetWorkspaceStatus", (ctx, p) => one(&workspaceRows, ctx, ports.workspaces.setStatus(tenantOf(ctx),
-      WorkspaceId(idParam(p)), idParam(p, "status"), caller(ctx))));
-  action("StartCluster", (ctx, p) => one(&clusterRows, ctx, ports.clusters.start(tenantOf(ctx), ClusterId(idParam(p)),
-      caller(ctx))));
-  action("TerminateCluster", (ctx, p) => one(&clusterRows, ctx, ports.clusters.terminate(tenantOf(ctx),
-      ClusterId(idParam(p)), caller(ctx))));
-  action("RestartCluster", (ctx, p) => one(&clusterRows, ctx, ports.clusters.restart(tenantOf(ctx),
-      ClusterId(idParam(p)), caller(ctx))));
-  action("ResizeCluster", (ctx, p) => one(&clusterRows, ctx, ports.clusters.resize(tenantOf(ctx),
-      ClusterId(idParam(p)), cast(int) longOf(p, "numWorkers", -1), caller(ctx))));
-  action("StartWarehouse", (ctx, p) => one(&warehouseRows, ctx, ports.warehouses.start(tenantOf(ctx),
-      SqlWarehouseId(idParam(p)), caller(ctx))));
-  action("StopWarehouse", (ctx, p) => one(&warehouseRows, ctx, ports.warehouses.stop(tenantOf(ctx),
-      SqlWarehouseId(idParam(p)), caller(ctx))));
-  action("RunJob", (ctx, p) => one(&runRows, ctx, ports.jobs.run(tenantOf(ctx), JobId(idParam(p)),
-      textOrJsonOf(p, "parameters"), caller(ctx))));
-  action("CancelRun", (ctx, p) => one(&runRows, ctx, ports.runs.cancel(tenantOf(ctx), JobRunId(idParam(p)), caller(ctx))));
-  action("RetryRun", (ctx, p) => one(&runRows, ctx, ports.runs.retry(tenantOf(ctx), JobRunId(idParam(p)), caller(ctx))));
-  action("SetRunState", (ctx, p) => one(&runRows, ctx, ports.runs.setState(tenantOf(ctx), JobRunId(idParam(p)),
-      idParam(p, "state"), textOf(p, "message"), caller(ctx))));
-  action("SyncDataProduct", (ctx, p) => one(&dataProductRows, ctx, ports.dataProducts.sync(tenantOf(ctx),
-      DataProductId(idParam(p)), caller(ctx))));
-  action("TransitionModelStage", (ctx, p) => one(&modelRows, ctx, ports.models.transitionStage(tenantOf(ctx),
-      MlModelId(idParam(p)), idParam(p, "stage"), caller(ctx))));
-  action("RegisterModelVersion", (ctx, p) => one(&modelRows, ctx, ports.models.registerVersion(tenantOf(ctx),
-      MlModelId(idParam(p)), textOf(p, "source"), caller(ctx))));
+  Json determine(const RequestContext ctx, Json p, bool simulate) {
+    auto r = determineRequest(ctx, engine.enforceScopes, p, simulate);
+    return determinationRows(tenantOf(ctx), [ports.determination.determine(r)], simulate)[0];
+  }
+
+  action("SetTeamStatus", (ctx, p) => one(&teamRows, ctx, ports.teams.setStatus(tenantOf(ctx), TeamId(idParam(p)),
+      idParam(p, "status"), caller(ctx))));
+  action("SetRuleStatus", (ctx, p) => one(&ruleRows, ctx, ports.rules.setStatus(tenantOf(ctx),
+      ResponsibilityRuleId(idParam(p)), idParam(p, "status"), caller(ctx))));
+  action("DetermineAgents", (ctx, p) => determine(ctx, p, false));
+  action("SimulateDetermination", (ctx, p) => determine(ctx, p, true));
+  action("PurgeDeterminationLogs", (ctx, p) => resultRow(ports.determinationLogs.purge(tenantOf(ctx), caller(ctx))));
   action("RunHousekeeping", (ctx, p) => resultRow(ports.housekeeping.run(tenantOf(ctx), actorOf(ctx))));
   action("UnlockUser", (ctx, p) => userRowOf(tenantOf(ctx), ports.users.unlockUser(tenantOf(ctx),
       UserAccountId(idParam(p)), actorOf(ctx))));

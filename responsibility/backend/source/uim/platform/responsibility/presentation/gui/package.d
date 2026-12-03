@@ -6,8 +6,8 @@
 /// GtkD (GTK 3) desktop adapter: the model driven entity browser of
 /// uim.service on top of the Responsibility engine — a page per entity set
 /// ($filter/$search, create/edit/delete forms generated from the EDM
-/// types), the Statistics sheet and a runner for the actions (StartCluster,
-/// RunJob, CancelRun, TransitionModelStage, …).
+/// types), the Statistics sheet and a runner for the actions
+/// (DetermineAgents, SimulateDetermination, SetTeamStatus, SetRuleStatus, …).
 /// Only compiled with --config=gui (version Have_gtk_d).
 module uim.platform.responsibility.presentation.gui;
 

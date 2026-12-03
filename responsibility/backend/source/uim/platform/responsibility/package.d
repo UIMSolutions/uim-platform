@@ -3,12 +3,14 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Responsibility Platform Service (SAP Responsibility / SAP Business Data Cloud
-/// style): workspaces, all-purpose and job clusters, SQL warehouses,
-/// notebooks, jobs and job runs, Unity Catalog Delta tables, SAP BDC data
-/// products, MLflow experiments and registered models — plus the built-in
-/// JWT login with users and roles (identity and access management) and an
-/// audit log.
+/// Responsibility Management Service (SAP BTP Responsibility Management
+/// style): team categories, team types, a team hierarchy, team members with
+/// RACI roles and member functions; responsibility contexts per business
+/// object type with rules (direct assignment, business rule expressions,
+/// team based, hierarchical escalation) and definitions (global, regional
+/// and site scope, validity periods); the agent determination with its log
+/// — plus the built-in JWT login with users and roles (identity and access
+/// management) and an audit log.
 ///
 /// Layers (hexagonal / clean architecture):
 ///   domain → ports → application → persistence / infrastructure → presentation

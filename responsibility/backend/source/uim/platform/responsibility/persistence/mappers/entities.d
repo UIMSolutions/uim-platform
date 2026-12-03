@@ -94,28 +94,27 @@ E recordToEntity(E, TId)(Json d) @trusted {
 
 ///
 unittest {
-  JobRun run;
-  run.id = JobRunId("r1");
-  run.tenantId = TenantId("t");
-  run.jobId = JobId("etl");
-  run.state = RunState.running;
-  run.attempt = 3;
-  run.createdAt = 42;
-  auto doc = entityToRecord(run);
-  assert(doc["state"].get!string == "running" && doc["jobId"].get!string == "etl", doc.toString);
-  auto back = recordToEntity!(JobRun, JobRunId)(doc);
-  assert(back.id == run.id && back.tenantId == run.tenantId && back.createdAt == 42 && back.attempt == 3);
-  Cluster c;
-  c.tags = ["team=bi", "env=dev"];
-  c.numWorkers = 8;
-  auto cd = entityToRecord(c);
-  auto cb = recordToEntity!(Cluster, ClusterId)(cd);
-  assert(cb.tags == ["team=bi", "env=dev"] && cb.numWorkers == 8);
-  SqlWarehouse w;
-  w.size = WarehouseSize.xxLarge;
-  assert(entityToRecord(w)["size"].get!string == "2X-Large");
+  ResponsibilityRule rule;
+  rule.id = ResponsibilityRuleId("r1");
+  rule.tenantId = TenantId("t");
+  rule.contextId = ResponsibilityContextId("po");
+  rule.ruleType = RuleType.businessRule;
+  rule.priority = 7;
+  rule.agents = ["ada", "bob"];
+  rule.createdAt = 42;
+  auto doc = entityToRecord(rule);
+  assert(doc["ruleType"].get!string == "businessRule" && doc["contextId"].get!string == "po", doc.toString);
+  auto back = recordToEntity!(ResponsibilityRule, ResponsibilityRuleId)(doc);
+  assert(back.id == rule.id && back.tenantId == rule.tenantId && back.createdAt == 42 && back.priority == 7);
+  assert(back.agents == ["ada", "bob"]);
+  Team team;
+  team.scope_ = AssignmentScope.global_;
+  assert(entityToRecord(team)["scope"].get!string == "global");
+  ResponsibilityContext c;
+  c.namespace_ = "com.sap";
+  assert(entityToRecord(c)["namespace"].get!string == "com.sap");
   // tolerant reading: unknown enum values and missing members keep the defaults
-  auto bad = Json(["id": Json("x"), "state": Json("exploded"), "attempt": Json(2)]);
-  auto r = recordToEntity!(JobRun, JobRunId)(bad);
-  assert(r.state == RunState.queued && r.attempt == 2);
+  auto bad = Json(["id": Json("x"), "ruleType": Json("exploded"), "priority": Json(2)]);
+  auto r = recordToEntity!(ResponsibilityRule, ResponsibilityRuleId)(bad);
+  assert(r.ruleType == RuleType.teamBased && r.priority == 2 && r.maxLevels == 3);
 }

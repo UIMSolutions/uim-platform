@@ -14,27 +14,21 @@ mixin(ShowModule!());
 
 struct RspStatistics {
   TenantId tenantId;
-  long workspaces;
-  long runningWorkspaces;
-  long clusters;
-  long runningClusters;
-  long activeWorkers; /// workers of active clusters
-  long warehouses;
-  long runningWarehouses;
-  long notebooks;
-  long jobs;
-  long scheduledJobs;
-  long pausedJobs;
-  long runs;
-  long activeRuns; /// queued or running
-  long succeededRunsLast24h;
-  long failedRunsLast24h; /// failed or timed out
-  long tables;
-  long dataProducts;
-  long availableDataProducts;
-  long experiments;
-  long models;
-  long productionModels;
+  long categories;
+  long teamTypes;
+  long teams;
+  long activeTeams;
+  long members;
+  long validMembers; /// valid today
+  long functions;
+  long contexts;
+  long activeContexts;
+  long rules;
+  long activeRules;
+  long definitions;
+  long activeDefinitions; /// active and valid today
+  long determinationsLast24h;
+  long failedDeterminationsLast24h; /// no agent found or error
   long users;
   long lockedUsers;
   long roles;

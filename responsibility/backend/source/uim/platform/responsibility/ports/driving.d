@@ -14,17 +14,18 @@ mixin(ShowModule!());
 @safe:
 
 struct RspPorts {
-  // platform
-  IManageWorkspaces workspaces;
-  IManageClusters clusters;
-  IManageWarehouses warehouses;
-  IManageNotebooks notebooks;
-  IManageJobs jobs;
-  IManageRuns runs;
-  IManageTables tables;
-  IManageDataProducts dataProducts;
-  IManageExperiments experiments;
-  IManageModels models;
+  // organization
+  IManageCategories categories;
+  IManageTeamTypes teamTypes;
+  IManageTeams teams;
+  IManageMembers members;
+  IManageFunctions functions;
+  // responsibilities
+  IManageContexts contexts;
+  IManageRules rules;
+  IManageDefinitions definitions;
+  IDetermineAgents determination;
+  IDeterminationLogs determinationLogs;
   IHousekeeping housekeeping;
   // identity and access management
   IAuthenticate authentication;

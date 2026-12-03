@@ -21,7 +21,7 @@ CliApplication buildRspCli(RspContainer container, CliOutput output = null) {
   auto engine = container.engine;
   auto config = container.config;
   auto app = new CliApplication(cliProgram,
-    "Responsibility platform administration: workspaces, clusters, SQL warehouses, notebooks, jobs and runs, tables, data products, experiments, models, users, roles and the audit log",
+    "Responsibility management: teams, members, functions, contexts, rules, definitions, agent determination, users, roles and the audit log",
     output);
   app.defaultTenant = config.defaultTenant;
   app.defaultUser = "cli";
@@ -52,25 +52,48 @@ CliApplication buildRspCli(RspContainer container, CliOutput output = null) {
     return translated!Json(() => engine.invoke(c.request, action, parameters));
   }
 
-  /// Filters of the --workspace / --state options.
+  /// Filters of the --team / --context / --status options.
   string[string] filtered(CliContext c, string[string] options, string[] names...) {
     string[] filters;
     foreach (n; names)
       if (c.args.has(n))
-        filters ~= eq(n == "workspace" ? "workspaceId" : n == "job" ? "jobId" : n, c.args.opt(n));
+        filters ~= eq(n == "team" ? "teamId" : n == "context" ? "contextId" : n, c.args.opt(n));
     if (filters.length)
       options["$filter"] = filters.join(" and ");
     return options;
   }
 
-  int clusterDone(CliContext c, Json r) {
-    return c.done(r, format("cluster '%s' is %s (%s workers)", r["id"].get!string, r["state"].get!string,
-      r["workersText"].get!string));
+  /// "ada (Ada Ap) · responsible · approver · ap" per agent.
+  int determined(CliContext c, Json r) {
+    auto status = r["status"].get!string;
+    string text = format("%s: %s", status, r["message"].type == Json.Type.string ? r["message"].get!string : "");
+    if (r["agentDetailsText"].type == Json.Type.string && r["agentDetailsText"].get!string.length)
+      text ~= "\n  " ~ r["agentDetailsText"].get!string.replace("\n", "\n  ");
+    if (r["simulated"].type == Json.Type.bool_ && !r["simulated"].get!bool)
+      text ~= "\n(logged as '" ~ r["id"].get!string ~ "')";
+    c.done(r, text);
+    return status == "success" ? 0 : 3;
   }
 
-  int runDone(CliContext c, Json r) {
-    return c.done(r, format("run '%s' (#%d of job '%s', attempt %d) is %s", r["id"].get!string, r["runNumber"].get!long,
-      r["jobId"].get!string, r["attempt"].get!long, r["state"].get!string));
+  /// Parameters of determine / simulate.
+  Json determination(CliContext c, bool simulate) {
+    auto p = Json.emptyObject;
+    auto target = c.operand(0, "context or object type");
+    if (isValidObjectType(target) && target.canFind('.'))
+      p["objectType"] = target;
+    else
+      p["contextId"] = target;
+    if (c.args.has("object"))
+      p["objectId"] = c.args.opt("object");
+    if (c.args.has("attributes"))
+      p["attributes"] = c.args.opt("attributes");
+    if (c.args.has("roles"))
+      p["roles"] = c.args.opt("roles");
+    if (simulate && c.args.has("at"))
+      p["at"] = c.args.opt("at");
+    if (!simulate)
+      p["callerApp"] = c.args.opt("caller", "cli");
+    return p;
   }
 
   app.command("stats", "", "Show the statistics of the tenant", (CliContext c) {
@@ -80,114 +103,66 @@ CliApplication buildRspCli(RspContainer container, CliOutput output = null) {
   }, []);
   app.command("seed", "", "Create the demo content in an empty tenant", (CliContext c) {
     auto r = invoke(c, "SeedDemoData", Json.emptyObject);
-    return c.done(r, format("Seeded tenant '%s': %d workspaces, %d clusters, %d SQL warehouses, %d notebooks, %d jobs, %d runs, %d tables, %d data products, %d models",
-      c.request.tenantId, r["workspaces"].get!long, r["clusters"].get!long, r["warehouses"].get!long,
-      r["notebooks"].get!long, r["jobs"].get!long, r["runs"].get!long, r["tables"].get!long,
-      r["dataProducts"].get!long, r["models"].get!long));
+    return c.done(r, format("Seeded tenant '%s': %d categories, %d team types, %d teams, %d members, %d functions, %d contexts, %d rules, %d definitions, %d determinations",
+      c.request.tenantId, r["categories"].get!long, r["teamTypes"].get!long, r["teams"].get!long,
+      r["members"].get!long, r["functions"].get!long, r["contexts"].get!long, r["rules"].get!long,
+      r["definitions"].get!long, r["determinations"].get!long));
   }, []);
-  app.command("workspaces", "[--status=<status>]", "List the workspaces", (CliContext c) =>
-    listOf(c, "Workspaces", filtered(c, ["$orderby": "name"], "status"), [
-      "id", "name", "status", "cloudProvider", "region", "tier", "runningClusterCount", "jobCount"
+  app.command("teams", "[--status=<status>]", "List the teams with their hierarchy", (CliContext c) =>
+    listOf(c, "Teams", filtered(c, ["$orderby": "path"], "status"), [
+      "id", "path", "status", "teamTypeName", "scope", "scopeValue", "validMemberCount"
     ]), ["status"]);
-  app.command("workspace-status", "<workspace> <running|stopped|failed|provisioning>",
-    "Set the status of a workspace (stopping terminates its compute)", (CliContext c) {
-    auto r = invoke(c, "SetWorkspaceStatus", Json(["id": Json(c.operand(0, "workspace")), "status": Json(c.operand(1, "status"))]));
-    return c.done(r, format("workspace '%s' is %s", r["id"].get!string, r["status"].get!string));
+  app.command("team-status", "<team> <active|inactive|archived>", "Set the status of a team", (CliContext c) {
+    auto r = invoke(c, "SetTeamStatus", Json(["id": Json(c.operand(0, "team")), "status": Json(c.operand(1, "status"))]));
+    return c.done(r, format("team '%s' is %s", r["id"].get!string, r["status"].get!string));
   }, []);
-  app.command("clusters", "[--workspace=<id>] [--state=<state>]", "List the clusters", (CliContext c) =>
-    listOf(c, "Clusters", filtered(c, ["$orderby": "name"], "workspace", "state"), [
-      "id", "name", "workspaceId", "state", "clusterType", "workersText", "sparkVersion", "jobCount"
-    ]), ["workspace", "state"]);
-  foreach (verb, action; ["start": "StartCluster", "terminate": "TerminateCluster", "restart": "RestartCluster"]) {
-    auto a = action;
-    app.command("cluster-" ~ verb, "<cluster>", a == "StartCluster" ? "Start a terminated cluster"
-      : a == "TerminateCluster" ? "Terminate a cluster" : "Restart a running cluster", (CliContext c) =>
-      clusterDone(c, invoke(c, a, Json(["id": Json(c.operand(0, "cluster"))]))), []);
-  }
-  app.command("cluster-resize", "<cluster> <workers>", "Resize a cluster (fixed number of workers)", (CliContext c) @trusted =>
-    clusterDone(c, invoke(c, "ResizeCluster", Json(["id": Json(c.operand(0, "cluster")),
-      "numWorkers": Json(c.operand(1, "workers").to!long)]))), []);
-  app.command("warehouses", "[--workspace=<id>]", "List the SQL warehouses", (CliContext c) =>
-    listOf(c, "Warehouses", filtered(c, ["$orderby": "name"], "workspace", "state"), [
-      "id", "name", "workspaceId", "state", "warehouseType", "size", "maxClusters", "autoStopMinutes"
-    ]), ["workspace", "state"]);
-  foreach (verb, action; ["start": "StartWarehouse", "stop": "StopWarehouse"]) {
-    auto a = action;
-    app.command("warehouse-" ~ verb, "<warehouse>", (a == "StartWarehouse" ? "Start" : "Stop") ~ " a SQL warehouse",
-      (CliContext c) {
-      auto r = invoke(c, a, Json(["id": Json(c.operand(0, "warehouse"))]));
-      return c.done(r, format("SQL warehouse '%s' is %s", r["id"].get!string, r["state"].get!string));
-    }, []);
-  }
-  app.command("notebooks", "[--workspace=<id>]", "List the notebooks", (CliContext c) =>
-    listOf(c, "Notebooks", filtered(c, ["$orderby": "path"], "workspace", "language"), [
-      "id", "path", "language", "workspaceId", "revision", "sizeBytes", "createdBy"
-    ]), ["workspace", "language"]);
-  app.command("import-notebook", "<file> <path> --workspace=<id> [--language=<python|scala|r|sql>]",
-    "Import a source file as notebook (language from the file extension)", (CliContext c) @trusted {
-    import std.file : readText;
-    import std.path : extension;
-
-    auto file = c.operand(0, "file");
-    auto ext = extension(file).toLower;
-    auto language = c.args.opt("language", ext == ".sql" ? "sql" : ext == ".scala" ? "scala" : ext == ".r" ? "r" : "python");
-    auto p = Json.emptyObject;
-    p["workspaceId"] = c.args.opt("workspace", "");
-    p["path"] = c.operand(1, "path");
-    p["language"] = language;
-    p["content"] = readText(file);
-    auto r = translated!Json(() => engine.create(c.request, "Notebooks", p));
-    return c.done(r, format("notebook '%s' (%s) imported as '%s'", r["path"].get!string, r["language"].get!string,
-      r["id"].get!string));
-  }, ["workspace", "language"]);
-  app.command("jobs", "[--workspace=<id>] [--status=<active|paused>]", "List the jobs", (CliContext c) =>
-    listOf(c, "Jobs", filtered(c, ["$orderby": "name"], "workspace", "status"), [
-      "id", "name", "status", "taskType", "schedule", "lastRunState", "activeRunCount", "runCount"
-    ]), ["workspace", "status"]);
-  app.command("run", "<job> [--parameters=<json>]", "Run a job now", (CliContext c) {
-    auto p = Json(["id": Json(c.operand(0, "job"))]);
-    if (c.args.has("parameters"))
-      p["parameters"] = c.args.opt("parameters");
-    return runDone(c, invoke(c, "RunJob", p));
-  }, ["parameters"]);
-  app.command("runs", "[--job=<id>] [--state=<state>] [--top=<n>]", "List job runs (newest first)", (CliContext c) =>
-    listOf(c, "Runs", filtered(c, ["$orderby": "createdAt desc", "$top": c.args.opt("top", "50")], "job", "state"), [
-      "id", "jobId", "runNumber", "state", "trigger", "attempt", "durationSeconds", "createdBy", "stateMessage"
-    ]), ["job", "state", "top"]);
-  app.command("cancel", "<run>", "Cancel a queued or running run", (CliContext c) =>
-    runDone(c, invoke(c, "CancelRun", Json(["id": Json(c.operand(0, "run"))]))), []);
-  app.command("retry", "<run>", "Repair a failed or timed-out run (a new attempt)", (CliContext c) =>
-    runDone(c, invoke(c, "RetryRun", Json(["id": Json(c.operand(0, "run"))]))), []);
-  app.command("run-state", "<run> <running|succeeded|failed|timedOut|skipped> [--message=<text>]",
-    "Report the state of a run (like an executor)", (CliContext c) {
-    auto p = Json(["id": Json(c.operand(0, "run")), "state": Json(c.operand(1, "state"))]);
-    if (c.args.has("message"))
-      p["message"] = c.args.opt("message");
-    return runDone(c, invoke(c, "SetRunState", p));
-  }, ["message"]);
-  app.command("tables", "[--workspace=<id>] [--catalog=<name>]", "List the Unity Catalog tables", (CliContext c) {
-    auto options = filtered(c, ["$orderby": "fullName"], "workspace");
-    if (c.args.has("catalog"))
-      options["$filter"] = ("$filter" in options ? options["$filter"] ~ " and " : "") ~ eq("catalogName", c.args.opt("catalog"));
-    return listOf(c, "Tables", options, ["id", "fullName", "tableType", "format", "workspaceId", "createdBy"]);
-  }, ["workspace", "catalog"]);
-  app.command("data-products", "", "List the SAP BDC data products", (CliContext c) =>
-    listOf(c, "DataProducts", ["$orderby": "name"], ["id", "name", "provider", "status", "version", "target", "lastSyncAt"]), []);
-  app.command("sync", "<data product>", "Synchronize a data product into its target schema", (CliContext c) {
-    auto r = invoke(c, "SyncDataProduct", Json(["id": Json(c.operand(0, "data product"))]));
-    return c.done(r, format("data product '%s' is %s (%s)", r["id"].get!string, r["status"].get!string,
-      r["target"].get!string));
+  app.command("members", "[--team=<id>] [--role=<raci role>]", "List the team members", (CliContext c) =>
+    listOf(c, "Members", filtered(c, ["$orderby": "teamId,displayName"], "team", "role"), [
+      "id", "teamId", "userId", "displayName", "role", "functionName", "validTo", "valid"
+    ]), ["team", "role"]);
+  app.command("add-member", "<team> <user> [--role=<raci role>] [--function=<id>] [--name=<display name>] [--valid-to=<date>]",
+    "Add a user to a team", (CliContext c) {
+    auto p = Json(["teamId": Json(c.operand(0, "team")), "userId": Json(c.operand(1, "user"))]);
+    foreach (option, member; ["role": "role", "function": "functionId", "name": "displayName", "valid-to": "validTo",
+        "valid-from": "validFrom", "email": "email"])
+      if (c.args.has(option))
+        p[member] = c.args.opt(option);
+    auto r = translated!Json(() => engine.create(c.request, "Members", p));
+    return c.done(r, format("'%s' is %s in team '%s' (%s)", r["userId"].get!string, r["role"].get!string,
+      r["teamId"].get!string, r["id"].get!string));
+  }, ["role", "function", "name", "valid-to", "valid-from", "email"]);
+  app.command("functions", "", "List the member functions", (CliContext c) =>
+    listOf(c, "Functions", ["$orderby": "name"], ["id", "name", "code", "status", "memberCount"]), []);
+  app.command("contexts", "", "List the responsibility contexts", (CliContext c) =>
+    listOf(c, "Contexts", ["$orderby": "name"], [
+      "id", "name", "objectType", "status", "ruleCount", "definitionCount", "determinationCount"
+    ]), []);
+  app.command("rules", "[--context=<id>]", "List the responsibility rules (by priority)", (CliContext c) =>
+    listOf(c, "Rules", filtered(c, ["$orderby": "contextId,priority"], "context", "status"), [
+      "id", "contextId", "priority", "ruleType", "status", "teamName", "agentsText", "expression"
+    ]), ["context", "status"]);
+  app.command("rule-status", "<rule> <active|inactive|draft>", "Set the status of a rule", (CliContext c) {
+    auto r = invoke(c, "SetRuleStatus", Json(["id": Json(c.operand(0, "rule")), "status": Json(c.operand(1, "status"))]));
+    return c.done(r, format("rule '%s' is %s", r["id"].get!string, r["status"].get!string));
   }, []);
-  app.command("models", "[--stage=<stage>]", "List the registered models", (CliContext c) =>
-    listOf(c, "Models", filtered(c, ["$orderby": "name"], "stage"), [
-      "id", "name", "stage", "latestVersion", "experimentName", "workspaceId", "createdBy"
-    ]), ["stage"]);
-  app.command("stage", "<model> <none|staging|production|archived>", "Move a model to a stage", (CliContext c) {
-    auto r = invoke(c, "TransitionModelStage", Json(["id": Json(c.operand(0, "model")), "stage": Json(c.operand(1, "stage"))]));
-    return c.done(r, format("model '%s' version %d is in stage %s", r["id"].get!string, r["latestVersion"].get!long,
-      r["stage"].get!string));
-  }, []);
-  app.command("housekeeping", "", "Purge old log entries and runs, time out runs, stop idle compute", (CliContext c) =>
+  app.command("definitions", "[--context=<id>]", "List the responsibility definitions", (CliContext c) =>
+    listOf(c, "Definitions", filtered(c, ["$orderby": "contextId,priority"], "context", "status"), [
+      "id", "contextId", "scope", "scopeValue", "ruleName", "teamName", "validFrom", "validTo", "effective"
+    ]), ["context", "status"]);
+  app.command("determine", "<context | object type> [--object=<id>] [--attributes=<json>] [--roles=<r1,r2>] [--caller=<app>]",
+    "Determine the responsible agents of a business object (logged; exit code 3 without agents)", (CliContext c) =>
+    determined(c, invoke(c, "DetermineAgents", determination(c, false))), ["object", "attributes", "roles", "caller"]);
+  app.command("simulate", "<context | object type> [--object=<id>] [--attributes=<json>] [--roles=<r1,r2>] [--at=<date>]",
+    "Simulate a determination (nothing is logged)", (CliContext c) =>
+    determined(c, invoke(c, "SimulateDetermination", determination(c, true))), ["object", "attributes", "roles", "at"]);
+  app.command("determinations", "[--context=<id>] [--status=<status>] [--top=<n>]",
+    "Show the determination log (newest first)", (CliContext c) =>
+    listOf(c, "DeterminationLogs", filtered(c, ["$orderby": "createdAt desc", "$top": c.args.opt("top", "30")],
+      "context", "status"), ["createdAt", "contextId", "objectId", "status", "agentsText", "ruleId", "callerApp"]),
+    ["context", "status", "top"]);
+  app.command("purge-determinations", "", "Remove determinations beyond the retention", (CliContext c) =>
+    show(c, invoke(c, "PurgeDeterminationLogs", Json.emptyObject)), []);
+  app.command("housekeeping", "", "Purge old log entries and determinations, remove expired memberships and definitions", (CliContext c) =>
     show(c, invoke(c, "RunHousekeeping", Json.emptyObject)), []);
   app.command("logs", "[--severity=<info|warning|error>] [--category=<category>] [--top=<n>]",
     "Show the audit log (newest first)", (CliContext c) =>

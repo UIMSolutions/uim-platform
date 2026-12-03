@@ -117,7 +117,7 @@ class AccessUseCase : RspInteractor, IAuthenticate, IManageUsers {
     u.email = r.email.strip;
     u.language = r.language.strip.length ? r.language.strip.toLower : "en";
     u.passwordHash = hasher.hash(r.password);
-    u.roles = knownRoles(r.tenantId, r.roles.length ? r.roles : [developerRole]);
+    u.roles = knownRoles(r.tenantId, r.roles.length ? r.roles : [defaultUserRole]);
     u.locked = r.locked;
     u.validate();
     repos.users.save(u);
@@ -273,8 +273,8 @@ class ManageRolesUseCase : ResourceInteractor!(Role, RoleId, RoleInput), IManage
       e.builtIn = false;
   }
 
-  protected override void authorizeWrite(TenantId t, const Role e, const Caller caller) {
-    caller.require(adminScope);
+  protected override string writeScope() {
+    return adminScope;
   }
 
   protected override void beforeSave(TenantId t, ref Role e, bool creating, const string[] changed, const Caller caller) {

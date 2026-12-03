@@ -26,29 +26,17 @@ Json capabilitiesJson(string storage, string securityMode, const RspPolicy polic
   j["security"] = securityMode;
   j["storages"] = texts(["memory", "file", "sqlite", "mongodb"]);
   j["languages"] = texts(supportedLanguages);
-  j["workspaceStatuses"] = texts(domainEnumValues!WorkspaceStatus);
-  j["workspaceTiers"] = texts(domainEnumValues!WorkspaceTier);
-  j["cloudProviders"] = texts(domainEnumValues!CloudProvider);
-  j["clusterStates"] = texts(domainEnumValues!ClusterState);
-  j["clusterTypes"] = texts(domainEnumValues!ClusterType);
-  j["warehouseTypes"] = texts(domainEnumValues!WarehouseType);
-  j["warehouseSizes"] = texts(domainEnumValues!WarehouseSize);
-  j["warehouseStates"] = texts(domainEnumValues!WarehouseState);
-  j["notebookLanguages"] = texts(domainEnumValues!NotebookLanguage);
-  j["notebookFormats"] = texts(domainEnumValues!NotebookFormat);
-  j["jobStatuses"] = texts(domainEnumValues!JobStatus);
-  j["taskTypes"] = texts(domainEnumValues!JobTaskType);
-  j["runStates"] = texts(domainEnumValues!RunState);
-  j["runTriggers"] = texts(domainEnumValues!RunTrigger);
-  j["tableTypes"] = texts(domainEnumValues!TableType);
-  j["tableFormats"] = texts(domainEnumValues!TableFormat);
-  j["dataProductStatuses"] = texts(domainEnumValues!DataProductStatus);
-  j["shareModes"] = texts(domainEnumValues!ShareMode);
-  j["experimentStages"] = texts(domainEnumValues!ExperimentStage);
-  j["modelStages"] = texts(domainEnumValues!ModelStage);
-  j["sparkVersions"] = texts(knownSparkVersions);
-  j["nodeTypes"] = texts(knownNodeTypes);
-  j["regions"] = texts(knownRegions);
+  j["ruleTypes"] = texts(domainEnumValues!RuleType);
+  j["ruleStatuses"] = texts(domainEnumValues!RuleStatus);
+  j["teamStatuses"] = texts(domainEnumValues!TeamStatus);
+  j["memberRoles"] = texts(domainEnumValues!MemberRole);
+  j["functionStatuses"] = texts(domainEnumValues!FunctionStatus);
+  j["contextStatuses"] = texts(domainEnumValues!ContextStatus);
+  j["definitionStatuses"] = texts(domainEnumValues!DefinitionStatus);
+  j["assignmentScopes"] = texts(domainEnumValues!AssignmentScope);
+  j["determinationStatuses"] = texts(domainEnumValues!DeterminationStatus);
+  j["expressionOperators"] = texts(["==", "!=", "<", "<=", ">", ">=", "in", "contains", "startsWith"]);
+  j["scopeAttributes"] = texts([regionAttribute, siteAttribute]);
   j["logCategories"] = texts(domainEnumValues!LogCategory);
   j["kpis"] = texts(statisticNames);
   j["scopes"] = texts(knownScopes);
@@ -57,9 +45,9 @@ Json capabilitiesJson(string storage, string securityMode, const RspPolicy polic
   p["maxFailedLogins"] = policy.maxFailedLogins;
   p["lockSeconds"] = policy.lockSeconds;
   p["minPasswordLength"] = policy.minPasswordLength;
-  p["maxNotebookBytes"] = policy.maxNotebookBytes;
-  p["runRetentionDays"] = policy.runRetentionDays;
   p["logRetentionDays"] = policy.logRetentionDays;
+  p["determinationRetentionDays"] = policy.determinationRetentionDays;
+  p["memberRetentionDays"] = policy.memberRetentionDays;
   j["policy"] = p;
   return j;
 }
@@ -67,6 +55,6 @@ Json capabilitiesJson(string storage, string securityMode, const RspPolicy polic
 ///
 unittest {
   auto j = capabilitiesJson("memory", "open", RspPolicy.init);
-  assert(j["runStates"].length == 7 && j["scopes"].length == 5 && j["languages"].length == 2);
-  assert(j["warehouseSizes"][0].get!string == "2X-Small");
+  assert(j["ruleTypes"].length == 4 && j["scopes"].length == 5 && j["languages"].length == 2);
+  assert(j["assignmentScopes"][0].get!string == "global");
 }

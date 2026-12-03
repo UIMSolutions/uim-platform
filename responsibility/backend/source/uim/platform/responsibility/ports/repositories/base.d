@@ -19,7 +19,7 @@ interface IRspRepository(TEntity, TId) {
   TEntity findById(TenantId t, TId id);
   bool existsById(TenantId t, TId id);
   size_t countAll(TenantId t);
-  /// Entities whose reference attribute (e.g. "queueId") has the
+  /// Entities whose reference attribute (e.g. "teamId") has the
   /// value, ordered by creation time. Filters before mapping (cheap).
   TEntity[] findByReference(TenantId t, string attribute, string value);
   size_t countByReference(TenantId t, string attribute, string value);

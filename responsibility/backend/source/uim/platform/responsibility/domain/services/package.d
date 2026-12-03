@@ -6,8 +6,8 @@
 module uim.platform.responsibility.domain.services;
 
 public {
-  import uim.platform.responsibility.domain.services.compute;
-  import uim.platform.responsibility.domain.services.models;
+  import uim.platform.responsibility.domain.services.determination;
+  import uim.platform.responsibility.domain.services.expressions;
+  import uim.platform.responsibility.domain.services.hierarchy;
   import uim.platform.responsibility.domain.services.roles;
-  import uim.platform.responsibility.domain.services.runs;
 }

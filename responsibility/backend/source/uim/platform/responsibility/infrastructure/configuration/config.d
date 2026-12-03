@@ -37,7 +37,7 @@ struct RspConfig {
   string apiPath = "/api/v1"; /// REST: <apiPath>/responsibility/…
   string odataPath = "/odata/v4/responsibility";
   size_t maxPageSize = 500;
-  size_t maxRequestBytes = 4 * 1024 * 1024; /// notebook sources are the largest payloads
+  size_t maxRequestBytes = 1024 * 1024; /// a request body (determination attributes are the largest payloads)
   string authMode = "open"; /// open | jwt (built-in login); an XSUAA binding always wins
   string jwtSecret; /// HS256 secret of the built-in login (>= 32 characters; "" = random per start)
   long tokenTtlSeconds = 3600;
@@ -104,9 +104,9 @@ Json defaultConfigJson() {
   j["maxFailedLogins"] = d.policy.maxFailedLogins;
   j["lockSeconds"] = d.policy.lockSeconds;
   j["minPasswordLength"] = d.policy.minPasswordLength;
-  j["maxNotebookBytes"] = d.policy.maxNotebookBytes;
-  j["runRetentionDays"] = d.policy.runRetentionDays;
   j["logRetentionDays"] = d.policy.logRetentionDays;
+  j["determinationRetentionDays"] = d.policy.determinationRetentionDays;
+  j["memberRetentionDays"] = d.policy.memberRetentionDays;
   j["persistAuditLog"] = d.persistAuditLog;
   j["frontendDir"] = d.frontendDir;
   j["housekeepingIntervalSeconds"] = d.housekeepingIntervalSeconds;
@@ -178,9 +178,9 @@ RspConfig loadRspConfig(Json[string] overrides = null, string configDir = "confi
   c.policy.maxFailedLogins = cast(int) number(j, "maxFailedLogins", c.policy.maxFailedLogins);
   c.policy.lockSeconds = number(j, "lockSeconds", c.policy.lockSeconds);
   c.policy.minPasswordLength = cast(size_t) number(j, "minPasswordLength", c.policy.minPasswordLength);
-  c.policy.maxNotebookBytes = cast(size_t) number(j, "maxNotebookBytes", c.policy.maxNotebookBytes);
-  c.policy.runRetentionDays = number(j, "runRetentionDays", c.policy.runRetentionDays);
   c.policy.logRetentionDays = number(j, "logRetentionDays", c.policy.logRetentionDays);
+  c.policy.determinationRetentionDays = number(j, "determinationRetentionDays", c.policy.determinationRetentionDays);
+  c.policy.memberRetentionDays = number(j, "memberRetentionDays", c.policy.memberRetentionDays);
   c.persistAuditLog = flag(j, "persistAuditLog", c.persistAuditLog);
   c.frontendDir = text(j, "frontendDir", c.frontendDir);
   c.housekeepingIntervalSeconds = cast(uint) number(j, "housekeepingIntervalSeconds", c.housekeepingIntervalSeconds);
@@ -209,10 +209,11 @@ void validateConfig(const RspConfig c) {
   enforce(c.passwordIterations >= 1000, "passwordIterations must be at least 1000");
   enforce(isValidId(c.adminUser), "adminUser '" ~ c.adminUser ~ "' is not a valid user name");
   enforce(c.policy.minPasswordLength >= 8, "minPasswordLength must be at least 8");
-  enforce(c.policy.maxNotebookBytes >= 1024 && c.policy.maxNotebookBytes < c.maxRequestBytes,
-    "maxNotebookBytes must be at least 1024 and smaller than maxRequestBytes");
-  enforce(c.policy.runRetentionDays >= 1 && c.policy.runRetentionDays <= 3650, "runRetentionDays must be between 1 and 3650");
   enforce(c.policy.logRetentionDays >= 1 && c.policy.logRetentionDays <= 3650, "logRetentionDays must be between 1 and 3650");
+  enforce(c.policy.determinationRetentionDays >= 1 && c.policy.determinationRetentionDays <= 3650,
+    "determinationRetentionDays must be between 1 and 3650");
+  enforce(c.policy.memberRetentionDays >= 0 && c.policy.memberRetentionDays <= 3650,
+    "memberRetentionDays must be between 0 and 3650");
   enforce(c.housekeepingIntervalSeconds <= 86_400, "housekeepingIntervalSeconds must be between 0 and 86400");
 }
 
@@ -239,9 +240,9 @@ unittest {
   Json[string] o;
   o["storage"] = "database";
   o["port"] = 9001;
-  o["odataPath"] = "odata/v4/lakehouse/";
+  o["odataPath"] = "odata/v4/raci/";
   auto c = loadRspConfig(o, "/nonexistent");
-  assert(c.port == 9001 && c.storage.kind == "sqlite" && c.odataPath == "/odata/v4/lakehouse");
+  assert(c.port == 9001 && c.storage.kind == "sqlite" && c.odataPath == "/odata/v4/raci");
   assert(c.authMode == "open" && c.defaultLanguage == "en");
   o["requireAuthentication"] = true;
   assert(loadRspConfig(o, "/nonexistent").authMode == "jwt");

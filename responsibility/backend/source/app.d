@@ -4,9 +4,10 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// HTTP server entry point (composition root):
-///   REST    /api/v1/responsibility/...          (workspaces, clusters, warehouses, notebooks, jobs, jobruns,
-///                                             tables, dataproducts, experiments, models, users, roles, logs)
-///   OData   /odata/v4/responsibility            ($metadata, $batch — SAP Fiori)
+///   REST    /api/v1/responsibility/...      (categories, teamtypes, teams, members, functions, contexts,
+///                                           rules, definitions, determinations, determine, simulate,
+///                                           users, roles, logs)
+///   OData   /odata/v4/responsibility        ($metadata, $batch — SAP Fiori)
 ///   Fiori   /app/index.html                 (local development; approuter on BTP)
 ///   Auth    /auth/config, /auth/login, /auth/me, /auth/password, /auth/logout (built-in JWT login)
 ///   Health  /health, /api/v1/health

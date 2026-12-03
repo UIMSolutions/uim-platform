@@ -3,10 +3,9 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Helpers shared by the interactors: the policy, auditing, references, the
-/// launching of job runs and the generic resource interactor (create /
-/// PATCH / get / list / delete with validation, immutable attributes,
-/// visibility, authorization by the data and audit entries).
+/// Helpers shared by the interactors: the policy, auditing, references and
+/// the generic resource interactor (create / PATCH / get / list / delete
+/// with validation, immutable attributes, scope checks and audit entries).
 module uim.platform.responsibility.application.services.support;
 
 import std.traits : FieldNameTuple;
@@ -21,9 +20,9 @@ struct RspPolicy {
   int maxFailedLogins = 5; /// failed logins before a temporary lock
   long lockSeconds = 900; /// duration of the temporary lock
   size_t minPasswordLength = 10;
-  size_t maxNotebookBytes = 1024 * 1024; /// source of a notebook
-  long runRetentionDays = 30; /// finished job runs are purged afterwards
   long logRetentionDays = 30; /// audit log entries are purged afterwards
+  long determinationRetentionDays = 90; /// determination logs are purged afterwards
+  long memberRetentionDays = 365; /// expired memberships are removed afterwards
 }
 
 /// API name of an input member ("version_" → "version": D keywords).
@@ -59,7 +58,7 @@ void stampUpdated(E)(ref E entity, UserId actor, long now) {
   entity.updatedBy = actor;
 }
 
-/// Trimmed, de-duplicated, non-empty list entries (tags, columns).
+/// Trimmed, de-duplicated, non-empty list entries (agents, functions, roles).
 string[] cleanList(const string[] values) {
   string[] result;
   foreach (v; values) {
@@ -109,125 +108,60 @@ abstract class RspInteractor {
   }
 
   // ── references ─────────────────────────────────────────────────────────
-  protected Workspace workspaceOf(TenantId t, string id) {
-    auto w = id.strip;
-    if (w.length == 0)
-      throw RspException.invalid("error.required", "@field.workspaceId");
-    return required(repos.workspaces.findById(t, WorkspaceId(w)), "workspace", w);
+  protected TeamCategory categoryOf(TenantId t, string id) {
+    return required(repos.categories.findById(t, TeamCategoryId(id.strip)), "category", id.strip);
   }
 
-  /// A referenced object must live in the same workspace.
-  protected static void requireSameWorkspace(string term, string id, WorkspaceId actual, WorkspaceId expected) {
-    if (actual != expected)
-      throw RspException.ruleViolation("rule.otherWorkspace", "@term." ~ term, id);
+  protected TeamType teamTypeOf(TenantId t, string id) {
+    return required(repos.teamTypes.findById(t, TeamTypeId(id.strip)), "teamType", id.strip);
   }
 
-  protected Cluster clusterOf(TenantId t, string id, WorkspaceId workspace) {
-    auto c = required(repos.clusters.findById(t, ClusterId(id.strip)), "cluster", id.strip);
-    requireSameWorkspace("cluster", c.id.value, c.workspaceId, workspace);
-    return c;
+  protected Team teamOf(TenantId t, string id) {
+    return required(repos.teams.findById(t, TeamId(id.strip)), "team", id.strip);
   }
 
-  protected SqlWarehouse warehouseOf(TenantId t, string id, WorkspaceId workspace) {
-    auto w = required(repos.warehouses.findById(t, SqlWarehouseId(id.strip)), "warehouse", id.strip);
-    requireSameWorkspace("warehouse", w.id.value, w.workspaceId, workspace);
-    return w;
+  protected MemberFunction functionOf(TenantId t, string id) {
+    return required(repos.functions.findById(t, MemberFunctionId(id.strip)), "function", id.strip);
   }
 
-  protected Job jobOf(TenantId t, JobId id) {
-    return required(repos.jobs.findById(t, id), "job", id.value);
+  protected ResponsibilityContext contextOf(TenantId t, string id) {
+    auto c = id.strip;
+    if (c.length == 0)
+      throw RspException.invalid("error.required", "@field.contextId");
+    return required(repos.contexts.findById(t, ResponsibilityContextId(c)), "context", c);
   }
 
-  /// Runs of a job that are queued or running.
-  protected JobRun[] activeRuns(TenantId t, JobId job) {
-    return repos.runs.findByReference(t, "jobId", job.value).filter!(r => r.isActive).array;
+  protected ResponsibilityRule ruleOf(TenantId t, string id) {
+    return required(repos.rules.findById(t, ResponsibilityRuleId(id.strip)), "rule", id.strip);
   }
 
-  // ── job runs ─────────────────────────────────────────────────────────────
-  /// Create a run of the job: the workspace must run, the job must be
-  /// active; a terminated cluster (or a stopped SQL warehouse) is started.
-  /// The run starts at once or waits (queued) while maxConcurrentRuns runs
-  /// are running.
-  protected JobRun launch(TenantId t, Job job, RunTrigger trigger, int attempt, string retryOf, string parameters,
-    UserId actor) {
-    if (job.status == JobStatus.paused)
-      throw RspException.ruleViolation("rule.jobPaused", job.id.value);
-    requireRunning(workspaceOf(t, job.workspaceId.value));
-    auto params = parameters.strip.length ? parameters.strip : job.parameters;
-    requireOptionalJsonObject(params, "parameters");
-    auto at = nextTime;
-    JobRun r;
-    batch(() {
-      string clusterRef = job.taskType == JobTaskType.sql ? "" : "job-cluster";
-      if (!job.clusterId.isNull && job.taskType != JobTaskType.sql) {
-        auto c = clusterOf(t, job.clusterId.value, job.workspaceId);
-        if (c.state == ClusterState.error_ || c.state == ClusterState.terminating)
-          throw RspException.ruleViolation("rule.clusterUnavailable", c.id.value, cast(string) c.state);
-        if (c.state == ClusterState.terminated) {
-          startCluster(c, at);
-          emit("cluster.started", t, actor, c.id.value, Json(["reason": Json("job " ~ job.id.value)]));
-        }
-        c.lastActivityAt = at;
-        repos.clusters.save(c);
-        clusterRef = c.id.value;
-      }
-      string warehouseRef;
-      if (!job.warehouseId.isNull) {
-        auto w = warehouseOf(t, job.warehouseId.value, job.workspaceId);
-        if (w.state == WarehouseState.stopped) {
-          startWarehouse(w, at);
-          emit("warehouse.started", t, actor, w.id.value, Json(["reason": Json("job " ~ job.id.value)]));
-        }
-        w.lastActivityAt = at;
-        repos.warehouses.save(w);
-        warehouseRef = w.id.value;
-      }
-      auto existing = repos.runs.findByReference(t, "jobId", job.id.value);
-      int number;
-      foreach (x; existing)
-        number = max(number, x.runNumber);
-      auto running = existing.count!(x => x.state == RunState.running);
-
-      stampCreated!(JobRun, JobRunId)(r, t, actor, newResourceId(), at);
-      r.jobId = job.id;
-      r.workspaceId = job.workspaceId;
-      r.runNumber = number + 1;
-      r.trigger = trigger;
-      r.attempt = attempt;
-      r.retryOf = retryOf;
-      r.clusterId = clusterRef;
-      r.warehouseId = warehouseRef;
-      r.parameters = params;
-      if (running < job.maxConcurrentRuns)
-        transition(r, RunState.running, at);
-      r.validate();
-      repos.runs.save(r);
-    });
-    emit(r.state == RunState.running ? "run.started" : "run.queued", t, actor, r.id.value, Json([
-        "job": Json(job.id.value), "trigger": Json(cast(string) trigger), "attempt": Json(attempt)
-      ]));
-    return r;
+  /// Existing function ids (de-duplicated).
+  protected string[] functionIdsOf(TenantId t, const string[] ids) {
+    auto result = cleanList(ids);
+    foreach (f; result)
+      functionOf(t, f);
+    return result;
   }
+}
 
-  /// Start the oldest queued runs of a job while slots are free.
-  protected void startQueued(TenantId t, JobId jobId, UserId actor) {
-    auto job = repos.jobs.findById(t, jobId);
-    if (job.isNull)
-      return;
-    auto runs = repos.runs.findByReference(t, "jobId", jobId.value);
-    auto running = runs.count!(x => x.state == RunState.running);
-    foreach (r; runs) {
-      if (running >= job.maxConcurrentRuns)
-        break;
-      if (r.state != RunState.queued)
-        continue;
-      transition(r, RunState.running, now);
-      stampUpdated(r, actor, now);
-      repos.runs.save(r);
-      running++;
-      emit("run.started", t, actor, r.id.value, Json(["job": Json(jobId.value), "reason": Json("slot free")]));
-    }
-  }
+/// ISO date or timestamp → std time; a date as end of validity means the
+/// end of that day ("2026-12-31" → 2026-12-31T23:59:59.9999999Z).
+long validityTime(string text, string field, bool end = false) {
+  auto t = text.strip;
+  auto value = parseIsoTime(t, field);
+  if (end && t.length == 10 && value != 0)
+    value = plusDays(value, 1) - 1;
+  return value;
+}
+
+/// std time → ISO date (whole days) or timestamp (for the API).
+string validityText(long stdTime, bool end = false) {
+  if (stdTime <= 0)
+    return "";
+  auto probe = end ? stdTime + 1 : stdTime;
+  if (probe % hnsecsPerDayL == 0)
+    return isoDateText(stdTime);
+  return isoTimeText(stdTime);
 }
 
 /// Generic interactor of a maintained resource. Subclasses map the input
@@ -239,9 +173,9 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : RspInteractor, IManage
   }
 
   protected abstract IRspRepository!(TEntity, TId) store();
-  /// Catalog term of the resource ("cluster", "job", …; messages)
+  /// Catalog term of the resource ("team", "rule", …; messages)
   protected abstract string term();
-  /// "cluster" (audit entries)
+  /// "team" (audit entries)
   protected abstract string eventPrefix();
   protected abstract TInput toInput(const TEntity e);
   /// Map (parse, check references); creating = false for updates.
@@ -257,9 +191,13 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : RspInteractor, IManage
     return true;
   }
 
+  /// The scope that creates, changes and deletes (Maintain or Configure).
+  protected abstract string writeScope();
+
   /// May the caller create, change or delete the entity? Throws forbidden /
-  /// ruleViolation (default: nothing to check beyond the entity set scope).
+  /// ruleViolation (default: the write scope).
   protected void authorizeWrite(TenantId t, const TEntity e, const Caller caller) {
+    caller.require(writeScope);
   }
 
   /// Validation of the entity (default: e.validate()).
@@ -352,39 +290,24 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : RspInteractor, IManage
   }
 }
 
-/// A resource of a workspace (workspaceId cannot change).
-abstract class WorkspaceResourceInteractor(TEntity, TId, TInput) : ResourceInteractor!(TEntity, TId, TInput) {
-  this(RspRepositories repos, IClock clock, IAuditTrail audit, IRspUnitOfWork unitOfWork, RspPolicy policy) {
-    super(repos, clock, audit, unitOfWork, policy);
-  }
+/// Unique short codes (categories, team types, functions): another entity
+/// with the same code (case insensitive) is a conflict.
+void requireUniqueCode(E)(E[] others, const E e, string term) {
+  import std.uni : icmp;
 
-  protected override string[] immutableAttributes() {
-    return ["workspaceId"];
-  }
-
-  /// Another entity of the workspace with the same value (names, paths).
-  protected bool taken(TenantId t, const TEntity e, scope bool delegate(const TEntity) @safe same) {
-    foreach (other; store.findByReference(t, "workspaceId", e.workspaceId.value))
-      if (other.id != e.id && same(other))
-        return true;
-    return false;
-  }
-}
-
-/// A resource owned by its creator: Develop creates; the owner changes and
-/// deletes with Develop, everybody else needs Manage.
-abstract class OwnedResourceInteractor(TEntity, TId, TInput) : WorkspaceResourceInteractor!(TEntity, TId, TInput) {
-  this(RspRepositories repos, IClock clock, IAuditTrail audit, IRspUnitOfWork unitOfWork, RspPolicy policy) {
-    super(repos, clock, audit, unitOfWork, policy);
-  }
-
-  protected override void authorizeWrite(TenantId t, const TEntity e, const Caller caller) {
-    caller.requireOwnerOr(e.createdBy, developScope, manageScope);
-  }
+  if (e.code.length == 0)
+    return;
+  foreach (o; others)
+    if (o.id != e.id && icmp(o.code, e.code) == 0)
+      throw RspException.conflict("rule.codeExists", "@term." ~ term, e.code);
 }
 
 ///
 unittest {
   assert(apiName("version_") == "version" && apiName("name") == "name");
   assert(cleanList([" a", "b ", "a", ""]) == ["a", "b"]);
+  auto end = validityTime("2026-12-31", "validTo", true);
+  assert(isoTimeText(end) == "2026-12-31T23:59:59Z" && validityText(end, true) == "2026-12-31");
+  assert(validityText(validityTime("2026-01-01", "validFrom")) == "2026-01-01" && validityTime("", "validFrom") == 0);
+  assert(validityText(validityTime("2026-01-01T08:30:00Z", "validFrom")) == "2026-01-01T08:30:00Z");
 }

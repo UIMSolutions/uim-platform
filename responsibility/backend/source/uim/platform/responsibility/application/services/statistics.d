@@ -36,53 +36,36 @@ class RspStatisticsService : IRspStatisticsService {
     s.tenantId = t;
     auto now = clock.now;
     auto since = plusDays(now, -1);
-    foreach (w; repos.workspaces.findAll(t)) {
-      s.workspaces++;
-      if (w.isRunning)
-        s.runningWorkspaces++;
+    s.categories = repos.categories.countAll(t);
+    s.teamTypes = repos.teamTypes.countAll(t);
+    foreach (team; repos.teams.findAll(t)) {
+      s.teams++;
+      if (team.isActive)
+        s.activeTeams++;
     }
-    foreach (c; repos.clusters.findAll(t)) {
-      s.clusters++;
-      if (c.state == ClusterState.running)
-        s.runningClusters++;
-      s.activeWorkers += c.activeWorkers;
+    foreach (m; repos.members.findAll(t)) {
+      s.members++;
+      if (m.isValidAt(now))
+        s.validMembers++;
     }
-    foreach (w; repos.warehouses.findAll(t)) {
-      s.warehouses++;
-      if (w.state == WarehouseState.running)
-        s.runningWarehouses++;
+    s.functions = repos.functions.countAll(t);
+    foreach (c; repos.contexts.findAll(t)) {
+      s.contexts++;
+      if (c.isActive)
+        s.activeContexts++;
     }
-    s.notebooks = repos.notebooks.countAll(t);
-    foreach (j; repos.jobs.findAll(t)) {
-      s.jobs++;
-      if (j.isScheduled)
-        s.scheduledJobs++;
-      if (j.status == JobStatus.paused)
-        s.pausedJobs++;
-    }
-    foreach (r; repos.runs.findAll(t)) {
-      s.runs++;
+    foreach (r; repos.rules.findAll(t)) {
+      s.rules++;
       if (r.isActive)
-        s.activeRuns++;
-      if (r.endedAt >= since) {
-        if (r.state == RunState.succeeded)
-          s.succeededRunsLast24h++;
-        else if (r.state == RunState.failed || r.state == RunState.timedOut)
-          s.failedRunsLast24h++;
-      }
+        s.activeRules++;
     }
-    s.tables = repos.tables.countAll(t);
-    foreach (d; repos.dataProducts.findAll(t)) {
-      s.dataProducts++;
-      if (d.status == DataProductStatus.available)
-        s.availableDataProducts++;
+    foreach (d; repos.definitions.findAll(t)) {
+      s.definitions++;
+      if (d.status == DefinitionStatus.active && d.isValidAt(now))
+        s.activeDefinitions++;
     }
-    s.experiments = repos.experiments.countAll(t);
-    foreach (m; repos.models.findAll(t)) {
-      s.models++;
-      if (m.stage == ModelStage.production)
-        s.productionModels++;
-    }
+    s.determinationsLast24h = repos.determinations.countSince(t, since);
+    s.failedDeterminationsLast24h = repos.determinations.countSince(t, since, true);
     auto users = repos.users.findAll(t);
     s.users = users.length;
     s.lockedUsers = users.count!(u => u.isLockedAt(now));
@@ -95,5 +78,5 @@ class RspStatisticsService : IRspStatisticsService {
 
 ///
 unittest {
-  assert(statisticNames.length == 26 && statisticNames[0] == "workspaces");
+  assert(statisticNames.length == 20 && statisticNames[0] == "categories");
 }

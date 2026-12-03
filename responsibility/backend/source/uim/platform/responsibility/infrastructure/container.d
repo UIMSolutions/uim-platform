@@ -52,16 +52,16 @@ class RspContainer {
       return new T(repositories, this.clock, audit, unitOfWork, p, extra);
     }
 
-    ports.workspaces = wire!ManageWorkspacesUseCase();
-    ports.clusters = wire!ManageClustersUseCase();
-    ports.warehouses = wire!ManageWarehousesUseCase();
-    ports.notebooks = wire!ManageNotebooksUseCase();
-    ports.jobs = wire!ManageJobsUseCase();
-    ports.runs = wire!ManageRunsUseCase();
-    ports.tables = wire!ManageTablesUseCase();
-    ports.dataProducts = wire!ManageDataProductsUseCase();
-    ports.experiments = wire!ManageExperimentsUseCase();
-    ports.models = wire!ManageModelsUseCase();
+    ports.categories = wire!ManageCategoriesUseCase();
+    ports.teamTypes = wire!ManageTeamTypesUseCase();
+    ports.teams = wire!ManageTeamsUseCase();
+    ports.members = wire!ManageMembersUseCase();
+    ports.functions = wire!ManageFunctionsUseCase();
+    ports.contexts = wire!ManageContextsUseCase();
+    ports.rules = wire!ManageRulesUseCase();
+    ports.definitions = wire!ManageDefinitionsUseCase();
+    ports.determination = wire!DetermineAgentsUseCase();
+    ports.determinationLogs = wire!DeterminationLogsUseCase();
     ports.housekeeping = wire!HousekeepingUseCase();
     auto access = wire!AccessUseCase(cast(IPasswordHasher) hasher, security.issuer);
     ports.authentication = access;

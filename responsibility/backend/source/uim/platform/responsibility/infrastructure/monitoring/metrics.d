@@ -15,20 +15,18 @@ mixin(ShowModule!());
 class HousekeepingMetrics {
   long runs; /// worker runs
   long purgedLogEntries;
-  long removedRuns;
-  long timedOutRuns;
-  long terminatedClusters;
-  long stoppedWarehouses;
+  long purgedDeterminationLogs;
+  long expiredMembers;
+  long expiredDefinitions;
   long errors; /// unexpected errors of the worker
   long lastRunAt; /// std time
 
   void record(const HousekeepingResult r, long at) {
     runs++;
     purgedLogEntries += r.logEntries;
-    removedRuns += r.runs;
-    timedOutRuns += r.timedOutRuns;
-    terminatedClusters += r.terminatedClusters;
-    stoppedWarehouses += r.stoppedWarehouses;
+    purgedDeterminationLogs += r.determinationLogs;
+    expiredMembers += r.expiredMembers;
+    expiredDefinitions += r.expiredDefinitions;
     lastRunAt = at;
   }
 
@@ -36,10 +34,9 @@ class HousekeepingMetrics {
     auto j = Json.emptyObject;
     j["runs"] = runs;
     j["purgedLogEntries"] = purgedLogEntries;
-    j["removedRuns"] = removedRuns;
-    j["timedOutRuns"] = timedOutRuns;
-    j["terminatedClusters"] = terminatedClusters;
-    j["stoppedWarehouses"] = stoppedWarehouses;
+    j["purgedDeterminationLogs"] = purgedDeterminationLogs;
+    j["expiredMembers"] = expiredMembers;
+    j["expiredDefinitions"] = expiredDefinitions;
     j["errors"] = errors;
     j["lastRunAt"] = isoTimeText(lastRunAt);
     return j;
@@ -49,6 +46,6 @@ class HousekeepingMetrics {
 ///
 unittest {
   auto m = new HousekeepingMetrics;
-  m.record(HousekeepingResult(5, 2, 1, 3, 0), 0);
-  assert(m.runs == 1 && m.toJson()["purgedLogEntries"].get!long == 5 && m.terminatedClusters == 3);
+  m.record(HousekeepingResult(5, 2, 1, 3), 0);
+  assert(m.runs == 1 && m.toJson()["purgedLogEntries"].get!long == 5 && m.expiredDefinitions == 3);
 }

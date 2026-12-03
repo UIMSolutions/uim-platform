@@ -3,9 +3,9 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// REST API under <root>/responsibility (default /api/v1/responsibility). Every
-/// call goes through the OData engine, so REST, OData, CLI and GUI validate,
-/// authorize and answer alike.
+/// REST API under <root>/responsibility (default /api/v1/responsibility).
+/// Every call goes through the OData engine, so REST, OData, CLI and GUI
+/// validate, authorize and answer alike.
 ///
 ///   GET    /<resource>[?$filter=…&$orderby=…&$top=…&$skip=…&$search=…]   → {count, resources}
 ///   GET    /<resource>/{id}
@@ -13,21 +13,17 @@
 ///   PUT    /<resource>/{id}      (also PATCH; partial update)
 ///   DELETE /<resource>/{id}                                             → 204
 ///
-///   resources: workspaces, clusters, warehouses, notebooks, jobs, jobruns
-///   (read and delete), tables, dataproducts, experiments, models, users,
-///   roles, logs (read only)
+///   resources: categories, teamtypes, teams, members, functions, contexts,
+///   rules, definitions, determinations (read and delete), users, roles,
+///   logs (read only)
 ///
-///   POST   /workspaces/{id}/status {status}
-///   POST   /clusters/{id}/start | terminate | restart;  /clusters/{id}/resize {numWorkers}
-///   POST   /warehouses/{id}/start | stop
-///   POST   /jobs/{id}/run {parameters?}                                 → 201 (the run)
-///   POST   /jobruns/{id}/cancel | retry;  /jobruns/{id}/state {state, message?}
-///   POST   /dataproducts/{id}/sync
-///   POST   /models/{id}/stage {stage};  /models/{id}/versions {source?}
+///   POST   /determine {contextId | objectType, objectId, callerApp?, attributes?, roles?}  → 201 (the log entry)
+///   POST   /simulate  {contextId | objectType, objectId?, attributes?, roles?, at?}          (nothing stored)
+///   POST   /teams/{id}/status {status};  /rules/{id}/status {status}
 ///   POST   /users/{id}/unlock
-///   GET    /workspaces/{id}/clusters | warehouses | notebooks | jobs | tables
-///   GET    /jobs/{id}/runs | /experiments/{id}/models
-///   POST   /logs/purge | /housekeeping | /demo-data
+///   GET    /teams/{id}/members | subteams;  /categories/{id}/teamtypes
+///   GET    /contexts/{id}/rules | definitions | determinations
+///   POST   /logs/purge | /determinations/purge | /housekeeping | /demo-data
 ///   GET    /statistics | /capabilities | /meta
 ///
 /// Errors answer {"error": {code, message, requestId, target}} with
@@ -46,9 +42,9 @@ mixin(ShowModule!());
 
 /// REST resource path → entity set.
 enum string[string] restResources = [
-    "workspaces": "Workspaces", "clusters": "Clusters", "warehouses": "Warehouses", "notebooks": "Notebooks",
-    "jobs": "Jobs", "jobruns": "Runs", "tables": "Tables", "dataproducts": "DataProducts",
-    "experiments": "Experiments", "models": "Models", "users": "Users", "roles": "Roles", "logs": "LogEntries"
+    "categories": "Categories", "teamtypes": "TeamTypes", "teams": "Teams", "members": "Members",
+    "functions": "Functions", "contexts": "Contexts", "rules": "Rules", "definitions": "Definitions",
+    "determinations": "DeterminationLogs", "users": "Users", "roles": "Roles", "logs": "LogEntries"
   ];
 
 /// The state of one REST call.
@@ -106,31 +102,30 @@ class RspApiController {
     route(router, "GET", "/statistics", (ref ApiCall c) => engine.read(c.ctx, "Statistics", ""));
     route(router, "POST", "/demo-data", (ref ApiCall c) => engine.invoke(c.ctx, "SeedDemoData", Json.emptyObject));
     route(router, "POST", "/logs/purge", (ref ApiCall c) => engine.invoke(c.ctx, "PurgeLogs", Json.emptyObject));
+    route(router, "POST", "/determinations/purge", (ref ApiCall c) => engine.invoke(c.ctx, "PurgeDeterminationLogs",
+      Json.emptyObject));
     route(router, "POST", "/housekeeping", (ref ApiCall c) => engine.invoke(c.ctx, "RunHousekeeping", Json.emptyObject));
 
+    // agent determination
+    route(router, "POST", "/determine", (ref ApiCall c) {
+      c.status = 201;
+      return engine.invoke(c.ctx, "DetermineAgents", determinationParameters(c.body, false));
+    });
+    route(router, "POST", "/simulate", (ref ApiCall c) => engine.invoke(c.ctx, "SimulateDetermination",
+      determinationParameters(c.body, true)));
+
     // operations
-    operation(router, "workspaces", "status", "SetWorkspaceStatus", "status");
-    operation(router, "clusters", "start", "StartCluster");
-    operation(router, "clusters", "terminate", "TerminateCluster");
-    operation(router, "clusters", "restart", "RestartCluster");
-    operation(router, "clusters", "resize", "ResizeCluster", "numWorkers");
-    operation(router, "warehouses", "start", "StartWarehouse");
-    operation(router, "warehouses", "stop", "StopWarehouse");
-    operation(router, "jobs", "run", "RunJob", 201, "parameters");
-    operation(router, "jobruns", "cancel", "CancelRun");
-    operation(router, "jobruns", "retry", "RetryRun", 201);
-    operation(router, "jobruns", "state", "SetRunState", "state", "message");
-    operation(router, "dataproducts", "sync", "SyncDataProduct");
-    operation(router, "models", "stage", "TransitionModelStage", "stage");
-    operation(router, "models", "versions", "RegisterModelVersion", 201, "source");
+    operation(router, "teams", "status", "SetTeamStatus", "status");
+    operation(router, "rules", "status", "SetRuleStatus", "status");
     operation(router, "users", "unlock", "UnlockUser");
 
     // children
-    foreach (child, set; ["clusters": "Clusters", "warehouses": "Warehouses", "notebooks": "Notebooks", "jobs": "Jobs",
-        "tables": "Tables"])
-      children(router, "workspaces", child, set, "workspaceId", "createdAt");
-    children(router, "jobs", "runs", "Runs", "jobId", "createdAt desc");
-    children(router, "experiments", "models", "Models", "experimentId", "name");
+    children(router, "teams", "members", "Members", "teamId", "displayName");
+    children(router, "teams", "subteams", "Teams", "parentTeamId", "name");
+    children(router, "categories", "teamtypes", "TeamTypes", "categoryId", "name");
+    children(router, "contexts", "rules", "Rules", "contextId", "priority");
+    children(router, "contexts", "definitions", "Definitions", "contextId", "priority");
+    children(router, "contexts", "determinations", "DeterminationLogs", "contextId", "createdAt desc");
 
     // CRUD of every resource
     foreach (path, set; restResources)
@@ -198,11 +193,24 @@ class RspApiController {
     j["security"] = security.mode;
     j["language"] = currentLanguage;
     j["resources"] = texts(restResources.keys.sort.array);
-    j["runStates"] = texts(domainEnumValues!RunState);
-    j["clusterStates"] = texts(domainEnumValues!ClusterState);
+    j["ruleTypes"] = texts(domainEnumValues!RuleType);
+    j["memberRoles"] = texts(domainEnumValues!MemberRole);
     j["scopes"] = texts(knownScopes);
     j["kpis"] = texts(statisticNames);
     return j;
+  }
+
+  /// The parameters of DetermineAgents / SimulateDetermination: attributes
+  /// may be sent as JSON object, roles as array.
+  protected static Json determinationParameters(Json body, bool simulate) @trusted {
+    auto names = ["contextId", "objectType", "objectId", "attributes", "roles"];
+    names ~= simulate ? "at" : "callerApp";
+    auto p = pick(body, names);
+    if ("attributes" in p && p["attributes"].type == Json.Type.object)
+      p["attributes"] = p["attributes"].toString;
+    if ("roles" in p && p["roles"].type == Json.Type.array)
+      p["roles"] = p["roles"].get!(Json[]).filter!(r => r.type == Json.Type.string).map!(r => r.get!string).join(",");
+    return p;
   }
 
   /// The listed members of a body (unknown ones would be refused by the engine).

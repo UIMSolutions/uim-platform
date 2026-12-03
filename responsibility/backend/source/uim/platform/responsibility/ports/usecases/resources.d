@@ -4,8 +4,8 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Generic driving port of a maintained resource (create, update, read,
-/// list, delete). Reads and deletes take the caller: what is visible and
-/// changeable can depend on the owner (notebooks, jobs, job runs, tables, experiments, models).
+/// list, delete). Every call takes the caller, whose scopes the use case
+/// checks (Maintain for the organization, Configure for responsibilities).
 module uim.platform.responsibility.ports.usecases.resources;
 
 import uim.platform.responsibility;

@@ -7,16 +7,9 @@ module uim.platform.responsibility.application.usecases;
 
 public {
   import uim.platform.responsibility.application.usecases.access;
-  import uim.platform.responsibility.application.usecases.clusters;
-  import uim.platform.responsibility.application.usecases.data_products;
-  import uim.platform.responsibility.application.usecases.experiments;
+  import uim.platform.responsibility.application.usecases.configuration;
+  import uim.platform.responsibility.application.usecases.determination;
   import uim.platform.responsibility.application.usecases.housekeeping;
-  import uim.platform.responsibility.application.usecases.jobs;
   import uim.platform.responsibility.application.usecases.logging;
-  import uim.platform.responsibility.application.usecases.models;
-  import uim.platform.responsibility.application.usecases.notebooks;
-  import uim.platform.responsibility.application.usecases.runs;
-  import uim.platform.responsibility.application.usecases.tables;
-  import uim.platform.responsibility.application.usecases.warehouses;
-  import uim.platform.responsibility.application.usecases.workspaces;
+  import uim.platform.responsibility.application.usecases.organization;
 }

@@ -5,8 +5,9 @@
 *****************************************************************************************************************/
 /// Entity → row (flat JSON object matching the EDM model). Derived facts
 /// (names of referenced resources, counts) are passed in by the engine,
-/// which computes them once per request. Password hashes are never part of
-/// a row.
+/// which computes them once per request. Messages of determinations are
+/// rendered in the caller's language. Password hashes are never part of a
+/// row.
 module uim.platform.responsibility.presentation.odata.serializers;
 
 import std.traits : FieldNameTuple;
@@ -45,239 +46,189 @@ private Json auditRow(E)(const E e) {
   return j;
 }
 
-private Json inWorkspaceRow(E)(const E e, string workspaceName) {
-  auto j = auditRow(e);
-  j["workspaceId"] = e.workspaceId.value;
-  j["workspaceName"] = textOrNull(workspaceName);
-  return j;
-}
-
 private void list(ref Json j, string name, const string[] values, string separator = ", ") {
   j[name] = texts(values);
   j[name ~ "Text"] = values.join(separator);
 }
 
-// ── workspaces and compute ────────────────────────────────────────────────
+// ── organization ──────────────────────────────────────────────────────────
 
-/// Object counts of a workspace.
-struct WorkspaceCounts {
-  long clusters;
-  long runningClusters;
-  long warehouses;
-  long notebooks;
-  long jobs;
-}
-
-Json workspaceRow(const Workspace w, const WorkspaceCounts c) {
-  auto j = auditRow(w);
-  j["name"] = w.name;
-  j["description"] = w.description;
-  j["region"] = w.region;
-  j["cloudProvider"] = cast(string) w.cloudProvider;
-  j["tier"] = cast(string) w.tier;
-  j["status"] = cast(string) w.status;
-  j["url"] = textOrNull(w.url);
-  j["effectiveUrl"] = w.effectiveUrl;
-  j["storageRoot"] = w.storageRoot;
-  j["credentialId"] = w.credentialId;
-  j["statusChangedAt"] = isoTime(w.statusChangedAt);
-  j["clusterCount"] = c.clusters;
-  j["runningClusterCount"] = c.runningClusters;
-  j["warehouseCount"] = c.warehouses;
-  j["notebookCount"] = c.notebooks;
-  j["jobCount"] = c.jobs;
-  return j;
-}
-
-/// "4", "2–8 (auto)"
-string workersText(const Cluster c) {
-  return c.autoscaleEnabled ? c.autoscaleMinWorkers.to!string ~ "–" ~ c.autoscaleMaxWorkers.to!string ~ " (auto)"
-    : c.numWorkers.to!string;
-}
-
-Json clusterRow(const Cluster c, string workspaceName, long jobs) {
-  auto j = inWorkspaceRow(c, workspaceName);
+Json categoryRow(const TeamCategory c, long teamTypes, long teams) {
+  auto j = auditRow(c);
   j["name"] = c.name;
   j["description"] = c.description;
-  j["clusterType"] = cast(string) c.clusterType;
-  j["state"] = cast(string) c.state;
-  j["sparkVersion"] = c.sparkVersion;
-  j["nodeType"] = c.nodeType;
-  j["driverNodeType"] = c.driverNodeType;
-  j["numWorkers"] = c.numWorkers;
-  j["autoscaleEnabled"] = c.autoscaleEnabled;
-  j["autoscaleMinWorkers"] = c.autoscaleMinWorkers;
-  j["autoscaleMaxWorkers"] = c.autoscaleMaxWorkers;
-  j["autoTerminationMinutes"] = c.autoTerminationMinutes;
-  j["photonEnabled"] = c.photonEnabled;
-  list(j, "tags", c.tags);
-  j["stateMessage"] = textOrNull(c.stateMessage);
-  j["startedAt"] = isoTime(c.startedAt);
-  j["terminatedAt"] = isoTime(c.terminatedAt);
-  j["lastActivityAt"] = isoTime(c.lastActivityAt);
-  j["activeWorkers"] = c.activeWorkers;
-  j["workersText"] = workersText(c);
-  j["jobCount"] = jobs;
+  j["code"] = textOrNull(c.code);
+  j["teamTypeCount"] = teamTypes;
+  j["teamCount"] = teams;
   return j;
 }
 
-Json warehouseRow(const SqlWarehouse w, string workspaceName, string workspaceUrl, long jobs) {
-  auto j = inWorkspaceRow(w, workspaceName);
-  j["name"] = w.name;
-  j["description"] = w.description;
-  j["warehouseType"] = cast(string) w.warehouseType;
-  j["size"] = cast(string) w.size;
-  j["state"] = cast(string) w.state;
-  j["minClusters"] = w.minClusters;
-  j["maxClusters"] = w.maxClusters;
-  j["autoStopMinutes"] = w.autoStopMinutes;
-  j["photonEnabled"] = w.photonEnabled;
-  list(j, "tags", w.tags);
-  j["jdbcUrl"] = workspaceUrl.length ? Json(w.jdbcUrl(workspaceUrl)) : Json(null);
-  j["startedAt"] = isoTime(w.startedAt);
-  j["stoppedAt"] = isoTime(w.stoppedAt);
-  j["lastActivityAt"] = isoTime(w.lastActivityAt);
-  j["jobCount"] = jobs;
+Json teamTypeRow(const TeamType t, string categoryName, long teams) {
+  auto j = auditRow(t);
+  j["name"] = t.name;
+  j["description"] = t.description;
+  j["code"] = textOrNull(t.code);
+  j["categoryId"] = t.categoryId.value;
+  j["categoryName"] = textOrNull(categoryName);
+  j["teamCount"] = teams;
   return j;
 }
 
-// ── development ───────────────────────────────────────────────────────────
+/// Derived facts of a team.
+struct TeamFacts {
+  string teamTypeName;
+  string categoryName;
+  string parentTeamName;
+  string path; /// "CFO Office / Finance / Accounts Payable"
+  long members;
+  long validMembers;
+  long children;
+  long usage; /// rules and definitions
+}
 
-Json notebookRow(const Notebook n, string workspaceName, long jobs) {
-  auto j = inWorkspaceRow(n, workspaceName);
-  j["path"] = n.path;
-  j["name"] = n.name;
-  j["description"] = n.description;
-  j["language"] = cast(string) n.language;
-  j["format"] = cast(string) n.format;
-  j["content"] = n.content;
-  j["revision"] = n.revision;
-  j["sizeBytes"] = n.content.length;
-  j["jobCount"] = jobs;
+Json teamRow(const Team t, const TeamFacts f) {
+  auto j = auditRow(t);
+  j["name"] = t.name;
+  j["description"] = t.description;
+  j["teamTypeId"] = textOrNull(t.teamTypeId.value);
+  j["teamTypeName"] = textOrNull(f.teamTypeName);
+  j["categoryId"] = textOrNull(t.categoryId.value);
+  j["categoryName"] = textOrNull(f.categoryName);
+  j["parentTeamId"] = textOrNull(t.parentTeamId.value);
+  j["parentTeamName"] = textOrNull(f.parentTeamName);
+  j["path"] = f.path.length ? f.path : t.name;
+  j["status"] = cast(string) t.status;
+  j["scope"] = cast(string) t.scope_;
+  j["scopeValue"] = textOrNull(t.scopeValue);
+  j["email"] = textOrNull(t.email);
+  j["memberCount"] = f.members;
+  j["validMemberCount"] = f.validMembers;
+  j["childCount"] = f.children;
+  j["usageCount"] = f.usage;
   return j;
 }
 
-/// Facts of a job derived from its compute and runs.
-struct JobFacts {
-  string workspaceName;
-  string clusterName;
-  string warehouseName;
-  long runs;
-  long activeRuns;
-  string lastRunState;
-  long lastRunAt;
-}
-
-Json jobRow(const Job job, const JobFacts f) {
-  auto j = inWorkspaceRow(job, f.workspaceName);
-  j["name"] = job.name;
-  j["description"] = job.description;
-  j["status"] = cast(string) job.status;
-  j["taskType"] = cast(string) job.taskType;
-  j["notebookPath"] = textOrNull(job.notebookPath);
-  j["entryPoint"] = textOrNull(job.entryPoint);
-  j["clusterId"] = textOrNull(job.clusterId.value);
-  j["clusterName"] = textOrNull(f.clusterName);
-  j["warehouseId"] = textOrNull(job.warehouseId.value);
-  j["warehouseName"] = textOrNull(f.warehouseName);
-  j["schedule"] = textOrNull(job.schedule);
-  j["timezone"] = job.timezone;
-  j["maxRetries"] = job.maxRetries;
-  j["retryIntervalSeconds"] = job.retryIntervalSeconds;
-  j["timeoutSeconds"] = job.timeoutSeconds;
-  j["maxConcurrentRuns"] = job.maxConcurrentRuns;
-  j["parameters"] = textOrNull(job.parameters);
-  j["emailOnFailure"] = textOrNull(job.emailOnFailure);
-  j["scheduled"] = job.isScheduled;
-  j["runCount"] = f.runs;
-  j["activeRunCount"] = f.activeRuns;
-  j["lastRunState"] = textOrNull(f.lastRunState);
-  j["lastRunAt"] = isoTime(f.lastRunAt);
+Json memberRow(const TeamMember m, string teamName, string functionName, long now) {
+  auto j = auditRow(m);
+  j["teamId"] = m.teamId.value;
+  j["teamName"] = textOrNull(teamName);
+  j["userId"] = m.userId;
+  j["displayName"] = m.displayName;
+  j["email"] = textOrNull(m.email);
+  j["functionId"] = textOrNull(m.functionId.value);
+  j["functionName"] = textOrNull(functionName);
+  j["role"] = cast(string) m.role;
+  j["validFrom"] = textOrNull(validityText(m.validFrom));
+  j["validTo"] = textOrNull(validityText(m.validTo, true));
+  j["valid"] = m.isValidAt(now);
   return j;
 }
 
-Json runRow(const JobRun r, string jobName, int maxRetries, long now) {
+Json functionRow(const MemberFunction f, long members) {
+  auto j = auditRow(f);
+  j["name"] = f.name;
+  j["description"] = f.description;
+  j["code"] = textOrNull(f.code);
+  j["status"] = cast(string) f.status;
+  j["memberCount"] = members;
+  return j;
+}
+
+// ── responsibilities ──────────────────────────────────────────────────────
+
+Json contextRow(const ResponsibilityContext c, long rules, long definitions, long determinations) {
+  auto j = auditRow(c);
+  j["name"] = c.name;
+  j["description"] = c.description;
+  j["objectType"] = c.objectType;
+  j["namespace"] = textOrNull(c.namespace_);
+  j["status"] = cast(string) c.status;
+  j["ruleCount"] = rules;
+  j["definitionCount"] = definitions;
+  j["determinationCount"] = determinations;
+  return j;
+}
+
+Json ruleRow(const ResponsibilityRule r, string contextName, string teamName, long definitions) {
   auto j = auditRow(r);
-  j["jobId"] = r.jobId.value;
-  j["jobName"] = textOrNull(jobName);
-  j["workspaceId"] = r.workspaceId.value;
-  j["runNumber"] = r.runNumber;
-  j["state"] = cast(string) r.state;
-  j["trigger"] = cast(string) r.trigger;
-  j["attempt"] = r.attempt;
-  j["retryOf"] = textOrNull(r.retryOf);
-  j["clusterId"] = textOrNull(r.clusterId);
-  j["warehouseId"] = textOrNull(r.warehouseId);
-  j["parameters"] = textOrNull(r.parameters);
-  j["stateMessage"] = textOrNull(r.stateMessage);
-  j["startedAt"] = isoTime(r.startedAt);
-  j["endedAt"] = isoTime(r.endedAt);
-  j["durationSeconds"] = r.durationSeconds(now);
-  j["active"] = r.isActive;
-  j["canRetry"] = (r.state == RunState.failed || r.state == RunState.timedOut) && r.attempt <= maxRetries;
+  j["contextId"] = r.contextId.value;
+  j["contextName"] = textOrNull(contextName);
+  j["name"] = r.name;
+  j["description"] = r.description;
+  j["ruleType"] = cast(string) r.ruleType;
+  j["status"] = cast(string) r.status;
+  j["priority"] = r.priority;
+  j["teamId"] = textOrNull(r.teamId.value);
+  j["teamName"] = textOrNull(teamName);
+  list(j, "agents", r.agents);
+  list(j, "functionIds", r.functionIds);
+  list(j, "roles", r.roles);
+  j["expression"] = textOrNull(r.expression);
+  j["maxLevels"] = r.maxLevels;
+  j["definitionCount"] = definitions;
   return j;
 }
 
-// ── data ──────────────────────────────────────────────────────────────────
-
-Json tableRow(const DeltaTable t, string workspaceName) {
-  auto j = inWorkspaceRow(t, workspaceName);
-  j["catalogName"] = t.catalogName;
-  j["schemaName"] = t.schemaName;
-  j["tableName"] = t.tableName;
-  j["fullName"] = t.fullName;
-  j["tableType"] = cast(string) t.tableType;
-  j["format"] = cast(string) t.format;
-  j["storageLocation"] = textOrNull(t.storageLocation);
-  j["viewDefinition"] = textOrNull(t.viewDefinition);
-  list(j, "columns", t.columns);
-  j["comment"] = t.comment;
-  return j;
-}
-
-Json dataProductRow(const DataProduct d, string workspaceName) {
-  auto j = inWorkspaceRow(d, workspaceName);
+Json definitionRow(const ResponsibilityDefinition d, string contextName, string ruleName, string teamName, long now) {
+  auto j = auditRow(d);
+  j["contextId"] = d.contextId.value;
+  j["contextName"] = textOrNull(contextName);
   j["name"] = d.name;
   j["description"] = d.description;
-  j["provider"] = d.provider;
-  j["sourceSystem"] = d.sourceSystem;
-  j["version"] = d.version_;
+  j["ruleId"] = textOrNull(d.ruleId.value);
+  j["ruleName"] = textOrNull(ruleName);
+  j["teamId"] = textOrNull(d.teamId.value);
+  j["teamName"] = textOrNull(teamName);
   j["status"] = cast(string) d.status;
-  j["shareMode"] = cast(string) d.shareMode;
-  j["targetCatalog"] = d.targetCatalog;
-  j["targetSchema"] = d.targetSchema;
-  list(j, "tags", d.tags);
-  j["target"] = d.targetCatalog ~ "." ~ d.targetSchema;
-  j["lastSyncAt"] = isoTime(d.lastSyncAt);
-  j["syncCount"] = d.syncCount;
+  j["scope"] = cast(string) d.scope_;
+  j["scopeValue"] = textOrNull(d.scopeValue);
+  j["priority"] = d.priority;
+  j["validFrom"] = textOrNull(validityText(d.validFrom));
+  j["validTo"] = textOrNull(validityText(d.validTo, true));
+  list(j, "functionIds", d.functionIds);
+  j["effective"] = d.status == DefinitionStatus.active && d.isValidAt(now);
   return j;
 }
 
-// ── machine learning ──────────────────────────────────────────────────────
-
-Json experimentRow(const MlExperiment e, string workspaceName, long models) {
-  auto j = inWorkspaceRow(e, workspaceName);
-  j["name"] = e.name;
-  j["description"] = e.description;
-  j["artifactLocation"] = textOrNull(e.artifactLocation);
-  j["effectiveArtifactLocation"] = e.effectiveArtifactLocation;
-  j["lifecycleStage"] = cast(string) e.lifecycleStage;
-  list(j, "tags", e.tags);
-  j["modelCount"] = models;
-  return j;
+/// Names of the objects a determination refers to.
+struct DeterminationNames {
+  string context;
+  string rule;
+  string definition;
+  string team;
 }
 
-Json modelRow(const MlModel m, string workspaceName, string experimentName) {
-  auto j = inWorkspaceRow(m, workspaceName);
-  j["name"] = m.name;
-  j["description"] = m.description;
-  j["experimentId"] = textOrNull(m.experimentId.value);
-  j["experimentName"] = textOrNull(experimentName);
-  j["stage"] = cast(string) m.stage;
-  j["latestVersion"] = m.latestVersion;
-  j["source"] = textOrNull(m.source);
-  list(j, "tags", m.tags);
-  j["stageChangedAt"] = isoTime(m.stageChangedAt);
+/// "Ada Ap <ada@example.com> · responsible · approver · ap"
+string agentDetailText(string detail) {
+  auto a = Agent.fromDetail(detail);
+  string[] parts = [a.displayName.length && a.displayName != a.userId ? a.displayName ~ " (" ~ a.userId ~ ")" : a.userId];
+  if (a.teamId.length)
+    parts ~= [cast(string) a.role, a.functionId.length ? a.functionId : "–", a.teamId];
+  return parts.join(" · ");
+}
+
+Json determinationRow(const DeterminationLog l, const DeterminationNames n, bool simulated, string language) {
+  auto j = auditRow(l);
+  j["contextId"] = textOrNull(l.contextId.value);
+  j["contextName"] = textOrNull(n.context);
+  j["objectType"] = textOrNull(l.objectType);
+  j["objectId"] = textOrNull(l.objectId);
+  j["callerApp"] = textOrNull(l.callerApp);
+  j["attributes"] = textOrNull(l.attributes);
+  j["status"] = cast(string) l.status;
+  list(j, "agents", l.agents);
+  auto details = l.agentDetails.map!(d => agentDetailText(d)).array;
+  list(j, "agentDetails", details, "\n");
+  j["ruleId"] = textOrNull(l.ruleId.value);
+  j["ruleName"] = textOrNull(n.rule);
+  j["definitionId"] = textOrNull(l.definitionId.value);
+  j["definitionName"] = textOrNull(n.definition);
+  j["teamId"] = textOrNull(l.teamId.value);
+  j["teamName"] = textOrNull(n.team);
+  j["evaluatedRules"] = l.evaluatedRules;
+  j["message"] = l.messageKey.length ? renderMessage(language, l.messageKey, l.messageArgs) : "";
+  j["durationMicros"] = l.durationMicros;
+  j["simulated"] = simulated;
   return j;
 }
 
@@ -347,16 +298,22 @@ unittest {
   u.roles = ["Viewer"];
   auto ur = userRow(u, ["Read"], 0);
   assert(!ur.toString.canFind("pbkdf2") && ur["rolesText"].get!string == "Viewer" && ur["scopes"].length == 1);
-  Cluster c;
-  c.autoscaleEnabled = true;
-  c.autoscaleMinWorkers = 2;
-  c.autoscaleMaxWorkers = 8;
-  assert(workersText(c) == "2–8 (auto)" && clusterRow(c, "WS", 1)["workspaceName"].get!string == "WS");
-  JobRun r;
-  r.state = RunState.failed;
-  assert(runRow(r, "", 1, 0)["canRetry"].get!bool && !runRow(r, "", 0, 0)["canRetry"].get!bool);
-  DeltaTable t;
-  t.tableName = "Orders";
-  assert(tableRow(t, "")["fullName"].get!string == "main.default.orders");
-  assert(resultRow(SeedResult(1, 2, 3, 4, 5, 6, 7, 8, 9, 10))["models"].get!long == 10);
+  TeamMember m;
+  m.userId = "ada";
+  m.validTo = validityTime("2026-12-31", "validTo", true);
+  auto mr = memberRow(m, "AP", "", validityTime("2026-06-01", "date"));
+  assert(mr["validTo"].get!string == "2026-12-31" && mr["valid"].get!bool && mr["validFrom"].type == Json.Type.null_);
+  ResponsibilityRule r;
+  r.agents = ["ada", "bob"];
+  assert(ruleRow(r, "PO", "", 0)["agentsText"].get!string == "ada, bob");
+  DeterminationLog l;
+  l.agents = ["ada"];
+  l.agentDetails = [Agent("ada", "Ada", "", MemberRole.accountable, "approver", "ap").toDetail];
+  l.messageKey = "det.found";
+  l.messageArgs = ["1", "AP team"];
+  auto dr = determinationRow(l, DeterminationNames("PO"), true, "de");
+  assert(dr["message"].get!string == "1 Bearbeiter durch Regel 'AP team' ermittelt", dr["message"].get!string);
+  assert(dr["agentDetailsText"].get!string == "Ada (ada) · accountable · approver · ap" && dr["simulated"].get!bool);
+  assert(agentDetailText("bob") == "bob");
+  assert(resultRow(SeedResult(1, 2, 3, 4, 5, 6, 7, 8, 9))["determinations"].get!long == 9);
 }

@@ -14,121 +14,85 @@ mixin(ShowModule!());
 
 @safe:
 
-struct WorkspaceInput {
+struct CategoryInput {
   string name;
   string description;
-  string region;
-  string cloudProvider = "aws";
-  string tier = "premium";
-  string status = "running"; /// on create only (later: SetWorkspaceStatus)
-  string url;
-  string storageRoot;
-  string credentialId;
+  string code;
 }
 
-struct ClusterInput {
-  string workspaceId;
+struct TeamTypeInput {
   string name;
   string description;
-  string clusterType = "interactive";
-  string sparkVersion = "16.4.x-scala2.12";
-  string nodeType = "i3.xlarge";
-  string driverNodeType;
-  int numWorkers = 2;
-  bool autoscaleEnabled;
-  int autoscaleMinWorkers = 1;
-  int autoscaleMaxWorkers = 8;
-  int autoTerminationMinutes = 120;
-  bool photonEnabled;
-  string[] tags;
+  string code;
+  string categoryId;
 }
 
-struct WarehouseInput {
-  string workspaceId;
+struct TeamInput {
   string name;
   string description;
-  string warehouseType = "pro";
-  string size = "Small";
-  int minClusters = 1;
-  int maxClusters = 1;
-  int autoStopMinutes = 45;
-  bool photonEnabled = true;
-  string[] tags;
+  string teamTypeId;
+  string categoryId; /// "" = the category of the team type
+  string parentTeamId;
+  string status = "active"; /// on create only (later: SetTeamStatus)
+  string scope_ = "global";
+  string scopeValue;
+  string email;
 }
 
-struct NotebookInput {
-  string workspaceId;
-  string path;
-  string name; /// "" = last segment of the path
-  string description;
-  string language = "python";
-  string format = "source";
-  string content;
+struct MemberInput {
+  string teamId;
+  string userId;
+  string displayName;
+  string email;
+  string functionId;
+  string role = "responsible";
+  string validFrom; /// ISO date or timestamp, "" = since ever
+  string validTo; /// ISO date (inclusive) or timestamp, "" = open end
 }
 
-struct JobInput {
-  string workspaceId;
+struct FunctionInput {
   string name;
   string description;
+  string code;
   string status = "active";
-  string taskType = "notebook";
-  string notebookPath;
-  string entryPoint;
-  string clusterId;
-  string warehouseId;
-  string schedule;
-  string timezone = "UTC";
-  int maxRetries;
-  int retryIntervalSeconds = 60;
-  int timeoutSeconds;
-  int maxConcurrentRuns = 1;
-  string parameters;
-  string emailOnFailure;
 }
 
-struct TableInput {
-  string workspaceId;
-  string catalogName = "main";
-  string schemaName = "default";
-  string tableName;
-  string tableType = "managed";
-  string format = "delta";
-  string storageLocation;
-  string viewDefinition;
-  string[] columns;
-  string comment;
-}
-
-struct DataProductInput {
-  string workspaceId;
+struct ContextInput {
   string name;
   string description;
-  string provider = "SAP";
-  string sourceSystem;
-  string version_ = "1.0.0";
-  string status = "pending";
-  string shareMode = "readOnly";
-  string targetCatalog = "sap_bdc";
-  string targetSchema;
-  string[] tags;
+  string objectType;
+  string namespace_;
+  string status = "active";
 }
 
-struct ExperimentInput {
-  string workspaceId;
+struct RuleInput {
+  string contextId;
   string name;
   string description;
-  string artifactLocation;
-  string lifecycleStage = "active";
-  string[] tags;
+  string ruleType = "teamBased";
+  string status = "active";
+  int priority = 100;
+  string teamId;
+  string[] agents;
+  string[] functionIds;
+  string[] roles;
+  string expression;
+  int maxLevels = 3;
 }
 
-struct ModelInput {
-  string workspaceId;
+struct DefinitionInput {
+  string contextId;
   string name;
   string description;
-  string experimentId;
-  string source;
-  string[] tags;
+  string ruleId;
+  string teamId;
+  string status = "active";
+  string scope_ = "global";
+  string scopeValue;
+  int priority = 100;
+  string validFrom;
+  string validTo;
+  string[] functionIds;
 }
 
 struct RoleInput {

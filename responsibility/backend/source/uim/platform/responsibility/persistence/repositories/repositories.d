@@ -18,18 +18,34 @@ private string repositoryClass(string name, string entity, string id, string col
     ~ " this(IDocumentStore store) { super(store, Collections." ~ collection ~ "); } }";
 }
 
-mixin(repositoryClass("Workspace", "Workspace", "WorkspaceId", "workspaces"));
-mixin(repositoryClass("Cluster", "Cluster", "ClusterId", "clusters"));
-mixin(repositoryClass("SqlWarehouse", "SqlWarehouse", "SqlWarehouseId", "warehouses"));
-mixin(repositoryClass("Notebook", "Notebook", "NotebookId", "notebooks"));
-mixin(repositoryClass("Job", "Job", "JobId", "jobs"));
-mixin(repositoryClass("JobRun", "JobRun", "JobRunId", "runs"));
-mixin(repositoryClass("DeltaTable", "DeltaTable", "DeltaTableId", "tables"));
-mixin(repositoryClass("DataProduct", "DataProduct", "DataProductId", "dataProducts"));
-mixin(repositoryClass("MlExperiment", "MlExperiment", "MlExperimentId", "experiments"));
-mixin(repositoryClass("MlModel", "MlModel", "MlModelId", "models"));
+mixin(repositoryClass("TeamCategory", "TeamCategory", "TeamCategoryId", "categories"));
+mixin(repositoryClass("TeamType", "TeamType", "TeamTypeId", "teamTypes"));
+mixin(repositoryClass("Team", "Team", "TeamId", "teams"));
+mixin(repositoryClass("TeamMember", "TeamMember", "TeamMemberId", "members"));
+mixin(repositoryClass("MemberFunction", "MemberFunction", "MemberFunctionId", "functions"));
+mixin(repositoryClass("ResponsibilityContext", "ResponsibilityContext", "ResponsibilityContextId", "contexts"));
+mixin(repositoryClass("ResponsibilityRule", "ResponsibilityRule", "ResponsibilityRuleId", "rules"));
+mixin(repositoryClass("ResponsibilityDefinition", "ResponsibilityDefinition", "ResponsibilityDefinitionId", "definitions"));
 mixin(repositoryClass("Role", "Role", "RoleId", "roles"));
 mixin(repositoryClass("UserAccount", "UserAccount", "UserAccountId", "users"));
+
+class DeterminationLogRepository : DocumentRepository!(DeterminationLog, DeterminationLogId), IDeterminationLogRepository {
+  this(IDocumentStore store) {
+    super(store, Collections.determinations);
+  }
+
+  size_t removeBefore(TenantId t, long cutoff) {
+    return DocumentRepository!(DeterminationLog, DeterminationLogId).removeBefore(t, "createdAt", cutoff);
+  }
+
+  size_t countSince(TenantId t, long since, bool failedOnly = false) {
+    size_t n;
+    foreach (doc; store.all(collection, t.value))
+      if (longField(doc, "createdAt") >= since && (!failedOnly || textField(doc, "status") != cast(string) DeterminationStatus.success))
+        n++;
+    return n;
+  }
+}
 
 class LogEntryRepository : DocumentRepository!(LogEntry, LogEntryId), ILogEntryRepository {
   this(IDocumentStore store) {
@@ -52,16 +68,15 @@ class LogEntryRepository : DocumentRepository!(LogEntry, LogEntryId), ILogEntryR
 /// All repositories over one document store.
 RspRepositories createRepositories(IDocumentStore store) {
   RspRepositories r;
-  r.workspaces = new WorkspaceRepository(store);
-  r.clusters = new ClusterRepository(store);
-  r.warehouses = new SqlWarehouseRepository(store);
-  r.notebooks = new NotebookRepository(store);
-  r.jobs = new JobRepository(store);
-  r.runs = new JobRunRepository(store);
-  r.tables = new DeltaTableRepository(store);
-  r.dataProducts = new DataProductRepository(store);
-  r.experiments = new MlExperimentRepository(store);
-  r.models = new MlModelRepository(store);
+  r.categories = new TeamCategoryRepository(store);
+  r.teamTypes = new TeamTypeRepository(store);
+  r.teams = new TeamRepository(store);
+  r.members = new TeamMemberRepository(store);
+  r.functions = new MemberFunctionRepository(store);
+  r.contexts = new ResponsibilityContextRepository(store);
+  r.rules = new ResponsibilityRuleRepository(store);
+  r.definitions = new ResponsibilityDefinitionRepository(store);
+  r.determinations = new DeterminationLogRepository(store);
   r.roles = new RoleRepository(store);
   r.users = new UserAccountRepository(store);
   r.logs = new LogEntryRepository(store);
@@ -80,14 +95,21 @@ unittest {
     e.eventType = "x";
     e.severity = i == 2 ? LogSeverity.warning : LogSeverity.info;
     repos.logs.save(e);
+    DeterminationLog d;
+    d.id = DeterminationLogId("d" ~ i.to!string);
+    d.tenantId = t;
+    d.createdAt = at;
+    d.status = i == 0 ? DeterminationStatus.error_ : DeterminationStatus.success;
+    repos.determinations.save(d);
   }
   assert(repos.logs.countSince(t, 20) == 2 && repos.logs.countSince(t, 0, true) == 1);
   assert(repos.logs.removeBefore(t, 25) == 2 && repos.logs.countAll(t) == 1);
-  JobRun x;
-  x.id = JobRunId("x");
-  x.tenantId = t;
-  x.jobId = JobId("nightly");
-  repos.runs.save(x);
-  assert(repos.runs.findByReference(t, "jobId", "nightly").length == 1);
-  assert(repos.runs.removeByReference(t, "jobId", "nightly") == 1 && repos.runs.countAll(t) == 0);
+  assert(repos.determinations.countSince(t, 0, true) == 1 && repos.determinations.removeBefore(t, 15) == 1);
+  TeamMember m;
+  m.id = TeamMemberId("m");
+  m.tenantId = t;
+  m.teamId = TeamId("ap");
+  repos.members.save(m);
+  assert(repos.members.findByReference(t, "teamId", "ap").length == 1);
+  assert(repos.members.removeByReference(t, "teamId", "ap") == 1 && repos.members.countAll(t) == 0);
 }

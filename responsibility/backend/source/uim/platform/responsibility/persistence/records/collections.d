@@ -5,8 +5,8 @@
 *****************************************************************************************************************/
 /// Document collections. A record is a flat JSON object: the audit fields
 /// (id, tenantId, createdAt/By, updatedAt/By — std time) plus the entity
-/// attributes under their API names (references such as "workspaceId",
-/// "clusterId", "jobId" or "experimentId" can therefore be filtered without
+/// attributes under their API names (references such as "teamId",
+/// "contextId", "ruleId" or "functionId" can therefore be filtered without
 /// mapping).
 module uim.platform.responsibility.persistence.records.collections;
 
@@ -17,16 +17,15 @@ mixin(ShowModule!());
 @safe:
 
 enum Collections : string {
-  workspaces = "rsp.workspaces",
-  clusters = "rsp.clusters",
-  warehouses = "rsp.warehouses",
-  notebooks = "rsp.notebooks",
-  jobs = "rsp.jobs",
-  runs = "rsp.runs",
-  tables = "rsp.tables",
-  dataProducts = "rsp.dataProducts",
-  experiments = "rsp.experiments",
-  models = "rsp.models",
+  categories = "rsp.categories",
+  teamTypes = "rsp.teamTypes",
+  teams = "rsp.teams",
+  members = "rsp.members",
+  functions = "rsp.functions",
+  contexts = "rsp.contexts",
+  rules = "rsp.rules",
+  definitions = "rsp.definitions",
+  determinations = "rsp.determinations",
   roles = "rsp.roles",
   users = "rsp.users",
   logs = "rsp.logs"

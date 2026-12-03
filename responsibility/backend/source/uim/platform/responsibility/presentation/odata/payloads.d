@@ -179,6 +179,22 @@ string[] listOf(Json p, string key) @trusted {
   return textsOf(p, key);
 }
 
+/// A determination (or simulation) from the parameters of the action.
+DetermineRequest determineRequest(const RequestContext ctx, bool enforce, Json p, bool simulate) {
+  DetermineRequest r;
+  r.tenantId = tenantOf(ctx);
+  r.caller = callerOf(ctx, enforce);
+  r.contextId = textOf(p, "contextId");
+  r.objectType = textOf(p, "objectType");
+  r.objectId = textOf(p, "objectId");
+  r.callerApp = has(p, "callerApp") ? textOf(p, "callerApp") : ctx.channel;
+  r.attributes = textOrJsonOf(p, "attributes");
+  r.roles = listOf(p, "roles");
+  r.at = textOf(p, "at");
+  r.simulate = simulate;
+  return r;
+}
+
 /// A required parameter of an action.
 string idParam(Json p, string name = "id") {
   auto id = textOf(p, name).strip;
@@ -189,14 +205,15 @@ string idParam(Json p, string name = "id") {
 
 ///
 unittest {
-  auto c = changesOf!ClusterInput(Json(["tags": Json("team=bi\nenv=dev"), "photonEnabled": Json("true"), "numWorkers": Json("8")]));
-  assert(c.has("tags") && c.values.tags == ["team=bi", "env=dev"] && c.values.photonEnabled);
-  assert(c.values.numWorkers == 8 && !c.has("name"));
-  auto d = changesOf!DataProductInput(Json(["version": Json("2.0.0")]));
-  assert(d.has("version_") && d.values.version_ == "2.0.0");
-  auto j = changesOf!JobInput(Json(["parameters": Json(["date": Json("2026-01-01")])]));
-  assert(j.values.parameters == `{"date":"2026-01-01"}`);
-  assert(listOf(Json(["roles": Json("Viewer, Operator")]), "roles") == ["Viewer", "Operator"]);
-  assert(callerOf(RequestContext.local("t", "cli", "ada"), false).trusted);
+  auto c = changesOf!RuleInput(Json(["agents": Json("ada\nbob"), "priority": Json("8"), "maxLevels": Json(2)]));
+  assert(c.has("agents") && c.values.agents == ["ada", "bob"] && c.values.priority == 8 && c.values.maxLevels == 2);
+  assert(!c.has("name"));
+  auto d = changesOf!DefinitionInput(Json(["scope": Json("regional")]));
+  assert(d.has("scope_") && d.values.scope_ == "regional");
+  auto ctx = RequestContext.local("t", "cli", "ada");
+  auto r = determineRequest(ctx, false, Json(["contextId": Json("po"), "attributes": Json(["amount": Json(5)]),
+      "roles": Json("responsible, informed")]), true);
+  assert(r.attributes == `{"amount":5}` && r.roles == ["responsible", "informed"] && r.simulate && r.caller.trusted);
+  assert(listOf(Json(["roles": Json("Viewer, Determiner")]), "roles") == ["Viewer", "Determiner"]);
   assert(failsWith(RspErrorKind.invalid, () { idParam(Json.emptyObject); }));
 }

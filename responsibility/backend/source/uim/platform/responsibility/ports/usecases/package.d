@@ -8,6 +8,6 @@ module uim.platform.responsibility.ports.usecases;
 public {
   import uim.platform.responsibility.ports.usecases.access;
   import uim.platform.responsibility.ports.usecases.logging;
-  import uim.platform.responsibility.ports.usecases.platform;
+  import uim.platform.responsibility.ports.usecases.responsibility;
   import uim.platform.responsibility.ports.usecases.resources;
 }

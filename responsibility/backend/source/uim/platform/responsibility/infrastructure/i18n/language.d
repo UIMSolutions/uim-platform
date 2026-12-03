@@ -100,9 +100,9 @@ unittest {
   setDefaultLanguage("de-DE");
   assert(currentLanguage == "de");
   setDefaultLanguage("en");
-  assert(localizedMessage(RspException.notFound("warehouse", "q9")) == "SQL warehouse 'q9' not found");
+  assert(localizedMessage(RspException.notFound("team", "q9")) == "Team 'q9' not found");
   setDefaultLanguage("de");
-  assert(localizedMessage(RspException.notFound("warehouse", "q9")) == "SQL-Warehouse 'q9' wurde nicht gefunden");
+  assert(localizedMessage(RspException.notFound("rule", "q9")) == "Zuständigkeitsregel 'q9' wurde nicht gefunden");
   assert(localizedMessage(new Exception("Missing scope 'Operate'")) == "Fehlende Berechtigung (Scope) 'Operate'");
   setDefaultLanguage("en");
   assert(translateFrameworkMessage("Missing scope 'Operate'", "en") == "Missing scope 'Operate'");
