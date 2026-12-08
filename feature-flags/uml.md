@@ -1,349 +1,425 @@
-# UML — Feature Flags Service
+# UML — UIM Feature Flags Service
 
+These diagrams use Mermaid. They cover:
 
-## Documentation update
+* the domain model and the hexagonal components;
+* the life cycle of a flag;
+* the evaluation of a flag, a request of the evaluation API and the counting of evaluations;
+* authorization, the login, housekeeping and the language of a request;
+* the header of the Fiori app (search, notifications, user menu);
+* the deployment.
 
-This document is maintained alongside the implementation, deployment manifests, and tests for the same package so the service documentation stays aligned with the codebase.
+See [README.md](README.md) for the concepts and [nafv4.md](nafv4.md) for the architecture description.
 
-## Domain Model
+## 1. Domain model
 
-```plantuml
-@startuml
-
-package "Domain" {
-
-  enum FlagType {
-    BOOLEAN
-    STRING
-    JSON
-    NUMBER
+```mermaid
+classDiagram
+  direction LR
+  class Instance {
+    InstanceId id
+    TenantId tenantId
+    string name
+    string description
+    InstanceEnvironment environment
+    string[] labels
   }
-
-  enum FlagState {
-    ENABLED
-    DISABLED
-    ARCHIVED
-  }
-
-  enum RuleType {
-    USER_MATCH
-    TENANT_MATCH
-    PERCENTAGE_ROLLOUT
-    ATTRIBUTE_MATCH
-  }
-
-  enum AuditAction {
-    CREATED
-    UPDATED
-    DELETED
-    ENABLED
-    DISABLED
-    ARCHIVED
-  }
-
   class FeatureFlag {
-    +FlagId id
-    +TenantId tenantId
-    +string name
-    +string description
-    +FlagType type
-    +FlagState state
-    +ServiceInstanceId instanceId
-    +string defaultVariant
-    +FlagVariant[] variants
-    +TargetingRule[] rules
-    +string[string] labels
-    +string createdAt
-    +long updatedAt
-    +string createdBy
-    +string updatedBy
-    +bool isNull()
-    +FlagVariant findVariant(string key)
+    FlagId id
+    InstanceId instanceId
+    string name
+    string description
+    FlagType type_
+    FlagState state
+    string[] variations
+    string defaultVariation
+    string offVariation
+    long expiresAt
+    string owner
+    string[] labels
+    long evaluationCount
+    long lastEvaluatedAt
+    isEnabled() bool
+    isArchived() bool
+    isTemporary() bool
+    isExpiredAt(now) bool
   }
-
-  class FlagVariant {
-    +VariantId id
-    +string key
-    +string name
-    +string description
-    +string value
-    +uint weight
+  class Rule {
+    RuleId id
+    FlagId flagId
+    InstanceId instanceId
+    string name
+    RuleType ruleType
+    int priority
+    bool enabled
+    string variation
+    string[] identifiers
+    int percentage
+    string attribute
+    RuleOperator operator_
+    string[] values
+    long matchedCount
+    long lastMatchedAt
   }
-
-  class TargetingRule {
-    +RuleId id
-    +RuleType type
-    +string name
-    +string variantKey
-    +uint priority
-    +string[] targetIds
-    +uint rolloutPercentage
-    +string[string] attributeConstraints
+  class UserAccount {
+    UserAccountId id
+    string displayName
+    string email
+    string language
+    string passwordHash
+    string[] roles
+    bool locked
+    int failedLogins
   }
-
-  class ServiceInstance {
-    +ServiceInstanceId id
-    +TenantId tenantId
-    +string name
-    +string description
-    +string bindingGuid
-    +string[string] labels
-    +string createdAt
-    +long updatedAt
+  class Role {
+    RoleId id
+    string name
+    string[] scopes
+    bool builtIn
   }
-
-  class AuditEntry {
-    +AuditEntryId id
-    +TenantId tenantId
-    +AuditAction action
-    +string entityType
-    +string entityId
-    +string entityName
-    +string performedBy
-    +string performedAt
+  class LogEntry {
+    LogEntryId id
+    LogCategory category
+    LogSeverity severity
+    string eventType
+    string subject
+    string message
+    string details
   }
-
-  class FlagEvaluator {
-    +EvaluationResult evaluate(FeatureFlag, EvaluationContext)
-    -bool matchesRule(TargetingRule, EvaluationContext)
-    -uint stableHashPercent(string id)
+  class FlagType {
+    <<enumeration>>
+    boolean
+    string
+    number
+    json
   }
-
-  class EvaluationContext {
-    +TenantId tenantId
-    +UserId userId
-    +string[string] attributes
+  class FlagState {
+    <<enumeration>>
+    enabled
+    disabled
+    archived
   }
-
-  class EvaluationResult {
-    +string flagName
-    +string variantKey
-    +string variantValue
-    +FlagType type
-    +bool enabled
-    +string reason
+  class RuleType {
+    <<enumeration>>
+    identifiers
+    percentage
+    attribute
   }
-
-  FeatureFlag "1" *-- "many" FlagVariant
-  FeatureFlag "1" *-- "many" TargetingRule
-  FeatureFlag "many" --> "1" ServiceInstance
-  FlagEvaluator ..> FeatureFlag
-  FlagEvaluator ..> EvaluationContext
-  FlagEvaluator ..> EvaluationResult
-}
-
-@enduml
+  class RuleOperator {
+    <<enumeration>>
+    equals · notEquals · in · notIn
+    contains · startsWith · endsWith
+    greaterThan · lessThan
+  }
+  Instance "1" o-- "0..*" FeatureFlag : flags
+  FeatureFlag "1" o-- "0..*" Rule : rules (by priority)
+  Rule ..> FeatureFlag : serves one of its variations
+  UserAccount "0..*" --> "1..*" Role : roles
+  FeatureFlag --> FlagType
+  FeatureFlag --> FlagState
+  Rule --> RuleType
+  Rule --> RuleOperator
 ```
 
----
+Every entity also carries `tenantId`, `createdAt`, `createdBy`, `updatedAt` and `updatedBy` (the `TenantEntity`
+mixin of uim-framework 26.12.1, with `SysTime` audit times).
 
-## Ports & Adapters (Hexagonal Architecture)
+### Domain services
 
-```plantuml
-@startuml
+| Module | Function |
+|---|---|
+| `domain/services/evaluation.d` | `evaluateFlag(flag, rules, context)` → `EvaluationOutcome` (variation, reason, rule); `orderedRules`; `ruleMatches`; `rolloutBucket(flagName, identifier)`; `compareAttribute` |
+| `domain/entities/flag.d` | `defaultVariations(type)`, `canonicalVariation(type, value)`, `requireVariations` (boolean: exactly true/false; others 2–20 distinct values valid for the type) |
+| `domain/entities/rule.d` | `ruleSummary(rule)`: "plan in gold, platinum", "25 %", "ada, grace" |
+| `domain/services/roles.d` | Built-in roles and the scopes they grant |
+| `domain/exceptions/messages.d` | EN/DE catalog of errors, rules, notifications and change texts |
 
-interface FeatureFlagRepository {
-  +save(FeatureFlag)
-  +update(FeatureFlag)
-  +remove(FeatureFlag)
-  +findById(TenantId, FlagId) : FeatureFlag
-  +findByName(TenantId, ServiceInstanceId, string) : FeatureFlag
-  +findByTenant(TenantId) : FeatureFlag[]
-  +findByInstance(TenantId, ServiceInstanceId) : FeatureFlag[]
-  +findByState(TenantId, ServiceInstanceId, FlagState) : FeatureFlag[]
-  +countByInstance(TenantId, ServiceInstanceId) : size_t
-}
+## 2. Hexagonal components
 
-interface ServiceInstanceRepository {
-  +save(ServiceInstance)
-  +update(ServiceInstance)
-  +remove(ServiceInstance)
-  +findById(TenantId, ServiceInstanceId) : ServiceInstance
-  +findByName(TenantId, string) : ServiceInstance
-  +findByTenant(TenantId) : ServiceInstance[]
-  +countByTenant(TenantId) : size_t
-}
-
-interface AuditEntryRepository {
-  +append(AuditEntry)
-  +findByTenant(TenantId) : AuditEntry[]
-  +findByEntity(TenantId, string) : AuditEntry[]
-  +findByTenantPaged(TenantId, offset, limit) : AuditEntry[]
-}
-
-class FeatureFlagRepository
-class FileFeatureFlagRepository
-class MongoDbFeatureFlagRepository
-
-class ServiceInstanceRepository
-class FileServiceInstanceRepository
-class MongoDbServiceInstanceRepository
-
-class AuditEntryRepository
-class FileAuditEntryRepository
-class MongoDbAuditEntryRepository
-
-FeatureFlagRepository <|.. MemoryFeatureFlagRepository
-FeatureFlagRepository <|.. FileFeatureFlagRepository
-FeatureFlagRepository <|.. MongoDbFeatureFlagRepository
-
-ServiceInstanceRepository <|.. MemoryServiceInstanceRepository
-ServiceInstanceRepository <|.. FileServiceInstanceRepository
-ServiceInstanceRepository <|.. MongoDbServiceInstanceRepository
-
-AuditEntryRepository <|.. MemoryAuditEntryRepository
-AuditEntryRepository <|.. FileAuditEntryRepository
-AuditEntryRepository <|.. MongoDbAuditEntryRepository
-
-@enduml
-```
-
----
-
-## Application Layer — Use Cases
-
-```plantuml
-@startuml
-
-class ManageFeatureFlagsUseCase {
-  -FeatureFlagRepository repo
-  -AuditEntryRepository audit
-  +getFlag(TenantId, FlagId) : FeatureFlag
-  +getFlagByName(TenantId, ServiceInstanceId, string) : FeatureFlag
-  +listFlags(TenantId) : FeatureFlag[]
-  +listFlagsByInstance(TenantId, ServiceInstanceId) : FeatureFlag[]
-  +createFlag(CreateFeatureFlagRequest) : FlagResult
-  +updateFlag(TenantId, FlagId, UpdateFeatureFlagRequest) : FlagResult
-  +patchFlagState(TenantId, FlagId, PatchFeatureFlagRequest) : FlagResult
-  +deleteFlag(TenantId, FlagId, string) : FlagResult
-}
-
-class EvaluateFlagsUseCase {
-  -FeatureFlagRepository repo
-  -FlagEvaluator evaluator
-  +evaluate(EvaluationRequest) : EvaluationResult
-  +evaluateAll(BulkEvaluationRequest) : EvaluationResult[]
-}
-
-class ManageServiceInstancesUseCase {
-  -ServiceInstanceRepository repo
-  -AuditEntryRepository audit
-  +getInstance(TenantId, ServiceInstanceId) : ServiceInstance
-  +listInstances(TenantId) : ServiceInstance[]
-  +createInstance(CreateServiceInstanceRequest) : FlagResult
-  +updateInstance(TenantId, ServiceInstanceId, UpdateServiceInstanceRequest) : FlagResult
-  +deleteInstance(TenantId, ServiceInstanceId, string) : FlagResult
-}
-
-ManageFeatureFlagsUseCase --> FeatureFlagRepository
-ManageFeatureFlagsUseCase --> AuditEntryRepository
-EvaluateFlagsUseCase --> FeatureFlagRepository
-EvaluateFlagsUseCase --> FlagEvaluator
-ManageServiceInstancesUseCase --> ServiceInstanceRepository
-ManageServiceInstancesUseCase --> AuditEntryRepository
-
-@enduml
-```
-
----
-
-## Presentation Layer — MVC
-
-```plantuml
-@startuml
-
-package "HTTP Controllers" {
-  class FeatureFlagController {
-    +registerRoutes(URLRouter)
-    -handleList(req, res)
-    -handleCreate(req, res)
-    -handleGet(req, res)
-    -handleUpdate(req, res)
-    -handlePatch(req, res)
-    -handleDelete(req, res)
-  }
-  class EvaluationController {
-    +registerRoutes(URLRouter)
-    -handleEvaluate(req, res)
-    -handleEvaluateAll(req, res)
-  }
-  class ServiceInstanceController {
-    +registerRoutes(URLRouter)
-    -handleList(req, res)
-    -handleCreate(req, res)
-    -handleGet(req, res)
-    -handleUpdate(req, res)
-    -handleDelete(req, res)
-  }
-}
-
-package "Web Views" {
-  class FeatureFlagWebView {
-    +registerRoutes(URLRouter)
-    -renderList(req, res)
-    -renderDetail(req, res)
-  }
-}
-
-package "CLI Commands" {
-  class FeatureFlagCliCommand {
-    +listFlags(tenantId, instanceId)
-    +getFlag(tenantId, id)
-    +enableFlag(tenantId, id, updatedBy)
-    +disableFlag(tenantId, id, updatedBy)
-    +archiveFlag(tenantId, id, updatedBy)
-    +deleteFlag(tenantId, id, deletedBy)
-  }
-  class EvaluationCliCommand {
-    +evaluate(tenantId, instanceId, flagName, userId, attributes)
-    +evaluateAll(tenantId, instanceId, userId, attributes)
-  }
-}
-
-package "GUI Widgets" {
-  class FeatureFlagWidget {
-    +buildListViewModel(tenantId, instanceId) : FlagRowViewModel[]
-    +buildDetailViewModel(tenantId, id) : FlagDetailViewModel
-  }
-}
-
-FeatureFlagController --> ManageFeatureFlagsUseCase
-EvaluationController --> EvaluateFlagsUseCase
-ServiceInstanceController --> ManageServiceInstancesUseCase
-FeatureFlagWebView --> ManageFeatureFlagsUseCase
-FeatureFlagCliCommand --> ManageFeatureFlagsUseCase
-EvaluationCliCommand --> EvaluateFlagsUseCase
-FeatureFlagWidget --> ManageFeatureFlagsUseCase
-
-@enduml
-```
-
----
-
-## Evaluation Flow Sequence
-
-```plantuml
-@startuml
-actor "SDK Client" as client
-participant "EvaluationController" as ctrl
-participant "EvaluateFlagsUseCase" as uc
-participant "FeatureFlagRepository" as repo
-participant "FlagEvaluator" as eval
-
-client -> ctrl : GET /api/v1/feature-flags/evaluate/dark-mode\n?tenantId=t1&userId=u1
-ctrl -> uc : evaluate(EvaluationRequest)
-uc -> repo : findByName(tenantId, instanceId, "dark-mode")
-repo --> uc : FeatureFlag
-uc -> eval : evaluate(flag, EvaluationContext{t1, u1})
-eval -> eval : sort rules by priority
-loop each rule
-  eval -> eval : matchesRule(rule, ctx)
-  alt rule matches
-    eval --> uc : EvaluationResult(variantKey, "RULE_MATCH")
+```mermaid
+flowchart LR
+  subgraph Presentation["presentation (driving adapters)"]
+    ODATA[OData v4 controller<br/>FflODataEngine + EDM model]
+    REST[FflApiController<br/>/api/v1/feature-flags<br/>evaluation API · notifications · search]
+    AUTH[AuthController<br/>/auth]
+    HEALTH[FflHealthController<br/>/health]
+    WEB[FrontendController<br/>/app]
+    CLI[uim-feature-flags-cli]
+    GUI[GtkD entity browser]
   end
-end
-eval --> uc : EvaluationResult(defaultVariant, "DEFAULT")
-uc --> ctrl : EvaluationResult
-ctrl --> client : 200 OK { flagName, variantKey, variantValue, enabled, reason }
-@enduml
+  subgraph Ports["ports"]
+    UC[["IManageInstances · IManageFlags · IManageRules<br/>IEvaluateFlags · IHousekeeping<br/>IAuthenticate · IManageUsers · IManageRoles · IAuditLog"]]
+    SVCP[["IFflStatisticsService · INotifications · ISearch"]]
+    REPO[["IInstanceRepository · IFlagRepository · IRuleRepository<br/>IUserAccountRepository · IRoleRepository · ILogEntryRepository"]]
+    GW[["IClock · IPasswordHasher · ITokenIssuer · IEvaluationCounter"]]
+    MSG[[IAuditTrail]]
+    UOW[[IFflUnitOfWork]]
+  end
+  subgraph Application["application"]
+    IA["ManageInstancesUseCase · ManageFlagsUseCase · ManageRulesUseCase<br/>EvaluateFlagsUseCase · HousekeepingUseCase<br/>AccessUseCase · ManageRolesUseCase · AuditLogUseCase"]
+    SVC["FflStatisticsService · NotificationService · SearchService<br/>Capabilities · Demo data"]
+  end
+  subgraph Domain["domain"]
+    ENT["Entities · evaluation · roles · names · scopes · EN/DE messages"]
+  end
+  subgraph Persistence["persistence (driven adapters)"]
+    DOCREPO["DocumentRepository&lt;E,Id&gt;<br/>FlagRepository.findByName · LogEntryRepository.findSince"]
+    STORE[("Memory · JSON file · SQLite · MongoDB")]
+  end
+  subgraph Infrastructure["infrastructure"]
+    SEC["SecuritySetup · Hs256TokenIssuer · Pbkdf2PasswordHasher"]
+    CNT[MemoryEvaluationCounter]
+    CFG[FflConfig loader]
+    LOG[LoggingAuditTrail]
+    WRK[HousekeepingWorker]
+    CONT[FflContainer composition root]
+  end
+  ODATA & REST & CLI & GUI --> UC & SVCP
+  AUTH --> UC
+  UC -.implemented by.-> IA
+  SVCP -.implemented by.-> SVC
+  IA & SVC --> ENT
+  IA & SVC --> REPO & GW & MSG & UOW
+  REPO -.implemented by.-> DOCREPO --> STORE
+  GW -.implemented by.-> SEC & CNT
+  MSG -.implemented by.-> LOG
+  WRK --> UC
+  CONT --> IA & SVC & DOCREPO & SEC & CNT & LOG
+```
+
+REST management calls, the CLI and the GUI go through the same `FflODataEngine` as OData. Validation, authorization,
+computed values and error messages are therefore the same on every channel. The evaluation API calls
+`IEvaluateFlags` directly.
+
+## 3. Life cycle of a flag
+
+```mermaid
+stateDiagram-v2
+  [*] --> disabled : create (Configure) · copy (Configure)
+  disabled --> enabled : enable (Toggle)
+  enabled --> disabled : disable (Toggle)
+  disabled --> archived : archive (Toggle)
+  enabled --> archived : archive (Toggle)
+  archived --> disabled : restore (Toggle)
+  disabled --> [*] : delete (Configure, with its rules)
+  enabled --> [*] : delete
+  archived --> [*] : delete
+  note right of enabled
+    serves the first matching enabled rule,
+    otherwise the default variation
+  end note
+  note right of archived
+    serves the off variation;
+    cannot be changed
+  end note
+```
+
+A temporary flag (with `expiresAt`) is *expired* once that time has passed. This does not change its state; it
+appears in the key figures and as a notification until it is archived.
+
+## 4. Evaluation of a flag
+
+```mermaid
+flowchart TD
+  A["evaluate(instance, flagName, identifier, attributes)"] --> B{flag found?}
+  B -- no --> NF["notFound · no variation"]
+  B -- yes --> C{state}
+  C -- archived --> AR["off variation · archived"]
+  C -- disabled --> OFF["off variation · off"]
+  C -- enabled --> D["rules by priority, then creation (orderedRules)"]
+  D --> E{next enabled rule?}
+  E -- none left --> DEF["default variation · default"]
+  E -- yes --> F{rule type}
+  F -- identifiers --> G{identifier listed?}
+  F -- percentage --> H{"identifier set and<br/>crc32(flagName ':' identifier) % 100 &lt; percentage?"}
+  F -- attribute --> I{"compareAttribute(attributes[name], operator, values)<br/>case-insensitive; numbers for &gt; and &lt;"}
+  G & H & I -- no --> E
+  G & H & I -- yes --> R["rule variation · rule (id, name)"]
+```
+
+## 5. Sequence: a request of the evaluation API
+
+```mermaid
+sequenceDiagram
+  participant App as Application / SDK
+  participant API as FflApiController
+  participant UC as EvaluateFlagsUseCase
+  participant FR as IFlagRepository
+  participant RR as IRuleRepository
+  participant EV as domain evaluation
+  participant C as IEvaluationCounter
+  App->>API: POST /api/v1/feature-flags/evaluate/web-shop-prod<br/>{identifier: "ada", attributes: {plan: "gold"}}
+  API->>API: contextOf(body) · validate attribute names
+  API->>UC: evaluateAll(tenant, instance, flags, context, caller)
+  UC->>UC: require scope Evaluate · at most maxEvaluationBatch named flags
+  UC->>FR: flags of the instance
+  UC->>RR: rules of the instance
+  loop every flag
+    UC->>EV: evaluateFlag(flag, rules of the flag, context)
+    EV-->>UC: variation, reason, rule
+    UC->>C: record(tenant, flagId, ruleId, now)
+  end
+  UC-->>API: EvaluationResult[]
+  API-->>App: {results: [{flagName, variation, value (typed), reason, ruleName}], values: {flag: value}}
+```
+
+The OData action `EvaluateFlag` (quick test on the flag page) and the CLI command `evaluate` use the same use case.
+
+## 6. Counting evaluations
+
+```mermaid
+sequenceDiagram
+  participant UC as EvaluateFlagsUseCase
+  participant C as MemoryEvaluationCounter
+  participant Q as ManageFlagsUseCase / statistics
+  participant W as HousekeepingWorker
+  participant H as HousekeepingUseCase
+  participant R as Repositories
+  UC->>C: record(tenant, flag, rule, time)
+  Q->>R: read flags and rules
+  Q->>C: pending(tenant, flag)
+  Q-->>Q: withPending: evaluationCount + pending, lastEvaluatedAt = max(…)
+  W->>C: tenants() (plus workerTenants)
+  W->>H: run(tenant)
+  H->>C: drain(tenant)
+  H->>R: add to evaluationCount / lastEvaluatedAt of flags and matchedCount / lastMatchedAt of rules
+  Note over C,R: FflContainer.flushEvaluations() does the same when the server or a CLI command ends
+```
+
+## 7. Authorization of a call
+
+```mermaid
+flowchart TD
+  A[HTTP request] --> B{authentication mode}
+  B -- open --> T[Caller.system: every scope]
+  B -- jwt / xsuaa --> C{valid bearer token?}
+  C -- no --> R401[401]
+  C -- yes --> D[RequestContext: tenant zid, user, scopes]
+  D --> E{entity set / action scope<br/>FflODataEngine}
+  E -- missing --> R403[403 Missing scope]
+  E -- ok --> F[use case with the caller's scopes]
+  T --> F
+  F --> G{"use case scope check<br/>Read · Evaluate · Toggle (⊇ Evaluate) · Configure (⊇ Toggle) · Admin"}
+  G -- missing --> R403b[403]
+  G -- ok --> H["business rules: unique names, fixed members, archived flags,<br/>variations per type, variations in use, cascades"]
+  H -- violated --> R422[409 conflict / 422 rule violation]
+  H -- ok --> OK[200 / 201 / 204 + audit entry]
+```
+
+## 8. Sequence: login with the built-in JWT
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant UI as Fiori app (Component.js)
+  participant A as AuthController
+  participant UC as AccessUseCase
+  participant H as Pbkdf2PasswordHasher
+  participant I as Hs256TokenIssuer
+  participant L as LoggingAuditTrail
+  UI->>A: GET /auth/config
+  A-->>UI: {mode: jwt, loginRequired: true}
+  U->>UI: user, password (language EN/DE)
+  UI->>A: POST /auth/login
+  A->>UC: login(LoginRequest)
+  UC->>H: verify(password, passwordHash)
+  alt wrong password or locked
+    UC->>L: login.failed (or login.locked)
+    A-->>UI: 401 (localized message)
+  else ok
+    UC->>UC: scopes = union(roles.scopes)
+    UC->>I: issue(tenant, user, scopes)
+    UC->>L: login.succeeded
+    A-->>UI: {access_token, expires_in, scope, user}
+    UI->>UI: reload in the profile language if it differs
+    UI->>UI: ODataModel with Authorization: Bearer …
+  end
+```
+
+## 9. Header of the Fiori app
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant SB as ShellBar (App controller)
+  participant API as /api/v1/feature-flags
+  participant N as NotificationService
+  participant S as SearchService
+  participant LS as localStorage
+  SB->>API: GET /notifications (on start, every pollSeconds)
+  API->>N: list(tenant, caller, language)
+  N-->>API: expired / expiring / unused flags, changes of others, (Admin) locked users, failed logins
+  API-->>SB: [{id, kind, priority, title, description, targetType, targetId, parentId}]
+  SB->>LS: read ids of tenant/user → unread badge
+  U->>SB: types "check" in the search
+  SB->>API: GET /search?q=check&top=8 (debounced)
+  API->>S: search(tenant, term, top, caller)
+  S-->>SB: scored hits (instance, flag, rule, and for Admin user, role) → suggestions
+  U->>SB: picks a hit / a notification
+  SB->>SB: openTarget(type, id, parentId): flag page, flags of an instance, administration
+  U->>SB: user menu → language DE
+  SB->>API: PATCH /auth/me {language: "de"}
+  SB->>LS: uim.featureflags.language = de → reload
+  U->>SB: user menu → settings (theme, density, start page, polling)
+  SB->>LS: uim.featureflags.settings (applied before UI5 starts)
+```
+
+## 10. Housekeeping
+
+```mermaid
+sequenceDiagram
+  participant W as HousekeepingWorker (every housekeepingIntervalSeconds)
+  participant H as HousekeepingUseCase
+  participant C as IEvaluationCounter
+  participant R as Repositories
+  W->>H: run(tenant, system)
+  activate H
+  H->>C: drain(tenant)
+  H->>R: write the evaluation counts to flags and rules
+  H->>R: count temporary flags past their expiry (reported, not changed)
+  H->>R: remove audit log entries older than logRetentionDays
+  deactivate H
+  H-->>W: HousekeepingResult {flushedFlags, flushedEvaluations, expiredFlags, logEntries} → metrics (/health)
+```
+
+## 11. Language of a request
+
+```mermaid
+sequenceDiagram
+  participant B as Browser (sap-language / Accept-Language: de)
+  participant M as withLanguage middleware
+  participant E as FflODataEngine / use cases
+  participant C as Message catalog (EN/DE)
+  B->>M: request
+  M->>M: normalizeLanguage → task-local "de"
+  M->>E: handler
+  E->>E: FeatureFlagsException(key, args)
+  E->>C: renderMessage("de", key, args)
+  C-->>E: localized message (also notifications and change texts)
+  E-->>B: error + Content-Language: de
+```
+
+## 12. Deployment
+
+```mermaid
+flowchart LR
+  subgraph BTP["SAP BTP Cloud Foundry (mta.yaml)"]
+    AR[feature-flags-approuter<br/>Fiori app]
+    SRV[feature-flags-srv<br/>uim-feature-flags-platform-service]
+    XS[(XSUAA)]
+    MDB[(MongoDB)]
+    CFGS[(feature-flags-config<br/>user-provided)]
+    AR -- forwardAuthToken --> SRV
+    AR --- XS
+    SRV --- XS
+    SRV --- MDB
+    SRV --- CFGS
+  end
+  subgraph K8S["Kubernetes (k8s/)"]
+    POD[Deployment feature-flags<br/>container :8134]
+    CM[(ConfigMap<br/>FEATURE_FLAGS_*)] --- POD
+    SEC[(Secret: JWT secret,<br/>admin password, Mongo URI)] --- POD
+  end
+  USER((Browser)) --> AR
+  APP((Application / SDK)) -- "client credentials<br/>scope Evaluate" --> SRV
 ```

@@ -2,7 +2,7 @@
   xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f" xmlns:tnt="sap.tnt" displayBlock="true" height="100%">
   <tnt:ToolPage id="toolPage" sideExpanded="{= !${device>/system/phone} }">
     <tnt:header>
-      <f:ShellBar id="shellBar" title="{i18n>appTitle}" secondTitle="{view>/pageTitle}" homeIcon="./css/logo.svg"
+      <f:ShellBar id="shellBar" title="{i18n>appTitle}" secondTitle="{view>/pageTitle}"
         homeIconTooltip="{i18n>home}" homeIconPressed=".onHome" showMenuButton="true" menuButtonPressed=".onMenuPressed"
         showNotifications="true" notificationsNumber="{path: 'view>/notifications/unread', formatter: '.formatter.badge'}"
         notificationsPressed=".onNotificationsPressed" avatarPressed=".onAvatarPressed">

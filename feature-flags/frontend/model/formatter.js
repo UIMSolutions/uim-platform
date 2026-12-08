@@ -38,7 +38,7 @@ sap.ui.define([
     instance: "sap-icon://it-instance", flag: "sap-icon://flag", user: "sap-icon://person-placeholder",
     role: "sap-icon://role",
     // notification kinds
-    flagExpired: "sap-icon://past", flagExpiring: "sap-icon://fob-watch", flagUnused: "sap-icon://sleep",
+    flagExpired: "sap-icon://past", flagExpiring: "sap-icon://fob-watch", flagUnused: "sap-icon://pending",
     change: "sap-icon://edit", lockedUser: "sap-icon://locked", failedLogins: "sap-icon://alert"
   };
 

@@ -11,24 +11,24 @@
             <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
               <customData><core:CustomData key="table" value="flagsTable"/></customData>
             </SearchField>
-            <Select id="flagInstanceFilter" selectedKey="{view>/flagInstance}" change=".onFilter" width="12rem" forceSelection="false"
+            <ComboBox id="flagInstanceFilter" selectedKey="{view>/flagInstance}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allInstances}" width="12rem"
               items="{path: '/Instances', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
               <core:Item key="{id}" text="{name}"/>
-            </Select>
-            <Select selectedKey="{view>/flagState}" change=".onFilter" width="9rem" forceSelection="false"
+            </ComboBox>
+            <ComboBox selectedKey="{view>/flagState}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}" width="9rem"
               items="{path: 'view>/lists/flagStates', templateShareable: false}">
               <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
-            </Select>
-            <Select selectedKey="{view>/flagType}" change=".onFilter" width="8rem" forceSelection="false"
+            </ComboBox>
+            <ComboBox selectedKey="{view>/flagType}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTypes}" width="8rem"
               items="{path: 'view>/lists/flagTypes', templateShareable: false}">
               <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
-            </Select>
+            </ComboBox>
             <SegmentedButton selectedKey="{view>/flagSpecial}" selectionChange=".onFilter">
               <items>
                 <SegmentedButtonItem key="" text="{i18n>all}"/>
                 <SegmentedButtonItem key="temporary" icon="sap-icon://fob-watch" tooltip="{i18n>kpi_temporaryFlags}"/>
                 <SegmentedButtonItem key="expired" icon="sap-icon://past" tooltip="{i18n>kpi_expiredFlags}"/>
-                <SegmentedButtonItem key="unused" icon="sap-icon://sleep" tooltip="{i18n>kpi_unusedFlags}"/>
+                <SegmentedButtonItem key="unused" icon="sap-icon://pending" tooltip="{i18n>kpi_unusedFlags}"/>
               </items>
             </SegmentedButton>
             <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
@@ -64,14 +64,14 @@
             <Text text="{instanceName}"/>
             <Switch state="{path: 'enabled', mode: 'OneWay'}" change=".onToggle"
               enabled="{= ${session>/canToggle} &amp;&amp; %{state} !== 'archived' }" tooltip="{i18n>toggleTooltip}"/>
-            <ObjectStatus text="{parts: ['state', 'expired'], formatter: '.flagStatusText'}"
-              state="{parts: ['state', 'expired'], formatter: '.flagStatusState'}"
-              icon="{parts: ['state', 'expired'], formatter: '.flagStatusIcon'}"/>
+            <ObjectStatus text="{parts: ['state', {path: 'expired', targetType: 'any'}], formatter: '.flagStatusText'}"
+              state="{parts: ['state', {path: 'expired', targetType: 'any'}], formatter: '.flagStatusState'}"
+              icon="{parts: ['state', {path: 'expired', targetType: 'any'}], formatter: '.flagStatusIcon'}"/>
             <ObjectStatus text="{path: 'defaultVariation', formatter: '.formatter.shortValue'}"
               icon="{path: 'type', formatter: '.formatter.icon'}" class="fflMono"/>
             <Text text="{path: 'ruleCount', formatter: '.formatter.count'}"/>
             <Text text="{path: 'evaluationCount', formatter: '.formatter.count'}"/>
-            <ObjectStatus text="{path: 'expiresAt', formatter: '.formatter.date'}" state="{= %{expired} ? 'Error' : 'None' }"/>
+            <ObjectStatus text="{path: 'expiresAt', targetType: 'any', formatter: '.formatter.date'}" state="{= %{expired} ? 'Error' : 'None' }"/>
           </ColumnListItem>
         </items>
       </Table>

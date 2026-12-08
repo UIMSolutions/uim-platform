@@ -156,14 +156,6 @@ sap.ui.define([
         variationList: (flag.variations || []).map(function (v) { return { key: v }; }) };
     },
 
-    /** Edit keeps the variation of the rule (the prefill only offers the list). */
-    editRow: function (dialog, row, extra) {
-      if (dialog === "rule" && extra) {
-        delete extra.variation;
-      }
-      return BaseController.prototype.editRow.call(this, dialog, row, extra);
-    },
-
     onToggleRule: function (event) {
       var source = event.getSource();
       var context = source.getBindingContext();

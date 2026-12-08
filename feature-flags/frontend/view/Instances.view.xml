@@ -11,10 +11,10 @@
             <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
               <customData><core:CustomData key="table" value="instancesTable"/></customData>
             </SearchField>
-            <Select selectedKey="{view>/instanceEnvironment}" change=".onFilter" width="12rem" forceSelection="false"
+            <ComboBox selectedKey="{view>/instanceEnvironment}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allEnvironments}" width="12rem"
               items="{path: 'view>/lists/environments', templateShareable: false}">
               <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
-            </Select>
+            </ComboBox>
             <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
             <ToolbarSpacer/>
             <Button id="createInstance" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
@@ -44,7 +44,7 @@
               displayValue="{parts: ['enabledFlagCount', 'flagCount'], formatter: '.formatter.ratio'}" showValue="true"
               state="Success"/>
             <Text text="{labelsText}"/>
-            <Text text="{parts: ['updatedBy', 'updatedAt'], formatter: '.changedText'}"/>
+            <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
           </ColumnListItem>
         </items>
       </Table>

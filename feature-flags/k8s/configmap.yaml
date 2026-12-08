@@ -12,3 +12,8 @@ data:
   FEATURE_FLAGS_STORAGE: "mongodb"
   # open | jwt | xsuaa
   FEATURE_FLAGS_AUTH_MODE: "jwt"
+  # flag hygiene: notification before a temporary flag expires; enabled flags without evaluations
+  FEATURE_FLAGS_EXPIRY_WARNING_DAYS: "7"
+  FEATURE_FLAGS_UNUSED_FLAG_DAYS: "30"
+  # most flags one evaluation request may name
+  FEATURE_FLAGS_MAX_EVALUATION_BATCH: "200"

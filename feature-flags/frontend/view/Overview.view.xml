@@ -65,7 +65,7 @@
         </GenericTile>
         <GenericTile class="fflKpiTile" header="{i18n>kpi_unusedFlags}" frameType="OneByOne" press=".onKpiPress">
           <customData><core:CustomData key="kpi" value="unusedFlags"/><core:CustomData key="target" value="flags"/><core:CustomData key="filter" value="unused"/></customData>
-          <TileContent><NumericContent value="{path: 'unusedFlags', formatter: '.formatter.count'}" icon="sap-icon://sleep" withMargin="false"
+          <TileContent><NumericContent value="{path: 'unusedFlags', formatter: '.formatter.count'}" icon="sap-icon://pending" withMargin="false"
             valueColor="{parts: [{value: 'unusedFlags'}, {path: 'unusedFlags'}], formatter: '.formatter.kpiColor'}"/></TileContent>
         </GenericTile>
         <GenericTile class="fflKpiTile" header="{i18n>kpi_rules}" frameType="OneByOne" press=".onKpiPress">
@@ -127,7 +127,7 @@
             <Text text="{instanceName}"/>
             <ObjectStatus text="{path: 'state', formatter: '.formatter.enumText'}" state="{path: 'state', formatter: '.formatter.state'}"
               icon="{path: 'state', formatter: '.formatter.icon'}"/>
-            <ObjectStatus text="{path: 'expiresAt', formatter: '.formatter.date'}" state="Error" icon="sap-icon://past"/>
+            <ObjectStatus text="{path: 'expiresAt', targetType: 'any', formatter: '.formatter.date'}" state="Error" icon="sap-icon://past"/>
             <Text text="{owner}"/>
           </ColumnListItem>
         </items>
@@ -151,11 +151,11 @@
           <ColumnListItem type="Navigation">
             <ObjectIdentifier title="{name}" text="{path: 'type', formatter: '.formatter.enumText'}"/>
             <Text text="{instanceName}"/>
-            <ObjectStatus text="{parts: ['state', 'expired'], formatter: '.flagStatusText'}"
-              state="{parts: ['state', 'expired'], formatter: '.flagStatusState'}"
-              icon="{parts: ['state', 'expired'], formatter: '.flagStatusIcon'}"/>
+            <ObjectStatus text="{parts: ['state', {path: 'expired', targetType: 'any'}], formatter: '.flagStatusText'}"
+              state="{parts: ['state', {path: 'expired', targetType: 'any'}], formatter: '.flagStatusState'}"
+              icon="{parts: ['state', {path: 'expired', targetType: 'any'}], formatter: '.flagStatusIcon'}"/>
             <Text text="{path: 'evaluationCount', formatter: '.formatter.count'}"/>
-            <Text text="{parts: ['updatedBy', 'updatedAt'], formatter: '.changedText'}"/>
+            <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
           </ColumnListItem>
         </items>
       </Table>

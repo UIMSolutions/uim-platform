@@ -18,11 +18,16 @@ sap.ui.define([
   return BaseController.extend("uim.featureflags.controller.Evaluate", {
     onInit: function () {
       this.attachPage("evaluate", "navEvaluate", "", function () {
+        if (!this._watching) {
+          // the instances may arrive before or after the page shows (the binding exists once the view has its models)
+          this._watching = true;
+          this.byId("evalInstance").getBinding("items").attachChange(function () {
+            window.setTimeout(this.preselectInstance.bind(this), 0); // the select creates its items after the event
+          }, this);
+        }
         this.preselectInstance();
         this.onInstanceChange(true);
       });
-      // the instances may arrive before or after the page shows
-      this.byId("evalInstance").getBinding("items").attachChange(this.preselectInstance, this);
     },
 
     /** Without a choice the first instance is taken. */

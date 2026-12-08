@@ -47,7 +47,7 @@
                   <Text text="{path: 'language', formatter: '.formatter.enumText'}"/>
                   <ObjectStatus text="{= %{locked} ? ${i18n>locked} : %{temporarilyLocked} ? ${i18n>temporarilyLocked} : ${i18n>enum_active} }"
                     state="{= %{locked} || %{temporarilyLocked} ? 'Error' : 'Success' }"/>
-                  <Text text="{path: 'lastLoginAt', formatter: '.formatter.relativeTime'}"/>
+                  <Text text="{path: 'lastLoginAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
                 </ColumnListItem>
               </items>
             </Table>
@@ -120,7 +120,7 @@
               </columns>
               <items>
                 <ColumnListItem type="Active">
-                  <Text text="{path: 'createdAt', formatter: '.formatter.dateTime'}"/>
+                  <Text text="{path: 'createdAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
                   <ObjectStatus text="{path: 'severity', formatter: '.formatter.enumText'}" state="{path: 'severity', formatter: '.formatter.state'}"/>
                   <Text text="{path: 'category', formatter: '.formatter.enumText'}"/>
                   <Text text="{actor}"/>

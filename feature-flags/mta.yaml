@@ -91,7 +91,7 @@ resources:
   # Runtime overrides read from VCAP_SERVICES (credentials of the service named
   # "feature-flags-config"), e.g.:
   #   cf update-user-provided-service feature-flags-config \
-  #     -p '{"eventRetentionDays":14,"logRetentionDays":60,"defaultLanguage":"de"}'
+  #     -p '{"expiryWarningDays":14,"logRetentionDays":60,"defaultLanguage":"de"}'
   - name: feature-flags-config
     type: org.cloudfoundry.user-provided-service
     parameters:

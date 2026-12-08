@@ -22,6 +22,8 @@ sap.ui.define([
     onInit: function () {
       this.getView().addStyleClass(settings.densityClass(this.getModel("view").getProperty("/settings/density"),
         this.getOwnerComponent().getModel("device").getProperty("/support/touch")));
+      // resolved via the module path, so the logo also shows when the app runs inside a test page
+      this.byId("shellBar").setHomeIcon(sap.ui.require.toUrl("uim/featureflags/css/logo.svg"));
       this.getRouter().attachRouteMatched(this.onRouteMatched, this);
       this._searchRequest = 0;
     },
@@ -297,8 +299,8 @@ sap.ui.define([
     onLanguageSelect: function (event) {
       var language = event.getParameter("item").getKey();
       var s = this.getModel("session");
-      if (language === s.getProperty("/language")) {
-        return;
+      if (language === session.currentLanguage()) {
+        return; // the binding has already written the key into the session model; compare with the running UI
       }
       var save = s.getProperty("/loginRequired") && s.getProperty("/authenticated")
         ? session.updateProfile(this.token(), { language: language }) : Promise.resolve();

@@ -391,8 +391,14 @@ sap.ui.define([
       if (form.expiresAt !== undefined) {
         form.expiresAt = formatter.toDate(row.expiresAt); // DatePicker dateValue
       }
+      // the prefill only completes members the row does not have (e.g. the variations of a rule's flag)
+      Object.keys(extra || {}).forEach(function (name) {
+        if (row[name] === undefined || row[name] === null || row[name] === "") {
+          form[name] = extra[name];
+        }
+      });
       form.edit = true;
-      this.openDialog(dialog, Object.assign(form, extra || {}, { edit: true }));
+      this.openDialog(dialog, form);
     },
 
     /** A MultiComboBox (customData target = form path, e.g. "/form/user/roles") → form text "a, b". */

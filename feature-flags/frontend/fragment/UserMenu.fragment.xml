@@ -26,7 +26,7 @@
               <core:Icon src="sap-icon://world" class="sapUiSmallMarginEnd"/>
               <Label text="{i18n>language}"/>
             </HBox>
-            <SegmentedButton id="languageSwitch" selectedKey="{session>/language}" selectionChange=".onLanguageSelect">
+            <SegmentedButton id="languageSwitch" selectedKey="{session>/language}" selectionChange=".onLanguageSelect" width="7rem">
               <items>
                 <SegmentedButtonItem key="en" text="EN" tooltip="English"/>
                 <SegmentedButtonItem key="de" text="DE" tooltip="Deutsch"/>
