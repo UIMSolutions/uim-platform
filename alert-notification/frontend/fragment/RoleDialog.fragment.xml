@@ -8,8 +8,8 @@
       <Label text="{i18n>colScopes}" required="true"/>
       <MultiComboBox selectedKeys="{path: 'view>/form/role/scopes', formatter: '.formatter.splitList'}" selectionFinish=".onRoleScopes">
         <core:Item key="Read" text="Read — {i18n>scopeRead}"/>
+        <core:Item key="Produce" text="Produce — {i18n>scopeProduce}"/>
         <core:Item key="Operate" text="Operate — {i18n>scopeOperate}"/>
-        <core:Item key="Provision" text="Provision — {i18n>scopeProvision}"/>
         <core:Item key="Configure" text="Configure — {i18n>scopeConfigure}"/>
         <core:Item key="Admin" text="Admin — {i18n>scopeAdmin}"/>
       </MultiComboBox>

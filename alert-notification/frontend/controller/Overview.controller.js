@@ -3,7 +3,10 @@ sap.ui.define([
 ], function (BaseController) {
   "use strict";
 
-  /** Overview: KPIs of the tenant, the instances by memory usage, demo content and housekeeping. */
+  /**
+   * Overview: KPIs of the tenant, the latest events, the deliveries that
+   * need attention, sending an event, demo content and housekeeping.
+   */
   return BaseController.extend("uim.alertnotification.controller.Overview", {
     onInit: function () {
       this.attachPage("overview", "navOverview", "", function () {
@@ -22,55 +25,60 @@ sap.ui.define([
     /** A KPI tile leads to the page (and tab) that lists it, with the matching filter. */
     onKpiPress: function (event) {
       var source = event.getSource();
+      var kpi = source.data("kpi");
+      var target = source.data("target");
+      var tab = source.data("tab");
+      if (target === "events") {
+        this.showEvents({ eventStatus: kpi === "unmatchedEvents" ? "unmatched" : "",
+          eventSeverity: kpi === "criticalEventsLast24h" ? "critical" : "" });
+        return;
+      }
+      if (target === "deliveries") {
+        this.showDeliveries(tab, { deliveryStatus: kpi === "pendingDeliveries" ? "pending" : "" });
+        return;
+      }
       var view = this.getModel("view");
-      var instances = function (status) {
-        return { instanceStatus: status, instancePlan: "", instanceHyperscaler: "" };
-      };
-      var filters = {
-        activeInstances: instances("active"),
-        pendingInstances: instances("provisioning"),
-        stoppedInstances: instances("stopped"),
-        failedInstances: instances("failed"),
-        provisionedMemoryMb: instances(""),
-        activeBindings: { bindingStatus: "active", bindingInstance: "" },
-        expiringBindings: { bindingStatus: "active", bindingInstance: "" },
-        completedBackups: { backupStatus: "completed", backupInstance: "" },
-        failedBackups: { backupStatus: "failed", backupInstance: "" },
-        availablePlans: { planStatus: "available" },
-        cacheEntries: { keyType: "" },
-        hitRatePercent: { keyType: "" }
-      }[source.data("kpi")] || {};
-      Object.keys(filters).forEach(function (path) { view.setProperty("/" + path, filters[path]); });
-      this.getRouter().navTo(source.data("target"), { tab: source.data("tab") });
+      if (target === "routing") {
+        view.setProperty("/subscriptionState", kpi === "activeSubscriptions" ? "enabled" : "");
+        view.setProperty("/actionState", kpi === "enabledActions" ? "enabled" : "");
+        view.setProperty("/actionType", "");
+        view.setProperty("/conditionProperty", "");
+      }
+      this.getRouter().navTo(target, { tab: tab });
     },
 
-    /** An instance: its keys. */
-    onOpenInstance: function (event) {
+    /** An event: its deliveries. */
+    onOpenEvent: function (event) {
       var row = event.getParameter("listItem").getBindingContext().getObject();
-      this.getModel("view").setProperty("/keyInstance", row.id);
-      this.getRouter().navTo("data", { tab: "keys" });
+      this.showDeliveries("all", { deliveryEvent: row.id }, row.subject);
     },
 
-    onAllInstances: function () {
-      var view = this.getModel("view");
-      view.setProperty("/instanceStatus", "");
-      view.setProperty("/instancePlan", "");
-      view.setProperty("/instanceHyperscaler", "");
-      this.getRouter().navTo("instances", { tab: "instances" });
+    /** A delivery that needs attention: the deliveries of its action. */
+    onOpenDelivery: function (event) {
+      var row = event.getParameter("listItem").getBindingContext().getObject();
+      this.showDeliveries("all", { deliveryAction: row.actionId }, row.actionName);
+    },
+
+    onAllEvents: function () {
+      this.showEvents({});
+    },
+
+    onAllDeliveries: function () {
+      this.showDeliveries("all");
     },
 
     onSeed: function () {
       this.confirm("confirmSeed").then(function () {
         this.invokeAction("SeedDemoData", {}).then(function (r) {
-          this.toast("seeded", [r.plans, r.instances, r.bindings, r.accessRules, r.backups, r.cacheEntries]);
+          this.toast("seeded", [r.conditions, r.actions, r.subscriptions, r.events, r.deliveries]);
         }.bind(this), this.showError.bind(this));
       }.bind(this));
     },
 
     onHousekeeping: function () {
       this.invokeAction("RunHousekeeping", {}).then(function (r) {
-        this.toast("housekeepingDone", [r.completedOperations, r.backupsTaken, r.expiredKeys, r.expiredBackups,
-          r.removedInstances, r.logEntries]);
+        this.toast("housekeepingDone", [r.retriedDeliveries, r.recoveredDeliveries, r.failedDeliveries,
+          r.fallbackDeliveries, r.endedSnoozes, r.expiredEvents, r.logEntries]);
       }.bind(this), this.showError.bind(this));
     }
   });

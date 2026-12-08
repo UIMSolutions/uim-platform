@@ -5,51 +5,34 @@ sap.ui.define([
   "use strict";
 
   /** The KPIs of the Statistics singleton shown on the overview (without the admin figures). */
-  var KPIS = ["activeInstances", "pendingInstances", "stoppedInstances", "failedInstances", "provisionedMemoryMb",
-    "hitRatePercent", "cacheEntries", "activeBindings", "expiringBindings", "completedBackups", "failedBackups",
-    "availablePlans"];
+  var KPIS = ["eventsLast24h", "criticalEventsLast24h", "unmatchedEvents", "deliveryRatePercent", "pendingDeliveries",
+    "failedDeliveries", "storedEvents", "activeSubscriptions", "snoozedSubscriptions", "enabledActions", "conditions"];
 
   /** KPIs only administrators see (the backend counts users and the audit log). */
   var ADMIN_KPIS = ["users", "lockedUsers", "warningsLast24h"];
 
-  /** Value lists of the selects (the domain enumerations of the backend). */
+  /** Value lists of the selects (the domain enumerations of the backend, domain/enumerations/alert.d). */
   var LISTS = {
-    planTiers: ["free", "basic", "standard", "premium"],
-    planStatuses: ["available", "deprecated"],
-    hyperscalers: ["aws", "azure", "gcp", "alicloud"],
-    redisVersions: ["6.2", "7.0", "7.2"],
-    instanceStatuses: ["provisioning", "active", "updating", "stopped", "failed", "deleting", "deleted"],
-    maxMemoryPolicies: ["noeviction", "allkeys-lru", "volatile-lru", "allkeys-lfu", "volatile-lfu", "allkeys-random",
-      "volatile-random", "volatile-ttl"],
-    persistenceModes: ["none", "rdb", "aof", "rdb-aof"],
-    bindingStatuses: ["active", "revoked"],
-    accessActions: ["allow", "deny"],
-    ruleStatuses: ["active", "inactive"],
-    backupStatuses: ["requested", "running", "completed", "failed"],
-    entryTypes: ["string", "hash", "list", "set", "zset", "stream"]
+    categories: ["notification", "alert", "exception"],
+    severities: ["info", "notice", "warning", "error", "fatal"],
+    eventStatuses: ["unmatched", "delivered", "pending", "partial", "undelivered"],
+    propertyKeys: ["eventType", "category", "severity", "subject", "body", "region", "resourceName", "resourceType",
+      "resourceInstance", "tag"],
+    predicates: ["equals", "notEquals", "contains", "notContains", "startsWith", "endsWith", "lessThan", "greaterThan",
+      "exists", "notExists"],
+    actionTypes: ["store", "email", "webhook", "slack", "msTeams", "serviceNow", "pagerDuty", "jira"],
+    states: ["enabled", "disabled"],
+    deliveryStatuses: ["pending", "delivered", "failed"]
   };
 
-  /**
-   * Status networks of the backend (domain/services/transitions.d): status
-   * action → current status → allowed next statuses. The status dialog offers
-   * only these; the backend checks them again (and the scopes: deleting an
-   * instance needs Provision).
-   */
-  var TRANSITIONS = {
-    SetPlanStatus: {
-      available: ["deprecated"], deprecated: ["available"]
-    },
-    SetInstanceStatus: {
-      provisioning: ["active", "failed"], active: ["updating", "stopped", "deleting"], updating: ["active", "failed"],
-      stopped: ["active", "deleting"], failed: ["provisioning", "deleting"], deleting: ["deleted"]
-    },
-    SetBackupStatus: {
-      requested: ["running", "failed"], running: ["completed", "failed"]
-    }
-  };
+  /** Predicates without a value (the property or tag is present or not). */
+  var NO_VALUE = ["exists", "notExists"];
 
-  /** Status actions that take a note (the status message of the entity). */
-  var WITH_MESSAGE = ["SetInstanceStatus", "SetBackupStatus"];
+  /** Action types whose destination is a URL (the others: e-mail addresses; store: none). */
+  var URL_TYPES = ["webhook", "slack", "msTeams", "serviceNow", "pagerDuty", "jira"];
+
+  /** Snooze durations offered in minutes (the backend allows up to 30 days). */
+  var SNOOZE_MINUTES = [15, 60, 240, 480, 1440, 10080];
 
   function items(values) {
     return values.map(function (v) { return { key: v }; });
@@ -59,8 +42,9 @@ sap.ui.define([
     KPIS: KPIS,
     ADMIN_KPIS: ADMIN_KPIS,
     LISTS: LISTS,
-    TRANSITIONS: TRANSITIONS,
-    WITH_MESSAGE: WITH_MESSAGE,
+    NO_VALUE: NO_VALUE,
+    URL_TYPES: URL_TYPES,
+    SNOOZE_MINUTES: SNOOZE_MINUTES,
 
     createDeviceModel: function () {
       var model = new JSONModel(Device);
@@ -70,59 +54,54 @@ sap.ui.define([
 
     /**
      * Empty forms of the dialogs (the keys of model/dialogs). List valued
-     * members (hyperscalers, roles, scopes) are edited as text; numbers as
-     * texts of the inputs. An empty number leaves the default to the backend
-     * (instances: 0 = the limit of the plan).
+     * members (conditions and actions of a subscription, tags, labels,
+     * roles, scopes) are edited as text "a, b"; numbers as texts of the inputs.
      */
     emptyForms: function () {
       return {
-        plan: { id: "", name: "", description: "", code: "", tier: "standard", status: "available",
-          hyperscalers: "aws, azure, gcp", memoryMb: "1024", maxConnections: "1000", maxBindings: "20",
-          haSupported: false, persistenceSupported: false, backupRetentionDays: "7", edit: false },
-        instance: { id: "", name: "", description: "", planId: "", hyperscaler: "aws", region: "", redisVersion: "7.2",
-          memoryMb: "", maxConnections: "", haEnabled: false, tlsEnabled: true, persistenceMode: "none",
-          maxMemoryPolicy: "volatile-lru", timeoutSeconds: "", notifyKeyspaceEvents: false, backupEnabled: false,
-          backupIntervalHours: "24", backupRetentionDays: "7", edit: false },
-        binding: { id: "", instanceId: "", name: "", appName: "", description: "", expiresAt: "", edit: false },
-        accessRule: { id: "", instanceId: "", cidr: "", action: "allow", priority: "100", description: "",
-          status: "active", edit: false },
-        backup: { id: "", instanceId: "", description: "", edit: false },
-        cacheEntry: { id: "", instanceId: "", key: "", entryType: "string", value: "", ttlSeconds: "", edit: false },
-        // action dialogs
-        status: { action: "", id: "", number: "", current: "", status: "", message: "", targets: [] },
-        checkAccess: { instanceId: "", address: "", result: null },
-        // identity and access management
+        // routing configuration (Configure)
+        condition: { id: "", name: "", description: "", propertyKey: "severity", tagKey: "", predicate: "equals",
+          propertyValue: "", mandatory: false, labels: "", edit: false },
+        action: { id: "", name: "", description: "", type: "email", state: "enabled", destination: "",
+          fallbackActionId: "", labels: "", edit: false },
+        subscription: { id: "", name: "", description: "", conditionIds: "", actionIds: "", state: "enabled",
+          labels: "", edit: false },
+        // events (Produce) and the routing preview (Read)
+        event: { eventType: "", category: "notification", severity: "info", subject: "", body: "", region: "",
+          resourceName: "", resourceType: "", resourceInstance: "", tags: "", preview: null },
+        // snooze a subscription (Operate)
+        snooze: { id: "", number: "", minutes: "60", until: "" },
+        // identity and access management (Admin)
         user: { id: "", displayName: "", email: "", language: "en", password: "", roles: "Viewer", locked: false,
           edit: false },
         role: { id: "", name: "", description: "", scopes: "Read", edit: false }
       };
     },
 
-    /** Allowed next statuses of a status action (empty for final or unknown statuses). */
-    targets: function (action, status) {
-      return ((TRANSITIONS[action] || {})[status] || []).slice();
-    },
-
     /** UI state: page, tab, filters, dialog forms, value lists, profile. */
     createViewModel: function () {
       var lists = {};
       Object.keys(LISTS).forEach(function (k) { lists[k] = items(LISTS[k]); });
+      lists.snoozeMinutes = items(SNOOZE_MINUTES.map(String));
+      // event filter: "critical" stands for error or fatal (the critical events of the KPI)
+      lists.severityFilters = items(["critical"].concat(LISTS.severities));
       return new JSONModel({
         busy: false,
         page: "overview",
         pageTitle: "",
         tab: "",
-        planStatus: "",
-        instanceStatus: "",
-        instancePlan: "",
-        instanceHyperscaler: "",
-        bindingStatus: "",
-        bindingInstance: "",
-        ruleInstance: "",
-        keyInstance: "",
-        keyType: "",
-        backupStatus: "",
-        backupInstance: "",
+        eventSeverity: "",
+        eventCategory: "",
+        eventStatus: "",
+        conditionProperty: "",
+        actionType: "",
+        actionState: "",
+        subscriptionState: "",
+        deliveryStatus: "",
+        deliveryAction: "",
+        deliverySubscription: "",
+        deliveryEvent: "",
+        deliveryContext: "",
         logSeverity: "",
         logCategory: "",
         password: { current: "", next: "", repeat: "" },
@@ -140,6 +119,17 @@ sap.ui.define([
       return String(text || "").split(/[\n,;]/).map(function (s) { return s.trim(); }).filter(Boolean);
     },
 
+    /**
+     * Tags of an event: "env=prod, team=ops" or lines → ["env=prod", "team=ops"];
+     * a bare key ("urgent") is a tag without value.
+     */
+    tags: function (text) {
+      return this.list(text).map(function (t) {
+        var i = t.indexOf("=");
+        return i < 0 ? t : t.substring(0, i).trim() + "=" + t.substring(i + 1).trim();
+      });
+    },
+
     /** A number input: "1,5" / "1.5" → 1.5; "" → undefined (left to the backend); NaN → the text (rejected there). */
     number: function (text) {
       if (typeof text === "number") {
@@ -153,7 +143,7 @@ sap.ui.define([
       return isNaN(n) ? t : n;
     },
 
-    /** Path of an entity with a string key: "/ServicePlans('trial')" */
+    /** Path of an entity with a string key: "/Conditions('it''s')" */
     entityPath: function (set, key) {
       return "/" + set + "('" + String(key).replace(/'/g, "''") + "')";
     }

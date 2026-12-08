@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Redis Service">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Alert Notification">
   <rect x="4" y="4" width="56" height="56" rx="12" fill="#0a6ed1"/>
-  <path d="M14 22 32 14 50 22 32 30Z" fill="#fff"/>
-  <path d="M14 22v7l18 8 18-8v-7L32 30Z" fill="#fff" opacity=".75"/>
-  <path d="M14 33v7l18 8 18-8v-7L32 41Z" fill="#fff" opacity=".55"/>
-  <circle cx="32" cy="22" r="3" fill="#e9730c"/>
+  <path d="M32 13c-7 0-12 5.5-12 12.5V35l-4.5 6.5h33L44 35v-9.5C44 18.5 39 13 32 13Z" fill="#fff"/>
+  <path d="M27 45a5 5 0 0 0 10 0Z" fill="#fff" opacity=".8"/>
+  <circle cx="44" cy="17" r="6" fill="#e9730c"/>
 </svg>

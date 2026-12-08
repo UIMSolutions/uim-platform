@@ -44,7 +44,7 @@ sap.ui.define([
       return pattern ? formatMessage(pattern, args) : "";
     },
 
-    /** Instance selects: "session-store (Active)" */
+    /** Selects: "Operations e-mail (Disabled)" */
     nameWithStatus: function (name, status) {
       return status ? name + " (" + formatter.enumText.call(this, status) + ")" : name;
     },
@@ -301,6 +301,68 @@ sap.ui.define([
       table.getBinding("items").changeParameters({ $search: query ? query : undefined });
     },
 
+    // ── alert notification ─────────────────────────────────────────────────
+    /**
+     * The deliveries page (tab all, stored or undelivered), limited to one
+     * event, subscription or action ({deliveryEvent: id} …); context: the
+     * name shown above the table with a button to drop the limit.
+     */
+    showDeliveries: function (tab, limit, context) {
+      var view = this.getModel("view");
+      var values = Object.assign({ deliveryStatus: "", deliveryAction: "", deliverySubscription: "", deliveryEvent: "" },
+        limit || {});
+      Object.keys(values).forEach(function (path) { view.setProperty("/" + path, values[path]); });
+      view.setProperty("/deliveryContext", context || "");
+      this.getRouter().navTo("deliveries", { tab: tab || "all" });
+    },
+
+    /** The events page with filters ({eventStatus: "unmatched"} …). */
+    showEvents: function (filters) {
+      var view = this.getModel("view");
+      var values = Object.assign({ eventSeverity: "", eventCategory: "", eventStatus: "" }, filters || {});
+      Object.keys(values).forEach(function (path) { view.setProperty("/" + path, values[path]); });
+      this.getRouter().navTo("events", { tab: "events" });
+    },
+
+    /** Send Event dialog (Produce; Read users can preview the routing only). */
+    onSendEvent: function () {
+      this.openDialog("event");
+    },
+
+    /** Which subscriptions and actions would the event of the dialog reach? Nothing is sent. */
+    onPreviewEvent: function () {
+      var form = this.currentForm();
+      if (!form) {
+        return;
+      }
+      this.getModel("view").setProperty("/form/event/preview", null);
+      var parameters = DIALOGS.event.payload(form);
+      var operation = this.getModel().bindContext("/PreviewRouting(...)");
+      Object.keys(parameters).forEach(function (key) { operation.setParameter(key, parameters[key]); });
+      this.setBusy(true);
+      operation.execute().then(function () {
+        var r = operation.getBoundContext().getObject() || {};
+        var matched = !!r.subscriptionsText;
+        this.getModel("view").setProperty("/form/event/preview", {
+          matched: matched,
+          text: matched ? this.text("previewMatched", [r.subscriptionsText, r.actionsText || "—"])
+            : this.text("previewUnmatched")
+        });
+      }.bind(this), this.showError.bind(this)).finally(function () {
+        this.setBusy(false);
+      }.bind(this));
+    },
+
+    /** Snooze result: "… snoozed until 14:30". */
+    showSnoozed: function (subscription) {
+      if (subscription.snoozedUntil) {
+        this.toast("snoozed", [subscription.name, this.formatter.dateTime(subscription.snoozedUntil)]);
+      } else {
+        this.toast("resumed", [subscription.name]);
+      }
+      this.refreshAll();
+    },
+
     // ── dialogs ─────────────────────────────────────────────────────────────
     /** Prefill of a dialog opened from a toolbar (override). */
     dialogPrefill: function () {
@@ -350,7 +412,7 @@ sap.ui.define([
       }
     },
 
-    /** Lists become comma separated text (hyperscalers, roles, scopes); numbers the text of their input. */
+    /** Lists become comma separated text (conditions, actions, labels, roles, scopes); numbers the text of their input. */
     editRow: function (dialog, row) {
       var form = models.emptyForms()[dialog];
       Object.keys(form).forEach(function (name) {
@@ -416,7 +478,7 @@ sap.ui.define([
         if (def.action) {
           this.toast(def.doneText, [this.rowName(result || {}), this.formatter.enumText.call(this, (result || {}).status)]);
         } else {
-          this.toast(form.edit ? "saved" : "created");
+          this.toast(form.edit ? "saved" : def.createdText || "created");
         }
         this.refreshAll();
       }.bind(this);
@@ -493,29 +555,6 @@ sap.ui.define([
     /** The name of a row in messages: key, name, display name or id. */
     rowName: function (row) {
       return row.key || row.name || row.displayName || row.id || "";
-    },
-
-    /**
-     * Status dialog of the selected row (customData: table, action): offers
-     * the next statuses of the status network; final statuses get a toast.
-     * Deleting an instance or failing a backup asks in the dialog itself.
-     */
-    onStatusDialog: function (event) {
-      var source = event.getSource();
-      var row = this.selectedObject(source.data("table"));
-      if (!row) {
-        return;
-      }
-      var action = source.data("action");
-      var targets = models.targets(action, row.status);
-      if (!targets.length) {
-        this.toast("noTransition", [this.rowName(row), this.formatter.enumText.call(this, row.status)]);
-        return;
-      }
-      this.openDialog("status", {
-        action: action, id: row.id, number: this.rowName(row), current: row.status, status: targets[0],
-        message: "", targets: targets.map(function (t) { return { key: t }; })
-      });
     }
   });
 });

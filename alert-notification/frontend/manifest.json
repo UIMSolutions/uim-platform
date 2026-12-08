@@ -30,7 +30,7 @@
   "sap.ui": {
     "technology": "UI5",
     "icons": {
-      "icon": "sap-icon://database"
+      "icon": "sap-icon://bell"
     },
     "deviceTypes": {
       "desktop": true,
@@ -95,19 +95,19 @@
           "target": "overview"
         },
         {
-          "name": "instances",
-          "pattern": "instances/:tab:",
-          "target": "instances"
+          "name": "events",
+          "pattern": "events/:tab:",
+          "target": "events"
         },
         {
-          "name": "connectivity",
-          "pattern": "connectivity/:tab:",
-          "target": "connectivity"
+          "name": "routing",
+          "pattern": "routing/:tab:",
+          "target": "routing"
         },
         {
-          "name": "data",
-          "pattern": "data/:tab:",
-          "target": "data"
+          "name": "deliveries",
+          "pattern": "deliveries/:tab:",
+          "target": "deliveries"
         },
         {
           "name": "admin",
@@ -121,19 +121,19 @@
           "name": "Overview",
           "level": 1
         },
-        "instances": {
-          "id": "instances",
-          "name": "Instances",
+        "events": {
+          "id": "events",
+          "name": "Events",
           "level": 2
         },
-        "connectivity": {
-          "id": "connectivity",
-          "name": "Connectivity",
+        "routing": {
+          "id": "routing",
+          "name": "Routing",
           "level": 2
         },
-        "data": {
-          "id": "data",
-          "name": "Data",
+        "deliveries": {
+          "id": "deliveries",
+          "name": "Deliveries",
           "level": 2
         },
         "admin": {

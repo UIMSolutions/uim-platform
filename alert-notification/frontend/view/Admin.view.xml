@@ -9,7 +9,7 @@
           <!-- users -->
           <IconTabFilter key="users" icon="sap-icon://employee" text="{i18n>tabUsers}">
             <Table id="usersTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noUsers}"
-              items="{path: '/Users', parameters: {$orderby: 'id'}, suspended: true}">
+              items="{path: '/Users', parameters: {$orderby: 'id', $select: 'roles'}, suspended: true}">
               <headerToolbar>
                 <OverflowToolbar>
                   <SearchField width="14rem" search=".onSearch" placeholder="{i18n>search}">
@@ -55,7 +55,7 @@
           <!-- roles -->
           <IconTabFilter key="roles" icon="sap-icon://role" text="{i18n>tabRoles}">
             <Table id="rolesTable" mode="SingleSelectLeft" growing="true" noDataText="{i18n>noRoles}"
-              items="{path: '/Roles', parameters: {$orderby: 'createdAt'}, suspended: true}">
+              items="{path: '/Roles', parameters: {$orderby: 'createdAt', $select: 'scopes'}, suspended: true}">
               <headerToolbar>
                 <OverflowToolbar>
                   <ToolbarSpacer/>
@@ -89,7 +89,7 @@
           <!-- audit log -->
           <IconTabFilter key="logs" icon="sap-icon://activity-items" text="{i18n>tabAuditLog}">
             <Table id="logsTable" mode="SingleSelectMaster" growing="true" growingThreshold="100" noDataText="{i18n>noLogEntries}"
-              items="{path: '/LogEntries', parameters: {$orderby: 'createdAt desc'}, suspended: true}" selectionChange=".onLogDetails">
+              items="{path: '/LogEntries', parameters: {$orderby: 'createdAt desc', $select: 'eventType,subject,details'}, suspended: true}" selectionChange=".onLogDetails">
               <headerToolbar>
                 <OverflowToolbar>
                   <Select selectedKey="{view>/logSeverity}" change=".onLogFilter" width="10rem">
@@ -102,10 +102,8 @@
                     <core:Item key="" text="{i18n>allCategories}"/>
                     <core:Item key="security" text="{i18n>enum_security}"/>
                     <core:Item key="administration" text="{i18n>enum_administration}"/>
-                    <core:Item key="catalog" text="{i18n>enum_catalog}"/>
-                    <core:Item key="provisioning" text="{i18n>enum_provisioning}"/>
-                    <core:Item key="connectivity" text="{i18n>enum_connectivity}"/>
-                    <core:Item key="data" text="{i18n>enum_data}"/>
+                    <core:Item key="configuration" text="{i18n>enum_configuration}"/>
+                    <core:Item key="routing" text="{i18n>enum_routing}"/>
                     <core:Item key="system" text="{i18n>enum_system}"/>
                   </Select>
                   <ToolbarSpacer/>

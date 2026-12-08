@@ -11,34 +11,35 @@ sap.ui.define([
 
   /** Status value → sap.ui.core.ValueState / IndicationColor */
   var STATES = {
-    // plans, rules, bindings
-    available: "Success", deprecated: "Warning", active: "Success", inactive: "Warning", revoked: "Error",
-    allow: "Success", deny: "Error",
-    // instances: running → Success, pending → Information, stopped → Warning, failed/gone → Error
-    provisioning: "Information", updating: "Information", stopped: "Warning", failed: "Error", deleting: "Warning",
-    deleted: "Error",
-    // backups
-    requested: "Information", running: "Information", completed: "Success",
-    // log severities
-    info: "Information", warning: "Warning", error: "Error"
+    // conditions, actions, subscriptions
+    enabled: "Success", disabled: "Warning", snoozed: "Information",
+    // events
+    unmatched: "None", delivered: "Success", pending: "Information", partial: "Warning", undelivered: "Error",
+    // deliveries
+    failed: "Error",
+    // severities (events, audit log)
+    info: "None", notice: "Information", warning: "Warning", error: "Error", fatal: "Error",
+    // categories
+    notification: "Information", alert: "Warning", exception: "Error"
   };
 
   var ICONS = {
-    available: "sap-icon://status-positive", deprecated: "sap-icon://past", active: "sap-icon://status-positive",
-    inactive: "sap-icon://status-inactive", revoked: "sap-icon://cancel", allow: "sap-icon://accept",
-    deny: "sap-icon://decline",
-    provisioning: "sap-icon://process", updating: "sap-icon://synchronize", stopped: "sap-icon://stop",
-    failed: "sap-icon://error", deleting: "sap-icon://delete", deleted: "sap-icon://decline",
-    requested: "sap-icon://pending", running: "sap-icon://process", completed: "sap-icon://accept",
-    // plan tiers
-    free: "sap-icon://lab", basic: "sap-icon://product", standard: "sap-icon://database", premium: "sap-icon://favorite",
-    // hyperscalers
-    aws: "sap-icon://cloud", azure: "sap-icon://cloud", gcp: "sap-icon://cloud", alicloud: "sap-icon://cloud",
-    // key types
-    string: "sap-icon://text", hash: "sap-icon://table-view", list: "sap-icon://list", set: "sap-icon://group-2",
-    zset: "sap-icon://sort", stream: "sap-icon://timeline",
-    // backup kinds
-    manual: "sap-icon://employee", scheduled: "sap-icon://appointment-2"
+    enabled: "sap-icon://status-positive", disabled: "sap-icon://status-inactive", snoozed: "sap-icon://bed",
+    unmatched: "sap-icon://less", delivered: "sap-icon://accept", pending: "sap-icon://pending",
+    partial: "sap-icon://status-critical", undelivered: "sap-icon://error", failed: "sap-icon://error",
+    info: "sap-icon://hint", notice: "sap-icon://message-information", warning: "sap-icon://message-warning",
+    error: "sap-icon://message-error", fatal: "sap-icon://alert",
+    notification: "sap-icon://bell", alert: "sap-icon://alert", exception: "sap-icon://error",
+    // action types (channels)
+    store: "sap-icon://inbox", email: "sap-icon://email", webhook: "sap-icon://chain-link",
+    slack: "sap-icon://discussion", msTeams: "sap-icon://group", serviceNow: "sap-icon://wrench",
+    pagerDuty: "sap-icon://call", jira: "sap-icon://task"
+  };
+
+  /** Comparison signs of the condition predicates (the backend's expression uses them as well). */
+  var PREDICATE_SIGNS = {
+    equals: "=", notEquals: "≠", contains: "contains", notContains: "does not contain", startsWith: "starts with",
+    endsWith: "ends with", lessThan: "<", greaterThan: ">", exists: "exists", notExists: "does not exist"
   };
 
   /**
@@ -57,18 +58,10 @@ sap.ui.define([
     return isNaN(n) ? Number(value) : n;
   }
 
-  function megabytesText(n) {
-    return n >= 1024 ? decimal.format(n / 1024) + " GB" : integer.format(n) + " MB";
-  }
-
-  function kilobytesText(n) {
-    return n >= 1024 ? megabytesText(n / 1024) : integer.format(n) + " KB";
-  }
-
   /** KPIs that are good news when non-zero, and those that need attention. */
-  var GOOD_KPIS = ["activeInstances", "activeBindings", "completedBackups", "availablePlans"];
-  var ERROR_KPIS = ["failedInstances", "failedBackups", "lockedUsers"];
-  var CRITICAL_KPIS = ["stoppedInstances", "expiringBindings", "warningsLast24h"];
+  var GOOD_KPIS = ["activeSubscriptions", "enabledActions", "storedEvents"];
+  var ERROR_KPIS = ["failedDeliveries", "criticalEventsLast24h", "lockedUsers"];
+  var CRITICAL_KPIS = ["unmatchedEvents", "pendingDeliveries", "snoozedSubscriptions", "warningsLast24h"];
 
   return {
     state: function (value) {
@@ -79,7 +72,7 @@ sap.ui.define([
       return ICONS[value] || "";
     },
 
-    /** Value → translated text ("enum_provisioning", "enum_allkeys-lru"), the value itself if unknown. */
+    /** Value → translated text ("enum_pagerDuty", "enum_greaterThan"), the value itself if unknown. */
     enumText: function (value) {
       if (value === undefined || value === null || value === "") {
         return "";
@@ -113,11 +106,11 @@ sap.ui.define([
       return n === null ? "" : integer.format(n);
     },
 
-    /** NumericContent colour of a KPI: failures, stops, expiring bindings and locks stand out. */
+    /** NumericContent colour of a KPI: failures, critical events and locks stand out. */
     kpiColor: function (kpi, value) {
       var n = num(value);
-      if (kpi === "hitRatePercent") {
-        return n === null || n === 0 ? "Neutral" : n >= 80 ? "Good" : n >= 50 ? "Critical" : "Error";
+      if (kpi === "deliveryRatePercent") {
+        return n === null ? "Neutral" : n >= 95 ? "Good" : n >= 80 ? "Critical" : "Error";
       }
       if (!n) {
         return "Neutral";
@@ -131,130 +124,76 @@ sap.ui.define([
       return GOOD_KPIS.indexOf(kpi) >= 0 ? "Good" : "Neutral";
     },
 
-    /** Megabytes: 512 → "512 MB", 2048 → "2 GB", 1536 → "1.5 GB"; empty for null. */
-    memory: function (mb) {
-      var n = num(mb);
-      if (n === null) {
-        return "";
-      }
-      return megabytesText(n);
-    },
-
-    /** Megabytes as gigabytes for a KPI tile with scale "GB": 2848 → "2.8". */
-    gigabytes: function (mb) {
-      var n = num(mb);
-      return n === null ? "" : decimal.format(n / 1024);
-    },
-
-    /** "Redis 7.2 · TLS · HA · RDB+AOF" */
-    instanceFeatures: function (version, tls, ha, persistence) {
-      var parts = [version ? "Redis " + version : ""];
-      if (tls) {
-        parts.push("TLS");
-      }
-      if (ha) {
-        parts.push("HA");
-      }
-      if (persistence && persistence !== "none") {
-        parts.push(String(persistence).toUpperCase().replace("-", "+"));
-      }
-      return parts.filter(Boolean).join(" · ");
-    },
-
-    /** "HA · Persistence · 7 d backups" (the last part from an i18n pattern with {0}). */
-    planFeatures: function (ha, persistence, backupDays, backupPattern) {
-      var parts = [];
-      if (ha) {
-        parts.push("HA");
-      }
-      if (persistence) {
-        parts.push("RDB/AOF");
-      }
-      var days = num(backupDays);
-      if (days) {
-        parts.push(String(backupPattern || "{0}").replace("{0}", integer.format(days)));
-      }
-      return parts.join(" · ");
-    },
-
-    /** Kilobytes: 1 → "1 KB", 2048 → "2 MB", 3145728 → "3 GB". */
-    kilobytes: function (kb) {
-      var n = num(kb);
-      if (n === null) {
-        return "";
-      }
-      return kilobytesText(n);
-    },
-
-    /** Bytes: 124 → "124 B", 2048 → "2 KB". */
-    bytes: function (b) {
-      var n = num(b);
-      if (n === null) {
-        return "";
-      }
-      return n >= 1024 ? decimal.format(n / 1024) + " KB" : integer.format(n) + " B";
-    },
-
-    /** Used memory of an instance: "1 KB of 2 GB". */
-    memoryUsage: function (usedKb, memoryMb) {
-      var used = num(usedKb);
-      var size = num(memoryMb);
-      if (size === null) {
-        return "";
-      }
-      return kilobytesText(used || 0) + " / " + megabytesText(size);
-    },
-
-    /** Progress in percent as a number (ProgressIndicator), 0 if empty. */
-    percent: function (value) {
-      return num(value) || 0;
-    },
-
-    /** Usage colour: below 75 % fine, below 90 % critical, above error. */
-    usageState: function (value) {
-      var n = num(value) || 0;
-      return n >= 90 ? "Error" : n >= 75 ? "Critical" : "Good";
-    },
-
     /** "45 %" */
     percentText: function (value) {
       var n = num(value);
       return n === null ? "" : integer.format(n) + " %";
     },
 
-    /** Remaining time to live: "∞" for keys without TTL, "29 min", "2 h 5 min", "3 d". */
-    ttl: function (seconds) {
-      var s = num(seconds);
-      if (s === null || s < 0) {
-        return "∞"; // the backend reports -1 for persistent keys
+    /**
+     * State of a subscription: enabled, disabled or snoozed (enabled, but
+     * paused until snoozedUntil). active comes as boolean (targetType any).
+     */
+    subscriptionState: function (state, active, snoozedUntil) {
+      if (state === "enabled" && !active && snoozedUntil) {
+        return "snoozed";
       }
-      if (s < 60) {
-        return s + " s";
-      }
-      if (s < 3600) {
-        return Math.floor(s / 60) + " min";
-      }
-      if (s < 86400) {
-        var m = Math.floor((s % 3600) / 60);
-        return Math.floor(s / 3600) + " h" + (m ? " " + m + " min" : "");
-      }
-      return Math.floor(s / 86400) + " d";
+      return state || "";
     },
 
-    /** "host:port" */
-    endpoint: function (host, port) {
-      if (!host) {
+    /** "3 / 4 delivered", for an event: delivered and all deliveries; empty without deliveries. */
+    deliveryProgress: function (delivered, total) {
+      var t = num(total);
+      if (!t) {
         return "";
       }
-      return host + (port ? ":" + port : "");
+      return integer.format(num(delivered) || 0) + " / " + integer.format(t);
     },
 
-    /** Region and hyperscaler: "eu10 (AWS)" */
-    location: function (region, hyperscaler) {
-      if (!region) {
+    /** Share of the delivered deliveries in percent (ProgressIndicator). */
+    deliveryPercent: function (delivered, total) {
+      var t = num(total);
+      return t ? Math.round(100 * (num(delivered) || 0) / t) : 0;
+    },
+
+    /** ProgressIndicator state of an event: failures red, pending blue, all delivered green. */
+    deliveryState: function (failed, pending) {
+      return num(failed) ? "Error" : num(pending) ? "Information" : "Success";
+    },
+
+    /** Readable condition from its members: "severity > warning", "tag env = prod", "region exists". */
+    conditionText: function (propertyKey, tagKey, predicate, value) {
+      if (!propertyKey) {
         return "";
       }
-      return region + (hyperscaler ? " (" + String(hyperscaler).toUpperCase() + ")" : "");
+      var property = propertyKey === "tag" ? "tag " + (tagKey || "?") : propertyKey;
+      var sign = PREDICATE_SIGNS[predicate] || predicate || "";
+      return predicate === "exists" || predicate === "notExists" ? property + " " + sign
+        : property + " " + sign + " " + (value === undefined || value === null ? "" : value);
+    },
+
+    /** Minutes as a duration: 15 → "15 min", 60 → "1 h", 1440 → "1 d". */
+    minutes: function (value) {
+      var n = num(value);
+      if (n === null) {
+        return "";
+      }
+      if (n >= 1440 && n % 1440 === 0) {
+        return integer.format(n / 1440) + " d";
+      }
+      if (n >= 60 && n % 60 === 0) {
+        return integer.format(n / 60) + " h";
+      }
+      return integer.format(n) + " min";
+    },
+
+    /** Destination of an action shortened for tables: the host of a URL, the addresses of a mail action. */
+    destination: function (type, destination) {
+      if (!destination) {
+        return "";
+      }
+      var match = /^https?:\/\/([^/:?#]+)/i.exec(String(destination));
+      return match ? match[1] : String(destination);
     },
 
     /** "a, b" → ["a", "b"] (MultiComboBox selectedKeys from a form text) */

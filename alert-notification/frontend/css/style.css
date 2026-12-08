@@ -1,4 +1,4 @@
-/* Redis Service — small additions to SAP Fiori 3 */
-.rdsKpiTile { margin: 0 1rem 1rem 0; }
-.rdsLoginLogo { margin-bottom: 0.25rem; }
-.rdsMono { font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+/* Alert Notification — small additions to SAP Fiori 3 */
+.ansKpiTile { margin: 0 1rem 1rem 0; }
+.ansLoginLogo { margin-bottom: 0.25rem; }
+.ansMono { font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace; }

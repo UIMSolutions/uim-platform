@@ -3,7 +3,7 @@ sap.ui.define([
 ], function (models) {
   "use strict";
 
-  /** Strip empty optional values so the backend applies its defaults (plan limits, policies …). */
+  /** Strip empty optional values so the backend applies its defaults. */
   function compact(object) {
     var result = {};
     Object.keys(object).forEach(function (key) {
@@ -21,38 +21,42 @@ sap.ui.define([
     return result;
   }
 
-  /** Number inputs → numbers; an empty input is left out on create and is 0 on PATCH. */
-  function numbers(names, then) {
+  /** Text lists of the form → arrays. */
+  function lists(names, then) {
     return function (p, edit) {
-      names.forEach(function (n) {
-        var v = models.number(p[n]);
-        p[n] = v === undefined ? (edit ? 0 : undefined) : v;
-      });
+      names.forEach(function (n) { p[n] = models.list(p[n]); });
       return then ? then(p, edit) : p;
     };
   }
 
   /**
    * A maintained resource: create with a compact payload (POST), change
-   * with every editable member (PATCH) — empty texts clear optional values.
-   * immutable: members that are sent on create only (the instance of a
-   * binding, rule or key, the region of an instance, the plan status).
+   * with every editable member (PATCH): empty texts and lists clear
+   * optional values. omit: members that are never sent (computed or
+   * changed by an action of their own).
    */
-  function resource(fragment, set, required, transform, immutable) {
+  function resource(fragment, set, required, transform, omit) {
     return {
       fragment: fragment, set: set, required: required,
       patch: function (f) { return f.edit ? f.id : ""; },
       payload: function (f) {
-        var p = without(f, ["edit"]);
+        var p = without(f, ["edit"].concat(omit || []));
         if (transform) {
           p = transform(p, !!f.edit);
         }
-        if (!f.edit) {
-          return compact(p);
-        }
-        return without(p, ["id"].concat(immutable || []));
+        return f.edit ? without(p, ["id"]) : compact(p);
       }
     };
+  }
+
+  /** The event members of the event form (without the preview result). */
+  function eventPayload(f) {
+    var p = compact(without(f, ["preview"]));
+    p.tags = models.tags(f.tags);
+    if (!p.tags.length) {
+      delete p.tags;
+    }
+    return p;
   }
 
   /**
@@ -62,43 +66,44 @@ sap.ui.define([
    * result of an action instead of the generic toast.
    */
   return {
-    // catalog (Configure)
-    plan: resource("PlanDialog", "ServicePlans", ["name", "code", "tier"],
-      numbers(["memoryMb", "maxConnections", "maxBindings", "backupRetentionDays"], function (p) {
-        p.hyperscalers = models.list(p.hyperscalers);
-        return p;
-      }), ["status"]),
-    // provisioning (Provision)
-    instance: resource("InstanceDialog", "ServiceInstances", ["name", "planId", "region"],
-      numbers(["memoryMb", "maxConnections", "timeoutSeconds", "backupIntervalHours", "backupRetentionDays"]),
-      ["name", "hyperscaler", "region"]),
-    accessRule: resource("AccessRuleDialog", "AccessRules", ["instanceId", "cidr"], numbers(["priority"]),
-      ["instanceId"]),
-    // connectivity and data (Operate)
-    binding: resource("BindingDialog", "ServiceBindings", ["instanceId", "name"], null, ["instanceId", "name"]),
-    backup: resource("BackupDialog", "Backups", ["instanceId"], null, ["instanceId"]),
-    cacheEntry: resource("CacheEntryDialog", "CacheEntries", ["instanceId", "key", "value"], numbers(["ttlSeconds"]),
-      ["instanceId", "key"]),
-    // status changes (plans Configure; instances Operate, deleting Provision; backups Operate)
-    status: { fragment: "StatusDialog", required: ["id", "status"], doneText: "statusChanged",
-      action: function (f) { return f.action; },
-      payload: function (f) {
-        var p = { id: f.id, status: f.status };
-        if (models.WITH_MESSAGE.indexOf(f.action) >= 0 && f.message) {
-          p.message = f.message;
+    // routing configuration (Configure)
+    condition: resource("ConditionDialog", "Conditions", ["name", "propertyKey", "predicate"],
+      lists(["labels"], function (p) {
+        if (p.propertyKey !== "tag") {
+          p.tagKey = "";
+        }
+        if (models.NO_VALUE.indexOf(p.predicate) >= 0) {
+          p.propertyValue = "";
         }
         return p;
-      } },
-    // would a client from the address reach the instance? (Read)
-    checkAccess: { fragment: "CheckAccessDialog", required: ["instanceId", "address"], result: "showAccessDecision",
-      keepOpen: true,
-      action: function () { return "CheckAccess"; },
-      payload: function (f) { return { instanceId: f.instanceId, address: String(f.address).trim() }; } },
-    // identity and access management (Admin)
-    role: resource("RoleDialog", "Roles", ["id", "name", "scopes"], function (p) {
-      p.scopes = models.list(p.scopes);
+      })),
+    // the state of an action and a subscription changes via SetActionState / SetSubscriptionState (Operate)
+    action: resource("ActionDialog", "Actions", ["name", "type"], lists(["labels"], function (p, edit) {
+      if (p.type === "store") {
+        p.destination = "";
+      }
+      if (edit) {
+        delete p.state;
+      }
       return p;
-    }),
+    })),
+    subscription: resource("SubscriptionDialog", "Subscriptions", ["name", "conditionIds", "actionIds"],
+      lists(["conditionIds", "actionIds", "labels"], function (p, edit) {
+        if (edit) {
+          delete p.state;
+        }
+        return p;
+      })),
+    // send an event (Produce): POST /Events, routed at once; the same dialog
+    // previews the routing (PreviewRouting, Read; nothing is sent)
+    event: { fragment: "EventDialog", set: "Events", required: ["eventType", "subject"], createdText: "eventSent",
+      payload: eventPayload },
+    // pause the routing of a subscription (Operate)
+    snooze: { fragment: "SnoozeDialog", required: ["id", "minutes"], result: "showSnoozed",
+      action: function () { return "SnoozeSubscription"; },
+      payload: function (f) { return { id: f.id, minutes: models.number(f.minutes) }; } },
+    // identity and access management (Admin)
+    role: resource("RoleDialog", "Roles", ["id", "name", "scopes"], lists(["scopes"])),
     user: { fragment: "UserDialog", set: "Users", required: ["id"],
       patch: function (f) { return f.edit ? f.id : ""; },
       payload: function (f) {

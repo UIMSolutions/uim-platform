@@ -1,0 +1,76 @@
+<mvc:View controllerName="uim.alertnotification.controller.Events"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="eventsPage" showHeader="false">
+    <content>
+      <Table id="eventsTable" class="sapUiResponsiveContentPadding" mode="SingleSelectLeft" growing="true"
+        growingThreshold="50" noDataText="{i18n>noEvents}" itemPress=".onShowDeliveries"
+        items="{path: '/Events', parameters: {$orderby: 'createdAt desc', $select: 'id,body,tags,resourceInstance'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+              <customData><core:CustomData key="table" value="eventsTable"/></customData>
+            </SearchField>
+            <ComboBox selectedKey="{view>/eventSeverity}" selectionChange=".onEventFilter" change=".onEventFilter" width="10rem"
+              placeholder="{i18n>allSeverities}" showClearIcon="true" items="{path: 'view>/lists/severityFilters', templateShareable: false}">
+              <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+            </ComboBox>
+            <ComboBox selectedKey="{view>/eventCategory}" selectionChange=".onEventFilter" change=".onEventFilter" width="10rem"
+              placeholder="{i18n>allCategories}" showClearIcon="true" items="{path: 'view>/lists/categories', templateShareable: false}">
+              <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+            </ComboBox>
+            <ComboBox selectedKey="{view>/eventStatus}" selectionChange=".onEventFilter" change=".onEventFilter" width="10rem"
+              placeholder="{i18n>allStatuses}" showClearIcon="true" items="{path: 'view>/lists/eventStatuses', templateShareable: false}">
+              <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+            </ComboBox>
+            <Button tooltip="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearEventFilters"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>sendEvent}" icon="sap-icon://paper-plane" press=".onSendEvent" type="Emphasized"/>
+            <Button text="{i18n>details}" icon="sap-icon://detail-view" press=".onEventDetails"/>
+            <Button text="{i18n>showDeliveries}" icon="sap-icon://outbox" press=".onShowDeliveries"/>
+            <Button text="{i18n>resend}" icon="sap-icon://redo" press=".onResend" visible="{session>/canProduce}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+              <customData><core:CustomData key="table" value="eventsTable"/></customData>
+            </Button>
+            <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="10rem"><Text text="{i18n>colTime}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colSeverity}"/></Column>
+          <Column><Text text="{i18n>colEvent}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colResource}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colTags}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colDeliveries}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colSubscriptions}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <VBox>
+              <Text text="{path: 'eventTimestamp', formatter: '.formatter.dateTime'}"/>
+              <Text text="{path: 'createdAt', formatter: '.formatter.relativeTime'}" class="sapUiTinyMarginTop"/>
+            </VBox>
+            <VBox>
+              <ObjectStatus text="{path: 'severity', formatter: '.formatter.enumText'}" state="{path: 'severity', formatter: '.formatter.state'}"
+                icon="{path: 'severity', formatter: '.formatter.icon'}"/>
+              <Text text="{path: 'category', formatter: '.formatter.enumText'}"/>
+            </VBox>
+            <ObjectIdentifier title="{subject}" text="{eventType}"/>
+            <VBox>
+              <Text text="{resourceName}"/>
+              <Text text="{= (%{resourceType} || '') + (%{region} ? ' · ' + %{region} : '') }"/>
+            </VBox>
+            <Text text="{tagsText}" wrapping="true"/>
+            <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <ProgressIndicator percentValue="{parts: ['deliveredCount', 'deliveryCount'], formatter: '.formatter.deliveryPercent'}"
+              displayValue="{parts: ['deliveredCount', 'deliveryCount'], formatter: '.formatter.deliveryProgress'}"
+              state="{parts: ['failedCount', 'pendingCount'], formatter: '.formatter.deliveryState'}" showValue="true"
+              visible="{= %{deliveryCount} > 0 }"/>
+            <Text text="{subscriptionsText}" wrapping="true"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

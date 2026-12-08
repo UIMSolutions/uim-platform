@@ -6,143 +6,119 @@
   <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
   <edmx:DataServices>
     <Schema Namespace="uim.alertnotification" xmlns="http://docs.oasis-open.org/odata/ns/edm">
-      <EntityType Name="ServicePlan">
+      <EntityType Name="Condition">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
         <Property Name="name" Type="Edm.String" Nullable="false"/>
         <Property Name="description" Type="Edm.String"/>
-        <Property Name="code" Type="Edm.String" Nullable="false"/>
-        <Property Name="tier" Type="Edm.String"/>
-        <Property Name="status" Type="Edm.String"/>
-        <Property Name="hyperscalers" Type="Collection(Edm.String)"/>
-        <Property Name="hyperscalersText" Type="Edm.String"/>
-        <Property Name="memoryMb" Type="Edm.Int32"/>
-        <Property Name="maxConnections" Type="Edm.Int32"/>
-        <Property Name="maxBindings" Type="Edm.Int32"/>
-        <Property Name="haSupported" Type="Edm.Boolean"/>
-        <Property Name="persistenceSupported" Type="Edm.Boolean"/>
-        <Property Name="backupRetentionDays" Type="Edm.Int32"/>
-        <Property Name="instanceCount" Type="Edm.Int32"/>
+        <Property Name="propertyKey" Type="Edm.String" Nullable="false"/>
+        <Property Name="tagKey" Type="Edm.String"/>
+        <Property Name="predicate" Type="Edm.String" Nullable="false"/>
+        <Property Name="propertyValue" Type="Edm.String"/>
+        <Property Name="mandatory" Type="Edm.Boolean"/>
+        <Property Name="expression" Type="Edm.String"/>
+        <Property Name="labels" Type="Collection(Edm.String)"/>
+        <Property Name="labelsText" Type="Edm.String"/>
+        <Property Name="subscriptionCount" Type="Edm.Int32"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
         <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="updatedBy" Type="Edm.String"/>
       </EntityType>
-      <EntityType Name="ServiceInstance">
+      <EntityType Name="Action">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
         <Property Name="name" Type="Edm.String" Nullable="false"/>
         <Property Name="description" Type="Edm.String"/>
-        <Property Name="planId" Type="Edm.String" Nullable="false"/>
-        <Property Name="planName" Type="Edm.String"/>
-        <Property Name="hyperscaler" Type="Edm.String" Nullable="false"/>
-        <Property Name="region" Type="Edm.String" Nullable="false"/>
-        <Property Name="redisVersion" Type="Edm.String"/>
-        <Property Name="status" Type="Edm.String"/>
-        <Property Name="statusMessage" Type="Edm.String"/>
-        <Property Name="memoryMb" Type="Edm.Int32"/>
-        <Property Name="maxConnections" Type="Edm.Int32"/>
-        <Property Name="haEnabled" Type="Edm.Boolean"/>
-        <Property Name="tlsEnabled" Type="Edm.Boolean"/>
-        <Property Name="persistenceMode" Type="Edm.String"/>
-        <Property Name="maxMemoryPolicy" Type="Edm.String"/>
-        <Property Name="timeoutSeconds" Type="Edm.Int32"/>
-        <Property Name="notifyKeyspaceEvents" Type="Edm.Boolean"/>
-        <Property Name="backupEnabled" Type="Edm.Boolean"/>
-        <Property Name="backupIntervalHours" Type="Edm.Int32"/>
-        <Property Name="backupRetentionDays" Type="Edm.Int32"/>
-        <Property Name="host" Type="Edm.String"/>
-        <Property Name="port" Type="Edm.Int32"/>
-        <Property Name="provisionedAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="lastBackupAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="keyCount" Type="Edm.Int32"/>
-        <Property Name="usedMemoryKb" Type="Edm.Int32"/>
-        <Property Name="memoryUsagePercent" Type="Edm.Int32"/>
-        <Property Name="hits" Type="Edm.Int32"/>
-        <Property Name="misses" Type="Edm.Int32"/>
-        <Property Name="hitRatePercent" Type="Edm.Int32"/>
-        <Property Name="evictedKeys" Type="Edm.Int32"/>
-        <Property Name="expiredKeys" Type="Edm.Int32"/>
-        <Property Name="bindingCount" Type="Edm.Int32"/>
-        <Property Name="accessRuleCount" Type="Edm.Int32"/>
-        <Property Name="backupCount" Type="Edm.Int32"/>
+        <Property Name="type" Type="Edm.String" Nullable="false"/>
+        <Property Name="state" Type="Edm.String"/>
+        <Property Name="destination" Type="Edm.String"/>
+        <Property Name="fallbackActionId" Type="Edm.String"/>
+        <Property Name="fallbackActionName" Type="Edm.String"/>
+        <Property Name="labels" Type="Collection(Edm.String)"/>
+        <Property Name="labelsText" Type="Edm.String"/>
+        <Property Name="deliveredCount" Type="Edm.Int32"/>
+        <Property Name="failedCount" Type="Edm.Int32"/>
+        <Property Name="lastDeliveredAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="lastFailedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="subscriptionCount" Type="Edm.Int32"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
         <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="updatedBy" Type="Edm.String"/>
       </EntityType>
-      <EntityType Name="ServiceBinding">
+      <EntityType Name="Subscription">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="instanceId" Type="Edm.String" Nullable="false"/>
-        <Property Name="instanceName" Type="Edm.String"/>
         <Property Name="name" Type="Edm.String" Nullable="false"/>
-        <Property Name="appName" Type="Edm.String" Nullable="false"/>
         <Property Name="description" Type="Edm.String"/>
-        <Property Name="status" Type="Edm.String"/>
-        <Property Name="usable" Type="Edm.Boolean"/>
-        <Property Name="username" Type="Edm.String"/>
-        <Property Name="expiresAt" Type="Edm.String"/>
-        <Property Name="rotatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="revokedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="conditionIds" Type="Collection(Edm.String)"/>
+        <Property Name="conditionIdsText" Type="Edm.String"/>
+        <Property Name="actionIds" Type="Collection(Edm.String)"/>
+        <Property Name="actionIdsText" Type="Edm.String"/>
+        <Property Name="state" Type="Edm.String"/>
+        <Property Name="active" Type="Edm.Boolean"/>
+        <Property Name="snoozedUntil" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="labels" Type="Collection(Edm.String)"/>
+        <Property Name="labelsText" Type="Edm.String"/>
+        <Property Name="matchedCount" Type="Edm.Int32"/>
+        <Property Name="lastMatchedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
         <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="updatedBy" Type="Edm.String"/>
       </EntityType>
-      <EntityType Name="AccessRule">
+      <EntityType Name="Event">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="instanceId" Type="Edm.String" Nullable="false"/>
-        <Property Name="instanceName" Type="Edm.String"/>
-        <Property Name="cidr" Type="Edm.String" Nullable="false"/>
-        <Property Name="action" Type="Edm.String"/>
-        <Property Name="priority" Type="Edm.Int32"/>
-        <Property Name="description" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String" Nullable="false"/>
+        <Property Name="body" Type="Edm.String"/>
+        <Property Name="region" Type="Edm.String"/>
+        <Property Name="resourceName" Type="Edm.String"/>
+        <Property Name="resourceType" Type="Edm.String"/>
+        <Property Name="resourceInstance" Type="Edm.String"/>
+        <Property Name="tags" Type="Collection(Edm.String)"/>
+        <Property Name="tagsText" Type="Edm.String"/>
+        <Property Name="eventTimestamp" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="status" Type="Edm.String"/>
+        <Property Name="subscriptionsText" Type="Edm.String"/>
+        <Property Name="deliveryCount" Type="Edm.Int32"/>
+        <Property Name="deliveredCount" Type="Edm.Int32"/>
+        <Property Name="pendingCount" Type="Edm.Int32"/>
+        <Property Name="failedCount" Type="Edm.Int32"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
         <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="updatedBy" Type="Edm.String"/>
       </EntityType>
-      <EntityType Name="Backup">
+      <EntityType Name="Delivery">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="instanceId" Type="Edm.String" Nullable="false"/>
-        <Property Name="instanceName" Type="Edm.String"/>
-        <Property Name="kind" Type="Edm.String"/>
+        <Property Name="eventId" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="subscriptionId" Type="Edm.String"/>
+        <Property Name="subscriptionName" Type="Edm.String"/>
+        <Property Name="actionId" Type="Edm.String"/>
+        <Property Name="actionName" Type="Edm.String"/>
+        <Property Name="actionType" Type="Edm.String"/>
         <Property Name="status" Type="Edm.String"/>
-        <Property Name="description" Type="Edm.String"/>
+        <Property Name="stored" Type="Edm.Boolean"/>
+        <Property Name="attempts" Type="Edm.Int32"/>
+        <Property Name="lastAttemptAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="nextAttemptAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="deliveredAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="message" Type="Edm.String"/>
-        <Property Name="sizeKb" Type="Edm.Int32"/>
-        <Property Name="keyCount" Type="Edm.Int32"/>
-        <Property Name="completedAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="expiresAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="restoredAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="tenantId" Type="Edm.String"/>
-        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="createdBy" Type="Edm.String"/>
-        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="updatedBy" Type="Edm.String"/>
-      </EntityType>
-      <EntityType Name="CacheEntry">
-        <Key><PropertyRef Name="id"/></Key>
-        <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="instanceId" Type="Edm.String" Nullable="false"/>
-        <Property Name="instanceName" Type="Edm.String"/>
-        <Property Name="key" Type="Edm.String" Nullable="false"/>
-        <Property Name="entryType" Type="Edm.String"/>
-        <Property Name="value" Type="Edm.String"/>
-        <Property Name="ttlSeconds" Type="Edm.Int32"/>
-        <Property Name="expiresAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="remainingSeconds" Type="Edm.Int32"/>
-        <Property Name="sizeBytes" Type="Edm.Int32"/>
-        <Property Name="hits" Type="Edm.Int32"/>
-        <Property Name="lastAccessedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="viaFallback" Type="Edm.Boolean"/>
+        <Property Name="test" Type="Edm.Boolean"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
@@ -204,26 +180,23 @@
       <EntityType Name="Statistic">
         <Key><PropertyRef Name="tenantId"/></Key>
         <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
-        <Property Name="plans" Type="Edm.Int32"/>
-        <Property Name="availablePlans" Type="Edm.Int32"/>
-        <Property Name="instances" Type="Edm.Int32"/>
-        <Property Name="activeInstances" Type="Edm.Int32"/>
-        <Property Name="pendingInstances" Type="Edm.Int32"/>
-        <Property Name="stoppedInstances" Type="Edm.Int32"/>
-        <Property Name="failedInstances" Type="Edm.Int32"/>
-        <Property Name="provisionedMemoryMb" Type="Edm.Int32"/>
-        <Property Name="bindings" Type="Edm.Int32"/>
-        <Property Name="activeBindings" Type="Edm.Int32"/>
-        <Property Name="expiringBindings" Type="Edm.Int32"/>
-        <Property Name="accessRules" Type="Edm.Int32"/>
-        <Property Name="cacheEntries" Type="Edm.Int32"/>
-        <Property Name="usedMemoryKb" Type="Edm.Int32"/>
-        <Property Name="hitRatePercent" Type="Edm.Int32"/>
-        <Property Name="evictedKeys" Type="Edm.Int32"/>
-        <Property Name="expiredKeys" Type="Edm.Int32"/>
-        <Property Name="backups" Type="Edm.Int32"/>
-        <Property Name="completedBackups" Type="Edm.Int32"/>
-        <Property Name="failedBackups" Type="Edm.Int32"/>
+        <Property Name="conditions" Type="Edm.Int32"/>
+        <Property Name="actions" Type="Edm.Int32"/>
+        <Property Name="enabledActions" Type="Edm.Int32"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="activeSubscriptions" Type="Edm.Int32"/>
+        <Property Name="snoozedSubscriptions" Type="Edm.Int32"/>
+        <Property Name="disabledSubscriptions" Type="Edm.Int32"/>
+        <Property Name="events" Type="Edm.Int32"/>
+        <Property Name="eventsLast24h" Type="Edm.Int32"/>
+        <Property Name="criticalEventsLast24h" Type="Edm.Int32"/>
+        <Property Name="unmatchedEvents" Type="Edm.Int32"/>
+        <Property Name="deliveries" Type="Edm.Int32"/>
+        <Property Name="deliveredDeliveries" Type="Edm.Int32"/>
+        <Property Name="pendingDeliveries" Type="Edm.Int32"/>
+        <Property Name="failedDeliveries" Type="Edm.Int32"/>
+        <Property Name="storedEvents" Type="Edm.Int32"/>
+        <Property Name="deliveryRatePercent" Type="Edm.Int32"/>
         <Property Name="users" Type="Edm.Int32"/>
         <Property Name="lockedUsers" Type="Edm.Int32"/>
         <Property Name="roles" Type="Edm.Int32"/>
@@ -233,89 +206,62 @@
       <ComplexType Name="PurgeResult">
         <Property Name="entries" Type="Edm.Int32"/>
       </ComplexType>
-      <ComplexType Name="FlushResult">
-        <Property Name="entries" Type="Edm.Int32"/>
-      </ComplexType>
       <ComplexType Name="HousekeepingResult">
         <Property Name="logEntries" Type="Edm.Int32"/>
-        <Property Name="completedOperations" Type="Edm.Int32"/>
-        <Property Name="backupsTaken" Type="Edm.Int32"/>
-        <Property Name="expiredBackups" Type="Edm.Int32"/>
-        <Property Name="expiredKeys" Type="Edm.Int32"/>
-        <Property Name="removedInstances" Type="Edm.Int32"/>
-        <Property Name="removedBindings" Type="Edm.Int32"/>
+        <Property Name="retriedDeliveries" Type="Edm.Int32"/>
+        <Property Name="recoveredDeliveries" Type="Edm.Int32"/>
+        <Property Name="failedDeliveries" Type="Edm.Int32"/>
+        <Property Name="fallbackDeliveries" Type="Edm.Int32"/>
+        <Property Name="endedSnoozes" Type="Edm.Int32"/>
+        <Property Name="expiredEvents" Type="Edm.Int32"/>
       </ComplexType>
       <ComplexType Name="SeedResult">
-        <Property Name="plans" Type="Edm.Int32"/>
-        <Property Name="instances" Type="Edm.Int32"/>
-        <Property Name="bindings" Type="Edm.Int32"/>
-        <Property Name="accessRules" Type="Edm.Int32"/>
-        <Property Name="backups" Type="Edm.Int32"/>
-        <Property Name="cacheEntries" Type="Edm.Int32"/>
+        <Property Name="conditions" Type="Edm.Int32"/>
+        <Property Name="actions" Type="Edm.Int32"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="events" Type="Edm.Int32"/>
+        <Property Name="deliveries" Type="Edm.Int32"/>
       </ComplexType>
-      <ComplexType Name="BindingCredentials">
-        <Property Name="bindingId" Type="Edm.String"/>
-        <Property Name="instanceId" Type="Edm.String"/>
-        <Property Name="host" Type="Edm.String"/>
-        <Property Name="port" Type="Edm.Int32"/>
-        <Property Name="username" Type="Edm.String"/>
-        <Property Name="password" Type="Edm.String"/>
-        <Property Name="tls" Type="Edm.Boolean"/>
-        <Property Name="uri" Type="Edm.String"/>
+      <ComplexType Name="RoutingPreview">
+        <Property Name="subscriptionIds" Type="Edm.String"/>
+        <Property Name="actionIds" Type="Edm.String"/>
+        <Property Name="subscriptionsText" Type="Edm.String"/>
+        <Property Name="actionsText" Type="Edm.String"/>
       </ComplexType>
-      <ComplexType Name="AccessDecision">
-        <Property Name="instanceId" Type="Edm.String"/>
-        <Property Name="address" Type="Edm.String"/>
-        <Property Name="allowed" Type="Edm.Boolean"/>
-        <Property Name="ruleId" Type="Edm.String"/>
-        <Property Name="reason" Type="Edm.String"/>
-      </ComplexType>
-      <Action Name="SetPlanStatus" IsBound="false">
+      <Action Name="SetActionState" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.alertnotification.ServicePlan"/>
+        <Parameter Name="state" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.alertnotification.Action"/>
       </Action>
-      <Action Name="SetInstanceStatus" IsBound="false">
+      <Action Name="TestAction" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="message" Type="Edm.String"/>
-        <ReturnType Type="uim.alertnotification.ServiceInstance"/>
+        <ReturnType Type="uim.alertnotification.Delivery"/>
       </Action>
-      <Action Name="FlushInstance" IsBound="false">
+      <Action Name="SetSubscriptionState" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.alertnotification.FlushResult"/>
+        <Parameter Name="state" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.alertnotification.Subscription"/>
       </Action>
-      <Action Name="ShowBindingCredentials" IsBound="false">
+      <Action Name="SnoozeSubscription" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.alertnotification.BindingCredentials"/>
+        <Parameter Name="minutes" Type="Edm.Int32" Nullable="false"/>
+        <ReturnType Type="uim.alertnotification.Subscription"/>
       </Action>
-      <Action Name="RotateBindingCredentials" IsBound="false">
+      <Action Name="RetryDelivery" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.alertnotification.BindingCredentials"/>
+        <ReturnType Type="uim.alertnotification.Delivery"/>
       </Action>
-      <Action Name="RevokeBinding" IsBound="false">
-        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.alertnotification.ServiceBinding"/>
-      </Action>
-      <Action Name="CheckAccess" IsBound="false">
-        <Parameter Name="instanceId" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="address" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.alertnotification.AccessDecision"/>
-      </Action>
-      <Action Name="SetBackupStatus" IsBound="false">
-        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="message" Type="Edm.String"/>
-        <ReturnType Type="uim.alertnotification.Backup"/>
-      </Action>
-      <Action Name="RestoreBackup" IsBound="false">
-        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.alertnotification.Backup"/>
-      </Action>
-      <Action Name="LookupKey" IsBound="false">
-        <Parameter Name="instanceId" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="key" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.alertnotification.CacheEntry"/>
+      <Action Name="PreviewRouting" IsBound="false">
+        <Parameter Name="eventType" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="category" Type="Edm.String"/>
+        <Parameter Name="severity" Type="Edm.String"/>
+        <Parameter Name="subject" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="region" Type="Edm.String"/>
+        <Parameter Name="resourceName" Type="Edm.String"/>
+        <Parameter Name="resourceType" Type="Edm.String"/>
+        <Parameter Name="resourceInstance" Type="Edm.String"/>
+        <Parameter Name="tags" Type="Collection(Edm.String)"/>
+        <ReturnType Type="uim.alertnotification.RoutingPreview"/>
       </Action>
       <Action Name="RunHousekeeping" IsBound="false">
         <ReturnType Type="uim.alertnotification.HousekeepingResult"/>
@@ -330,73 +276,55 @@
       <Action Name="SeedDemoData" IsBound="false">
         <ReturnType Type="uim.alertnotification.SeedResult"/>
       </Action>
-      <EntityContainer Name="RedisService">
-        <EntitySet Name="ServicePlans" EntityType="uim.alertnotification.ServicePlan"/>
-        <EntitySet Name="ServiceInstances" EntityType="uim.alertnotification.ServiceInstance"/>
-        <EntitySet Name="ServiceBindings" EntityType="uim.alertnotification.ServiceBinding"/>
-        <EntitySet Name="AccessRules" EntityType="uim.alertnotification.AccessRule"/>
-        <EntitySet Name="Backups" EntityType="uim.alertnotification.Backup"/>
-        <EntitySet Name="CacheEntries" EntityType="uim.alertnotification.CacheEntry"/>
+      <EntityContainer Name="AlertNotificationService">
+        <EntitySet Name="Conditions" EntityType="uim.alertnotification.Condition"/>
+        <EntitySet Name="Actions" EntityType="uim.alertnotification.Action"/>
+        <EntitySet Name="Subscriptions" EntityType="uim.alertnotification.Subscription"/>
+        <EntitySet Name="Events" EntityType="uim.alertnotification.Event"/>
+        <EntitySet Name="Deliveries" EntityType="uim.alertnotification.Delivery"/>
         <EntitySet Name="Users" EntityType="uim.alertnotification.User"/>
         <EntitySet Name="Roles" EntityType="uim.alertnotification.Role"/>
         <EntitySet Name="LogEntries" EntityType="uim.alertnotification.LogEntry"/>
         <Singleton Name="Statistics" Type="uim.alertnotification.Statistic"/>
-        <ActionImport Name="SetPlanStatus" Action="uim.alertnotification.SetPlanStatus"/>
-        <ActionImport Name="SetInstanceStatus" Action="uim.alertnotification.SetInstanceStatus"/>
-        <ActionImport Name="FlushInstance" Action="uim.alertnotification.FlushInstance"/>
-        <ActionImport Name="ShowBindingCredentials" Action="uim.alertnotification.ShowBindingCredentials"/>
-        <ActionImport Name="RotateBindingCredentials" Action="uim.alertnotification.RotateBindingCredentials"/>
-        <ActionImport Name="RevokeBinding" Action="uim.alertnotification.RevokeBinding"/>
-        <ActionImport Name="CheckAccess" Action="uim.alertnotification.CheckAccess"/>
-        <ActionImport Name="SetBackupStatus" Action="uim.alertnotification.SetBackupStatus"/>
-        <ActionImport Name="RestoreBackup" Action="uim.alertnotification.RestoreBackup"/>
-        <ActionImport Name="LookupKey" Action="uim.alertnotification.LookupKey"/>
+        <ActionImport Name="SetActionState" Action="uim.alertnotification.SetActionState"/>
+        <ActionImport Name="TestAction" Action="uim.alertnotification.TestAction"/>
+        <ActionImport Name="SetSubscriptionState" Action="uim.alertnotification.SetSubscriptionState"/>
+        <ActionImport Name="SnoozeSubscription" Action="uim.alertnotification.SnoozeSubscription"/>
+        <ActionImport Name="RetryDelivery" Action="uim.alertnotification.RetryDelivery"/>
+        <ActionImport Name="PreviewRouting" Action="uim.alertnotification.PreviewRouting"/>
         <ActionImport Name="RunHousekeeping" Action="uim.alertnotification.RunHousekeeping"/>
         <ActionImport Name="UnlockUser" Action="uim.alertnotification.UnlockUser"/>
         <ActionImport Name="PurgeLogs" Action="uim.alertnotification.PurgeLogs"/>
         <ActionImport Name="SeedDemoData" Action="uim.alertnotification.SeedDemoData"/>
       </EntityContainer>
       <Annotations Target="uim.alertnotification.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
-      <Annotations Target="uim.alertnotification.FlushResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
-      <Annotations Target="uim.alertnotification.BindingCredentials/bindingId"><Annotation Term="Common.Label" String="Binding"/></Annotations>
-      <Annotations Target="uim.alertnotification.BindingCredentials/instanceId"><Annotation Term="Common.Label" String="Instance"/></Annotations>
-      <Annotations Target="uim.alertnotification.BindingCredentials/host"><Annotation Term="Common.Label" String="Host"/></Annotations>
-      <Annotations Target="uim.alertnotification.BindingCredentials/port"><Annotation Term="Common.Label" String="Port"/></Annotations>
-      <Annotations Target="uim.alertnotification.BindingCredentials/username"><Annotation Term="Common.Label" String="User Name"/></Annotations>
-      <Annotations Target="uim.alertnotification.BindingCredentials/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
-      <Annotations Target="uim.alertnotification.BindingCredentials/tls"><Annotation Term="Common.Label" String="TLS"/></Annotations>
-      <Annotations Target="uim.alertnotification.BindingCredentials/uri"><Annotation Term="Common.Label" String="URI"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessDecision/instanceId"><Annotation Term="Common.Label" String="Instance"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessDecision/address"><Annotation Term="Common.Label" String="Address"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessDecision/allowed"><Annotation Term="Common.Label" String="Allowed"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessDecision/ruleId"><Annotation Term="Common.Label" String="Rule"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessDecision/reason"><Annotation Term="Common.Label" String="Reason"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/id"><Annotation Term="Common.Label" String="Plan"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/code"><Annotation Term="Common.Label" String="Code"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/tier"><Annotation Term="Common.Label" String="Tier"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/hyperscalers"><Annotation Term="Common.Label" String="Hyperscalers"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/hyperscalersText"><Annotation Term="Common.Label" String="Hyperscalers"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/memoryMb"><Annotation Term="Common.Label" String="Memory (MB)"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/maxConnections"><Annotation Term="Common.Label" String="Max. Connections"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/maxBindings"><Annotation Term="Common.Label" String="Max. Bindings"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/haSupported"><Annotation Term="Common.Label" String="High Availability"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/persistenceSupported"><Annotation Term="Common.Label" String="Persistence"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/backupRetentionDays"><Annotation Term="Common.Label" String="Backup Retention (days)"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/instanceCount"><Annotation Term="Common.Label" String="Instances"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServicePlan">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Plan"/><PropertyValue Property="TypeNamePlural" String="Service Plans"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tier"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="memoryMb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="maxConnections"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hyperscalersText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceCount"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>tier</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>code</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.alertnotification.RoutingPreview/subscriptionIds"><Annotation Term="Common.Label" String="Subscription IDs"/></Annotations>
+      <Annotations Target="uim.alertnotification.RoutingPreview/actionIds"><Annotation Term="Common.Label" String="Action IDs"/></Annotations>
+      <Annotations Target="uim.alertnotification.RoutingPreview/subscriptionsText"><Annotation Term="Common.Label" String="Subscriptions"/></Annotations>
+      <Annotations Target="uim.alertnotification.RoutingPreview/actionsText"><Annotation Term="Common.Label" String="Actions"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/id"><Annotation Term="Common.Label" String="Condition"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/propertyKey"><Annotation Term="Common.Label" String="Property"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/tagKey"><Annotation Term="Common.Label" String="Tag"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/predicate"><Annotation Term="Common.Label" String="Predicate"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/propertyValue"><Annotation Term="Common.Label" String="Value"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/mandatory"><Annotation Term="Common.Label" String="Mandatory"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/expression"><Annotation Term="Common.Label" String="Expression"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/labels"><Annotation Term="Common.Label" String="Labels"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/labelsText"><Annotation Term="Common.Label" String="Labels"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/subscriptionCount"><Annotation Term="Common.Label" String="Subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Condition">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Condition"/><PropertyValue Property="TypeNamePlural" String="Conditions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expression"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expression"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mandatory"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscriptionCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>propertyKey</PropertyPath><PropertyPath>predicate</PropertyPath><PropertyPath>mandatory</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.RedisService/ServicePlans">
+      <Annotations Target="uim.alertnotification.AlertNotificationService/Conditions">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
@@ -404,53 +332,32 @@
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/id"><Annotation Term="Common.Label" String="Instance"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/name"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/planId"><Annotation Term="Common.Label" String="Plan"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/planName"><Annotation Term="Common.Label" String="Plan Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/hyperscaler"><Annotation Term="Common.Label" String="Hyperscaler"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/region"><Annotation Term="Common.Label" String="Region"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/redisVersion"><Annotation Term="Common.Label" String="Redis Version"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/statusMessage"><Annotation Term="Common.Label" String="Status Message"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/memoryMb"><Annotation Term="Common.Label" String="Memory (MB)"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/maxConnections"><Annotation Term="Common.Label" String="Max. Connections"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/haEnabled"><Annotation Term="Common.Label" String="High Availability"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/tlsEnabled"><Annotation Term="Common.Label" String="TLS"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/persistenceMode"><Annotation Term="Common.Label" String="Persistence"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/maxMemoryPolicy"><Annotation Term="Common.Label" String="Eviction Policy"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/timeoutSeconds"><Annotation Term="Common.Label" String="Idle Timeout (s)"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/notifyKeyspaceEvents"><Annotation Term="Common.Label" String="Keyspace Events"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/backupEnabled"><Annotation Term="Common.Label" String="Scheduled Backups"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/backupIntervalHours"><Annotation Term="Common.Label" String="Backup Interval (h)"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/backupRetentionDays"><Annotation Term="Common.Label" String="Backup Retention (days)"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/host"><Annotation Term="Common.Label" String="Host"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/port"><Annotation Term="Common.Label" String="Port"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/provisionedAt"><Annotation Term="Common.Label" String="Provisioned At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/lastBackupAt"><Annotation Term="Common.Label" String="Last Backup"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/keyCount"><Annotation Term="Common.Label" String="Keys"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/usedMemoryKb"><Annotation Term="Common.Label" String="Used Memory (KB)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/memoryUsagePercent"><Annotation Term="Common.Label" String="Memory Usage (%)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/hits"><Annotation Term="Common.Label" String="Hits"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/misses"><Annotation Term="Common.Label" String="Misses"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/hitRatePercent"><Annotation Term="Common.Label" String="Hit Rate (%)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/evictedKeys"><Annotation Term="Common.Label" String="Evicted Keys"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/expiredKeys"><Annotation Term="Common.Label" String="Expired Keys"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/bindingCount"><Annotation Term="Common.Label" String="Active Bindings"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/accessRuleCount"><Annotation Term="Common.Label" String="Access Rules"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/backupCount"><Annotation Term="Common.Label" String="Backups"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceInstance">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Instance"/><PropertyValue Property="TypeNamePlural" String="Service Instances"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="planName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hyperscaler"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="redisVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="memoryMb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="memoryUsagePercent"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="bindingCount"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>planId</PropertyPath><PropertyPath>hyperscaler</PropertyPath><PropertyPath>region</PropertyPath><PropertyPath>redisVersion</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.alertnotification.Action/id"><Annotation Term="Common.Label" String="Action"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/type"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/state"><Annotation Term="Common.Label" String="State"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/destination"><Annotation Term="Common.Label" String="Destination"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/fallbackActionId"><Annotation Term="Common.Label" String="Fallback Action"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/fallbackActionName"><Annotation Term="Common.Label" String="Fallback"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/labels"><Annotation Term="Common.Label" String="Labels"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/labelsText"><Annotation Term="Common.Label" String="Labels"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/deliveredCount"><Annotation Term="Common.Label" String="Delivered"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/failedCount"><Annotation Term="Common.Label" String="Failed"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/lastDeliveredAt"><Annotation Term="Common.Label" String="Last Delivery"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/lastFailedAt"><Annotation Term="Common.Label" String="Last Failure"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/subscriptionCount"><Annotation Term="Common.Label" String="Subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Action">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Action"/><PropertyValue Property="TypeNamePlural" String="Actions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="type"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="type"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="state"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="destination"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="fallbackActionName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deliveredCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>type</PropertyPath><PropertyPath>state</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.RedisService/ServiceInstances">
+      <Annotations Target="uim.alertnotification.AlertNotificationService/Actions">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
@@ -458,29 +365,31 @@
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/id"><Annotation Term="Common.Label" String="Binding"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/instanceId"><Annotation Term="Common.Label" String="Instance"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/name"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/appName"><Annotation Term="Common.Label" String="Application"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/usable"><Annotation Term="Common.Label" String="Usable"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/username"><Annotation Term="Common.Label" String="User Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/expiresAt"><Annotation Term="Common.Label" String="Expires"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/rotatedAt"><Annotation Term="Common.Label" String="Rotated At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/revokedAt"><Annotation Term="Common.Label" String="Revoked At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.ServiceBinding">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Binding"/><PropertyValue Property="TypeNamePlural" String="Service Bindings"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="appName"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="appName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="usable"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expiresAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rotatedAt"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>usable</PropertyPath><PropertyPath>appName</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.alertnotification.Subscription/id"><Annotation Term="Common.Label" String="Subscription"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/conditionIds"><Annotation Term="Common.Label" String="Conditions"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/conditionIdsText"><Annotation Term="Common.Label" String="Conditions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/actionIds"><Annotation Term="Common.Label" String="Actions"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/actionIdsText"><Annotation Term="Common.Label" String="Actions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/state"><Annotation Term="Common.Label" String="State"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/active"><Annotation Term="Common.Label" String="Active"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/snoozedUntil"><Annotation Term="Common.Label" String="Snoozed Until"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/labels"><Annotation Term="Common.Label" String="Labels"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/labelsText"><Annotation Term="Common.Label" String="Labels"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/matchedCount"><Annotation Term="Common.Label" String="Matched Events"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/lastMatchedAt"><Annotation Term="Common.Label" String="Last Match"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Subscription">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Subscription"/><PropertyValue Property="TypeNamePlural" String="Subscriptions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="state"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="active"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="conditionIdsText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actionIdsText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="snoozedUntil"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="matchedCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>state</PropertyPath><PropertyPath>active</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.RedisService/ServiceBindings">
+      <Annotations Target="uim.alertnotification.AlertNotificationService/Subscriptions">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
@@ -488,88 +397,76 @@
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/id"><Annotation Term="Common.Label" String="Rule"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/instanceId"><Annotation Term="Common.Label" String="Instance"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/cidr"><Annotation Term="Common.Label" String="CIDR Block"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/action"><Annotation Term="Common.Label" String="Action"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/priority"><Annotation Term="Common.Label" String="Priority"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.AccessRule">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Access Rule"/><PropertyValue Property="TypeNamePlural" String="Access Rules"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="cidr"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="priority"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="cidr"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="action"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>action</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.alertnotification.Event/id"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/eventType"><Annotation Term="Common.Label" String="Event Type"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/body"><Annotation Term="Common.Label" String="Body"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/region"><Annotation Term="Common.Label" String="Region"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/resourceName"><Annotation Term="Common.Label" String="Resource"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/resourceType"><Annotation Term="Common.Label" String="Resource Type"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/resourceInstance"><Annotation Term="Common.Label" String="Resource Instance"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/tags"><Annotation Term="Common.Label" String="Tags"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/tagsText"><Annotation Term="Common.Label" String="Tags"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/eventTimestamp"><Annotation Term="Common.Label" String="Event Time"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/subscriptionsText"><Annotation Term="Common.Label" String="Subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/deliveryCount"><Annotation Term="Common.Label" String="Deliveries"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/deliveredCount"><Annotation Term="Common.Label" String="Delivered"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/pendingCount"><Annotation Term="Common.Label" String="Pending"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/failedCount"><Annotation Term="Common.Label" String="Failed"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Event">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Event"/><PropertyValue Property="TypeNamePlural" String="Events"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subject"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subject"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="resourceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deliveryCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>severity</PropertyPath><PropertyPath>category</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>region</PropertyPath><PropertyPath>resourceName</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.RedisService/AccessRules">
+      <Annotations Target="uim.alertnotification.AlertNotificationService/Events">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.Backup/id"><Annotation Term="Common.Label" String="Backup"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/instanceId"><Annotation Term="Common.Label" String="Instance"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/kind"><Annotation Term="Common.Label" String="Kind"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/message"><Annotation Term="Common.Label" String="Message"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/sizeKb"><Annotation Term="Common.Label" String="Size (KB)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/keyCount"><Annotation Term="Common.Label" String="Keys"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/completedAt"><Annotation Term="Common.Label" String="Completed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/expiresAt"><Annotation Term="Common.Label" String="Expires At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/restoredAt"><Annotation Term="Common.Label" String="Restored At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.Backup">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Backup"/><PropertyValue Property="TypeNamePlural" String="Backups"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="kind"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="keyCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sizeKb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expiresAt"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>kind</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.alertnotification.Delivery/id"><Annotation Term="Common.Label" String="Delivery"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/eventId"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/eventType"><Annotation Term="Common.Label" String="Event Type"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/subscriptionId"><Annotation Term="Common.Label" String="Subscription"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/subscriptionName"><Annotation Term="Common.Label" String="Subscription Name"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/actionId"><Annotation Term="Common.Label" String="Action"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/actionName"><Annotation Term="Common.Label" String="Action Name"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/actionType"><Annotation Term="Common.Label" String="Channel"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/stored"><Annotation Term="Common.Label" String="Stored Event"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/attempts"><Annotation Term="Common.Label" String="Attempts"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/lastAttemptAt"><Annotation Term="Common.Label" String="Last Attempt"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/nextAttemptAt"><Annotation Term="Common.Label" String="Next Attempt"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/deliveredAt"><Annotation Term="Common.Label" String="Delivered At"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/viaFallback"><Annotation Term="Common.Label" String="Fallback"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/test"><Annotation Term="Common.Label" String="Test"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.alertnotification.Delivery">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Delivery"/><PropertyValue Property="TypeNamePlural" String="Deliveries"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subject"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actionName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subject"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actionName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actionType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="attempts"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>actionType</PropertyPath><PropertyPath>actionId</PropertyPath><PropertyPath>eventId</PropertyPath><PropertyPath>subscriptionId</PropertyPath><PropertyPath>stored</PropertyPath><PropertyPath>test</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.RedisService/Backups">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
-      </Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/instanceId"><Annotation Term="Common.Label" String="Instance"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/key"><Annotation Term="Common.Label" String="Key"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/entryType"><Annotation Term="Common.Label" String="Type"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/value"><Annotation Term="Common.Label" String="Value"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/ttlSeconds"><Annotation Term="Common.Label" String="TTL (s)"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/expiresAt"><Annotation Term="Common.Label" String="Expires At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/remainingSeconds"><Annotation Term="Common.Label" String="Remaining (s)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/sizeBytes"><Annotation Term="Common.Label" String="Size (bytes)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/hits"><Annotation Term="Common.Label" String="Hits"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/lastAccessedAt"><Annotation Term="Common.Label" String="Last Access"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.alertnotification.CacheEntry">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Cache Entry"/><PropertyValue Property="TypeNamePlural" String="Cache Entries"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="key"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="entryType"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="key"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="entryType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="remainingSeconds"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sizeBytes"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hits"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>entryType</PropertyPath><PropertyPath>key</PropertyPath></Collection></Annotation>
-      </Annotations>
-      <Annotations Target="uim.alertnotification.RedisService/CacheEntries">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+      <Annotations Target="uim.alertnotification.AlertNotificationService/Deliveries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
         <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
@@ -597,7 +494,7 @@
         <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
         <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.RedisService/Users">
+      <Annotations Target="uim.alertnotification.AlertNotificationService/Users">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
@@ -622,7 +519,7 @@
         <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
         <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.RedisService/Roles">
+      <Annotations Target="uim.alertnotification.AlertNotificationService/Roles">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
@@ -648,7 +545,7 @@
         <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
         <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.RedisService/LogEntries">
+      <Annotations Target="uim.alertnotification.AlertNotificationService/LogEntries">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
@@ -657,26 +554,23 @@
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
       <Annotations Target="uim.alertnotification.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/plans"><Annotation Term="Common.Label" String="Plans"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/availablePlans"><Annotation Term="Common.Label" String="Available Plans"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/instances"><Annotation Term="Common.Label" String="Instances"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/activeInstances"><Annotation Term="Common.Label" String="Active Instances"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/pendingInstances"><Annotation Term="Common.Label" String="Pending Instances"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/stoppedInstances"><Annotation Term="Common.Label" String="Stopped Instances"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/failedInstances"><Annotation Term="Common.Label" String="Failed Instances"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/provisionedMemoryMb"><Annotation Term="Common.Label" String="Provisioned Memory (MB)"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/bindings"><Annotation Term="Common.Label" String="Bindings"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/activeBindings"><Annotation Term="Common.Label" String="Active Bindings"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/expiringBindings"><Annotation Term="Common.Label" String="Expiring Bindings"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/accessRules"><Annotation Term="Common.Label" String="Access Rules"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/cacheEntries"><Annotation Term="Common.Label" String="Cache Entries"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/usedMemoryKb"><Annotation Term="Common.Label" String="Used Memory (KB)"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/hitRatePercent"><Annotation Term="Common.Label" String="Hit Rate (%)"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/evictedKeys"><Annotation Term="Common.Label" String="Evicted Keys"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/expiredKeys"><Annotation Term="Common.Label" String="Expired Keys"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/backups"><Annotation Term="Common.Label" String="Backups"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/completedBackups"><Annotation Term="Common.Label" String="Completed Backups"/></Annotations>
-      <Annotations Target="uim.alertnotification.Statistic/failedBackups"><Annotation Term="Common.Label" String="Failed Backups"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/conditions"><Annotation Term="Common.Label" String="Conditions"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/actions"><Annotation Term="Common.Label" String="Actions"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/enabledActions"><Annotation Term="Common.Label" String="Enabled Actions"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/subscriptions"><Annotation Term="Common.Label" String="Subscriptions"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/activeSubscriptions"><Annotation Term="Common.Label" String="Active Subscriptions"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/snoozedSubscriptions"><Annotation Term="Common.Label" String="Snoozed Subscriptions"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/disabledSubscriptions"><Annotation Term="Common.Label" String="Disabled Subscriptions"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/events"><Annotation Term="Common.Label" String="Events"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/eventsLast24h"><Annotation Term="Common.Label" String="Events (24 h)"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/criticalEventsLast24h"><Annotation Term="Common.Label" String="Critical Events (24 h)"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/unmatchedEvents"><Annotation Term="Common.Label" String="Unmatched Events"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/deliveries"><Annotation Term="Common.Label" String="Deliveries"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/deliveredDeliveries"><Annotation Term="Common.Label" String="Delivered Deliveries"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/pendingDeliveries"><Annotation Term="Common.Label" String="Pending Deliveries"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/failedDeliveries"><Annotation Term="Common.Label" String="Failed Deliveries"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/storedEvents"><Annotation Term="Common.Label" String="Stored Events"/></Annotations>
+      <Annotations Target="uim.alertnotification.Statistic/deliveryRatePercent"><Annotation Term="Common.Label" String="Delivery Rate (%)"/></Annotations>
       <Annotations Target="uim.alertnotification.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
       <Annotations Target="uim.alertnotification.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
       <Annotations Target="uim.alertnotification.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
@@ -684,9 +578,9 @@
       <Annotations Target="uim.alertnotification.Statistic/warningsLast24h"><Annotation Term="Common.Label" String="Warnings (24 h)"/></Annotations>
       <Annotations Target="uim.alertnotification.Statistic">
         <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plans"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="availablePlans"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="pendingInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="stoppedInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="provisionedMemoryMb"/></Record></Collection></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="conditions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="enabledActions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscriptions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeSubscriptions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="snoozedSubscriptions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="disabledSubscriptions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="events"/></Record></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.alertnotification.RedisService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Redis on SAP BTP, Hyperscaler Option"/></Annotations>
+      <Annotations Target="uim.alertnotification.AlertNotificationService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Alert Notification"/></Annotations>
     </Schema>
   </edmx:DataServices>
 </edmx:Edmx>

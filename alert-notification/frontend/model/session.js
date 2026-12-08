@@ -16,7 +16,7 @@ sap.ui.define([
   var KEY = "uim.alertnotification.session";
   var LANGUAGE_KEY = "uim.alertnotification.language";
   var LANGUAGES = ["en", "de"];
-  var ALL_SCOPES = ["Read", "Operate", "Provision", "Configure", "Admin"];
+  var ALL_SCOPES = ["Read", "Produce", "Operate", "Configure", "Admin"];
 
   function readStored() {
     try {
@@ -113,7 +113,7 @@ sap.ui.define([
       return new JSONModel({
         mode: "open", loginRequired: false, authenticated: false, user: "", displayName: "", initials: "?", email: "",
         tenant: "", language: currentLanguage(), roles: [], scopes: ALL_SCOPES.slice(), isAdmin: true, canConfigure: true,
-        canProvision: true, canOperate: true, token: "", expiresAt: 0
+        canOperate: true, canProduce: true, token: "", expiresAt: 0
       });
     },
 
@@ -269,8 +269,8 @@ sap.ui.define([
         scopes: scopes,
         isAdmin: has("Admin"),
         canConfigure: has("Configure"),
-        canProvision: has("Provision") || has("Configure"), // Configure implies Provision
-        canOperate: has("Operate") || has("Provision") || has("Configure"), // Provision implies Operate
+        canOperate: has("Operate") || has("Configure"), // Configure implies Operate
+        canProduce: has("Produce") || has("Operate") || has("Configure"), // Operate implies Produce
         token: (session && session.token) || "",
         expiresAt: (session && session.expiresAt) || 0
       });

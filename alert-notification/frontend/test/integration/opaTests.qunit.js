@@ -9,67 +9,72 @@ sap.ui.require([
 
   /**
    * Journey against the real backend in open mode with demo content
-   * (POST /api/v1/alert-notification/demo-data): overview → keys of an instance →
-   * instances → connectivity.
+   * (POST /api/v1/alert-notification/demo-data): overview → deliveries of
+   * an event → events → routing → deliveries.
    */
   Opa5.extendConfig({ autoWait: true, timeout: 45, viewNamespace: "uim.alertnotification.view." });
 
-  QUnit.module("Redis journey");
+  function navigate(index) {
+    return {
+      id: "sideNavigation", viewName: "App",
+      success: function (nav) {
+        nav.fireItemSelect({ item: nav.getItem().getItems()[index] });
+      }
+    };
+  }
 
-  opaTest("The overview lists the instances by memory usage", function (Given, When, Then) {
+  QUnit.module("Alert notification journey");
+
+  opaTest("The overview lists the latest events", function (Given, When, Then) {
     Given.iStartMyUIComponent({ componentConfig: { name: "uim.alertnotification", async: true } });
     Then.waitFor({
-      id: "runningInstances", viewName: "Overview",
+      id: "recentEvents", viewName: "Overview",
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "instances are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "events are listed");
       }
     });
   });
 
-  opaTest("An instance leads to its keys", function (Given, When, Then) {
+  opaTest("An event leads to its deliveries", function (Given, When, Then) {
     When.waitFor({
-      id: "runningInstances", viewName: "Overview",
+      id: "recentEvents", viewName: "Overview",
       success: function (table) {
-        var withKeys = table.getItems().filter(function (item) {
-          return item.getBindingContext().getProperty("keyCount") > 0;
+        var routed = table.getItems().filter(function (item) {
+          return item.getBindingContext().getProperty("deliveryCount") > 0;
         });
-        new Press().executeOn(withKeys[0] || table.getItems()[0]);
+        new Press().executeOn(routed[0] || table.getItems()[0]);
       }
     });
     Then.waitFor({
-      id: "keysTable", viewName: "Data",
+      id: "deliveriesTable", viewName: "Deliveries",
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "the keys of the instance are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "the deliveries of the event are listed");
       }
     });
   });
 
-  opaTest("The instances page lists instances and plans", function (Given, When, Then) {
-    When.waitFor({
-      id: "sideNavigation", viewName: "App",
-      success: function (nav) {
-        nav.fireItemSelect({ item: nav.getItem().getItems()[1] });
-      }
-    });
+  opaTest("The events page lists the events", function (Given, When, Then) {
+    When.waitFor(navigate(1));
     Then.waitFor({
-      id: "instancesTable", viewName: "Instances",
+      id: "eventsTable", viewName: "Events",
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "instances are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "events are listed");
       }
     });
   });
 
-  opaTest("The connectivity page lists the bindings", function (Given, When, Then) {
-    When.waitFor({
-      id: "sideNavigation", viewName: "App",
-      success: function (nav) {
-        nav.fireItemSelect({ item: nav.getItem().getItems()[2] });
+  opaTest("The routing page lists subscriptions, conditions and actions", function (Given, When, Then) {
+    When.waitFor(navigate(2));
+    Then.waitFor({
+      id: "subscriptionsTable", viewName: "Routing",
+      success: function (table) {
+        Opa5.assert.ok(table.getItems().length > 0, "subscriptions are listed");
       }
     });
     Then.waitFor({
-      id: "bindingsTable", viewName: "Connectivity",
+      id: "actionsTable", viewName: "Routing", visible: false, // an unselected tab
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "bindings are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "actions are listed");
       }
     });
     Then.iTeardownMyUIComponent();

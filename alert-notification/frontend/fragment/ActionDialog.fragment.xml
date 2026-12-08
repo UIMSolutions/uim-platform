@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/action/edit} ? ${i18n>editAction} : ${i18n>createAction} }" contentWidth="36rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/action/id}" enabled="{= !%{view>/form/action/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/action/name}" placeholder="{i18n>actionNameHint}"/>
+      <Label text="{i18n>colType}" required="true"/>
+      <Select selectedKey="{view>/form/action/type}" width="100%" items="{path: 'view>/lists/actionTypes', templateShareable: false}">
+        <core:ListItem key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"
+          icon="{path: 'view>key', formatter: '.formatter.icon'}"/>
+      </Select>
+      <Label text="{i18n>colDestination}" required="true" visible="{= %{view>/form/action/type} !== 'store' }"/>
+      <TextArea value="{view>/form/action/destination}" rows="2" width="100%" visible="{= %{view>/form/action/type} !== 'store' }"
+        placeholder="{= %{view>/form/action/type} === 'email' ? ${i18n>destinationMailHint} : ${i18n>destinationUrlHint} }"/>
+      <Label text=""/>
+      <Text text="{i18n>storeHint}" visible="{= %{view>/form/action/type} === 'store' }"/>
+      <Label text="{i18n>colFallback}"/>
+      <ComboBox selectedKey="{view>/form/action/fallbackActionId}" width="100%" showClearIcon="true" placeholder="{i18n>noFallback}"
+        items="{path: '/Actions', parameters: {$orderby: 'name', $select: 'id,name,type'}, templateShareable: false}">
+        <core:ListItem key="{id}" text="{name}" icon="{path: 'type', formatter: '.formatter.icon'}"/>
+      </ComboBox>
+      <Label text=""/>
+      <Text text="{i18n>fallbackHint}"/>
+      <Label text="{i18n>colState}" visible="{= !%{view>/form/action/edit} }"/>
+      <SegmentedButton selectedKey="{view>/form/action/state}" visible="{= !%{view>/form/action/edit} }">
+        <items>
+          <SegmentedButtonItem key="enabled" text="{i18n>enum_enabled}" icon="sap-icon://status-positive"/>
+          <SegmentedButtonItem key="disabled" text="{i18n>enum_disabled}" icon="sap-icon://status-inactive"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>colLabels}"/>
+      <Input value="{view>/form/action/labels}" placeholder="{i18n>labelsHint}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/action/description}" rows="2" width="100%"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

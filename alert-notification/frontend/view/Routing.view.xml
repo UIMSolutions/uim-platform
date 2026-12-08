@@ -1,0 +1,177 @@
+<mvc:View controllerName="uim.alertnotification.controller.Routing"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="routingPage" showHeader="false">
+    <content>
+      <IconTabBar selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- subscriptions: conditions → actions -->
+          <IconTabFilter key="subscriptions" icon="sap-icon://split" text="{i18n>tabSubscriptions}">
+            <MessageStrip text="{i18n>subscriptionsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="subscriptionsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+              noDataText="{i18n>noSubscriptions}" itemPress=".onSubscriptionDeliveries"
+              items="{path: '/Subscriptions', parameters: {$orderby: 'name', $select: 'id,conditionIds,actionIds,labels'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="subscriptionsTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/subscriptionState}" selectionChange=".onSubscriptionFilter" change=".onSubscriptionFilter"
+                    width="10rem" placeholder="{i18n>allStates}" showClearIcon="true"
+                    items="{path: 'view>/lists/states', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canConfigure}" type="Emphasized">
+                    <customData><core:CustomData key="dialog" value="subscription"/></customData></Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="table" value="subscriptionsTable"/><core:CustomData key="dialog" value="subscription"/></customData></Button>
+                  <Button text="{i18n>enableDisable}" icon="sap-icon://switch-views" press=".onToggleState" visible="{session>/canOperate}">
+                    <customData><core:CustomData key="table" value="subscriptionsTable"/><core:CustomData key="action" value="SetSubscriptionState"/></customData></Button>
+                  <Button text="{i18n>snooze}" icon="sap-icon://bed" press=".onSnooze" visible="{session>/canOperate}"/>
+                  <Button text="{i18n>showDeliveries}" icon="sap-icon://outbox" press=".onSubscriptionDeliveries"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="table" value="subscriptionsTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colSubscription}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colState}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colConditions}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colActions}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colMatched}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{name}" text="{description}"/>
+                  <VBox>
+                    <ObjectStatus
+                      text="{parts: ['state', {path: 'active', targetType: 'any'}, 'snoozedUntil'], formatter: '.stateText'}"
+                      state="{parts: ['state', {path: 'active', targetType: 'any'}, 'snoozedUntil'], formatter: '.stateColor'}"
+                      icon="{parts: ['state', {path: 'active', targetType: 'any'}, 'snoozedUntil'], formatter: '.stateIcon'}"/>
+                    <Text text="{parts: ['i18n>until', 'snoozedUntil'], formatter: '.untilText'}" visible="{= !!%{snoozedUntil} }"/>
+                  </VBox>
+                  <Text text="{conditionIdsText}" wrapping="true"/>
+                  <Text text="{actionIdsText}" wrapping="true"/>
+                  <VBox alignItems="End">
+                    <Text text="{path: 'matchedCount', formatter: '.formatter.count'}"/>
+                    <Text text="{path: 'lastMatchedAt', formatter: '.formatter.relativeTime'}"/>
+                  </VBox>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- conditions -->
+          <IconTabFilter key="conditions" icon="sap-icon://filter" text="{i18n>tabConditions}">
+            <MessageStrip text="{i18n>conditionsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="conditionsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+              noDataText="{i18n>noConditions}" items="{path: '/Conditions', parameters: {$orderby: 'name', $select: 'id,propertyKey,tagKey,predicate,propertyValue,labels'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="conditionsTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/conditionProperty}" selectionChange=".onConditionFilter" change=".onConditionFilter"
+                    width="11rem" placeholder="{i18n>allProperties}" showClearIcon="true"
+                    items="{path: 'view>/lists/propertyKeys', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canConfigure}" type="Emphasized">
+                    <customData><core:CustomData key="dialog" value="condition"/></customData></Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="table" value="conditionsTable"/><core:CustomData key="dialog" value="condition"/></customData></Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="table" value="conditionsTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colCondition}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colExpression}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colMandatory}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLabels}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colSubscriptions}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{description}"/>
+                  <Text text="{expression}" class="ansMono" wrapping="true"/>
+                  <ObjectStatus text="{= %{mandatory} ? ${i18n>yes} : '' }" icon="{= %{mandatory} ? 'sap-icon://locked' : '' }"
+                    state="Information"/>
+                  <Text text="{labelsText}" wrapping="true"/>
+                  <Text text="{path: 'subscriptionCount', formatter: '.formatter.count'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- actions -->
+          <IconTabFilter key="actions" icon="sap-icon://action" text="{i18n>tabActions}">
+            <MessageStrip text="{i18n>actionsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="actionsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+              noDataText="{i18n>noActions}" itemPress=".onActionDeliveries"
+              items="{path: '/Actions', parameters: {$orderby: 'name', $select: 'id,fallbackActionId,labels'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="actionsTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/actionType}" selectionChange=".onActionFilter" change=".onActionFilter" width="10rem"
+                    placeholder="{i18n>allTypes}" showClearIcon="true" items="{path: 'view>/lists/actionTypes', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <ComboBox selectedKey="{view>/actionState}" selectionChange=".onActionFilter" change=".onActionFilter" width="9rem"
+                    placeholder="{i18n>allStates}" showClearIcon="true" items="{path: 'view>/lists/states', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canConfigure}" type="Emphasized">
+                    <customData><core:CustomData key="dialog" value="action"/></customData></Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="table" value="actionsTable"/><core:CustomData key="dialog" value="action"/></customData></Button>
+                  <Button text="{i18n>enableDisable}" icon="sap-icon://switch-views" press=".onToggleState" visible="{session>/canOperate}">
+                    <customData><core:CustomData key="table" value="actionsTable"/><core:CustomData key="action" value="SetActionState"/></customData></Button>
+                  <Button text="{i18n>sendTest}" icon="sap-icon://paper-plane" press=".onTestAction" visible="{session>/canOperate}"/>
+                  <Button text="{i18n>showDeliveries}" icon="sap-icon://outbox" press=".onActionDeliveries"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="table" value="actionsTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colAction}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colType}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colState}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colDestination}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colFallback}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colDeliveredFailed}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLastDelivery}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{name}" text="{description}"/>
+                  <ObjectStatus text="{path: 'type', formatter: '.formatter.enumText'}" icon="{path: 'type', formatter: '.formatter.icon'}"/>
+                  <ObjectStatus text="{path: 'state', formatter: '.formatter.enumText'}" state="{path: 'state', formatter: '.formatter.state'}"
+                    icon="{path: 'state', formatter: '.formatter.icon'}"/>
+                  <Text text="{parts: ['type', 'destination'], formatter: '.formatter.destination'}" tooltip="{destination}" wrapping="true"/>
+                  <Text text="{fallbackActionName}"/>
+                  <HBox justifyContent="End">
+                    <ObjectNumber number="{path: 'deliveredCount', formatter: '.formatter.count'}" state="Success"/>
+                    <Text text=" / " class="sapUiTinyMarginBeginEnd"/>
+                    <ObjectNumber number="{path: 'failedCount', formatter: '.formatter.count'}"
+                      state="{= %{failedCount} > 0 ? 'Error' : 'None' }"/>
+                  </HBox>
+                  <VBox>
+                    <Text text="{path: 'lastDeliveredAt', formatter: '.formatter.relativeTime'}"/>
+                    <ObjectStatus text="{parts: ['i18n>lastFailure', 'lastFailedAt'], formatter: '.untilText'}" state="Error"
+                      visible="{= !!%{lastFailedAt} }"/>
+                  </VBox>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

@@ -23,9 +23,9 @@
       <tnt:SideNavigation id="sideNavigation" itemSelect=".onNavItemSelect" selectedKey="{view>/page}">
         <tnt:NavigationList>
           <tnt:NavigationListItem key="overview" text="{i18n>navOverview}" icon="sap-icon://home"/>
-          <tnt:NavigationListItem key="instances" text="{i18n>navInstances}" icon="sap-icon://database"/>
-          <tnt:NavigationListItem key="connectivity" text="{i18n>navConnectivity}" icon="sap-icon://connected"/>
-          <tnt:NavigationListItem key="data" text="{i18n>navData}" icon="sap-icon://key"/>
+          <tnt:NavigationListItem key="events" text="{i18n>navEvents}" icon="sap-icon://bell"/>
+          <tnt:NavigationListItem key="routing" text="{i18n>navRouting}" icon="sap-icon://split"/>
+          <tnt:NavigationListItem key="deliveries" text="{i18n>navDeliveries}" icon="sap-icon://outbox"/>
           <tnt:NavigationListItem key="admin" text="{i18n>navAdmin}" icon="sap-icon://key-user-settings"
             visible="{session>/isAdmin}"/>
         </tnt:NavigationList>
