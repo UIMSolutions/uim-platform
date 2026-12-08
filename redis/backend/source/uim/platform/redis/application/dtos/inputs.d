@@ -14,104 +14,74 @@ mixin(ShowModule!());
 
 @safe:
 
-struct CarrierInput {
+struct PlanInput {
   string name;
   string description;
   string code;
-  string status = "active"; /// on create only (later: SetCarrierStatus)
-  string[] transportModes;
-  string contactEmail;
-  string contactPhone;
-  string street;
-  string postalCode;
-  string city;
-  string country;
-  string taxId;
+  string tier = "standard";
+  string status = "available"; /// on create only (later: SetPlanStatus)
+  string[] hyperscalers;
+  long memoryMb = 1024;
+  long maxConnections = 1000;
+  long maxBindings = 20;
+  bool haSupported;
+  bool persistenceSupported;
+  long backupRetentionDays = 7;
 }
 
-struct LocationInput {
+/// Instances start provisioning; their status changes by the status action
+/// and the housekeeping only. memoryMb / maxConnections 0 = the plan's.
+struct InstanceInput {
   string name;
   string description;
-  string code;
-  string locationType = "warehouse";
+  string planId;
+  string hyperscaler = "aws";
+  string region;
+  string redisVersion = "7.2";
+  long memoryMb;
+  long maxConnections;
+  bool haEnabled;
+  bool tlsEnabled = true;
+  string persistenceMode = "none";
+  string maxMemoryPolicy = "volatile-lru";
+  long timeoutSeconds;
+  bool notifyKeyspaceEvents;
+  bool backupEnabled;
+  long backupIntervalHours = 24;
+  long backupRetentionDays = 7;
+}
+
+/// The password is generated; expiresAt: ISO date or timestamp, "" = never.
+struct BindingInput {
+  string instanceId;
+  string name;
+  string appName;
+  string description;
+  string expiresAt;
+}
+
+struct AccessRuleInput {
+  string instanceId;
+  string cidr;
+  string action = "allow";
+  long priority = 100;
+  string description;
   string status = "active";
-  string street;
-  string postalCode;
-  string city;
-  string country;
 }
 
-/// Documents start new (draft / created); their status changes by the
-/// status actions only. Dates: ISO date or timestamp, "" = not set.
-struct FreightOrderInput {
-  string number; /// "" = next of the number range FO-
+/// A manual backup (taken by the housekeeping, or along SetBackupStatus).
+struct BackupInput {
+  string instanceId;
   string description;
-  string originLocationId;
-  string destinationLocationId;
-  string carrierId;
-  string transportMode = "road";
-  string statusMessage;
-  double weightKg = 0;
-  double volumeM3 = 0;
-  string plannedDeparture;
-  string plannedArrival;
 }
 
-struct ShipmentInput {
-  string number; /// "" = next of SH-
-  string description;
-  string direction = "outbound";
-  string freightOrderId;
-  string locationId;
-  string partnerId;
-  string partnerName;
-  string trackingNumber;
-  string plannedDate;
-}
-
-struct DeliveryInput {
-  string number; /// "" = next of DL-
-  string description;
-  string direction = "outbound";
-  string shipmentId;
-  string locationId;
-  string partnerId;
-  string partnerName;
-  string deliveryAddress;
-  string plannedDate;
-}
-
-struct DeliveryItemInput {
-  string deliveryId;
-  string itemNumber; /// "" = next of the delivery (000010, 000020, …)
-  string productId;
-  string productDescription;
-  double quantity = 0;
-  string unit = "PC";
-  double weightKg = 0;
-  double volumeM3 = 0;
-}
-
-struct WarehouseOrderInput {
-  string number; /// "" = next of WO-
-  string description;
-  string deliveryId;
-  string locationId; /// "" = the location of the delivery
-  string assignedTo;
-  string dueAt;
-}
-
-struct WarehouseTaskInput {
-  string number; /// "" = next of WT-
-  string taskType = "picking";
-  string warehouseOrderId;
-  string sourceBin;
-  string destinationBin;
-  string productId;
-  string productDescription;
-  double quantity = 0;
-  string unit = "PC";
-  string assignedTo;
+/// ttlSeconds: 0 = persistent; a change restarts the time to live.
+struct CacheEntryInput {
+  string instanceId;
+  string key;
+  string entryType = "string";
+  string value;
+  long ttlSeconds;
 }
 
 struct RoleInput {

@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// An entry of the audit log: what happened (event type, e.g.
-/// "freightOrder.created"), to which resource (subject), by whom (createdBy) and
+/// "instance.created"), to which resource (subject), by whom (createdBy) and
 /// when (createdAt). Entries carry ids, states and changed field names —
 /// never passwords or tokens.
 module uim.platform.redis.domain.entities.log_entry;
@@ -47,18 +47,16 @@ LogCategory categoryOf(string eventType) pure {
   case "role":
   case "log":
     return LogCategory.administration;
-  case "carrier":
-  case "location":
-    return LogCategory.masterData;
-  case "freightOrder":
-  case "shipment":
-    return LogCategory.transportation;
-  case "delivery":
-  case "deliveryItem":
-    return LogCategory.delivery;
-  case "warehouseOrder":
-  case "warehouseTask":
-    return LogCategory.warehouse;
+  case "plan":
+    return LogCategory.catalog;
+  case "instance":
+  case "accessRule":
+    return LogCategory.provisioning;
+  case "binding":
+    return LogCategory.connectivity;
+  case "cacheEntry":
+  case "backup":
+    return LogCategory.data;
   default:
     return LogCategory.system;
   }
@@ -69,7 +67,8 @@ LogSeverity severityOf(string eventType) pure {
   if (eventType.endsWith(".error"))
     return LogSeverity.error;
   if (eventType.endsWith(".failed") || eventType.endsWith(".locked") || eventType.endsWith(".deleted")
-    || eventType.endsWith(".purged") || eventType.endsWith(".cancelled") || eventType.endsWith(".difference"))
+    || eventType.endsWith(".purged") || eventType.endsWith(".revoked") || eventType.endsWith(".evicted")
+    || eventType.endsWith(".flushed") || eventType.endsWith(".stopped"))
     return LogSeverity.warning;
   return LogSeverity.info;
 }
@@ -77,12 +76,12 @@ LogSeverity severityOf(string eventType) pure {
 ///
 unittest {
   assert(categoryOf("login.failed") == LogCategory.security && severityOf("login.failed") == LogSeverity.warning);
-  assert(categoryOf("carrier.created") == LogCategory.masterData && severityOf("carrier.created") == LogSeverity.info);
-  assert(categoryOf("freightOrder.cancelled") == LogCategory.transportation);
-  assert(severityOf("freightOrder.cancelled") == LogSeverity.warning);
-  assert(categoryOf("deliveryItem.deleted") == LogCategory.delivery && severityOf("deliveryItem.deleted") == LogSeverity.warning);
-  assert(categoryOf("warehouseTask.confirmed") == LogCategory.warehouse);
-  assert(severityOf("warehouseTask.difference") == LogSeverity.warning && severityOf("x.error") == LogSeverity.error);
+  assert(categoryOf("plan.created") == LogCategory.catalog && severityOf("plan.created") == LogSeverity.info);
+  assert(categoryOf("instance.stopped") == LogCategory.provisioning && severityOf("instance.stopped") == LogSeverity.warning);
+  assert(categoryOf("accessRule.deleted") == LogCategory.provisioning);
+  assert(categoryOf("binding.revoked") == LogCategory.connectivity && severityOf("binding.revoked") == LogSeverity.warning);
+  assert(categoryOf("cacheEntry.evicted") == LogCategory.data && categoryOf("backup.completed") == LogCategory.data);
+  assert(severityOf("instance.flushed") == LogSeverity.warning && severityOf("x.error") == LogSeverity.error);
   assert(categoryOf("user.created") == LogCategory.administration && categoryOf("seed") == LogCategory.system);
   LogEntry e;
   e.id = LogEntryId("x");

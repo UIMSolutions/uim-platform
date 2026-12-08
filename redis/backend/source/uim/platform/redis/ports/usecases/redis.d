@@ -3,9 +3,8 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Driving ports of the master data (carriers, locations), the
-/// transportation (freight orders, shipments), the deliveries with their
-/// items, the warehouse (orders, tasks) and the housekeeping.
+/// Driving ports of the service plan catalog, the service instances, their
+/// bindings, access rules, backups and cache entries, and the housekeeping.
 module uim.platform.redis.ports.usecases.redis;
 
 import uim.platform.redis;
@@ -14,46 +13,51 @@ mixin(ShowModule!());
 
 @safe:
 
-interface IManageCarriers : IManageResource!(Carrier, CarrierId, CarrierInput) {
-  /// active | inactive | suspended (Configure).
-  Carrier setStatus(TenantId t, CarrierId id, string status, const Caller caller);
+interface IManagePlans : IManageResource!(ServicePlan, ServicePlanId, PlanInput) {
+  /// available | deprecated (Configure).
+  ServicePlan setStatus(TenantId t, ServicePlanId id, string status, const Caller caller);
 }
 
-interface IManageLocations : IManageResource!(Location, LocationId, LocationInput) {
+interface IManageInstances : IManageResource!(ServiceInstance, ServiceInstanceId, InstanceInput) {
+  /// Along the status network: start / stop / finish an operation (Operate),
+  /// deprovision (deleting: Provision). message: the new status message ("" keeps it).
+  ServiceInstance setStatus(TenantId t, ServiceInstanceId id, string status, string message, const Caller caller);
+  /// Remove every key of a running instance (FLUSHALL, Provision).
+  FlushResult flush(TenantId t, ServiceInstanceId id, const Caller caller);
 }
 
-interface IManageFreightOrders : IManageResource!(FreightOrder, FreightOrderId, FreightOrderInput) {
-  /// Along the status network (Execute; cancelling: Plan). message: the new status message ("" keeps it).
-  FreightOrder setStatus(TenantId t, FreightOrderId id, string status, string message, const Caller caller);
+interface IManageBindings : IManageResource!(ServiceBinding, ServiceBindingId, BindingInput) {
+  /// The connection data with the password (Operate).
+  BindingCredentials credentials(TenantId t, ServiceBindingId id, const Caller caller);
+  /// A new password for an active binding (Operate); returns the new credentials.
+  BindingCredentials rotate(TenantId t, ServiceBindingId id, const Caller caller);
+  /// Withdraw the access of the binding (Operate).
+  ServiceBinding revoke(TenantId t, ServiceBindingId id, const Caller caller);
 }
 
-interface IManageShipments : IManageResource!(Shipment, ShipmentId, ShipmentInput) {
-  Shipment setStatus(TenantId t, ShipmentId id, string status, const Caller caller);
+interface IManageAccessRules : IManageResource!(AccessRule, AccessRuleId, AccessRuleInput) {
+  /// Would a client from the address reach the instance (Read)?
+  AccessDecision check(TenantId t, ServiceInstanceId instance, string address, const Caller caller);
 }
 
-interface IManageDeliveries : IManageResource!(Delivery, DeliveryId, DeliveryInput) {
-  Delivery setStatus(TenantId t, DeliveryId id, string status, const Caller caller);
+interface IManageBackups : IManageResource!(Backup, BackupId, BackupInput) {
+  /// running | completed | failed (Operate); the housekeeping takes requested backups.
+  Backup setStatus(TenantId t, BackupId id, string status, string message, const Caller caller);
+  /// Restore a completed backup into its running instance (Operate): the
+  /// keys of the instance are replaced by the keys of the snapshot.
+  Backup restore(TenantId t, BackupId id, const Caller caller);
 }
 
-interface IManageDeliveryItems : IManageResource!(DeliveryItem, DeliveryItemId, DeliveryItemInput) {
+interface IManageCacheEntries : IManageResource!(CacheEntry, CacheEntryId, CacheEntryInput) {
+  /// GET of a key (Operate): counts a hit (entry and instance) or a miss
+  /// (instance; then notFound).
+  CacheEntry lookup(TenantId t, ServiceInstanceId instance, string key, const Caller caller);
 }
 
-interface IManageWarehouseOrders : IManageResource!(WarehouseOrder, WarehouseOrderId, WarehouseOrderInput) {
-  /// released (queues the tasks), completed (no open task), cancelled (cancels the open tasks) — Plan.
-  WarehouseOrder setStatus(TenantId t, WarehouseOrderId id, string status, const Caller caller);
-}
-
-interface IManageWarehouseTasks : IManageResource!(WarehouseTask, WarehouseTaskId, WarehouseTaskInput) {
-  /// queued | inProgress (Execute) | cancelled (Plan); the order follows.
-  WarehouseTask setStatus(TenantId t, WarehouseTaskId id, string status, const Caller caller);
-  /// Confirm a task in progress (Execute); the order completes with its last open task.
-  WarehouseTask confirm(ConfirmTaskRequest r);
-}
-
-/// Periodic clean-up of a tenant.
+/// Periodic work of a tenant (the broker side of the asynchronous operations).
 interface IHousekeeping {
-  /// Purge the audit log beyond its retention and remove documents that
-  /// were cancelled longer than the cancelled retention ago (with their
-  /// items and tasks).
+  /// Finish pending instance operations, take requested and scheduled
+  /// backups, expire keys and backups, remove instances deleted longer than
+  /// the retention ago and purge the audit log beyond its retention.
   HousekeepingResult run(TenantId t, UserId actor);
 }

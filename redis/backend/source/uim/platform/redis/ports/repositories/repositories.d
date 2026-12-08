@@ -12,28 +12,22 @@ mixin(ShowModule!());
 
 @safe:
 
-interface ICarrierRepository : IRdsRepository!(Carrier, CarrierId) {
+interface IServicePlanRepository : IRdsRepository!(ServicePlan, ServicePlanId) {
 }
 
-interface ILocationRepository : IRdsRepository!(Location, LocationId) {
+interface IServiceInstanceRepository : IRdsRepository!(ServiceInstance, ServiceInstanceId) {
 }
 
-interface IFreightOrderRepository : IRdsRepository!(FreightOrder, FreightOrderId) {
+interface IServiceBindingRepository : IRdsRepository!(ServiceBinding, ServiceBindingId) {
 }
 
-interface IShipmentRepository : IRdsRepository!(Shipment, ShipmentId) {
+interface IAccessRuleRepository : IRdsRepository!(AccessRule, AccessRuleId) {
 }
 
-interface IDeliveryRepository : IRdsRepository!(Delivery, DeliveryId) {
+interface IBackupRepository : IRdsRepository!(Backup, BackupId) {
 }
 
-interface IDeliveryItemRepository : IRdsRepository!(DeliveryItem, DeliveryItemId) {
-}
-
-interface IWarehouseOrderRepository : IRdsRepository!(WarehouseOrder, WarehouseOrderId) {
-}
-
-interface IWarehouseTaskRepository : IRdsRepository!(WarehouseTask, WarehouseTaskId) {
+interface ICacheEntryRepository : IRdsRepository!(CacheEntry, CacheEntryId) {
 }
 
 interface IRoleRepository : IRdsRepository!(Role, RoleId) {
@@ -51,14 +45,12 @@ interface ILogEntryRepository : IRdsRepository!(LogEntry, LogEntryId) {
 
 /// All repositories (passed to the interactors as one bundle).
 struct RdsRepositories {
-  ICarrierRepository carriers;
-  ILocationRepository locations;
-  IFreightOrderRepository freightOrders;
-  IShipmentRepository shipments;
-  IDeliveryRepository deliveries;
-  IDeliveryItemRepository deliveryItems;
-  IWarehouseOrderRepository warehouseOrders;
-  IWarehouseTaskRepository warehouseTasks;
+  IServicePlanRepository plans;
+  IServiceInstanceRepository instances;
+  IServiceBindingRepository bindings;
+  IAccessRuleRepository accessRules;
+  IBackupRepository backups;
+  ICacheEntryRepository cacheEntries;
   IRoleRepository roles;
   IUserAccountRepository users;
   ILogEntryRepository logs;

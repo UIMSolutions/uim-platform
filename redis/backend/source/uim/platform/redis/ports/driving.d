@@ -14,16 +14,14 @@ mixin(ShowModule!());
 @safe:
 
 struct RdsPorts {
-  // master data
-  IManageCarriers carriers;
-  IManageLocations locations;
-  // transportation, deliveries, warehouse
-  IManageFreightOrders freightOrders;
-  IManageShipments shipments;
-  IManageDeliveries deliveries;
-  IManageDeliveryItems deliveryItems;
-  IManageWarehouseOrders warehouseOrders;
-  IManageWarehouseTasks warehouseTasks;
+  // catalog and instances
+  IManagePlans plans;
+  IManageInstances instances;
+  // connectivity and data
+  IManageBindings bindings;
+  IManageAccessRules accessRules;
+  IManageBackups backups;
+  IManageCacheEntries cacheEntries;
   IHousekeeping housekeeping;
   // identity and access management
   IAuthenticate authentication;

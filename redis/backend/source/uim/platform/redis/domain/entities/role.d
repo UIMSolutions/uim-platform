@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// A role of the built-in login: a named set of scopes assigned to users.
-/// The built-in roles (Viewer, WarehouseOperator, TransportPlanner, LogisticsManager,
+/// The built-in roles (Viewer, Developer, PlatformOperator, RedisManager,
 /// Administrator) mirror the role templates of xs-security.json; they
 /// cannot be deleted and the Administrator role always keeps all scopes.
 module uim.platform.redis.domain.entities.role;

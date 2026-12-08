@@ -6,14 +6,12 @@
 module uim.platform.redis.domain.entities;
 
 public {
-  import uim.platform.redis.domain.entities.carrier;
-  import uim.platform.redis.domain.entities.location;
-  import uim.platform.redis.domain.entities.freight_order;
-  import uim.platform.redis.domain.entities.shipment;
-  import uim.platform.redis.domain.entities.delivery;
-  import uim.platform.redis.domain.entities.delivery_item;
-  import uim.platform.redis.domain.entities.warehouse_order;
-  import uim.platform.redis.domain.entities.warehouse_task;
+  import uim.platform.redis.domain.entities.service_plan;
+  import uim.platform.redis.domain.entities.service_instance;
+  import uim.platform.redis.domain.entities.service_binding;
+  import uim.platform.redis.domain.entities.access_rule;
+  import uim.platform.redis.domain.entities.backup;
+  import uim.platform.redis.domain.entities.cache_entry;
   import uim.platform.redis.domain.entities.user_account;
   import uim.platform.redis.domain.entities.role;
   import uim.platform.redis.domain.entities.log_entry;

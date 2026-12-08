@@ -8,6 +8,7 @@ module uim.platform.redis.domain.types;
 public {
   import uim.platform.redis.domain.types.ids;
   import uim.platform.redis.domain.types.names;
+  import uim.platform.redis.domain.types.network;
   import uim.platform.redis.domain.types.scopes;
   import uim.platform.redis.domain.types.time;
 }

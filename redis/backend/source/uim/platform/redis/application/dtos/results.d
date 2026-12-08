@@ -3,7 +3,8 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Results of the housekeeping, purge and demo operations.
+/// Results of the housekeeping, purge, flush and demo operations, and the
+/// binding credentials.
 module uim.platform.redis.application.dtos.results;
 
 import uim.platform.redis;
@@ -16,18 +17,62 @@ struct PurgeResult {
   long entries;
 }
 
+/// What one housekeeping run did (all counts).
 struct HousekeepingResult {
   long logEntries; /// audit log entries beyond the retention
-  long cancelledDocuments; /// documents cancelled longer than the retention ago (with items and tasks)
+  long completedOperations; /// provisioning / updating / deleting finished
+  long backupsTaken; /// requested and scheduled backups completed
+  long expiredBackups; /// completed backups beyond their retention
+  long expiredKeys; /// cache entries past their TTL
+  long removedInstances; /// instances deleted longer than the retention ago (with their data)
+
+  /// Add the counts of another run.
+  void add(const HousekeepingResult other) @trusted {
+    import std.traits : FieldNameTuple;
+
+    static foreach (name; FieldNameTuple!HousekeepingResult)
+      __traits(getMember, this, name) += __traits(getMember, other, name);
+  }
+
+  long total() const @trusted {
+    import std.traits : FieldNameTuple;
+
+    long n;
+    static foreach (name; FieldNameTuple!HousekeepingResult)
+      n += __traits(getMember, this, name);
+    return n;
+  }
 }
 
 struct SeedResult {
-  long carriers;
-  long locations;
-  long freightOrders;
-  long shipments;
-  long deliveries;
-  long deliveryItems;
-  long warehouseOrders;
-  long warehouseTasks;
+  long plans;
+  long instances;
+  long bindings;
+  long accessRules;
+  long backups;
+  long cacheEntries;
+}
+
+struct FlushResult {
+  long entries;
+}
+
+/// Connection data of a binding (returned by the credentials and rotate
+/// operations only).
+struct BindingCredentials {
+  string bindingId;
+  string instanceId;
+  string host;
+  long port;
+  string username;
+  string password;
+  bool tls;
+  string uri;
+}
+
+///
+unittest {
+  auto a = HousekeepingResult(1, 2);
+  a.add(HousekeepingResult(0, 1, 3));
+  assert(a.logEntries == 1 && a.completedOperations == 3 && a.backupsTaken == 3 && a.total == 7);
 }

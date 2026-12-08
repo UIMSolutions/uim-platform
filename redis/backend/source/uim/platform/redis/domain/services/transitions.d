@@ -3,20 +3,13 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// The status networks of the logistics documents. A status change is
-/// allowed if the target is a successor of the current status; final
-/// statuses (delivered, completed, confirmed, cancelled) have none.
+/// The status networks. A status change is allowed if the target is a
+/// successor of the current status; final statuses have none.
 ///
-///   FreightOrder    draft → planned | cancelled;  planned → draft | inTransit | cancelled;
-///                   inTransit → delivered
-///   Shipment        created → inProgress | cancelled;  inProgress → shipped | cancelled;
-///                   shipped → delivered
-///   Delivery        created → picking | cancelled;  picking → packed | cancelled;
-///                   packed → shipped | cancelled;  shipped → delivered
-///   WarehouseOrder  created → released | cancelled;  released → inProgress | cancelled;
-///                   inProgress → completed | cancelled
-///   WarehouseTask   created → queued | inProgress | cancelled;  queued → inProgress | cancelled;
-///                   inProgress → confirmed | cancelled
+///   ServiceInstance  provisioning → active | failed;  active → updating | stopped | deleting;
+///                    updating → active | failed;  stopped → active | deleting;
+///                    failed → provisioning | deleting;  deleting → deleted
+///   Backup           requested → running | failed;  running → completed | failed
 module uim.platform.redis.domain.services.transitions;
 
 import std.traits : EnumMembers;
@@ -26,74 +19,33 @@ mixin(ShowModule!());
 
 @safe:
 
-FreightOrderStatus[] successors(FreightOrderStatus s) pure {
+InstanceStatus[] successors(InstanceStatus s) pure {
   final switch (s) {
-  case FreightOrderStatus.draft:
-    return [FreightOrderStatus.planned, FreightOrderStatus.cancelled];
-  case FreightOrderStatus.planned:
-    return [FreightOrderStatus.draft, FreightOrderStatus.inTransit, FreightOrderStatus.cancelled];
-  case FreightOrderStatus.inTransit:
-    return [FreightOrderStatus.delivered];
-  case FreightOrderStatus.delivered:
-  case FreightOrderStatus.cancelled:
+  case InstanceStatus.provisioning:
+    return [InstanceStatus.active, InstanceStatus.failed];
+  case InstanceStatus.active:
+    return [InstanceStatus.updating, InstanceStatus.stopped, InstanceStatus.deleting];
+  case InstanceStatus.updating:
+    return [InstanceStatus.active, InstanceStatus.failed];
+  case InstanceStatus.stopped:
+    return [InstanceStatus.active, InstanceStatus.deleting];
+  case InstanceStatus.failed:
+    return [InstanceStatus.provisioning, InstanceStatus.deleting];
+  case InstanceStatus.deleting:
+    return [InstanceStatus.deleted];
+  case InstanceStatus.deleted:
     return [];
   }
 }
 
-ShipmentStatus[] successors(ShipmentStatus s) pure {
+BackupStatus[] successors(BackupStatus s) pure {
   final switch (s) {
-  case ShipmentStatus.created:
-    return [ShipmentStatus.inProgress, ShipmentStatus.cancelled];
-  case ShipmentStatus.inProgress:
-    return [ShipmentStatus.shipped, ShipmentStatus.cancelled];
-  case ShipmentStatus.shipped:
-    return [ShipmentStatus.delivered];
-  case ShipmentStatus.delivered:
-  case ShipmentStatus.cancelled:
-    return [];
-  }
-}
-
-DeliveryStatus[] successors(DeliveryStatus s) pure {
-  final switch (s) {
-  case DeliveryStatus.created:
-    return [DeliveryStatus.picking, DeliveryStatus.cancelled];
-  case DeliveryStatus.picking:
-    return [DeliveryStatus.packed, DeliveryStatus.cancelled];
-  case DeliveryStatus.packed:
-    return [DeliveryStatus.shipped, DeliveryStatus.cancelled];
-  case DeliveryStatus.shipped:
-    return [DeliveryStatus.delivered];
-  case DeliveryStatus.delivered:
-  case DeliveryStatus.cancelled:
-    return [];
-  }
-}
-
-WarehouseOrderStatus[] successors(WarehouseOrderStatus s) pure {
-  final switch (s) {
-  case WarehouseOrderStatus.created:
-    return [WarehouseOrderStatus.released, WarehouseOrderStatus.cancelled];
-  case WarehouseOrderStatus.released:
-    return [WarehouseOrderStatus.inProgress, WarehouseOrderStatus.cancelled];
-  case WarehouseOrderStatus.inProgress:
-    return [WarehouseOrderStatus.completed, WarehouseOrderStatus.cancelled];
-  case WarehouseOrderStatus.completed:
-  case WarehouseOrderStatus.cancelled:
-    return [];
-  }
-}
-
-WarehouseTaskStatus[] successors(WarehouseTaskStatus s) pure {
-  final switch (s) {
-  case WarehouseTaskStatus.created:
-    return [WarehouseTaskStatus.queued, WarehouseTaskStatus.inProgress, WarehouseTaskStatus.cancelled];
-  case WarehouseTaskStatus.queued:
-    return [WarehouseTaskStatus.inProgress, WarehouseTaskStatus.cancelled];
-  case WarehouseTaskStatus.inProgress:
-    return [WarehouseTaskStatus.confirmed, WarehouseTaskStatus.cancelled];
-  case WarehouseTaskStatus.confirmed:
-  case WarehouseTaskStatus.cancelled:
+  case BackupStatus.requested:
+    return [BackupStatus.running, BackupStatus.failed];
+  case BackupStatus.running:
+    return [BackupStatus.completed, BackupStatus.failed];
+  case BackupStatus.completed:
+  case BackupStatus.failed:
     return [];
   }
 }
@@ -112,50 +64,45 @@ void requireTransition(E)(E from, E to, string term, string id) if (is(E == enum
     throw RdsException.ruleViolation("rule.transition", "@term." ~ term, id, cast(string) from, cast(string) to);
 }
 
-/// Cancelling is planning (Plan); every other status change is execution (Execute).
-string statusChangeScope(E)(E to) pure if (is(E == enum)) {
-  return (cast(string) to) == "cancelled" ? planScope : executeScope;
+/// Deprovisioning (deleting, deleted) needs Provision; every other
+/// instance status change (start, stop, finish an operation) is operation.
+string statusChangeScope(InstanceStatus to) pure {
+  return to == InstanceStatus.deleting || to == InstanceStatus.deleted ? provisionScope : operateScope;
 }
 
-/// The status of a warehouse order after one of its tasks changed: a
-/// released order is in progress once a task started or finished; an order
-/// in progress is completed when no task is open and at least one was
-/// confirmed. Other statuses stay.
-WarehouseOrderStatus orderStatusAfterTasks(WarehouseOrderStatus current, const WarehouseTaskStatus[] tasks) pure {
-  auto started = tasks.any!(t => t == WarehouseTaskStatus.inProgress || t == WarehouseTaskStatus.confirmed);
-  auto open = tasks.any!(t => !isFinal(t));
-  auto confirmed = tasks.any!(t => t == WarehouseTaskStatus.confirmed);
-  auto status = current;
-  if (status == WarehouseOrderStatus.released && started)
-    status = WarehouseOrderStatus.inProgress;
-  if (status == WarehouseOrderStatus.inProgress && !open && confirmed)
-    status = WarehouseOrderStatus.completed;
-  return status;
+/// The status an asynchronous operation reaches when the broker finishes
+/// it (housekeeping): provisioning / updating → active, deleting → deleted.
+/// Other statuses stay.
+InstanceStatus completedStatus(InstanceStatus s) pure {
+  switch (s) {
+  case InstanceStatus.provisioning:
+  case InstanceStatus.updating:
+    return InstanceStatus.active;
+  case InstanceStatus.deleting:
+    return InstanceStatus.deleted;
+  default:
+    return s;
+  }
 }
 
 ///
 unittest {
-  assert(canTransition(FreightOrderStatus.draft, FreightOrderStatus.planned));
-  assert(!canTransition(FreightOrderStatus.draft, FreightOrderStatus.inTransit));
-  assert(canTransition(FreightOrderStatus.planned, FreightOrderStatus.draft));
-  assert(!canTransition(FreightOrderStatus.inTransit, FreightOrderStatus.cancelled));
-  assert(canTransition(DeliveryStatus.packed, DeliveryStatus.shipped) && !canTransition(DeliveryStatus.shipped,
-      DeliveryStatus.cancelled));
-  assert(canTransition(WarehouseTaskStatus.created, WarehouseTaskStatus.inProgress));
-  assert(!canTransition(WarehouseTaskStatus.queued, WarehouseTaskStatus.confirmed));
-  assert(isFinal(ShipmentStatus.delivered) && isFinal(WarehouseOrderStatus.cancelled) && !isFinal(DeliveryStatus.packed));
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      requireTransition(ShipmentStatus.created, ShipmentStatus.delivered, "shipment", "s1");
-    }));
-  assert(statusChangeScope(DeliveryStatus.cancelled) == planScope && statusChangeScope(DeliveryStatus.packed) == executeScope);
-  with (WarehouseTaskStatus) {
-    assert(orderStatusAfterTasks(WarehouseOrderStatus.released, [queued, inProgress]) == WarehouseOrderStatus.inProgress);
-    assert(orderStatusAfterTasks(WarehouseOrderStatus.released, [confirmed, cancelled]) == WarehouseOrderStatus.completed);
-    assert(orderStatusAfterTasks(WarehouseOrderStatus.inProgress, [cancelled, cancelled]) == WarehouseOrderStatus.inProgress);
-    assert(orderStatusAfterTasks(WarehouseOrderStatus.created, [confirmed]) == WarehouseOrderStatus.created);
+  with (InstanceStatus) {
+    assert(canTransition(provisioning, active) && !canTransition(provisioning, stopped));
+    assert(canTransition(active, stopped) && canTransition(stopped, active) && !canTransition(stopped, updating));
+    assert(canTransition(failed, provisioning) && !canTransition(deleted, active) && isFinal(deleted));
+    assert(statusChangeScope(deleting) == provisionScope && statusChangeScope(stopped) == operateScope);
+    assert(completedStatus(updating) == active && completedStatus(deleting) == deleted && completedStatus(stopped) == stopped);
+    foreach (s; [EnumMembers!InstanceStatus]) {
+      foreach (n; successors(s))
+        assert(n != s);
+      // every pending status completes along the network
+      if (completedStatus(s) != s)
+        assert(canTransition(s, completedStatus(s)));
+    }
   }
-  // every successor is a valid enum member and no final status has successors
-  foreach (s; [EnumMembers!DeliveryStatus])
-    foreach (n; successors(s))
-      assert(n != s);
+  assert(canTransition(BackupStatus.requested, BackupStatus.running) && isFinal(BackupStatus.completed));
+  assert(failsWith(RdsErrorKind.ruleViolation, () {
+      requireTransition(BackupStatus.requested, BackupStatus.completed, "backup", "b1");
+    }));
 }

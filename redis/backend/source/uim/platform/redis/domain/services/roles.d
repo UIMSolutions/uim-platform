@@ -28,17 +28,17 @@ struct RoleDefinition {
 /// The built-in roles (also the XSUAA role templates).
 RoleDefinition[] builtInRoleDefinitions() {
   return [
-    RoleDefinition(viewerRole, "Viewer", "Read master data, transportation, deliveries, the warehouse and the KPIs",
+    RoleDefinition(viewerRole, "Viewer", "Read the plan catalog, instances, bindings, access rules, backups and the KPIs",
       [readScope]),
-    RoleDefinition("WarehouseOperator", "Warehouse Operator",
-      "Start and confirm warehouse tasks; ship and deliver freight orders, shipments and deliveries",
-      [readScope, executeScope]),
-    RoleDefinition("TransportPlanner", "Transport Planner",
-      "Plan freight orders, shipments, deliveries, warehouse orders and tasks; execute them",
-      [readScope, executeScope, planScope]),
-    RoleDefinition("LogisticsManager", "Logistics Manager",
-      "Maintain carriers and locations, plan and execute logistics, housekeeping and demo content",
-      [readScope, executeScope, planScope, configureScope]),
+    RoleDefinition("Developer", "Developer",
+      "Bind applications and read their credentials, work with cache entries, back up and restore, start and stop instances",
+      [readScope, operateScope]),
+    RoleDefinition("PlatformOperator", "Platform Operator",
+      "Provision, resize, flush and delete instances, maintain access rules; operate them",
+      [readScope, operateScope, provisionScope]),
+    RoleDefinition("RedisManager", "Redis Manager",
+      "Maintain the service plan catalog, provision and operate instances, housekeeping and demo content",
+      [readScope, operateScope, provisionScope, configureScope]),
     RoleDefinition(administratorRole, "Administrator", "Everything, including users, roles and the audit log",
       knownScopes.dup)
   ];
@@ -60,7 +60,7 @@ string[] effectiveScopes(const Role[] roles, const string[] roleIds) {
 ///
 unittest {
   auto defs = builtInRoleDefinitions();
-  assert(defs.length == 5 && defs[$ - 1].scopes == knownScopes && isBuiltInRole("TransportPlanner") && !isBuiltInRole("x"));
+  assert(defs.length == 5 && defs[$ - 1].scopes == knownScopes && isBuiltInRole("PlatformOperator") && !isBuiltInRole("x"));
   foreach (d; defs)
     assert(normalizeScopes(d.scopes) == d.scopes, d.id);
   Role viewer, cfg;
@@ -68,6 +68,6 @@ unittest {
   viewer.scopes = ["Read"];
   cfg.id = RoleId("cfg");
   cfg.scopes = ["Configure"];
-  assert(effectiveScopes([viewer, cfg], ["Viewer", "cfg", "ghost"]) == ["Read", "Execute", "Plan", "Configure"]);
+  assert(effectiveScopes([viewer, cfg], ["Viewer", "cfg", "ghost"]) == ["Read", "Operate", "Provision", "Configure"]);
   assert(effectiveScopes([viewer], []).length == 0);
 }

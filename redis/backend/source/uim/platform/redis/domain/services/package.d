@@ -6,6 +6,8 @@
 module uim.platform.redis.domain.services;
 
 public {
+  import uim.platform.redis.domain.services.access;
+  import uim.platform.redis.domain.services.eviction;
   import uim.platform.redis.domain.services.roles;
   import uim.platform.redis.domain.services.transitions;
 }

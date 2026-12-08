@@ -47,7 +47,7 @@ class RedisException : Exception {
     return new RedisException(RdsErrorKind.invalid, key, args);
   }
 
-  /// "<Term> '<id>' not found" — term: catalog term key ("carrier", "delivery", …).
+  /// "<Term> '<id>' not found" — term: catalog term key ("plan", "instance", …).
   static RedisException notFound(string term, string id) {
     return new RedisException(RdsErrorKind.notFound, "error.notFound", ["@term." ~ term, id]);
   }
@@ -105,12 +105,12 @@ void requireRange(long value, long min, long max, string field) {
 
 ///
 unittest {
-  auto e = RdsException.notFound("carrier", "dhl");
-  assert(e.msg == "Carrier 'dhl' not found", e.msg);
-  assert(e.localized("de") == "Frachtführer 'dhl' wurde nicht gefunden", e.localized("de"));
-  assert(failsWith(RdsErrorKind.notFound, () { throw RdsException.notFound("delivery", "x"); }));
+  auto e = RdsException.notFound("instance", "cache");
+  assert(e.msg == "Service instance 'cache' not found", e.msg);
+  assert(e.localized("de") == "Service-Instanz 'cache' wurde nicht gefunden", e.localized("de"));
+  assert(failsWith(RdsErrorKind.notFound, () { throw RdsException.notFound("backup", "x"); }));
   assert(!failsWith(RdsErrorKind.conflict, () {}));
   assert(failsWith(RdsErrorKind.invalid, () { requireText(" ", "name"); }));
   assert(failsWith(RdsErrorKind.invalid, () { requireMaxLength("abc", 2, "name"); }));
-  assert(failsWith(RdsErrorKind.invalid, () { requireRange(0, 1, 999, "quantity"); }));
+  assert(failsWith(RdsErrorKind.invalid, () { requireRange(0, 1, 999, "memoryMb"); }));
 }

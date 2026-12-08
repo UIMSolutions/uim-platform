@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 /// Generic driving port of a maintained resource (create, update, read,
 /// list, delete). Every call takes the caller, whose scopes the use case
-/// checks (Plan for documents, Configure for master data).
+/// checks (Operate, Provision or Configure).
 module uim.platform.redis.ports.usecases.resources;
 
 import uim.platform.redis;

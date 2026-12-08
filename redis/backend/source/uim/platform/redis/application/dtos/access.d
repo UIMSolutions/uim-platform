@@ -63,14 +63,3 @@ struct UpdateUserRequest {
   Patch!(string[]) roles;
   Patch!bool locked;
 }
-
-/// Confirm a warehouse task (Execute): the confirmed quantity (NaN = the
-/// planned quantity; differences are logged) and optionally the bin the
-/// goods actually went to.
-struct ConfirmTaskRequest {
-  TenantId tenantId;
-  Caller caller;
-  string id;
-  double quantity = double.nan;
-  string destinationBin;
-}

@@ -14,22 +14,26 @@ mixin(ShowModule!());
 
 struct RdsStatistics {
   TenantId tenantId;
-  long carriers;
-  long activeCarriers;
-  long locations;
-  long warehouses; /// active warehouses and distribution centers
-  long freightOrders;
-  long openFreightOrders; /// draft or planned
-  long freightOrdersInTransit;
-  long shipments;
-  long openShipments; /// created or in progress
-  long deliveries;
-  long openDeliveries; /// not yet delivered or cancelled
-  long overdueDeliveries; /// open and past their planned date
-  long warehouseOrders;
-  long openWarehouseOrders;
-  long openWarehouseTasks;
-  long confirmedTasksLast24h;
+  long plans;
+  long availablePlans;
+  long instances; /// not deleted
+  long activeInstances;
+  long pendingInstances; /// provisioning, updating or deleting
+  long stoppedInstances;
+  long failedInstances;
+  long provisionedMemoryMb; /// memory of the instances that are not deleted
+  long bindings;
+  long activeBindings; /// active and not expired
+  long expiringBindings; /// active, expiring within 7 days
+  long accessRules;
+  long cacheEntries; /// keys that are not expired
+  long usedMemoryKb;
+  long hitRatePercent; /// over all instances
+  long evictedKeys;
+  long expiredKeys;
+  long backups;
+  long completedBackups;
+  long failedBackups;
   long users;
   long lockedUsers;
   long roles;
