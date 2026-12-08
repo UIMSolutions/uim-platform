@@ -1,0 +1,32 @@
+{
+  "xsappname": "uim-feature-flags",
+  "tenant-mode": "dedicated",
+  "description": "UIM Feature Flags — alert events, conditions, actions, subscriptions and deliveries",
+  "scopes": [
+    { "name": "$XSAPPNAME.Read", "description": "Read conditions, actions, subscriptions, events, deliveries and the KPIs" },
+    { "name": "$XSAPPNAME.Produce", "description": "Send alert events (producer applications and pipelines)" },
+    { "name": "$XSAPPNAME.Operate", "description": "Enable, disable and snooze subscriptions and actions, send test notifications, retry deliveries (includes Produce)" },
+    { "name": "$XSAPPNAME.Configure", "description": "Maintain conditions, actions and subscriptions, remove events, housekeeping and demo content (includes Operate)" },
+    { "name": "$XSAPPNAME.Admin", "description": "Users and roles of the built-in login and the audit log" }
+  ],
+  "authorities": ["$XSAPPNAME.Read", "$XSAPPNAME.Produce"],
+  "role-templates": [
+    { "name": "Viewer", "description": "Read only", "scope-references": ["$XSAPPNAME.Read"] },
+    { "name": "EventProducer", "description": "Send alert events",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Produce"] },
+    { "name": "AlertOperator", "description": "Operate the routing: snooze, enable, disable, test, retry",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Produce", "$XSAPPNAME.Operate"] },
+    { "name": "AlertManager", "description": "Maintain conditions, actions and subscriptions",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Produce", "$XSAPPNAME.Operate", "$XSAPPNAME.Configure"] },
+    { "name": "Administrator", "description": "Everything",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Produce", "$XSAPPNAME.Operate", "$XSAPPNAME.Configure", "$XSAPPNAME.Admin"] }
+  ],
+  "role-collections": [
+    { "name": "FeatureFlagsViewer", "role-template-references": ["$XSAPPNAME.Viewer"] },
+    { "name": "FeatureFlagsProducer", "role-template-references": ["$XSAPPNAME.EventProducer"] },
+    { "name": "FeatureFlagsOperator", "role-template-references": ["$XSAPPNAME.AlertOperator"] },
+    { "name": "FeatureFlagsManager", "role-template-references": ["$XSAPPNAME.AlertManager"] },
+    { "name": "FeatureFlagsAdministrator", "role-template-references": ["$XSAPPNAME.Administrator"] }
+  ],
+  "oauth2-configuration": { "redirect-uris": ["https://*.hana.ondemand.com/**", "http://localhost:5000/**"] }
+}
