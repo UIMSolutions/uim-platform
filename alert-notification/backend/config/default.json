@@ -24,11 +24,13 @@
   "lockSeconds": 900,
   "minPasswordLength": 10,
   "logRetentionDays": 30,
-  "deletedRetentionDays": 30,
   "persistAuditLog": true,
   "frontendDir": "../frontend",
-  "housekeepingIntervalSeconds": 300,
+  "housekeepingIntervalSeconds": 60,
   "workerTenants": [
     "default"
-  ]
+  ],
+  "eventRetentionDays": 7,
+  "maxDeliveryAttempts": 3,
+  "retryDelaySeconds": 60
 }

@@ -1,35 +1,47 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: cloud-alert-notification
+  name: alert-notification
+  namespace: uim-platform
   labels:
-    app: cloud-alert-notification
-    tier: platform-service
+    app: alert-notification
+    tier: backend
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: cloud-alert-notification
+      app: alert-notification
   template:
     metadata:
       labels:
-        app: cloud-alert-notification
-        tier: platform-service
+        app: alert-notification
+        tier: backend
     spec:
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 1000
-        fsGroup: 1000
       containers:
-      - name: cloud-alert-notification
-        image: uim-alert-notification-platform-service:latest
+      - name: alert-notification
+        image: uim-platform/alert-notification:latest
         imagePullPolicy: IfNotPresent
         ports:
-        - containerPort: 8095
-          name: http
+        - containerPort: 8131
         envFrom:
         - configMapRef:
             name: alert-notification-config
+        # JWT secret, admin password, MongoDB URI (see secret.example.yaml)
+        - secretRef:
+            name: alert-notification-secret
+            optional: true
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8131
+          initialDelaySeconds: 5
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8131
+          initialDelaySeconds: 3
+          periodSeconds: 10
         resources:
           requests:
             memory: "64Mi"
@@ -37,24 +49,3 @@ spec:
           limits:
             memory: "256Mi"
             cpu: "500m"
-        livenessProbe:
-          httpGet:
-            path: /api/v1/health
-            port: 8095
-          initialDelaySeconds: 10
-          periodSeconds: 30
-          timeoutSeconds: 5
-          failureThreshold: 3
-        readinessProbe:
-          httpGet:
-            path: /api/v1/health
-            port: 8095
-          initialDelaySeconds: 5
-          periodSeconds: 10
-          timeoutSeconds: 3
-          failureThreshold: 3
-        securityContext:
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
-          capabilities:
-            drop: [ "ALL" ]

@@ -2,12 +2,13 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: alert-notification-config
+  namespace: uim-platform
   labels:
-    app: cloud-alert-notification
-    tier: platform-service
+    app: alert-notification
 data:
   ALERT_NOTIFICATION_HOST: "0.0.0.0"
-  ALERT_NOTIFICATION_PORT: "8095"
-  ALERT_NOTIFICATION_SERVICE_NAME: "Alert Notification Service"
-  ALERT_NOTIFICATION_MAX_EVENTS_BUFFER: "10000"
-  ALERT_NOTIFICATION_RETENTION_SECONDS: "604800"
+  ALERT_NOTIFICATION_PORT: "8131"
+  # memory | file | sqlite | mongodb (secrets such as ALERT_NOTIFICATION_MONGO_URI: k8s/secret.example.yaml)
+  ALERT_NOTIFICATION_STORAGE: "mongodb"
+  # open | jwt | xsuaa
+  ALERT_NOTIFICATION_AUTH_MODE: "jwt"

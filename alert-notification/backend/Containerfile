@@ -1,6 +1,6 @@
-# Build context: the redis directory (backend + frontend):
-#   docker build -f backend/Dockerfile -t uim-platform/redis .
-#   docker run -p 8131:8131 -e ALERT_NOTIFICATION_JWT_SECRET=... -e ALERT_NOTIFICATION_ADMIN_PASSWORD=... -v redis-data:/data uim-platform/redis
+# Build context: the alert-notification directory (backend + frontend):
+#   docker build -f backend/Dockerfile -t uim-platform/alert-notification .
+#   docker run -p 8131:8131 -e ALERT_NOTIFICATION_JWT_SECRET=... -e ALERT_NOTIFICATION_ADMIN_PASSWORD=... -v alert-notification-data:/data uim-platform/alert-notification
 FROM dlang2/ldc-ubuntu:1.40.1 AS build
 RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev libssl-dev zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*

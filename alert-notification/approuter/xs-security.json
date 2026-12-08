@@ -1,31 +1,32 @@
 {
   "xsappname": "uim-alert-notification",
   "tenant-mode": "dedicated",
-  "description": "UIM Redis on SAP BTP, Hyperscaler Option — service plans, instances, bindings, access rules, backups and keys",
+  "description": "UIM Alert Notification — alert events, conditions, actions, subscriptions and deliveries",
   "scopes": [
-    { "name": "$XSAPPNAME.Read", "description": "Read plans, instances, bindings, access rules, backups and the KPIs" },
-    { "name": "$XSAPPNAME.Operate", "description": "Read and write keys, flush, start and stop instances, bindings and their credentials, request and restore backups" },
-    { "name": "$XSAPPNAME.Provision", "description": "Create, change and delete instances and access rules (includes Operate)" },
-    { "name": "$XSAPPNAME.Configure", "description": "Maintain service plans, housekeeping and demo content (includes Provision)" },
+    { "name": "$XSAPPNAME.Read", "description": "Read conditions, actions, subscriptions, events, deliveries and the KPIs" },
+    { "name": "$XSAPPNAME.Produce", "description": "Send alert events (producer applications and pipelines)" },
+    { "name": "$XSAPPNAME.Operate", "description": "Enable, disable and snooze subscriptions and actions, send test notifications, retry deliveries (includes Produce)" },
+    { "name": "$XSAPPNAME.Configure", "description": "Maintain conditions, actions and subscriptions, remove events, housekeeping and demo content (includes Operate)" },
     { "name": "$XSAPPNAME.Admin", "description": "Users and roles of the built-in login and the audit log" }
   ],
+  "authorities": ["$XSAPPNAME.Read", "$XSAPPNAME.Produce"],
   "role-templates": [
     { "name": "Viewer", "description": "Read only", "scope-references": ["$XSAPPNAME.Read"] },
-    { "name": "Developer", "description": "Work with the keys of running instances",
-      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Operate"] },
-    { "name": "PlatformOperator", "description": "Provision and operate instances",
-      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Operate", "$XSAPPNAME.Provision"] },
-    { "name": "RedisManager", "description": "Service plans, provisioning and operation",
-      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Operate", "$XSAPPNAME.Provision", "$XSAPPNAME.Configure"] },
+    { "name": "EventProducer", "description": "Send alert events",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Produce"] },
+    { "name": "AlertOperator", "description": "Operate the routing: snooze, enable, disable, test, retry",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Produce", "$XSAPPNAME.Operate"] },
+    { "name": "AlertManager", "description": "Maintain conditions, actions and subscriptions",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Produce", "$XSAPPNAME.Operate", "$XSAPPNAME.Configure"] },
     { "name": "Administrator", "description": "Everything",
-      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Operate", "$XSAPPNAME.Provision", "$XSAPPNAME.Configure", "$XSAPPNAME.Admin"] }
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Produce", "$XSAPPNAME.Operate", "$XSAPPNAME.Configure", "$XSAPPNAME.Admin"] }
   ],
   "role-collections": [
-    { "name": "RedisViewer", "role-template-references": ["$XSAPPNAME.Viewer"] },
-    { "name": "RedisDeveloper", "role-template-references": ["$XSAPPNAME.Developer"] },
-    { "name": "RedisPlatformOperator", "role-template-references": ["$XSAPPNAME.PlatformOperator"] },
-    { "name": "RedisManager", "role-template-references": ["$XSAPPNAME.RedisManager"] },
-    { "name": "RedisAdministrator", "role-template-references": ["$XSAPPNAME.Administrator"] }
+    { "name": "AlertNotificationViewer", "role-template-references": ["$XSAPPNAME.Viewer"] },
+    { "name": "AlertNotificationProducer", "role-template-references": ["$XSAPPNAME.EventProducer"] },
+    { "name": "AlertNotificationOperator", "role-template-references": ["$XSAPPNAME.AlertOperator"] },
+    { "name": "AlertNotificationManager", "role-template-references": ["$XSAPPNAME.AlertManager"] },
+    { "name": "AlertNotificationAdministrator", "role-template-references": ["$XSAPPNAME.Administrator"] }
   ],
   "oauth2-configuration": { "redirect-uris": ["https://*.hana.ondemand.com/**", "http://localhost:5000/**"] }
 }

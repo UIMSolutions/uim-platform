@@ -1,7 +1,7 @@
 _schema-version: "3.3"
 ID: uim-alert-notification
 version: 2.0.0
-description: UIM Redis Service — D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+description: UIM Alert Notification Service — D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
 
 parameters:
   enable-parallel-deployments: true
@@ -91,7 +91,7 @@ resources:
   # Runtime overrides read from VCAP_SERVICES (credentials of the service named
   # "alert-notification-config"), e.g.:
   #   cf update-user-provided-service alert-notification-config \
-  #     -p '{"runRetentionDays":14,"logRetentionDays":60,"defaultLanguage":"de"}'
+  #     -p '{"eventRetentionDays":14,"logRetentionDays":60,"defaultLanguage":"de"}'
   - name: alert-notification-config
     type: org.cloudfoundry.user-provided-service
     parameters:
