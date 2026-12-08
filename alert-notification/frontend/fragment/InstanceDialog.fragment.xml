@@ -1,0 +1,58 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/instance/edit} ? ${i18n>editInstance} : ${i18n>createInstance} }" contentWidth="42rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/instance/name}" enabled="{= !%{view>/form/instance/edit} }" placeholder="{i18n>dnsHint}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/instance/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colPlan}" required="true"/>
+      <Select selectedKey="{view>/form/instance/planId}" forceSelection="false" width="100%"
+        items="{path: '/ServicePlans', parameters: {$orderby: 'memoryMb', $select: 'id,name,status,memoryMb'}, templateShareable: false}">
+        <core:Item key="{id}" text="{= %{name} + (%{status} === 'deprecated' ? ' (' + ${i18n>enum_deprecated} + ')' : '') }"/>
+      </Select>
+      <Label text="{i18n>colHyperscaler}" required="true"/>
+      <Select selectedKey="{view>/form/instance/hyperscaler}" enabled="{= !%{view>/form/instance/edit} }"
+        items="{path: 'view>/lists/hyperscalers', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colRegion}" required="true"/>
+      <Input value="{view>/form/instance/region}" enabled="{= !%{view>/form/instance/edit} }" placeholder="{i18n>regionHint}"/>
+      <Label text="{i18n>colRedisVersion}"/>
+      <SegmentedButton selectedKey="{view>/form/instance/redisVersion}" items="{path: 'view>/lists/redisVersions', templateShareable: false}">
+        <items><SegmentedButtonItem key="{view>key}" text="{view>key}"/></items>
+      </SegmentedButton>
+      <core:Title text="{i18n>sizing}"/>
+      <Label text="{i18n>colMemoryMb}"/>
+      <Input value="{view>/form/instance/memoryMb}" type="Number" description="MB" placeholder="{i18n>planLimitHint}"/>
+      <Label text="{i18n>colMaxConnections}"/>
+      <Input value="{view>/form/instance/maxConnections}" type="Number" placeholder="{i18n>planLimitHint}"/>
+      <Label text="{i18n>colMaxMemoryPolicy}"/>
+      <Select selectedKey="{view>/form/instance/maxMemoryPolicy}" items="{path: 'view>/lists/maxMemoryPolicies', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colTimeout}"/>
+      <Input value="{view>/form/instance/timeoutSeconds}" type="Number" description="s" placeholder="{i18n>timeoutHint}"/>
+      <core:Title text="{i18n>features}"/>
+      <Label text="TLS"/>
+      <Switch state="{view>/form/instance/tlsEnabled}"/>
+      <Label text="{i18n>haEnabled}"/>
+      <Switch state="{view>/form/instance/haEnabled}"/>
+      <Label text="{i18n>colPersistence}"/>
+      <Select selectedKey="{view>/form/instance/persistenceMode}" items="{path: 'view>/lists/persistenceModes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>keyspaceEvents}"/>
+      <Switch state="{view>/form/instance/notifyKeyspaceEvents}"/>
+      <Label text="{i18n>backupEnabled}"/>
+      <Switch state="{view>/form/instance/backupEnabled}"/>
+      <Label text="{i18n>colBackupInterval}" visible="{view>/form/instance/backupEnabled}"/>
+      <Input value="{view>/form/instance/backupIntervalHours}" type="Number" description="h" visible="{view>/form/instance/backupEnabled}"/>
+      <Label text="{i18n>colBackupRetention}" visible="{view>/form/instance/backupEnabled}"/>
+      <Input value="{view>/form/instance/backupRetentionDays}" type="Number" description="{i18n>days}" visible="{view>/form/instance/backupEnabled}"/>
+      <Label text=""/>
+      <Text text="{= %{view>/form/instance/edit} ? ${i18n>instanceUpdateHint} : ${i18n>instanceCreateHint} }"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,138 @@
+<mvc:View controllerName="uim.alertnotification.controller.Admin"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="adminPage" showHeader="false">
+    <content>
+      <MessageStrip text="{i18n>adminOnly}" type="Warning" showIcon="true" class="sapUiSmallMargin" visible="{= !${session>/isAdmin} }"/>
+      <IconTabBar id="adminTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" visible="{session>/isAdmin}"
+        class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- users -->
+          <IconTabFilter key="users" icon="sap-icon://employee" text="{i18n>tabUsers}">
+            <Table id="usersTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noUsers}"
+              items="{path: '/Users', parameters: {$orderby: 'id'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="14rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="usersTable"/></customData>
+                  </SearchField>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog">
+                    <customData><core:CustomData key="dialog" value="user"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit">
+                    <customData><core:CustomData key="table" value="usersTable"/><core:CustomData key="dialog" value="user"/></customData>
+                  </Button>
+                  <Button text="{i18n>lock}" icon="sap-icon://locked" press=".onLockUser">
+                    <customData><core:CustomData key="locked" value="true"/></customData>
+                  </Button>
+                  <Button text="{i18n>unlock}" icon="sap-icon://unlocked" press=".onUnlockUser"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete">
+                    <customData><core:CustomData key="table" value="usersTable"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colUser}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colEmail}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colRoles}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLanguage}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLastLogin}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{displayName}" text="{id}"/>
+                  <Text text="{email}"/>
+                  <Text text="{rolesText}" wrapping="true"/>
+                  <Text text="{path: 'language', formatter: '.formatter.enumText'}"/>
+                  <ObjectStatus text="{= %{locked} ? ${i18n>locked} : %{temporarilyLocked} ? ${i18n>temporarilyLocked} : ${i18n>enum_active} }"
+                    state="{= %{locked} || %{temporarilyLocked} ? 'Error' : 'Success' }"/>
+                  <Text text="{path: 'lastLoginAt', formatter: '.formatter.relativeTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- roles -->
+          <IconTabFilter key="roles" icon="sap-icon://role" text="{i18n>tabRoles}">
+            <Table id="rolesTable" mode="SingleSelectLeft" growing="true" noDataText="{i18n>noRoles}"
+              items="{path: '/Roles', parameters: {$orderby: 'createdAt'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog">
+                    <customData><core:CustomData key="dialog" value="role"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit">
+                    <customData><core:CustomData key="table" value="rolesTable"/><core:CustomData key="dialog" value="role"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete">
+                    <customData><core:CustomData key="table" value="rolesTable"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colName}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colScopes}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colDescription}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colUsers}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{= %{builtIn} ? %{id} + ' · ' + ${i18n>builtIn} : %{id} }"/>
+                  <Text text="{scopesText}" wrapping="true"/>
+                  <Text text="{description}"/>
+                  <Text text="{userCount}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- audit log -->
+          <IconTabFilter key="logs" icon="sap-icon://activity-items" text="{i18n>tabAuditLog}">
+            <Table id="logsTable" mode="SingleSelectMaster" growing="true" growingThreshold="100" noDataText="{i18n>noLogEntries}"
+              items="{path: '/LogEntries', parameters: {$orderby: 'createdAt desc'}, suspended: true}" selectionChange=".onLogDetails">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Select selectedKey="{view>/logSeverity}" change=".onLogFilter" width="10rem">
+                    <core:Item key="" text="{i18n>allSeverities}"/>
+                    <core:Item key="info" text="{i18n>enum_info}"/>
+                    <core:Item key="warning" text="{i18n>enum_warning}"/>
+                    <core:Item key="error" text="{i18n>enum_error}"/>
+                  </Select>
+                  <Select selectedKey="{view>/logCategory}" change=".onLogFilter" width="12rem">
+                    <core:Item key="" text="{i18n>allCategories}"/>
+                    <core:Item key="security" text="{i18n>enum_security}"/>
+                    <core:Item key="administration" text="{i18n>enum_administration}"/>
+                    <core:Item key="catalog" text="{i18n>enum_catalog}"/>
+                    <core:Item key="provisioning" text="{i18n>enum_provisioning}"/>
+                    <core:Item key="connectivity" text="{i18n>enum_connectivity}"/>
+                    <core:Item key="data" text="{i18n>enum_data}"/>
+                    <core:Item key="system" text="{i18n>enum_system}"/>
+                  </Select>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>purgeLogs}" icon="sap-icon://delete" press=".onPurgeLogs"/>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="11rem"><Text text="{i18n>colTime}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="7rem"><Text text="{i18n>colSeverity}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCategory}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colUser}"/></Column>
+                <Column><Text text="{i18n>colMessage}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Active">
+                  <Text text="{path: 'createdAt', formatter: '.formatter.dateTime'}"/>
+                  <ObjectStatus text="{path: 'severity', formatter: '.formatter.enumText'}" state="{path: 'severity', formatter: '.formatter.state'}"/>
+                  <Text text="{path: 'category', formatter: '.formatter.enumText'}"/>
+                  <Text text="{actor}"/>
+                  <Text text="{message}" wrapping="true"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

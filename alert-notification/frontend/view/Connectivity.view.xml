@@ -1,0 +1,102 @@
+<mvc:View controllerName="uim.alertnotification.controller.Connectivity"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="connectivityPage" showHeader="false">
+    <content>
+      <IconTabBar selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- service bindings -->
+          <IconTabFilter key="bindings" icon="sap-icon://chain-link" text="{i18n>tabBindings}">
+            <Table id="bindingsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noBindings}"
+              items="{path: '/ServiceBindings', parameters: {$orderby: 'instanceId,name'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="bindingsTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/bindingStatus}" selectionChange=".onBindingFilter" change=".onBindingFilter" width="10rem"
+                    placeholder="{i18n>allStatuses}" showClearIcon="true" items="{path: 'view>/lists/bindingStatuses', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <ComboBox selectedKey="{view>/bindingInstance}" selectionChange=".onBindingFilter" change=".onBindingFilter" width="12rem"
+                    placeholder="{i18n>allInstances}" showClearIcon="true"
+                    items="{path: '/ServiceInstances', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <Button tooltip="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearBindingFilters"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canOperate}" type="Emphasized"><customData><core:CustomData key="dialog" value="binding"/></customData></Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canOperate}"><customData><core:CustomData key="table" value="bindingsTable"/><core:CustomData key="dialog" value="binding"/></customData></Button>
+                  <Button text="{i18n>credentials}" icon="sap-icon://key" press=".onCredentials" visible="{session>/canOperate}"/>
+                  <Button text="{i18n>rotate}" icon="sap-icon://synchronize" press=".onRotate" visible="{session>/canOperate}"/>
+                  <Button text="{i18n>revoke}" icon="sap-icon://cancel" press=".onRevoke" visible="{session>/canOperate}"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canOperate}"><customData><core:CustomData key="table" value="bindingsTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colBinding}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colInstance}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colUsername}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colRotated}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colExpires}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{= %{appName} || %{description} }"/>
+                  <ObjectStatus text="{parts: ['status', {path: 'usable', targetType: 'any'}], formatter: '.bindingStatusText'}"
+                    state="{= %{usable} ? 'Success' : 'Error' }" icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{instanceName}"/>
+                  <Text text="{username}"/>
+                  <Text text="{path: 'rotatedAt', formatter: '.formatter.relativeTime'}"/>
+                  <Text text="{parts: ['revokedAt', 'expiresAt'], formatter: '.expiryText'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- access rules -->
+          <IconTabFilter key="accessRules" icon="sap-icon://shield" text="{i18n>tabAccessRules}">
+            <MessageStrip text="{i18n>accessRulesHint}" type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="rulesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noAccessRules}"
+              items="{path: '/AccessRules', parameters: {$orderby: 'instanceId,priority'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ComboBox selectedKey="{view>/ruleInstance}" selectionChange=".onRuleFilter" change=".onRuleFilter" width="12rem"
+                    placeholder="{i18n>allInstances}" showClearIcon="true"
+                    items="{path: '/ServiceInstances', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>checkAccess}" icon="sap-icon://validate" press=".onCheckAccess"/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canProvision}" type="Emphasized"><customData><core:CustomData key="dialog" value="accessRule"/></customData></Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canProvision}"><customData><core:CustomData key="table" value="rulesTable"/><core:CustomData key="dialog" value="accessRule"/></customData></Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canProvision}"><customData><core:CustomData key="table" value="rulesTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colCidr}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAction}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colPriority}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colInstance}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colDescription}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{cidr}" text="{id}"/>
+                  <ObjectStatus text="{path: 'action', formatter: '.formatter.enumText'}" state="{path: 'action', formatter: '.formatter.state'}"
+                    icon="{path: 'action', formatter: '.formatter.icon'}"/>
+                  <Text text="{priority}"/>
+                  <Text text="{instanceName}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+                  <Text text="{description}" wrapping="true"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

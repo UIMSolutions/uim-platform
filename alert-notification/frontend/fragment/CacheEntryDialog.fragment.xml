@@ -1,0 +1,26 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/cacheEntry/edit} ? ${i18n>editKey} : ${i18n>setKey} }" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3">
+      <Label text="{i18n>colInstance}" required="true"/>
+      <Select selectedKey="{view>/form/cacheEntry/instanceId}" forceSelection="false" width="100%" enabled="{= !%{view>/form/cacheEntry/edit} }"
+        items="{path: '/ServiceInstances', parameters: {$orderby: 'name', $select: 'id,name,status'}, templateShareable: false}">
+        <core:Item key="{id}" text="{parts: ['name', 'status'], formatter: '.nameWithStatus'}"/>
+      </Select>
+      <Label text="{i18n>colKey}" required="true"/>
+      <Input value="{view>/form/cacheEntry/key}" enabled="{= !%{view>/form/cacheEntry/edit} }" placeholder="{i18n>keyHint}"/>
+      <Label text="{i18n>colType}"/>
+      <Select selectedKey="{view>/form/cacheEntry/entryType}" items="{path: 'view>/lists/entryTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colValue}" required="true"/>
+      <TextArea value="{view>/form/cacheEntry/value}" rows="6" width="100%" class="rdsMono"
+        placeholder="{= %{view>/form/cacheEntry/entryType} === 'string' ? '' : ${i18n>valueHint} }"/>
+      <Label text="{i18n>colTtl}"/>
+      <Input value="{view>/form/cacheEntry/ttlSeconds}" type="Number" description="s" placeholder="{i18n>ttlHint}"/>
+      <Label text=""/>
+      <Text text="{i18n>evictionHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

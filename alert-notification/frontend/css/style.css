@@ -1,0 +1,4 @@
+/* Redis Service — small additions to SAP Fiori 3 */
+.rdsKpiTile { margin: 0 1rem 1rem 0; }
+.rdsLoginLogo { margin-bottom: 0.25rem; }
+.rdsMono { font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
