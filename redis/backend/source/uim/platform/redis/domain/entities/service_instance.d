@@ -22,11 +22,11 @@ enum long maxTimeoutSeconds = 86_400;
 enum long maxBackupIntervalHours = 168;
 
 struct ServiceInstance {
-  mixin TenantEntity!ServiceInstanceId;
+  mixin TenantEntity!InstanceId;
 
   string name; /// DNS label, unique per tenant ("cache-eu10")
   string description;
-  ServicePlanId planId;
+  PlanId planId;
   Hyperscaler hyperscaler = Hyperscaler.aws;
   string region; /// "eu10", "us-east-1"
   RedisVersion redisVersion = RedisVersion.v7_2;
@@ -93,8 +93,7 @@ struct ServiceInstance {
     status = to;
     if (to == InstanceStatus.active && provisionedAt == 0)
       provisionedAt = now;
-    if (message.strip.length)
-      statusMessage = message.strip;
+    statusMessage = message.strip; // a status change replaces the note (none: cleared)
   }
 
   void validate() const {
@@ -134,8 +133,9 @@ struct ServiceInstance {
 
 /// The endpoint of a new instance ("cache-eu10.a1b2c3.eu10.redis.aws.example").
 string instanceHost(string name, string id, string region, Hyperscaler h) {
-  auto suffix = id.length > 6 ? id[$ - 6 .. $] : id;
-  return name ~ "." ~ suffix.toLower ~ "." ~ region ~ ".redis." ~ cast(string) h ~ ".example";
+  // a generated id makes the host unique; a readable id equal to the name adds nothing
+  auto suffix = id == name ? "" : (id.length > 6 ? id[$ - 6 .. $] : id).toLower ~ ".";
+  return name ~ "." ~ suffix ~ region ~ ".redis." ~ cast(string) h ~ ".example";
 }
 
 /// Versions only move forward.
@@ -156,9 +156,9 @@ void requireNoDowngrade(RedisVersion from, RedisVersion to) {
 ///
 unittest {
   ServiceInstance i;
-  i.id = ServiceInstanceId("i1");
+  i.id = InstanceId("i1");
   i.name = "cache-eu10";
-  i.planId = ServicePlanId("std");
+  i.planId = PlanId("std");
   i.region = "eu10";
   i.memoryMb = 512;
   i.maxConnections = 100;
@@ -187,12 +187,13 @@ unittest {
   assert(i.isRunning && i.provisionedAt == 42 && i.statusMessage == "Provisioned");
   i.moveTo(InstanceStatus.stopped, 50);
   i.moveTo(InstanceStatus.active, 60);
-  assert(i.provisionedAt == 42 && i.statusMessage == "Provisioned");
+  assert(i.provisionedAt == 42 && i.statusMessage == "", "a status change without a note clears the old one");
   assert(failsWith(RdsErrorKind.ruleViolation, () { i.moveTo(InstanceStatus.provisioning, 70); }));
   i.hits = 3;
   i.misses = 1;
   assert(i.hitRatePercent == 75);
   assert(instanceHost("cache", "abcdef123456", "eu10", Hyperscaler.aws) == "cache.123456.eu10.redis.aws.example");
+  assert(instanceHost("cache", "cache", "eu10", Hyperscaler.gcp) == "cache.eu10.redis.gcp.example");
   requireNoDowngrade(RedisVersion.v6_2, RedisVersion.v7_2);
   assert(failsWith(RdsErrorKind.ruleViolation, () { requireNoDowngrade(RedisVersion.v7_2, RedisVersion.v7_0); }));
 }

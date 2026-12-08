@@ -25,7 +25,7 @@ enum PlanTier : string {
 /// Only available plans take new instances; deprecated plans keep theirs.
 enum PlanStatus : string {
   available = "available",
-  deprecated = "deprecated"
+  deprecated_ = "deprecated"
 }
 
 /// Infrastructure provider of an instance (Redis on SAP BTP, hyperscaler option).

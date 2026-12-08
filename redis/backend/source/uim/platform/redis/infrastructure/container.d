@@ -52,14 +52,12 @@ class RdsContainer {
       return new T(repositories, this.clock, audit, unitOfWork, p, extra);
     }
 
-    ports.carriers = wire!ManageCarriersUseCase();
-    ports.locations = wire!ManageLocationsUseCase();
-    ports.freightOrders = wire!ManageFreightOrdersUseCase();
-    ports.shipments = wire!ManageShipmentsUseCase();
-    ports.deliveries = wire!ManageDeliveriesUseCase();
-    ports.deliveryItems = wire!ManageDeliveryItemsUseCase();
-    ports.warehouseOrders = wire!ManageWarehouseOrdersUseCase();
-    ports.warehouseTasks = wire!ManageWarehouseTasksUseCase();
+    ports.plans = wire!ManagePlansUseCase();
+    ports.instances = wire!ManageInstancesUseCase();
+    ports.bindings = wire!ManageBindingsUseCase(cast(ISecretGenerator) new RandomSecretGenerator);
+    ports.accessRules = wire!ManageAccessRulesUseCase();
+    ports.backups = wire!ManageBackupsUseCase();
+    ports.cacheEntries = wire!ManageCacheEntriesUseCase();
     ports.housekeeping = wire!HousekeepingUseCase();
     auto access = wire!AccessUseCase(cast(IPasswordHasher) hasher, security.issuer);
     ports.authentication = access;

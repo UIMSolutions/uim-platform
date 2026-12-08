@@ -22,7 +22,7 @@ enum long maxPlanBindings = 1_000;
 enum long maxBackupRetentionDays = 35;
 
 struct ServicePlan {
-  mixin TenantEntity!ServicePlanId;
+  mixin TenantEntity!PlanId;
 
   string name;
   string description;
@@ -67,7 +67,7 @@ struct ServicePlan {
 ///
 unittest {
   ServicePlan p;
-  p.id = ServicePlanId("std-1g");
+  p.id = PlanId("std-1g");
   p.name = "Standard 1 GB";
   p.code = "STD-1G";
   assert(failsWith(RdsErrorKind.ruleViolation, () { p.validate(); }), "hyperscalers required");

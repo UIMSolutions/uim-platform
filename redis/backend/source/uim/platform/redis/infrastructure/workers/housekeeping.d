@@ -5,8 +5,8 @@
 *****************************************************************************************************************/
 /// Background worker (vibe.d timer, same fiber scheduler as the server):
 /// every housekeepingIntervalSeconds the housekeeping use case runs for all
-/// worker tenants (audit log retention, removal of documents cancelled long
-/// ago). Runs never overlap and never throw.
+/// worker tenants (finishing instance operations, backups, expiry, removal of
+/// deleted instances, audit log retention). Runs never overlap and never throw.
 module uim.platform.redis.infrastructure.workers.housekeeping;
 
 import vibe.core.core : setTimer, Timer;
@@ -47,8 +47,7 @@ class HousekeepingWorker {
     foreach (t; tenants) {
       try {
         auto r = ports.housekeeping.run(TenantId(t), UserId(systemActor));
-        total.logEntries += r.logEntries;
-        total.cancelledDocuments += r.cancelledDocuments;
+        total.add(r);
       } catch (Exception e) {
         metrics.errors++;
         try

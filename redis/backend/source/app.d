@@ -4,9 +4,8 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// HTTP server entry point (composition root):
-///   REST    /api/v1/redis/...      (carriers, locations, freightorders, shipments, deliveries,
-///                                       deliveryitems, warehouseorders, warehousetasks, status
-///                                       changes, confirm, users, roles, logs)
+///   REST    /api/v1/redis/...      (plans, instances, bindings, accessrules, backups, entries,
+///                                       status changes, credentials, restore, users, roles, logs)
 ///   OData   /odata/v4/redis        ($metadata, $batch — SAP Fiori)
 ///   Fiori   /app/index.html                 (local development; approuter on BTP)
 ///   Auth    /auth/config, /auth/login, /auth/me, /auth/password, /auth/logout (built-in JWT login)

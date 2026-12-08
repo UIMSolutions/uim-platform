@@ -37,7 +37,16 @@ string randomToken(size_t bytes = 32) @trusted {
   return Base64URLNoPadding.encode(secureRandomBytes(bytes)).idup;
 }
 
+/// Binding passwords: 32 random bytes as URL safe text (43 characters).
+class RandomSecretGenerator : ISecretGenerator {
+  string secret() {
+    return randomToken(32);
+  }
+}
+
 ///
 unittest {
+  auto g = new RandomSecretGenerator;
+  assert(g.secret.length == 43 && g.secret != g.secret);
   assert(secureRandomBytes(16).length == 16 && randomToken(12).length == 16 && randomToken() != randomToken());
 }

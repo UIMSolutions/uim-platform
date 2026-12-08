@@ -22,7 +22,7 @@ mixin(ShowModule!());
 
 @safe:
 
-enum string configEnvPrefix = "LOGISTICS";
+enum string configEnvPrefix = "REDIS";
 /// Name of the optional user-provided service with runtime overrides.
 enum string configServiceName = "redis-config";
 
@@ -34,7 +34,7 @@ struct RdsConfig {
   StorageOptions storage; /// memory | file | sqlite (database) | mongodb
   string defaultTenant = "default";
   string defaultLanguage = "en"; /// language of messages without Accept-Language
-  string apiPath = "/api/v1"; /// REST: <apiPath>/responsibility/…
+  string apiPath = "/api/v1"; /// REST: <apiPath>/redis/…
   string odataPath = "/odata/v4/redis";
   size_t maxPageSize = 500;
   size_t maxRequestBytes = 1024 * 1024; /// a request body
@@ -105,7 +105,7 @@ Json defaultConfigJson() {
   j["lockSeconds"] = d.policy.lockSeconds;
   j["minPasswordLength"] = d.policy.minPasswordLength;
   j["logRetentionDays"] = d.policy.logRetentionDays;
-  j["cancelledRetentionDays"] = d.policy.cancelledRetentionDays;
+  j["deletedRetentionDays"] = d.policy.deletedRetentionDays;
   j["persistAuditLog"] = d.persistAuditLog;
   j["frontendDir"] = d.frontendDir;
   j["housekeepingIntervalSeconds"] = d.housekeepingIntervalSeconds;
@@ -178,7 +178,7 @@ RdsConfig loadRdsConfig(Json[string] overrides = null, string configDir = "confi
   c.policy.lockSeconds = number(j, "lockSeconds", c.policy.lockSeconds);
   c.policy.minPasswordLength = cast(size_t) number(j, "minPasswordLength", c.policy.minPasswordLength);
   c.policy.logRetentionDays = number(j, "logRetentionDays", c.policy.logRetentionDays);
-  c.policy.cancelledRetentionDays = number(j, "cancelledRetentionDays", c.policy.cancelledRetentionDays);
+  c.policy.deletedRetentionDays = number(j, "deletedRetentionDays", c.policy.deletedRetentionDays);
   c.persistAuditLog = flag(j, "persistAuditLog", c.persistAuditLog);
   c.frontendDir = text(j, "frontendDir", c.frontendDir);
   c.housekeepingIntervalSeconds = cast(uint) number(j, "housekeepingIntervalSeconds", c.housekeepingIntervalSeconds);
@@ -208,8 +208,8 @@ void validateConfig(const RdsConfig c) {
   enforce(isValidId(c.adminUser), "adminUser '" ~ c.adminUser ~ "' is not a valid user name");
   enforce(c.policy.minPasswordLength >= 8, "minPasswordLength must be at least 8");
   enforce(c.policy.logRetentionDays >= 1 && c.policy.logRetentionDays <= 3650, "logRetentionDays must be between 1 and 3650");
-  enforce(c.policy.cancelledRetentionDays >= 0 && c.policy.cancelledRetentionDays <= 3650,
-    "cancelledRetentionDays must be between 0 and 3650");
+  enforce(c.policy.deletedRetentionDays >= 0 && c.policy.deletedRetentionDays <= 3650,
+    "deletedRetentionDays must be between 0 and 3650");
   enforce(c.housekeepingIntervalSeconds <= 86_400, "housekeepingIntervalSeconds must be between 0 and 86400");
 }
 

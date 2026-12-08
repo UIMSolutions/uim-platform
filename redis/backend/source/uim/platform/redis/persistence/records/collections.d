@@ -5,9 +5,8 @@
 *****************************************************************************************************************/
 /// Document collections. A record is a flat JSON object: the audit fields
 /// (id, tenantId, createdAt/By, updatedAt/By — std time) plus the entity
-/// attributes under their API names (references such as "deliveryId",
-/// "shipmentId" or "warehouseOrderId" can therefore be filtered without
-/// mapping).
+/// attributes under their API names (references such as "instanceId" or
+/// "planId" can therefore be filtered without mapping).
 module uim.platform.redis.persistence.records.collections;
 
 import uim.platform.redis;
@@ -17,14 +16,12 @@ mixin(ShowModule!());
 @safe:
 
 enum Collections : string {
-  carriers = "rds.carriers",
-  locations = "rds.locations",
-  freightOrders = "rds.freightOrders",
-  shipments = "rds.shipments",
-  deliveries = "rds.deliveries",
-  deliveryItems = "rds.deliveryItems",
-  warehouseOrders = "rds.warehouseOrders",
-  warehouseTasks = "rds.warehouseTasks",
+  plans = "rds.plans",
+  instances = "rds.instances",
+  bindings = "rds.bindings",
+  accessRules = "rds.accessRules",
+  backups = "rds.backups",
+  cacheEntries = "rds.cacheEntries",
   roles = "rds.roles",
   users = "rds.users",
   logs = "rds.logs"

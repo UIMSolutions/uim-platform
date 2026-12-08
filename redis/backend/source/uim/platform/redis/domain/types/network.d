@@ -23,7 +23,7 @@ struct CidrBlock {
   IpAddress address; /// the network address (host bits cleared)
   int prefix; /// prefix length in the address family (0-32 or 0-128)
 
-  /// Canonical text ("10.0.0.0/8", "2001:db8:0:0:0:0:0:0/32").
+  /// Canonical text ("10.0.0.0/8", "2001:db8::/32").
   string toString() const {
     return addressText(address) ~ "/" ~ prefix.to!string;
   }
@@ -142,10 +142,32 @@ bool parseIpAddress(string text, out IpAddress ip) pure {
 string addressText(const IpAddress ip) pure {
   if (ip.v4)
     return format("%d.%d.%d.%d", ip.bytes[12], ip.bytes[13], ip.bytes[14], ip.bytes[15]);
-  string[] groups;
+  // RFC 5952: lower case hex, the first longest run of two or more zero groups as "::"
+  uint[8] g;
   foreach (i; 0 .. 8)
-    groups ~= format("%x", ip.bytes[2 * i] << 8 | ip.bytes[2 * i + 1]);
-  return groups.join(":");
+    g[i] = ip.bytes[2 * i] << 8 | ip.bytes[2 * i + 1];
+  size_t bestStart, bestLength, runStart, runLength;
+  foreach (i; 0 .. 8) {
+    if (g[i] == 0) {
+      if (runLength == 0)
+        runStart = i;
+      runLength++;
+      if (runLength > bestLength) {
+        bestStart = runStart;
+        bestLength = runLength;
+      }
+    } else
+      runLength = 0;
+  }
+  string hex(size_t from, size_t to) {
+    string[] parts;
+    foreach (i; from .. to)
+      parts ~= format("%x", g[i]);
+    return parts.join(":");
+  }
+  if (bestLength < 2)
+    return hex(0, 8);
+  return hex(0, bestStart) ~ "::" ~ hex(bestStart + bestLength, 8);
 }
 
 /// Parse "a.b.c.d/n" or "<ipv6>/n"; an address without prefix is a host
@@ -192,7 +214,10 @@ unittest {
   IpAddress a;
   assert(parseIpAddress("10.1.2.3", a) && a.v4 && addressText(a) == "10.1.2.3");
   assert(!parseIpAddress("10.1.2", a) && !parseIpAddress("256.1.1.1", a) && !parseIpAddress("01.1.1.1", a));
-  assert(parseIpAddress("2001:db8::1", a) && !a.v4 && addressText(a) == "2001:db8:0:0:0:0:0:1");
+  assert(parseIpAddress("2001:db8::1", a) && !a.v4 && addressText(a) == "2001:db8::1");
+  assert(parseIpAddress("::", a) && addressText(a) == "::");
+  assert(parseIpAddress("1:0:0:2:0:0:0:3", a) && addressText(a) == "1:0:0:2::3", "the longest run");
+  assert(parseIpAddress("1:0:2:3:4:5:6:7", a) && addressText(a) == "1:0:2:3:4:5:6:7", "no single group");
   assert(parseIpAddress("::", a) && parseIpAddress("::ffff:10.0.0.1", a) && !parseIpAddress("1::2::3", a));
   assert(!parseIpAddress("2001:db8::g", a) && !parseIpAddress("hello", a));
 
@@ -215,7 +240,7 @@ unittest {
   assert(b.contains(x));
   parseIpAddress("172.32.0.0", x);
   assert(!b.contains(x));
-  assert(parseCidr("2001:db8::/32", b) && b.toString == "2001:db8:0:0:0:0:0:0/32");
+  assert(parseCidr("2001:db8::/32", b) && b.toString == "2001:db8::/32");
   parseIpAddress("2001:db8:ffff::1", x);
   assert(b.contains(x));
   parseIpAddress("10.0.0.1", x);

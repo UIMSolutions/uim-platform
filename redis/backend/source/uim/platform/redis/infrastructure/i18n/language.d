@@ -100,9 +100,9 @@ unittest {
   setDefaultLanguage("de-DE");
   assert(currentLanguage == "de");
   setDefaultLanguage("en");
-  assert(localizedMessage(RdsException.notFound("carrier", "q9")) == "Carrier 'q9' not found");
+  assert(localizedMessage(RdsException.notFound("plan", "q9")) == "Service plan 'q9' not found");
   setDefaultLanguage("de");
-  assert(localizedMessage(RdsException.notFound("shipment", "q9")) == "Sendung 'q9' wurde nicht gefunden");
+  assert(localizedMessage(RdsException.notFound("binding", "q9")) == "Service-Bindung 'q9' wurde nicht gefunden");
   assert(localizedMessage(new Exception("Missing scope 'Operate'")) == "Fehlende Berechtigung (Scope) 'Operate'");
   setDefaultLanguage("en");
   assert(translateFrameworkMessage("Missing scope 'Operate'", "en") == "Missing scope 'Operate'");

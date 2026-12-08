@@ -18,14 +18,12 @@ private string repositoryClass(string name, string entity, string id, string col
     ~ " this(IDocumentStore store) { super(store, Collections." ~ collection ~ "); } }";
 }
 
-mixin(repositoryClass("Carrier", "Carrier", "CarrierId", "carriers"));
-mixin(repositoryClass("Location", "Location", "LocationId", "locations"));
-mixin(repositoryClass("FreightOrder", "FreightOrder", "FreightOrderId", "freightOrders"));
-mixin(repositoryClass("Shipment", "Shipment", "ShipmentId", "shipments"));
-mixin(repositoryClass("Delivery", "Delivery", "DeliveryId", "deliveries"));
-mixin(repositoryClass("DeliveryItem", "DeliveryItem", "DeliveryItemId", "deliveryItems"));
-mixin(repositoryClass("WarehouseOrder", "WarehouseOrder", "WarehouseOrderId", "warehouseOrders"));
-mixin(repositoryClass("WarehouseTask", "WarehouseTask", "WarehouseTaskId", "warehouseTasks"));
+mixin(repositoryClass("ServicePlan", "ServicePlan", "PlanId", "plans"));
+mixin(repositoryClass("ServiceInstance", "ServiceInstance", "InstanceId", "instances"));
+mixin(repositoryClass("ServiceBinding", "ServiceBinding", "BindingId", "bindings"));
+mixin(repositoryClass("AccessRule", "AccessRule", "AccessRuleId", "accessRules"));
+mixin(repositoryClass("Backup", "Backup", "BackupId", "backups"));
+mixin(repositoryClass("CacheEntry", "CacheEntry", "CacheEntryId", "cacheEntries"));
 mixin(repositoryClass("Role", "Role", "RoleId", "roles"));
 mixin(repositoryClass("UserAccount", "UserAccount", "UserAccountId", "users"));
 
@@ -50,14 +48,12 @@ class LogEntryRepository : DocumentRepository!(LogEntry, LogEntryId), ILogEntryR
 /// All repositories over one document store.
 RdsRepositories createRepositories(IDocumentStore store) {
   RdsRepositories r;
-  r.carriers = new CarrierRepository(store);
-  r.locations = new LocationRepository(store);
-  r.freightOrders = new FreightOrderRepository(store);
-  r.shipments = new ShipmentRepository(store);
-  r.deliveries = new DeliveryRepository(store);
-  r.deliveryItems = new DeliveryItemRepository(store);
-  r.warehouseOrders = new WarehouseOrderRepository(store);
-  r.warehouseTasks = new WarehouseTaskRepository(store);
+  r.plans = new ServicePlanRepository(store);
+  r.instances = new ServiceInstanceRepository(store);
+  r.bindings = new ServiceBindingRepository(store);
+  r.accessRules = new AccessRuleRepository(store);
+  r.backups = new BackupRepository(store);
+  r.cacheEntries = new CacheEntryRepository(store);
   r.roles = new RoleRepository(store);
   r.users = new UserAccountRepository(store);
   r.logs = new LogEntryRepository(store);
@@ -79,12 +75,13 @@ unittest {
   }
   assert(repos.logs.countSince(t, 20) == 2 && repos.logs.countSince(t, 0, true) == 1);
   assert(repos.logs.removeBefore(t, 25) == 2 && repos.logs.countAll(t) == 1);
-  DeliveryItem item;
-  item.id = DeliveryItemId("i");
-  item.tenantId = t;
-  item.deliveryId = DeliveryId("d1");
-  item.quantity = 2.5;
-  repos.deliveryItems.save(item);
-  assert(repos.deliveryItems.findByReference(t, "deliveryId", "d1")[0].quantity == 2.5);
-  assert(repos.deliveryItems.removeByReference(t, "deliveryId", "d1") == 1 && repos.deliveryItems.countAll(t) == 0);
+  CacheEntry e;
+  e.id = CacheEntryId("e");
+  e.tenantId = t;
+  e.instanceId = InstanceId("i1");
+  e.key = "k";
+  e.ttlSeconds = 25;
+  repos.cacheEntries.save(e);
+  assert(repos.cacheEntries.findByReference(t, "instanceId", "i1")[0].ttlSeconds == 25);
+  assert(repos.cacheEntries.removeByReference(t, "instanceId", "i1") == 1 && repos.cacheEntries.countAll(t) == 0);
 }

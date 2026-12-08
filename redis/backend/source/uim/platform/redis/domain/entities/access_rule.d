@@ -17,7 +17,7 @@ mixin(ShowModule!());
 struct AccessRule {
   mixin TenantEntity!AccessRuleId;
 
-  ServiceInstanceId instanceId;
+  InstanceId instanceId;
   string cidr; /// canonical CIDR block ("10.0.0.0/8")
   AccessAction action = AccessAction.allow;
   long priority = 100; /// 1-1000, lower first
@@ -42,7 +42,7 @@ struct AccessRule {
 unittest {
   AccessRule r;
   r.id = AccessRuleId("r1");
-  r.instanceId = ServiceInstanceId("i1");
+  r.instanceId = InstanceId("i1");
   r.cidr = "10.0.0.0/8";
   r.validate();
   r.cidr = "10.0.0.1/8";

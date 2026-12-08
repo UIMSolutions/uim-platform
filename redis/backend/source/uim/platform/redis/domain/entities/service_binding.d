@@ -17,9 +17,9 @@ mixin(ShowModule!());
 @safe:
 
 struct ServiceBinding {
-  mixin TenantEntity!ServiceBindingId;
+  mixin TenantEntity!BindingId;
 
-  ServiceInstanceId instanceId;
+  InstanceId instanceId;
   string name; /// DNS label, unique per instance ("orders-app")
   string appName; /// the consuming application
   string description;
@@ -61,8 +61,8 @@ string redisUri(string username, string password, string host, ushort port, bool
 ///
 unittest {
   ServiceBinding b;
-  b.id = ServiceBindingId("b1");
-  b.instanceId = ServiceInstanceId("i1");
+  b.id = BindingId("b1");
+  b.instanceId = InstanceId("i1");
   b.name = "orders-app";
   b.appName = "Orders";
   b.username = "orders-app";

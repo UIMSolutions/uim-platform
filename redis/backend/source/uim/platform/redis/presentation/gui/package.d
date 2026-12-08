@@ -4,10 +4,10 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// GtkD (GTK 3) desktop adapter: the model driven entity browser of
-/// uim.service on top of the Logistics engine — a page per entity set
+/// uim.service on top of the Redis engine — a page per entity set
 /// ($filter/$search, create/edit/delete forms generated from the EDM
 /// types), the Statistics sheet and a runner for the actions
-/// (SetFreightOrderStatus, SetDeliveryStatus, ConfirmWarehouseTask, …).
+/// (SetInstanceStatus, RotateBindingCredentials, RestoreBackup, …).
 /// Only compiled with --config=gui (version Have_gtk_d).
 module uim.platform.redis.presentation.gui;
 

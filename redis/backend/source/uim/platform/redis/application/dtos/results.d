@@ -25,6 +25,7 @@ struct HousekeepingResult {
   long expiredBackups; /// completed backups beyond their retention
   long expiredKeys; /// cache entries past their TTL
   long removedInstances; /// instances deleted longer than the retention ago (with their data)
+  long removedBindings; /// bindings revoked longer than the retention ago
 
   /// Add the counts of another run.
   void add(const HousekeepingResult other) @trusted {
@@ -70,9 +71,20 @@ struct BindingCredentials {
   string uri;
 }
 
+/// A result as JSON: every member under its name (audit data, OData results).
+Json resultJson(R)(const R r) @trusted {
+  import std.traits : FieldNameTuple;
+
+  auto j = Json.emptyObject;
+  static foreach (name; FieldNameTuple!R)
+    j[name] = __traits(getMember, r, name);
+  return j;
+}
+
 ///
 unittest {
   auto a = HousekeepingResult(1, 2);
   a.add(HousekeepingResult(0, 1, 3));
   assert(a.logEntries == 1 && a.completedOperations == 3 && a.backupsTaken == 3 && a.total == 7);
+  assert(resultJson(a)["backupsTaken"].get!long == 3);
 }

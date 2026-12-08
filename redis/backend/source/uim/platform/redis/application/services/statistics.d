@@ -36,45 +36,54 @@ class RdsStatisticsService : IRdsStatisticsService {
     s.tenantId = t;
     auto now = clock.now;
     auto since = plusDays(now, -1);
-    foreach (c; repos.carriers.findAll(t)) {
-      s.carriers++;
-      if (c.isActive)
-        s.activeCarriers++;
+    auto soon = plusDays(now, 7);
+    foreach (p; repos.plans.findAll(t)) {
+      s.plans++;
+      if (p.isAvailable)
+        s.availablePlans++;
     }
-    foreach (l; repos.locations.findAll(t)) {
-      s.locations++;
-      if (l.isActive && l.isWarehouse)
-        s.warehouses++;
+    long hits, misses;
+    foreach (i; repos.instances.findAll(t)) {
+      if (i.isDeleted)
+        continue;
+      s.instances++;
+      s.provisionedMemoryMb += i.memoryMb;
+      if (i.status == InstanceStatus.active)
+        s.activeInstances++;
+      else if (i.isPending)
+        s.pendingInstances++;
+      else if (i.status == InstanceStatus.stopped)
+        s.stoppedInstances++;
+      else if (i.status == InstanceStatus.failed)
+        s.failedInstances++;
+      hits += i.hits;
+      misses += i.misses;
+      s.evictedKeys += i.evictedKeys;
+      s.expiredKeys += i.expiredKeys;
     }
-    foreach (f; repos.freightOrders.findAll(t)) {
-      s.freightOrders++;
-      if (f.status == FreightOrderStatus.draft || f.status == FreightOrderStatus.planned)
-        s.openFreightOrders++;
-      if (f.status == FreightOrderStatus.inTransit)
-        s.freightOrdersInTransit++;
+    s.hitRatePercent = hits + misses > 0 ? hits * 100 / (hits + misses) : 0;
+    foreach (b; repos.bindings.findAll(t)) {
+      s.bindings++;
+      if (b.isUsableAt(now)) {
+        s.activeBindings++;
+        if (b.expiresAt > 0 && b.expiresAt <= soon)
+          s.expiringBindings++;
+      }
     }
-    foreach (x; repos.shipments.findAll(t)) {
-      s.shipments++;
-      if (x.isChangeable)
-        s.openShipments++;
-    }
-    foreach (d; repos.deliveries.findAll(t)) {
-      s.deliveries++;
-      if (d.isOpen)
-        s.openDeliveries++;
-      if (d.isOverdueAt(now))
-        s.overdueDeliveries++;
-    }
-    foreach (o; repos.warehouseOrders.findAll(t)) {
-      s.warehouseOrders++;
-      if (o.isOpen)
-        s.openWarehouseOrders++;
-    }
-    foreach (task; repos.warehouseTasks.findAll(t)) {
-      if (task.isOpen)
-        s.openWarehouseTasks++;
-      if (task.status == WarehouseTaskStatus.confirmed && task.confirmedAt >= since)
-        s.confirmedTasksLast24h++;
+    s.accessRules = repos.accessRules.countAll(t);
+    long used;
+    foreach (e; repos.cacheEntries.findAll(t))
+      if (!e.isExpiredAt(now)) {
+        s.cacheEntries++;
+        used += e.sizeBytes;
+      }
+    s.usedMemoryKb = (used + 1023) / 1024;
+    foreach (b; repos.backups.findAll(t)) {
+      s.backups++;
+      if (b.isCompleted)
+        s.completedBackups++;
+      if (b.status == BackupStatus.failed)
+        s.failedBackups++;
     }
     auto users = repos.users.findAll(t);
     s.users = users.length;
@@ -88,5 +97,5 @@ class RdsStatisticsService : IRdsStatisticsService {
 
 ///
 unittest {
-  assert(statisticNames.length == 21 && statisticNames[0] == "carriers");
+  assert(statisticNames.length == 25 && statisticNames[0] == "plans");
 }

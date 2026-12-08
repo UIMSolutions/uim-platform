@@ -50,197 +50,153 @@ private void list(ref Json j, string name, const string[] values, string separat
   j[name ~ "Text"] = values.join(separator);
 }
 
-/// Rounded to 3 decimals (weights, volumes, quantities in rows).
-double rounded(double value) {
-  import std.math : round;
+// ── catalog and instances ─────────────────────────────────────────────────
 
-  return round(value * 1000) / 1000;
-}
-
-// ── master data ───────────────────────────────────────────────────────────
-private void address(E)(ref Json j, const E e) {
-  j["street"] = textOrNull(e.street);
-  j["postalCode"] = textOrNull(e.postalCode);
-  j["city"] = textOrNull(e.city);
-  j["country"] = textOrNull(e.country);
-}
-
-Json carrierRow(const Carrier c, long freightOrders, long openFreightOrders) {
-  auto j = auditRow(c);
-  j["name"] = c.name;
-  j["description"] = c.description;
-  j["code"] = c.code;
-  j["status"] = cast(string) c.status;
-  list(j, "transportModes", c.transportModes);
-  j["contactEmail"] = textOrNull(c.contactEmail);
-  j["contactPhone"] = textOrNull(c.contactPhone);
-  address(j, c);
-  j["taxId"] = textOrNull(c.taxId);
-  j["freightOrderCount"] = freightOrders;
-  j["openFreightOrderCount"] = openFreightOrders;
+Json planRow(const ServicePlan p, long instances) {
+  auto j = auditRow(p);
+  j["name"] = p.name;
+  j["description"] = p.description;
+  j["code"] = p.code;
+  j["tier"] = cast(string) p.tier;
+  j["status"] = cast(string) p.status;
+  list(j, "hyperscalers", p.hyperscalers);
+  j["memoryMb"] = p.memoryMb;
+  j["maxConnections"] = p.maxConnections;
+  j["maxBindings"] = p.maxBindings;
+  j["haSupported"] = p.haSupported;
+  j["persistenceSupported"] = p.persistenceSupported;
+  j["backupRetentionDays"] = p.backupRetentionDays;
+  j["instanceCount"] = instances;
   return j;
 }
 
-Json locationRow(const Location l, long usage) {
-  auto j = auditRow(l);
-  j["name"] = l.name;
-  j["description"] = l.description;
-  j["code"] = l.code;
-  j["locationType"] = cast(string) l.locationType;
-  j["status"] = cast(string) l.status;
-  address(j, l);
-  j["place"] = l.place;
-  j["warehouse"] = l.isWarehouse;
-  j["usageCount"] = usage;
-  return j;
+/// Derived facts of an instance.
+struct InstanceFacts {
+  string planName;
+  long keys;
+  long usedBytes;
+  long bindings; /// usable bindings
+  long accessRules;
+  long backups;
 }
 
-// ── transportation ────────────────────────────────────────────────────────
-/// Names of the objects a freight order refers to.
-struct FreightOrderNames {
-  string origin;
-  string destination;
-  string carrier;
-}
-
-Json freightOrderRow(const FreightOrder f, const FreightOrderNames n, long shipments) {
-  auto j = auditRow(f);
-  j["number"] = f.number;
-  j["description"] = f.description;
-  j["originLocationId"] = f.originLocationId.value;
-  j["originName"] = textOrNull(n.origin);
-  j["destinationLocationId"] = f.destinationLocationId.value;
-  j["destinationName"] = textOrNull(n.destination);
-  j["carrierId"] = textOrNull(f.carrierId.value);
-  j["carrierName"] = textOrNull(n.carrier);
-  j["transportMode"] = cast(string) f.transportMode;
-  j["status"] = cast(string) f.status;
-  j["statusMessage"] = textOrNull(f.statusMessage);
-  j["weightKg"] = rounded(f.weightKg);
-  j["volumeM3"] = rounded(f.volumeM3);
-  j["plannedDeparture"] = textOrNull(validityText(f.plannedDeparture));
-  j["plannedArrival"] = textOrNull(validityText(f.plannedArrival));
-  j["actualDeparture"] = isoTime(f.actualDeparture);
-  j["actualArrival"] = isoTime(f.actualArrival);
-  j["shipmentCount"] = shipments;
-  return j;
-}
-
-Json shipmentRow(const Shipment s, string freightOrderNumber, string locationName, long deliveries) {
-  auto j = auditRow(s);
-  j["number"] = s.number;
-  j["description"] = s.description;
-  j["direction"] = cast(string) s.direction;
-  j["status"] = cast(string) s.status;
-  j["freightOrderId"] = textOrNull(s.freightOrderId.value);
-  j["freightOrderNumber"] = textOrNull(freightOrderNumber);
-  j["locationId"] = s.locationId.value;
-  j["locationName"] = textOrNull(locationName);
-  j["partnerId"] = textOrNull(s.partnerId);
-  j["partnerName"] = textOrNull(s.partnerName);
-  j["trackingNumber"] = textOrNull(s.trackingNumber);
-  j["plannedDate"] = textOrNull(validityText(s.plannedDate));
-  j["actualDate"] = isoTime(s.actualDate);
-  j["deliveryCount"] = deliveries;
-  return j;
-}
-
-// ── deliveries ────────────────────────────────────────────────────────────
-/// Derived facts of a delivery.
-struct DeliveryFacts {
-  string shipmentNumber;
-  string locationName;
-  long items;
-  double weightKg = 0;
-  double volumeM3 = 0;
-  long warehouseOrders;
-}
-
-Json deliveryRow(const Delivery d, const DeliveryFacts f, long now) {
-  auto j = auditRow(d);
-  j["number"] = d.number;
-  j["description"] = d.description;
-  j["direction"] = cast(string) d.direction;
-  j["status"] = cast(string) d.status;
-  j["shipmentId"] = textOrNull(d.shipmentId.value);
-  j["shipmentNumber"] = textOrNull(f.shipmentNumber);
-  j["locationId"] = d.locationId.value;
-  j["locationName"] = textOrNull(f.locationName);
-  j["partnerId"] = textOrNull(d.partnerId);
-  j["partnerName"] = textOrNull(d.partnerName);
-  j["deliveryAddress"] = textOrNull(d.deliveryAddress);
-  j["plannedDate"] = textOrNull(validityText(d.plannedDate));
-  j["actualDate"] = isoTime(d.actualDate);
-  j["itemCount"] = f.items;
-  j["totalWeightKg"] = rounded(f.weightKg);
-  j["totalVolumeM3"] = rounded(f.volumeM3);
-  j["warehouseOrderCount"] = f.warehouseOrders;
-  j["overdue"] = d.isOverdueAt(now);
-  return j;
-}
-
-Json deliveryItemRow(const DeliveryItem i, string deliveryNumber, string deliveryStatus) {
+Json instanceRow(const ServiceInstance i, const InstanceFacts f) {
   auto j = auditRow(i);
-  j["deliveryId"] = i.deliveryId.value;
-  j["deliveryNumber"] = textOrNull(deliveryNumber);
-  j["deliveryStatus"] = textOrNull(deliveryStatus);
-  j["itemNumber"] = i.itemNumber;
-  j["productId"] = i.productId;
-  j["productDescription"] = textOrNull(i.productDescription);
-  j["quantity"] = rounded(i.quantity);
-  j["unit"] = i.unit;
-  j["weightKg"] = rounded(i.weightKg);
-  j["volumeM3"] = rounded(i.volumeM3);
+  j["name"] = i.name;
+  j["description"] = i.description;
+  j["planId"] = i.planId.value;
+  j["planName"] = textOrNull(f.planName);
+  j["hyperscaler"] = cast(string) i.hyperscaler;
+  j["region"] = i.region;
+  j["redisVersion"] = cast(string) i.redisVersion;
+  j["status"] = cast(string) i.status;
+  j["statusMessage"] = textOrNull(i.statusMessage);
+  j["memoryMb"] = i.memoryMb;
+  j["maxConnections"] = i.maxConnections;
+  j["haEnabled"] = i.haEnabled;
+  j["tlsEnabled"] = i.tlsEnabled;
+  j["persistenceMode"] = cast(string) i.persistenceMode;
+  j["maxMemoryPolicy"] = cast(string) i.maxMemoryPolicy;
+  j["timeoutSeconds"] = i.timeoutSeconds;
+  j["notifyKeyspaceEvents"] = i.notifyKeyspaceEvents;
+  j["backupEnabled"] = i.backupEnabled;
+  j["backupIntervalHours"] = i.backupIntervalHours;
+  j["backupRetentionDays"] = i.backupRetentionDays;
+  j["host"] = textOrNull(i.host);
+  j["port"] = cast(long) i.port;
+  j["provisionedAt"] = isoTime(i.provisionedAt);
+  j["lastBackupAt"] = isoTime(i.lastBackupAt);
+  j["keyCount"] = f.keys;
+  j["usedMemoryKb"] = (f.usedBytes + 1023) / 1024;
+  j["memoryUsagePercent"] = i.memoryBytes > 0 ? f.usedBytes * 100 / i.memoryBytes : 0;
+  j["hits"] = i.hits;
+  j["misses"] = i.misses;
+  j["hitRatePercent"] = i.hitRatePercent;
+  j["evictedKeys"] = i.evictedKeys;
+  j["expiredKeys"] = i.expiredKeys;
+  j["bindingCount"] = f.bindings;
+  j["accessRuleCount"] = f.accessRules;
+  j["backupCount"] = f.backups;
   return j;
 }
 
-// ── warehouse ─────────────────────────────────────────────────────────────
-/// Derived facts of a warehouse order.
-struct WarehouseOrderFacts {
-  string deliveryNumber;
-  string locationName;
-  long tasks;
-  long openTasks;
-  long finishedTasks; /// confirmed or cancelled
-}
+// ── connectivity ──────────────────────────────────────────────────────────
 
-Json warehouseOrderRow(const WarehouseOrder o, const WarehouseOrderFacts f) {
-  auto j = auditRow(o);
-  j["number"] = o.number;
-  j["description"] = o.description;
-  j["status"] = cast(string) o.status;
-  j["deliveryId"] = textOrNull(o.deliveryId.value);
-  j["deliveryNumber"] = textOrNull(f.deliveryNumber);
-  j["locationId"] = o.locationId.value;
-  j["locationName"] = textOrNull(f.locationName);
-  j["assignedTo"] = textOrNull(o.assignedTo);
-  j["dueAt"] = textOrNull(validityText(o.dueAt, true));
-  j["taskCount"] = f.tasks;
-  j["openTaskCount"] = f.openTasks;
-  j["progress"] = f.tasks > 0 ? f.finishedTasks * 100 / f.tasks : 0;
+/// The password is never part of a row (ShowBindingCredentials).
+Json bindingRow(const ServiceBinding b, string instanceName, long now) {
+  auto j = auditRow(b);
+  j["instanceId"] = b.instanceId.value;
+  j["instanceName"] = textOrNull(instanceName);
+  j["name"] = b.name;
+  j["appName"] = b.appName;
+  j["description"] = b.description;
+  j["status"] = cast(string) b.status;
+  j["usable"] = b.isUsableAt(now);
+  j["username"] = b.username;
+  j["expiresAt"] = textOrNull(validityText(b.expiresAt, true));
+  j["rotatedAt"] = isoTime(b.rotatedAt);
+  j["revokedAt"] = isoTime(b.revokedAt);
   return j;
 }
 
-Json warehouseTaskRow(const WarehouseTask t, string orderNumber, string locationName) {
-  auto j = auditRow(t);
-  j["number"] = t.number;
-  j["taskType"] = cast(string) t.taskType;
-  j["status"] = cast(string) t.status;
-  j["warehouseOrderId"] = t.warehouseOrderId.value;
-  j["warehouseOrderNumber"] = textOrNull(orderNumber);
-  j["locationId"] = t.locationId.value;
-  j["locationName"] = textOrNull(locationName);
-  j["sourceBin"] = textOrNull(t.sourceBin);
-  j["destinationBin"] = textOrNull(t.destinationBin);
-  j["productId"] = t.productId;
-  j["productDescription"] = textOrNull(t.productDescription);
-  j["quantity"] = rounded(t.quantity);
-  auto confirmed = t.status == WarehouseTaskStatus.confirmed;
-  j["confirmedQuantity"] = confirmed ? Json(rounded(t.confirmedQuantity)) : Json(null);
-  j["difference"] = confirmed ? Json(rounded(t.confirmedQuantity - t.quantity)) : Json(null);
-  j["unit"] = t.unit;
-  j["assignedTo"] = textOrNull(t.assignedTo);
-  j["confirmedAt"] = isoTime(t.confirmedAt);
+Json accessRuleRow(const AccessRule r, string instanceName) {
+  auto j = auditRow(r);
+  j["instanceId"] = r.instanceId.value;
+  j["instanceName"] = textOrNull(instanceName);
+  j["cidr"] = r.cidr;
+  j["action"] = cast(string) r.action;
+  j["priority"] = r.priority;
+  j["description"] = r.description;
+  j["status"] = cast(string) r.status;
+  return j;
+}
+
+Json credentialsRow(const BindingCredentials c) {
+  return resultJson(c);
+}
+
+Json accessDecisionRow(const AccessDecision d, string instanceId, string address) {
+  auto j = Json.emptyObject;
+  j["instanceId"] = instanceId;
+  j["address"] = address;
+  j["allowed"] = d.allowed;
+  j["ruleId"] = textOrNull(d.ruleId.value);
+  j["reason"] = d.reason;
+  return j;
+}
+
+// ── data ──────────────────────────────────────────────────────────────────
+
+/// The snapshot is never part of a row.
+Json backupRow(const Backup b, string instanceName) {
+  auto j = auditRow(b);
+  j["instanceId"] = b.instanceId.value;
+  j["instanceName"] = textOrNull(instanceName);
+  j["kind"] = cast(string) b.kind;
+  j["status"] = cast(string) b.status;
+  j["description"] = b.description;
+  j["message"] = textOrNull(b.message);
+  j["sizeKb"] = (b.sizeBytes + 1023) / 1024;
+  j["keyCount"] = b.keyCount;
+  j["completedAt"] = isoTime(b.completedAt);
+  j["expiresAt"] = isoTime(b.expiresAt);
+  j["restoredAt"] = isoTime(b.restoredAt);
+  return j;
+}
+
+Json cacheEntryRow(const CacheEntry e, string instanceName, long now) {
+  auto j = auditRow(e);
+  j["instanceId"] = e.instanceId.value;
+  j["instanceName"] = textOrNull(instanceName);
+  j["key"] = e.key;
+  j["entryType"] = cast(string) e.entryType;
+  j["value"] = e.value;
+  j["ttlSeconds"] = e.ttlSeconds;
+  j["expiresAt"] = isoTime(e.expiresAt);
+  j["remainingSeconds"] = e.remainingSecondsAt(now);
+  j["sizeBytes"] = e.sizeBytes;
+  j["hits"] = e.hits;
+  j["lastAccessedAt"] = isoTime(e.lastAccessedAt);
   return j;
 }
 
@@ -294,15 +250,6 @@ Json statisticsRow(const RdsStatistics s) @trusted {
   return j;
 }
 
-// ── results ───────────────────────────────────────────────────────────────
-
-Json resultRow(R)(const R r) @trusted {
-  auto j = Json.emptyObject;
-  static foreach (name; FieldNameTuple!R)
-    j[name] = __traits(getMember, r, name);
-  return j;
-}
-
 ///
 unittest {
   UserAccount u;
@@ -310,26 +257,26 @@ unittest {
   u.roles = ["Viewer"];
   auto ur = userRow(u, ["Read"], 0);
   assert(!ur.toString.canFind("pbkdf2") && ur["rolesText"].get!string == "Viewer" && ur["scopes"].length == 1);
-  Carrier c;
-  c.transportModes = ["road", "rail"];
-  assert(carrierRow(c, 2, 1)["transportModesText"].get!string == "road, rail");
-  Delivery d;
-  d.plannedDate = validityTime("2026-01-01", "plannedDate");
-  DeliveryFacts f;
-  f.items = 2;
-  f.weightKg = 1.0 / 3;
-  auto dr = deliveryRow(d, f, validityTime("2026-02-01", "date"));
-  assert(dr["plannedDate"].get!string == "2026-01-01" && dr["overdue"].get!bool && dr["totalWeightKg"].get!double == 0.333);
-  assert(dr["shipmentId"].type == Json.Type.null_ && dr["actualDate"].type == Json.Type.null_);
-  WarehouseTask t;
-  t.quantity = 10;
-  assert(warehouseTaskRow(t, "WO-1", "")["confirmedQuantity"].type == Json.Type.null_);
-  t.status = WarehouseTaskStatus.confirmed;
-  t.confirmedQuantity = 8;
-  assert(warehouseTaskRow(t, "WO-1", "")["difference"].get!double == -2);
-  WarehouseOrderFacts of;
-  of.tasks = 4;
-  of.finishedTasks = 1;
-  assert(warehouseOrderRow(WarehouseOrder.init, of)["progress"].get!long == 25);
-  assert(resultRow(SeedResult(1, 2, 3, 4, 5, 6, 7, 8))["warehouseTasks"].get!long == 8);
+  ServicePlan p;
+  p.hyperscalers = ["aws", "gcp"];
+  assert(planRow(p, 2)["hyperscalersText"].get!string == "aws, gcp");
+  ServiceBinding b;
+  b.password = "very secret password";
+  b.expiresAt = validityTime("2026-01-01", "expiresAt", true);
+  auto br = bindingRow(b, "cache", validityTime("2026-02-01", "date"));
+  assert(!br.toString.canFind("very secret") && br["expiresAt"].get!string == "2026-01-01" && !br["usable"].get!bool);
+  ServiceInstance i;
+  i.memoryMb = 1;
+  InstanceFacts f;
+  f.usedBytes = 524_288;
+  auto ir = instanceRow(i, f);
+  assert(ir["memoryUsagePercent"].get!long == 50 && ir["usedMemoryKb"].get!long == 512 && ir["port"].get!long == 6380);
+  assert(ir["provisionedAt"].type == Json.Type.null_);
+  Backup bk;
+  bk.snapshot = `[{"key":"secret"}]`;
+  assert(!backupRow(bk, "cache").toString.canFind("secret"));
+  CacheEntry e;
+  e.key = "k";
+  assert(cacheEntryRow(e, "cache", 0)["remainingSeconds"].get!long == -1);
+  assert(resultJson(SeedResult(1, 2, 3, 4, 5, 6))["cacheEntries"].get!long == 6);
 }

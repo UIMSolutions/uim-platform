@@ -7,13 +7,14 @@
 /// OData v4 endpoint ($metadata incl. Fiori UI annotations), the REST API,
 /// the CLI and the GtkD GUI.
 ///
-/// Entity set scopes (read / write): master data needs Configure, the
-/// documents (freight orders, shipments, deliveries and items, warehouse
-/// orders and tasks) Plan; users, roles and the audit log Admin. Status
-/// changes are actions (Execute; cancelling Plan; carriers Configure). The
-/// status of a document, names of referenced objects, counts and totals are
-/// computed. Planned dates are texts (an ISO date or timestamp); actual
-/// times are Edm.DateTimeOffset. User passwords are write-only.
+/// Entity set scopes (read / write): plans Read / Configure, instances and
+/// access rules Read / Provision, bindings and backups Read / Operate, cache
+/// entries Operate / Operate (data is not visible to Read); users, roles and
+/// the audit log Admin. Status changes and operations are actions. Statuses,
+/// endpoints, names of referenced objects, usage and counts are computed;
+/// binding passwords only come from the credential actions. Expiry dates
+/// are texts (an ISO date or timestamp); times are Edm.DateTimeOffset. User
+/// passwords are write-only.
 module uim.platform.redis.presentation.odata.model;
 
 import uim.platform.redis;
@@ -39,206 +40,158 @@ private ODataEntitySetDef listed(ODataEntitySetDef set, string name, string labe
   return set.collection(name, Edm.string_, label).property(name ~ "Text", Edm.string_, label).computed(name ~ "Text");
 }
 
-/// Postal address properties.
-private ODataEntitySetDef addressed(ODataEntitySetDef set) {
-  return set.property("street", Edm.string_, "Street")
-    .property("postalCode", Edm.string_, "Postal Code")
-    .property("city", Edm.string_, "City")
-    .property("country", Edm.string_, "Country");
-}
-
 ODataServiceModel redisModel() {
-  auto m = new ODataServiceModel(odataNamespace, "RedisService", "Logistics Management Service");
+  auto m = new ODataServiceModel(odataNamespace, "RedisService", "Redis on SAP BTP, Hyperscaler Option");
 
-  // ── master data ─────────────────────────────────────────────────────────
-  audited(addressed(listed(m.entitySet("Carriers", "Carrier")
-      .property("id", Edm.string_, "Carrier", false)
+  // ── catalog ─────────────────────────────────────────────────────────────
+  audited(listed(m.entitySet("ServicePlans", "ServicePlan")
+      .property("id", Edm.string_, "Plan", false)
       .property("name", Edm.string_, "Name", false)
       .property("description", Edm.string_, "Description")
       .property("code", Edm.string_, "Code", false)
-      .property("status", Edm.string_, "Status"), "transportModes", "Transport Modes")
-      .property("contactEmail", Edm.string_, "E-Mail")
-      .property("contactPhone", Edm.string_, "Phone"))
-      .property("taxId", Edm.string_, "Tax ID")
-      .property("freightOrderCount", Edm.int32, "Freight Orders")
-      .property("openFreightOrderCount", Edm.int32, "Open Freight Orders")
-      .computed("freightOrderCount", "openFreightOrderCount")
+      .property("tier", Edm.string_, "Tier")
+      .property("status", Edm.string_, "Status"), "hyperscalers", "Hyperscalers")
+      .property("memoryMb", Edm.int32, "Memory (MB)")
+      .property("maxConnections", Edm.int32, "Max. Connections")
+      .property("maxBindings", Edm.int32, "Max. Bindings")
+      .property("haSupported", Edm.boolean, "High Availability")
+      .property("persistenceSupported", Edm.boolean, "Persistence")
+      .property("backupRetentionDays", Edm.int32, "Backup Retention (days)")
+      .property("instanceCount", Edm.int32, "Instances")
+      .computed("instanceCount")
       .immutableProps("status"))
     .writable()
-    .titled("Carrier", "Carriers", "name", "code")
-    .columns("name", "code", "status", "transportModesText", "city", "country", "openFreightOrderCount")
-    .filters("status", "code", "country")
+    .titled("Service Plan", "Service Plans", "name", "code")
+    .columns("name", "code", "tier", "status", "memoryMb", "maxConnections", "hyperscalersText", "instanceCount")
+    .filters("tier", "status", "code")
     .scopes(readScope, configureScope);
-  audited(addressed(m.entitySet("Locations", "Location")
-      .property("id", Edm.string_, "Location", false)
+  // ── instances ───────────────────────────────────────────────────────────
+  audited(m.entitySet("ServiceInstances", "ServiceInstance")
+      .property("id", Edm.string_, "Instance", false)
       .property("name", Edm.string_, "Name", false)
       .property("description", Edm.string_, "Description")
-      .property("code", Edm.string_, "Code", false)
-      .property("locationType", Edm.string_, "Location Type")
-      .property("status", Edm.string_, "Status"))
-      .property("place", Edm.string_, "Place")
-      .property("warehouse", Edm.boolean, "Warehouse")
-      .property("usageCount", Edm.int32, "Documents")
-      .computed("place", "warehouse", "usageCount"))
-    .writable()
-    .titled("Location", "Locations", "name", "code")
-    .columns("name", "code", "locationType", "status", "place", "usageCount")
-    .filters("locationType", "status", "code", "country", "warehouse")
-    .scopes(readScope, configureScope);
-
-  // ── transportation ──────────────────────────────────────────────────────
-  audited(m.entitySet("FreightOrders", "FreightOrder")
-      .property("id", Edm.string_, "Freight Order", false)
-      .property("number", Edm.string_, "Number")
-      .property("description", Edm.string_, "Description")
-      .property("originLocationId", Edm.string_, "Origin", false)
-      .property("originName", Edm.string_, "Origin Name")
-      .property("destinationLocationId", Edm.string_, "Destination", false)
-      .property("destinationName", Edm.string_, "Destination Name")
-      .property("carrierId", Edm.string_, "Carrier")
-      .property("carrierName", Edm.string_, "Carrier Name")
-      .property("transportMode", Edm.string_, "Transport Mode")
+      .property("planId", Edm.string_, "Plan", false)
+      .property("planName", Edm.string_, "Plan Name")
+      .property("hyperscaler", Edm.string_, "Hyperscaler", false)
+      .property("region", Edm.string_, "Region", false)
+      .property("redisVersion", Edm.string_, "Redis Version")
       .property("status", Edm.string_, "Status")
       .property("statusMessage", Edm.string_, "Status Message")
-      .property("weightKg", Edm.double_, "Weight (kg)")
-      .property("volumeM3", Edm.double_, "Volume (m³)")
-      .property("plannedDeparture", Edm.string_, "Planned Departure")
-      .property("plannedArrival", Edm.string_, "Planned Arrival")
-      .property("actualDeparture", Edm.dateTimeOffset, "Actual Departure")
-      .property("actualArrival", Edm.dateTimeOffset, "Actual Arrival")
-      .property("shipmentCount", Edm.int32, "Shipments")
-      .computed("originName", "destinationName", "carrierName", "status", "actualDeparture", "actualArrival",
-        "shipmentCount")
-      .immutableProps("number"))
+      .property("memoryMb", Edm.int32, "Memory (MB)")
+      .property("maxConnections", Edm.int32, "Max. Connections")
+      .property("haEnabled", Edm.boolean, "High Availability")
+      .property("tlsEnabled", Edm.boolean, "TLS")
+      .property("persistenceMode", Edm.string_, "Persistence")
+      .property("maxMemoryPolicy", Edm.string_, "Eviction Policy")
+      .property("timeoutSeconds", Edm.int32, "Idle Timeout (s)")
+      .property("notifyKeyspaceEvents", Edm.boolean, "Keyspace Events")
+      .property("backupEnabled", Edm.boolean, "Scheduled Backups")
+      .property("backupIntervalHours", Edm.int32, "Backup Interval (h)")
+      .property("backupRetentionDays", Edm.int32, "Backup Retention (days)")
+      .property("host", Edm.string_, "Host")
+      .property("port", Edm.int32, "Port")
+      .property("provisionedAt", Edm.dateTimeOffset, "Provisioned At")
+      .property("lastBackupAt", Edm.dateTimeOffset, "Last Backup")
+      .property("keyCount", Edm.int32, "Keys")
+      .property("usedMemoryKb", Edm.int32, "Used Memory (KB)")
+      .property("memoryUsagePercent", Edm.int32, "Memory Usage (%)")
+      .property("hits", Edm.int32, "Hits")
+      .property("misses", Edm.int32, "Misses")
+      .property("hitRatePercent", Edm.int32, "Hit Rate (%)")
+      .property("evictedKeys", Edm.int32, "Evicted Keys")
+      .property("expiredKeys", Edm.int32, "Expired Keys")
+      .property("bindingCount", Edm.int32, "Active Bindings")
+      .property("accessRuleCount", Edm.int32, "Access Rules")
+      .property("backupCount", Edm.int32, "Backups")
+      .computed("planName", "status", "statusMessage", "host", "port", "provisionedAt", "lastBackupAt", "keyCount",
+        "usedMemoryKb", "memoryUsagePercent", "hits", "misses", "hitRatePercent", "evictedKeys", "expiredKeys",
+        "bindingCount", "accessRuleCount", "backupCount")
+      .immutableProps("name", "hyperscaler", "region"))
     .writable()
-    .titled("Freight Order", "Freight Orders", "number", "description")
-    .columns("number", "status", "originName", "destinationName", "carrierName", "transportMode", "plannedDeparture")
-    .filters("status", "carrierId", "transportMode", "originLocationId", "destinationLocationId")
-    .scopes(readScope, planScope);
-  audited(m.entitySet("Shipments", "Shipment")
-      .property("id", Edm.string_, "Shipment", false)
-      .property("number", Edm.string_, "Number")
-      .property("description", Edm.string_, "Description")
-      .property("direction", Edm.string_, "Direction")
-      .property("status", Edm.string_, "Status")
-      .property("freightOrderId", Edm.string_, "Freight Order")
-      .property("freightOrderNumber", Edm.string_, "Freight Order Number")
-      .property("locationId", Edm.string_, "Location", false)
-      .property("locationName", Edm.string_, "Location Name")
-      .property("partnerId", Edm.string_, "Partner")
-      .property("partnerName", Edm.string_, "Partner Name")
-      .property("trackingNumber", Edm.string_, "Tracking Number")
-      .property("plannedDate", Edm.string_, "Planned Date")
-      .property("actualDate", Edm.dateTimeOffset, "Actual Date")
-      .property("deliveryCount", Edm.int32, "Deliveries")
-      .computed("status", "freightOrderNumber", "locationName", "actualDate", "deliveryCount")
-      .immutableProps("number"))
-    .writable()
-    .titled("Shipment", "Shipments", "number", "partnerName")
-    .columns("number", "direction", "status", "partnerName", "freightOrderNumber", "trackingNumber", "plannedDate")
-    .filters("status", "direction", "freightOrderId", "locationId", "partnerId")
-    .scopes(readScope, planScope);
-
-  // ── deliveries ──────────────────────────────────────────────────────────
-  audited(m.entitySet("Deliveries", "Delivery")
-      .property("id", Edm.string_, "Delivery", false)
-      .property("number", Edm.string_, "Number")
-      .property("description", Edm.string_, "Description")
-      .property("direction", Edm.string_, "Direction")
-      .property("status", Edm.string_, "Status")
-      .property("shipmentId", Edm.string_, "Shipment")
-      .property("shipmentNumber", Edm.string_, "Shipment Number")
-      .property("locationId", Edm.string_, "Location", false)
-      .property("locationName", Edm.string_, "Location Name")
-      .property("partnerId", Edm.string_, "Partner")
-      .property("partnerName", Edm.string_, "Partner Name")
-      .property("deliveryAddress", Edm.string_, "Delivery Address")
-      .property("plannedDate", Edm.string_, "Planned Date")
-      .property("actualDate", Edm.dateTimeOffset, "Actual Date")
-      .property("itemCount", Edm.int32, "Items")
-      .property("totalWeightKg", Edm.double_, "Total Weight (kg)")
-      .property("totalVolumeM3", Edm.double_, "Total Volume (m³)")
-      .property("warehouseOrderCount", Edm.int32, "Warehouse Orders")
-      .property("overdue", Edm.boolean, "Overdue")
-      .computed("status", "shipmentNumber", "locationName", "actualDate", "itemCount", "totalWeightKg", "totalVolumeM3",
-        "warehouseOrderCount", "overdue")
-      .immutableProps("number"))
-    .writable()
-    .titled("Delivery", "Deliveries", "number", "partnerName")
-    .columns("number", "direction", "status", "partnerName", "shipmentNumber", "plannedDate", "itemCount", "overdue")
-    .filters("status", "direction", "shipmentId", "locationId", "partnerId", "overdue")
-    .scopes(readScope, planScope);
-  audited(m.entitySet("DeliveryItems", "DeliveryItem")
-      .property("id", Edm.string_, "Item", false)
-      .property("deliveryId", Edm.string_, "Delivery", false)
-      .property("deliveryNumber", Edm.string_, "Delivery Number")
-      .property("deliveryStatus", Edm.string_, "Delivery Status")
-      .property("itemNumber", Edm.string_, "Item Number")
-      .property("productId", Edm.string_, "Product", false)
-      .property("productDescription", Edm.string_, "Product Description")
-      .property("quantity", Edm.double_, "Quantity", false)
-      .property("unit", Edm.string_, "Unit")
-      .property("weightKg", Edm.double_, "Weight (kg)")
-      .property("volumeM3", Edm.double_, "Volume (m³)")
-      .computed("deliveryNumber", "deliveryStatus")
-      .immutableProps("deliveryId"))
-    .writable()
-    .titled("Delivery Item", "Delivery Items", "productDescription", "itemNumber")
-    .columns("deliveryNumber", "itemNumber", "productId", "productDescription", "quantity", "unit", "weightKg")
-    .filters("deliveryId", "productId", "unit")
-    .scopes(readScope, planScope);
-
-  // ── warehouse ───────────────────────────────────────────────────────────
-  audited(m.entitySet("WarehouseOrders", "WarehouseOrder")
-      .property("id", Edm.string_, "Warehouse Order", false)
-      .property("number", Edm.string_, "Number")
+    .titled("Service Instance", "Service Instances", "name", "description")
+    .columns("name", "status", "planName", "hyperscaler", "region", "redisVersion", "memoryMb", "memoryUsagePercent",
+      "bindingCount")
+    .filters("status", "planId", "hyperscaler", "region", "redisVersion")
+    .scopes(readScope, provisionScope);
+  // ── connectivity ────────────────────────────────────────────────────────
+  audited(m.entitySet("ServiceBindings", "ServiceBinding")
+      .property("id", Edm.string_, "Binding", false)
+      .property("instanceId", Edm.string_, "Instance", false)
+      .property("instanceName", Edm.string_, "Instance Name")
+      .property("name", Edm.string_, "Name", false)
+      .property("appName", Edm.string_, "Application", false)
       .property("description", Edm.string_, "Description")
       .property("status", Edm.string_, "Status")
-      .property("deliveryId", Edm.string_, "Delivery")
-      .property("deliveryNumber", Edm.string_, "Delivery Number")
-      .property("locationId", Edm.string_, "Warehouse")
-      .property("locationName", Edm.string_, "Warehouse Name")
-      .property("assignedTo", Edm.string_, "Assigned To")
-      .property("dueAt", Edm.string_, "Due")
-      .property("taskCount", Edm.int32, "Tasks")
-      .property("openTaskCount", Edm.int32, "Open Tasks")
-      .property("progress", Edm.int32, "Progress (%)")
-      .computed("status", "deliveryNumber", "locationName", "taskCount", "openTaskCount", "progress")
-      .immutableProps("number"))
+      .property("usable", Edm.boolean, "Usable")
+      .property("username", Edm.string_, "User Name")
+      .property("expiresAt", Edm.string_, "Expires")
+      .property("rotatedAt", Edm.dateTimeOffset, "Rotated At")
+      .property("revokedAt", Edm.dateTimeOffset, "Revoked At")
+      .computed("instanceName", "status", "usable", "username", "rotatedAt", "revokedAt")
+      .immutableProps("instanceId", "name"))
     .writable()
-    .titled("Warehouse Order", "Warehouse Orders", "number", "description")
-    .columns("number", "status", "locationName", "deliveryNumber", "assignedTo", "dueAt", "progress")
-    .filters("status", "deliveryId", "locationId", "assignedTo")
-    .scopes(readScope, planScope);
-  audited(m.entitySet("WarehouseTasks", "WarehouseTask")
-      .property("id", Edm.string_, "Warehouse Task", false)
-      .property("number", Edm.string_, "Number")
-      .property("taskType", Edm.string_, "Task Type")
+    .titled("Service Binding", "Service Bindings", "name", "appName")
+    .columns("name", "appName", "instanceName", "status", "usable", "expiresAt", "rotatedAt")
+    .filters("instanceId", "status", "usable", "appName")
+    .scopes(readScope, operateScope);
+  audited(m.entitySet("AccessRules", "AccessRule")
+      .property("id", Edm.string_, "Rule", false)
+      .property("instanceId", Edm.string_, "Instance", false)
+      .property("instanceName", Edm.string_, "Instance Name")
+      .property("cidr", Edm.string_, "CIDR Block", false)
+      .property("action", Edm.string_, "Action")
+      .property("priority", Edm.int32, "Priority")
+      .property("description", Edm.string_, "Description")
       .property("status", Edm.string_, "Status")
-      .property("warehouseOrderId", Edm.string_, "Warehouse Order", false)
-      .property("warehouseOrderNumber", Edm.string_, "Warehouse Order Number")
-      .property("locationId", Edm.string_, "Warehouse")
-      .property("locationName", Edm.string_, "Warehouse Name")
-      .property("sourceBin", Edm.string_, "Source Bin")
-      .property("destinationBin", Edm.string_, "Destination Bin")
-      .property("productId", Edm.string_, "Product", false)
-      .property("productDescription", Edm.string_, "Product Description")
-      .property("quantity", Edm.double_, "Quantity", false)
-      .property("confirmedQuantity", Edm.double_, "Confirmed Quantity")
-      .property("difference", Edm.double_, "Difference")
-      .property("unit", Edm.string_, "Unit")
-      .property("assignedTo", Edm.string_, "Assigned To")
-      .property("confirmedAt", Edm.dateTimeOffset, "Confirmed At")
-      .computed("status", "warehouseOrderNumber", "locationId", "locationName", "confirmedQuantity", "difference",
-        "confirmedAt")
-      .immutableProps("number", "warehouseOrderId"))
+      .computed("instanceName")
+      .immutableProps("instanceId"))
     .writable()
-    .titled("Warehouse Task", "Warehouse Tasks", "number", "productDescription")
-    .columns("number", "taskType", "status", "warehouseOrderNumber", "productId", "quantity", "sourceBin",
-      "destinationBin", "assignedTo")
-    .filters("status", "taskType", "warehouseOrderId", "locationId", "productId", "assignedTo")
-    .scopes(readScope, planScope);
-
+    .titled("Access Rule", "Access Rules", "cidr", "description")
+    .columns("instanceName", "priority", "cidr", "action", "status", "description")
+    .filters("instanceId", "action", "status")
+    .scopes(readScope, provisionScope);
+  // ── data ────────────────────────────────────────────────────────────────
+  audited(m.entitySet("Backups", "Backup")
+      .property("id", Edm.string_, "Backup", false)
+      .property("instanceId", Edm.string_, "Instance", false)
+      .property("instanceName", Edm.string_, "Instance Name")
+      .property("kind", Edm.string_, "Kind")
+      .property("status", Edm.string_, "Status")
+      .property("description", Edm.string_, "Description")
+      .property("message", Edm.string_, "Message")
+      .property("sizeKb", Edm.int32, "Size (KB)")
+      .property("keyCount", Edm.int32, "Keys")
+      .property("completedAt", Edm.dateTimeOffset, "Completed At")
+      .property("expiresAt", Edm.dateTimeOffset, "Expires At")
+      .property("restoredAt", Edm.dateTimeOffset, "Restored At")
+      .computed("instanceName", "kind", "status", "message", "sizeKb", "keyCount", "completedAt", "expiresAt",
+        "restoredAt")
+      .immutableProps("instanceId"))
+    .writable()
+    .titled("Backup", "Backups", "createdAt", "instanceName")
+    .columns("createdAt", "instanceName", "kind", "status", "keyCount", "sizeKb", "expiresAt")
+    .filters("instanceId", "kind", "status")
+    .scopes(readScope, operateScope);
+  audited(m.entitySet("CacheEntries", "CacheEntry")
+      .property("id", Edm.string_, "Entry", false)
+      .property("instanceId", Edm.string_, "Instance", false)
+      .property("instanceName", Edm.string_, "Instance Name")
+      .property("key", Edm.string_, "Key", false)
+      .property("entryType", Edm.string_, "Type")
+      .property("value", Edm.string_, "Value")
+      .property("ttlSeconds", Edm.int32, "TTL (s)")
+      .property("expiresAt", Edm.dateTimeOffset, "Expires At")
+      .property("remainingSeconds", Edm.int32, "Remaining (s)")
+      .property("sizeBytes", Edm.int32, "Size (bytes)")
+      .property("hits", Edm.int32, "Hits")
+      .property("lastAccessedAt", Edm.dateTimeOffset, "Last Access")
+      .computed("instanceName", "expiresAt", "remainingSeconds", "sizeBytes", "hits", "lastAccessedAt")
+      .immutableProps("instanceId", "key"))
+    .writable()
+    .titled("Cache Entry", "Cache Entries", "key", "entryType")
+    .columns("instanceName", "key", "entryType", "remainingSeconds", "sizeBytes", "hits")
+    .filters("instanceId", "entryType", "key")
+    .scopes(operateScope, operateScope);
   // ── identity and access management ──────────────────────────────────────
   audited(listed(listed(m.entitySet("Users", "User")
       .property("id", Edm.string_, "User", false)
@@ -292,29 +245,49 @@ ODataServiceModel redisModel() {
 
   // ── result types ────────────────────────────────────────────────────────
   m.complexType("PurgeResult").property("entries", Edm.int32, "Entries");
+  m.complexType("FlushResult").property("entries", Edm.int32, "Entries");
   auto housekeeping = m.complexType("HousekeepingResult");
   foreach (name; housekeepingResultNames)
     housekeeping.property(name, Edm.int32);
   auto seed = m.complexType("SeedResult");
   foreach (name; seedResultNames)
     seed.property(name, Edm.int32);
-
+  m.complexType("BindingCredentials")
+    .property("bindingId", Edm.string_, "Binding")
+    .property("instanceId", Edm.string_, "Instance")
+    .property("host", Edm.string_, "Host")
+    .property("port", Edm.int32, "Port")
+    .property("username", Edm.string_, "User Name")
+    .property("password", Edm.string_, "Password")
+    .property("tls", Edm.boolean, "TLS")
+    .property("uri", Edm.string_, "URI");
+  m.complexType("AccessDecision")
+    .property("instanceId", Edm.string_, "Instance")
+    .property("address", Edm.string_, "Address")
+    .property("allowed", Edm.boolean, "Allowed")
+    .property("ruleId", Edm.string_, "Rule")
+    .property("reason", Edm.string_, "Reason");
   // ── actions ─────────────────────────────────────────────────────────────
-  m.action("SetCarrierStatus", "Carrier").parameter("id", Edm.string_, false).parameter("status", Edm.string_, false)
+  m.action("SetPlanStatus", "ServicePlan").parameter("id", Edm.string_, false).parameter("status", Edm.string_, false)
     .labelled("Set Status").requires(configureScope);
-  m.action("SetFreightOrderStatus", "FreightOrder").parameter("id", Edm.string_, false)
-    .parameter("status", Edm.string_, false).parameter("message").labelled("Set Status").requires(executeScope);
-  m.action("SetShipmentStatus", "Shipment").parameter("id", Edm.string_, false)
-    .parameter("status", Edm.string_, false).labelled("Set Status").requires(executeScope);
-  m.action("SetDeliveryStatus", "Delivery").parameter("id", Edm.string_, false)
-    .parameter("status", Edm.string_, false).labelled("Set Status").requires(executeScope);
-  m.action("SetWarehouseOrderStatus", "WarehouseOrder").parameter("id", Edm.string_, false)
-    .parameter("status", Edm.string_, false).labelled("Set Status").requires(planScope);
-  m.action("SetWarehouseTaskStatus", "WarehouseTask").parameter("id", Edm.string_, false)
-    .parameter("status", Edm.string_, false).labelled("Set Status").requires(executeScope);
-  m.action("ConfirmWarehouseTask", "WarehouseTask").parameter("id", Edm.string_, false)
-    .parameter("quantity", Edm.double_).parameter("destinationBin").labelled("Confirm").requires(executeScope);
-  m.action("RunHousekeeping", "HousekeepingResult").labelled("Clean Up").requires(configureScope);
+  m.action("SetInstanceStatus", "ServiceInstance").parameter("id", Edm.string_, false)
+    .parameter("status", Edm.string_, false).parameter("message").labelled("Set Status").requires(operateScope);
+  m.action("FlushInstance", "FlushResult").parameter("id", Edm.string_, false).labelled("Flush")
+    .requires(provisionScope);
+  m.action("ShowBindingCredentials", "BindingCredentials").parameter("id", Edm.string_, false)
+    .labelled("Show Credentials").requires(operateScope);
+  m.action("RotateBindingCredentials", "BindingCredentials").parameter("id", Edm.string_, false)
+    .labelled("Rotate Credentials").requires(operateScope);
+  m.action("RevokeBinding", "ServiceBinding").parameter("id", Edm.string_, false).labelled("Revoke")
+    .requires(operateScope);
+  m.action("CheckAccess", "AccessDecision").parameter("instanceId", Edm.string_, false)
+    .parameter("address", Edm.string_, false).labelled("Check Address").requires(readScope);
+  m.action("SetBackupStatus", "Backup").parameter("id", Edm.string_, false).parameter("status", Edm.string_, false)
+    .parameter("message").labelled("Set Status").requires(operateScope);
+  m.action("RestoreBackup", "Backup").parameter("id", Edm.string_, false).labelled("Restore").requires(operateScope);
+  m.action("LookupKey", "CacheEntry").parameter("instanceId", Edm.string_, false).parameter("key", Edm.string_, false)
+    .labelled("Get Key").requires(operateScope);
+  m.action("RunHousekeeping", "HousekeepingResult").labelled("Run Housekeeping").requires(configureScope);
   m.action("UnlockUser", "User").parameter("id", Edm.string_, false).labelled("Unlock").requires(adminScope);
   m.action("PurgeLogs", "PurgeResult").labelled("Purge Old Entries").requires(adminScope);
   m.action("SeedDemoData", "SeedResult").labelled("Create Demo Content").requires(configureScope);
@@ -322,21 +295,23 @@ ODataServiceModel redisModel() {
 }
 
 /// Members of SeedResult / HousekeepingResult.
-enum string[] seedResultNames = [
-    "carriers", "locations", "freightOrders", "shipments", "deliveries", "deliveryItems", "warehouseOrders",
-    "warehouseTasks"
+enum string[] seedResultNames = ["plans", "instances", "bindings", "accessRules", "backups", "cacheEntries"];
+enum string[] housekeepingResultNames = [
+    "logEntries", "completedOperations", "backupsTaken", "expiredBackups", "expiredKeys", "removedInstances",
+    "removedBindings"
   ];
-enum string[] housekeepingResultNames = ["logEntries", "cancelledDocuments"];
 
-/// "openFreightOrders" → "Open Freight Orders", "confirmedTasksLast24h" → "Confirmed Tasks (24 h)"
+/// "activeInstances" → "Active Instances", "logEntriesLast24h" → "Log Entries (24 h)",
+/// "usedMemoryKb" → "Used Memory (KB)", "hitRatePercent" → "Hit Rate (%)"
 string statisticLabel(string name) {
   import std.uni : isUpper, toUpper;
 
   string suffix;
-  if (name.endsWith("Last24h")) {
-    name = name[0 .. $ - "Last24h".length];
-    suffix = " (24 h)";
-  }
+  foreach (unit, text; ["Last24h": " (24 h)", "Kb": " (KB)", "Mb": " (MB)", "Percent": " (%)"])
+    if (name.endsWith(unit)) {
+      name = name[0 .. $ - unit.length];
+      suffix = text;
+    }
   string label;
   foreach (i, dchar c; name) {
     if (i == 0)
@@ -356,12 +331,12 @@ unittest {
 
   auto m = redisModel();
   m.validate();
-  assert(m.has("FreightOrders") && m.find("Statistics").singleton && m.find("LogEntries").key == "id");
-  assert(m.find("DeliveryItems").propertyOf("deliveryId").immutable_ && m.find("Shipments").propertyOf("status").computed);
-  assert(m.find("WarehouseTasks").propertyOf("quantity").type == Edm.double_);
-  assert(m.findAction("ConfirmWarehouseTask").returnEdmType == "uim.redis.WarehouseTask");
-  assert(statisticLabel("confirmedTasksLast24h") == "Confirmed Tasks (24 h)");
-  assert(statisticLabel("openFreightOrders") == "Open Freight Orders");
+  assert(m.has("ServiceInstances") && m.find("Statistics").singleton && m.find("LogEntries").key == "id");
+  assert(m.find("CacheEntries").propertyOf("key").immutable_ && m.find("ServiceBindings").propertyOf("status").computed);
+  assert(!m.find("ServiceBindings").hasProperty("password"), "passwords only come from the credential actions");
+  assert(m.findAction("RestoreBackup").returnEdmType == "uim.redis.Backup");
+  assert(statisticLabel("logEntriesLast24h") == "Log Entries (24 h)" && statisticLabel("usedMemoryKb") == "Used Memory (KB)");
+  assert(statisticLabel("hitRatePercent") == "Hit Rate (%)" && statisticLabel("activeInstances") == "Active Instances");
   string[] seed, housekeeping;
   static foreach (name; FieldNameTuple!SeedResult)
     seed ~= name;

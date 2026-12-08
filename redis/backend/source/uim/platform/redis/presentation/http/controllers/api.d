@@ -13,16 +13,18 @@
 ///   PUT    /<resource>/{id}      (also PATCH; partial update)
 ///   DELETE /<resource>/{id}                                             → 204
 ///
-///   resources: carriers, locations, freightorders, shipments, deliveries,
-///   deliveryitems, warehouseorders, warehousetasks, users, roles, logs (read only)
+///   resources: plans, instances, bindings, accessrules, backups, entries,
+///   users, roles, logs (read only)
 ///
-///   POST   /carriers/{id}/status {status}
-///   POST   /freightorders/{id}/status {status, message?};  /shipments/{id}/status {status}
-///   POST   /deliveries/{id}/status {status};  /warehouseorders/{id}/status {status}
-///   POST   /warehousetasks/{id}/status {status};  /warehousetasks/{id}/confirm {quantity?, destinationBin?}
+///   POST   /plans/{id}/status {status}
+///   POST   /instances/{id}/status {status, message?};  /instances/{id}/flush
+///   POST   /instances/{id}/check-access {address}
+///   GET    /instances/{id}/keys/{key}               (GET of a key: counts hits and misses)
+///   POST   /bindings/{id}/credentials;  /bindings/{id}/rotate;  /bindings/{id}/revoke
+///   POST   /backups/{id}/status {status, message?};  /backups/{id}/restore
 ///   POST   /users/{id}/unlock
-///   GET    /freightorders/{id}/shipments;  /shipments/{id}/deliveries;  /deliveries/{id}/items
-///   GET    /deliveries/{id}/warehouseorders;  /warehouseorders/{id}/tasks;  /carriers/{id}/freightorders
+///   GET    /plans/{id}/instances;  /instances/{id}/bindings;  /instances/{id}/accessrules
+///   GET    /instances/{id}/backups;  /instances/{id}/entries
 ///   POST   /logs/purge | /housekeeping | /demo-data
 ///   GET    /statistics | /capabilities | /meta
 ///
@@ -42,9 +44,9 @@ mixin(ShowModule!());
 
 /// REST resource path → entity set.
 enum string[string] restResources = [
-    "carriers": "Carriers", "locations": "Locations", "freightorders": "FreightOrders", "shipments": "Shipments",
-    "deliveries": "Deliveries", "deliveryitems": "DeliveryItems", "warehouseorders": "WarehouseOrders",
-    "warehousetasks": "WarehouseTasks", "users": "Users", "roles": "Roles", "logs": "LogEntries"
+    "plans": "ServicePlans", "instances": "ServiceInstances", "bindings": "ServiceBindings",
+    "accessrules": "AccessRules", "backups": "Backups", "entries": "CacheEntries", "users": "Users", "roles": "Roles",
+    "logs": "LogEntries"
   ];
 
 /// The state of one REST call.
@@ -103,22 +105,29 @@ class RdsApiController {
     route(router, "POST", "/demo-data", (ref ApiCall c) => engine.invoke(c.ctx, "SeedDemoData", Json.emptyObject));
     route(router, "POST", "/logs/purge", (ref ApiCall c) => engine.invoke(c.ctx, "PurgeLogs", Json.emptyObject));
     route(router, "POST", "/housekeeping", (ref ApiCall c) => engine.invoke(c.ctx, "RunHousekeeping", Json.emptyObject));
-    // status changes
-    operation(router, "carriers", "status", "SetCarrierStatus", "status");
-    operation(router, "freightorders", "status", "SetFreightOrderStatus", "status", "message");
-    operation(router, "shipments", "status", "SetShipmentStatus", "status");
-    operation(router, "deliveries", "status", "SetDeliveryStatus", "status");
-    operation(router, "warehouseorders", "status", "SetWarehouseOrderStatus", "status");
-    operation(router, "warehousetasks", "status", "SetWarehouseTaskStatus", "status");
-    operation(router, "warehousetasks", "confirm", "ConfirmWarehouseTask", "quantity", "destinationBin");
+    // status changes and operations
+    operation(router, "plans", "status", "SetPlanStatus", "status");
+    operation(router, "instances", "status", "SetInstanceStatus", "status", "message");
+    operation(router, "instances", "flush", "FlushInstance");
+    route(router, "POST", "/instances/:id/check-access", (ref ApiCall c) {
+      auto p = pick(c.body, "address");
+      p["instanceId"] = c.param("id");
+      return engine.invoke(c.ctx, "CheckAccess", p);
+    });
+    route(router, "GET", "/instances/:id/keys/:key", (ref ApiCall c) => engine.invoke(c.ctx, "LookupKey",
+      Json(["instanceId": Json(c.param("id")), "key": Json(c.param("key"))])));
+    operation(router, "bindings", "credentials", "ShowBindingCredentials");
+    operation(router, "bindings", "rotate", "RotateBindingCredentials");
+    operation(router, "bindings", "revoke", "RevokeBinding");
+    operation(router, "backups", "status", "SetBackupStatus", "status", "message");
+    operation(router, "backups", "restore", "RestoreBackup");
     operation(router, "users", "unlock", "UnlockUser");
     // children
-    children(router, "carriers", "freightorders", "FreightOrders", "carrierId", "number");
-    children(router, "freightorders", "shipments", "Shipments", "freightOrderId", "number");
-    children(router, "shipments", "deliveries", "Deliveries", "shipmentId", "number");
-    children(router, "deliveries", "items", "DeliveryItems", "deliveryId", "itemNumber");
-    children(router, "deliveries", "warehouseorders", "WarehouseOrders", "deliveryId", "number");
-    children(router, "warehouseorders", "tasks", "WarehouseTasks", "warehouseOrderId", "number");
+    children(router, "plans", "instances", "ServiceInstances", "planId", "name");
+    children(router, "instances", "bindings", "ServiceBindings", "instanceId", "name");
+    children(router, "instances", "accessrules", "AccessRules", "instanceId", "priority");
+    children(router, "instances", "backups", "Backups", "instanceId", "createdAt desc");
+    children(router, "instances", "entries", "CacheEntries", "instanceId", "key");
     // CRUD of every resource
     foreach (path, set; restResources)
       resource(router, path, set);
@@ -185,8 +194,8 @@ class RdsApiController {
     j["security"] = security.mode;
     j["language"] = currentLanguage;
     j["resources"] = texts(restResources.keys.sort.array);
-    j["transportModes"] = texts(domainEnumValues!TransportMode);
-    j["warehouseTaskTypes"] = texts(domainEnumValues!WarehouseTaskType);
+    j["hyperscalers"] = texts(domainEnumValues!Hyperscaler);
+    j["maxMemoryPolicies"] = texts(domainEnumValues!MaxMemoryPolicy);
     j["scopes"] = texts(knownScopes);
     j["kpis"] = texts(statisticNames);
     return j;

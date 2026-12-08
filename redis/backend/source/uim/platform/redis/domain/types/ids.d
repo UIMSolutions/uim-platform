@@ -13,9 +13,9 @@ mixin(ShowModule!());
 
 @safe:
 
-struct ServicePlanId { mixin IdTemplate!ServicePlanId; }
-struct ServiceInstanceId { mixin IdTemplate!ServiceInstanceId; }
-struct ServiceBindingId { mixin IdTemplate!ServiceBindingId; }
+struct PlanId { mixin IdTemplate!PlanId; }
+struct InstanceId { mixin IdTemplate!InstanceId; }
+struct BindingId { mixin IdTemplate!BindingId; }
 struct AccessRuleId { mixin IdTemplate!AccessRuleId; }
 struct BackupId { mixin IdTemplate!BackupId; }
 struct CacheEntryId { mixin IdTemplate!CacheEntryId; }
@@ -73,7 +73,7 @@ void requireOptionalId(string id, string field) {
 unittest {
   auto a = newResourceId();
   assert(a.length == 16 && a != newResourceId());
-  assert(ServicePlanId("p").value == "p" && BackupId.init.isNull);
+  assert(PlanId("p").value == "p" && BackupId.init.isNull);
   assert(isValidId("cache-eu10") && isValidId("v1.2_a") && !isValidId("-a") && !isValidId("a b") && !isValidId(""));
   assert(idOrNew("").length == 16 && idOrNew("my-id") == "my-id");
   assert(failsWith(RdsErrorKind.invalid, () { idOrNew("a/b"); }));

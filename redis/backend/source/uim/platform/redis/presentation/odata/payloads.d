@@ -124,9 +124,9 @@ Changes!T changesOf(T)(Json p) @trusted {
         else static if (is(M == bool))
           __traits(getMember, c.values, name) = boolOf(p, api);
         else static if (is(M == int))
-          __traits(getMember, c.values, name) = cast(int) longOf(p, api);
+          __traits(getMember, c.values, name) = cast(int) integerOf(p, api);
         else static if (is(M == long))
-          __traits(getMember, c.values, name) = longOf(p, api);
+          __traits(getMember, c.values, name) = integerOf(p, api);
         else static if (is(M == double))
           __traits(getMember, c.values, name) = numberOf(p, api);
         else
@@ -204,24 +204,24 @@ double numberOf(Json p, string key) {
   return v;
 }
 
+/// A whole number member: invalid (400) if it is not one; null → 0.
+long integerOf(Json p, string key) {
+  import std.math : isNaN, trunc;
+
+  if (p[key].type == Json.Type.null_)
+    return 0;
+  auto v = doubleOf(p, key);
+  if (isNaN(v) || trunc(v) != v || v > long.max || v < long.min)
+    throw RdsException.invalid("error.invalidValue", "@field." ~ key, p[key].toString, "integer");
+  return cast(long) v;
+}
+
 /// Short lists (roles, scopes): an array, or a text split at new lines, commas and blanks.
 string[] listOf(Json p, string key) @trusted {
   if (key in p && p[key].type == Json.Type.string)
     return p[key].get!string.splitter!(c => c == '\n' || c == ',' || c == ' ' || c == ';')
       .map!(s => s.strip.idup).filter!(s => s.length > 0).array;
   return textsOf(p, key);
-}
-
-/// The confirmation of a warehouse task from the parameters of the action.
-ConfirmTaskRequest confirmTaskRequest(const RequestContext ctx, bool enforce, Json p) {
-  ConfirmTaskRequest r;
-  r.tenantId = tenantOf(ctx);
-  r.caller = callerOf(ctx, enforce);
-  r.id = idParam(p);
-  if (has(p, "quantity") && p["quantity"].type != Json.Type.null_)
-    r.quantity = numberOf(p, "quantity");
-  r.destinationBin = textOf(p, "destinationBin");
-  return r;
 }
 
 /// A required parameter of an action.
@@ -234,17 +234,16 @@ string idParam(Json p, string name = "id") {
 
 ///
 unittest {
-  import std.math : isNaN;
-
-  auto c = changesOf!CarrierInput(Json(["transportModes": Json("road\nrail"), "name": Json("DHL")]));
-  assert(c.has("transportModes") && c.values.transportModes == ["road", "rail"] && c.has("name") && !c.has("code"));
-  auto i = changesOf!DeliveryItemInput(Json(["quantity": Json("2.5"), "weightKg": Json(10)]));
-  assert(i.values.quantity == 2.5 && i.values.weightKg == 10 && !i.has("volumeM3"));
-  assert(failsWith(RdsErrorKind.invalid, () { changesOf!DeliveryItemInput(Json(["quantity": Json("much")])); }));
-  auto ctx = RequestContext.local("t", "cli", "ada");
-  auto r = confirmTaskRequest(ctx, false, Json(["id": Json("wt1"), "quantity": Json(8)]));
-  assert(r.id == "wt1" && r.quantity == 8 && r.caller.trusted);
-  assert(isNaN(confirmTaskRequest(ctx, true, Json(["id": Json("wt1")])).quantity));
-  assert(listOf(Json(["roles": Json("Viewer, TransportPlanner")]), "roles") == ["Viewer", "TransportPlanner"]);
+  auto c = changesOf!PlanInput(Json(["hyperscalers": Json("aws\ngcp"), "name": Json("Std"), "memoryMb": Json("2048")]));
+  assert(c.has("hyperscalers") && c.values.hyperscalers == ["aws", "gcp"] && c.has("name") && !c.has("code"));
+  assert(c.values.memoryMb == 2048);
+  auto i = changesOf!InstanceInput(Json(["haEnabled": Json("yes"), "timeoutSeconds": Json(30)]));
+  assert(i.values.haEnabled && i.values.timeoutSeconds == 30 && !i.has("memoryMb"));
+  assert(failsWith(RdsErrorKind.invalid, () { changesOf!InstanceInput(Json(["memoryMb": Json("much")])); }));
+  assert(failsWith(RdsErrorKind.invalid, () { changesOf!InstanceInput(Json(["memoryMb": Json(1.5)])); }));
+  auto e = changesOf!CacheEntryInput(Json(["value": Json(["a": Json(1)])]));
+  assert(e.values.value == `{"a":1}`, "JSON values become their text");
+  assert(listOf(Json(["roles": Json("Viewer, PlatformOperator")]), "roles") == ["Viewer", "PlatformOperator"]);
   assert(failsWith(RdsErrorKind.invalid, () { idParam(Json.emptyObject); }));
+  assert(callerOf(RequestContext.local("t", "cli", "ada"), false).trusted);
 }

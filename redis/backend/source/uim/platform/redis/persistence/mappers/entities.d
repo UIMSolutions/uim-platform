@@ -94,23 +94,26 @@ E recordToEntity(E, TId)(Json d) @trusted {
 
 ///
 unittest {
-  FreightOrder f;
-  f.id = FreightOrderId("fo1");
-  f.tenantId = TenantId("t");
-  f.number = "FO-000001";
-  f.originLocationId = LocationId("wdf");
-  f.transportMode = TransportMode.rail;
-  f.weightKg = 1250.5;
-  f.createdAt = 42;
-  auto doc = entityToRecord(f);
-  assert(doc["transportMode"].get!string == "rail" && doc["originLocationId"].get!string == "wdf", doc.toString);
-  auto back = recordToEntity!(FreightOrder, FreightOrderId)(doc);
-  assert(back.id == f.id && back.tenantId == f.tenantId && back.createdAt == 42 && back.weightKg == 1250.5);
-  Carrier c;
-  c.transportModes = ["road", "rail"];
-  assert(recordToEntity!(Carrier, CarrierId)(entityToRecord(c)).transportModes == ["road", "rail"]);
-  // tolerant reading: unknown enum values and missing members keep the defaults; integers read as doubles
-  auto bad = Json(["id": Json("x"), "status": Json("exploded"), "quantity": Json(3)]);
-  auto task = recordToEntity!(WarehouseTask, WarehouseTaskId)(bad);
-  assert(task.status == WarehouseTaskStatus.created && task.quantity == 3 && task.unit == "PC");
+  ServiceInstance i;
+  i.id = InstanceId("i1");
+  i.tenantId = TenantId("t");
+  i.name = "cache";
+  i.planId = PlanId("std");
+  i.maxMemoryPolicy = MaxMemoryPolicy.allkeysLru;
+  i.redisVersion = RedisVersion.v6_2;
+  i.memoryMb = 512;
+  i.createdAt = 42;
+  auto doc = entityToRecord(i);
+  assert(doc["maxMemoryPolicy"].get!string == "allkeys-lru" && doc["planId"].get!string == "std", doc.toString);
+  assert(doc["redisVersion"].get!string == "6.2");
+  auto back = recordToEntity!(ServiceInstance, InstanceId)(doc);
+  assert(back.id == i.id && back.tenantId == i.tenantId && back.createdAt == 42 && back.memoryMb == 512);
+  assert(back.maxMemoryPolicy == MaxMemoryPolicy.allkeysLru && back.redisVersion == RedisVersion.v6_2);
+  ServicePlan p;
+  p.hyperscalers = ["aws", "gcp"];
+  assert(recordToEntity!(ServicePlan, PlanId)(entityToRecord(p)).hyperscalers == ["aws", "gcp"]);
+  // tolerant reading: unknown enum values and missing members keep the defaults; doubles read as integers
+  auto bad = Json(["id": Json("x"), "status": Json("exploded"), "memoryMb": Json(3.0)]);
+  auto read = recordToEntity!(ServiceInstance, InstanceId)(bad);
+  assert(read.status == InstanceStatus.provisioning && read.memoryMb == 3 && read.tlsEnabled);
 }

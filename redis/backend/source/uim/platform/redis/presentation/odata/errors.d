@@ -72,6 +72,6 @@ unittest {
     return 0;
   }
 
-  assert(status(() { translated!int(delegate int() { throw RdsException.exists("change", "x"); }); }) == 409);
-  assert(status(() { translated!int(delegate int() { throw RdsException.forbidden("error.otherUser"); }); }) == 403);
+  assert(status(() { translated!int(delegate int() { throw RdsException.exists("instance", "x"); }); }) == 409);
+  assert(status(() { translated!int(delegate int() { throw RdsException.forbidden("error.missingScope", "Admin"); }); }) == 403);
 }

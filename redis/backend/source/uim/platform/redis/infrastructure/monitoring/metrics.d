@@ -14,23 +14,20 @@ mixin(ShowModule!());
 
 class HousekeepingMetrics {
   long runs; /// worker runs
-  long purgedLogEntries;
-  long removedCancelledDocuments;
+  HousekeepingResult totals; /// summed results of all runs
   long errors; /// unexpected errors of the worker
   long lastRunAt; /// std time
 
   void record(const HousekeepingResult r, long at) {
     runs++;
-    purgedLogEntries += r.logEntries;
-    removedCancelledDocuments += r.cancelledDocuments;
+    totals.add(r);
     lastRunAt = at;
   }
 
   Json toJson() const {
     auto j = Json.emptyObject;
     j["runs"] = runs;
-    j["purgedLogEntries"] = purgedLogEntries;
-    j["removedCancelledDocuments"] = removedCancelledDocuments;
+    j["totals"] = resultJson(totals);
     j["errors"] = errors;
     j["lastRunAt"] = isoTimeText(lastRunAt);
     return j;
@@ -41,5 +38,6 @@ class HousekeepingMetrics {
 unittest {
   auto m = new HousekeepingMetrics;
   m.record(HousekeepingResult(5, 3), 0);
-  assert(m.runs == 1 && m.toJson()["purgedLogEntries"].get!long == 5 && m.removedCancelledDocuments == 3);
+  m.record(HousekeepingResult(1), 0);
+  assert(m.runs == 2 && m.toJson()["totals"]["logEntries"].get!long == 6 && m.totals.completedOperations == 3);
 }

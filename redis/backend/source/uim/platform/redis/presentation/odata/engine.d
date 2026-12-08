@@ -112,124 +112,68 @@ ODataEngine redisEngine(RdsPorts ports, IClock clock, size_t maxPageSize = 0) {
     return names;
   }
 
-  /// Number of entities per value of a key.
-  long[string] countBy(E)(E[] items, scope string delegate(const E) @safe key) {
-    long[string] n;
-    foreach (x; items)
-      n[key(x)]++;
-    return n;
-  }
-
-  /// Numbers of documents by id.
-  string[string] numbersOf(E)(E[] items) {
-    string[string] numbers;
-    foreach (x; items)
-      numbers[x.id.value] = x.number;
-    return numbers;
+  string[string] instanceNames(TenantId t) {
+    return namesOf(ports.instances.list(t, system));
   }
 
   // ── row builders with derived facts ─────────────────────────────────────
-  Json[] carrierRows(TenantId t, Carrier[] items) {
-    long[string] all, open;
-    foreach (f; ports.freightOrders.list(t, system)) {
-      all[f.carrierId.value]++;
-      if (f.isOpen)
-        open[f.carrierId.value]++;
+  Json[] planRows(TenantId t, ServicePlan[] items) {
+    long[string] instances;
+    foreach (i; ports.instances.list(t, system))
+      if (!i.isDeleted)
+        instances[i.planId.value]++;
+    return items.map!(p => planRow(p, instances.get(p.id.value, 0))).array;
+  }
+
+  Json[] instanceRows(TenantId t, ServiceInstance[] items) {
+    auto plans = namesOf(ports.plans.list(t, system));
+    auto at = clock.now;
+    InstanceFacts[string] facts;
+    InstanceFacts* factsOf(string id) {
+      if (id !in facts)
+        facts[id] = InstanceFacts.init;
+      return &facts[id];
     }
-    return items.map!(c => carrierRow(c, all.get(c.id.value, 0), open.get(c.id.value, 0))).array;
-  }
 
-  Json[] locationRows(TenantId t, Location[] items) {
-    long[string] usage;
-    foreach (f; ports.freightOrders.list(t, system)) {
-      usage[f.originLocationId.value]++;
-      usage[f.destinationLocationId.value]++;
+    foreach (e; ports.cacheEntries.list(t, system)) {
+      auto f = factsOf(e.instanceId.value);
+      f.keys++;
+      f.usedBytes += e.sizeBytes;
     }
-    foreach (x; ports.shipments.list(t, system))
-      usage[x.locationId.value]++;
-    foreach (x; ports.deliveries.list(t, system))
-      usage[x.locationId.value]++;
-    foreach (x; ports.warehouseOrders.list(t, system))
-      usage[x.locationId.value]++;
-    return items.map!(l => locationRow(l, usage.get(l.id.value, 0))).array;
-  }
-
-  Json[] freightOrderRows(TenantId t, FreightOrder[] items) {
-    auto locations = namesOf(ports.locations.list(t, system));
-    auto carriers = namesOf(ports.carriers.list(t, system));
-    auto shipments = countBy!Shipment(ports.shipments.list(t, system), (const Shipment x) => x.freightOrderId.value);
-    return items.map!(f => freightOrderRow(f, FreightOrderNames(locations.get(f.originLocationId.value, ""),
-        locations.get(f.destinationLocationId.value, ""), carriers.get(f.carrierId.value, "")),
-        shipments.get(f.id.value, 0))).array;
-  }
-
-  Json[] shipmentRows(TenantId t, Shipment[] items) {
-    auto freightOrders = numbersOf(ports.freightOrders.list(t, system));
-    auto locations = namesOf(ports.locations.list(t, system));
-    auto deliveries = countBy!Delivery(ports.deliveries.list(t, system), (const Delivery x) => x.shipmentId.value);
-    return items.map!(x => shipmentRow(x, freightOrders.get(x.freightOrderId.value, ""),
-        locations.get(x.locationId.value, ""), deliveries.get(x.id.value, 0))).array;
-  }
-
-  Json[] deliveryRows(TenantId t, Delivery[] items) {
-    auto shipments = numbersOf(ports.shipments.list(t, system));
-    auto locations = namesOf(ports.locations.list(t, system));
-    auto orders = countBy!WarehouseOrder(ports.warehouseOrders.list(t, system),
-      (const WarehouseOrder x) => x.deliveryId.value);
-    DeliveryFacts[string] facts;
-    foreach (i; ports.deliveryItems.list(t, system)) {
-      auto f = facts.get(i.deliveryId.value, DeliveryFacts.init);
-      f.items++;
-      f.weightKg += i.weightKg;
-      f.volumeM3 += i.volumeM3;
-      facts[i.deliveryId.value] = f;
-    }
-    auto now = clock.now;
-    return items.map!((d) {
-      auto f = facts.get(d.id.value, DeliveryFacts.init);
-      f.shipmentNumber = shipments.get(d.shipmentId.value, "");
-      f.locationName = locations.get(d.locationId.value, "");
-      f.warehouseOrders = orders.get(d.id.value, 0);
-      return deliveryRow(d, f, now);
-    }).array;
-  }
-
-  Json[] deliveryItemRows(TenantId t, DeliveryItem[] items) {
-    Delivery[string] deliveries;
-    foreach (d; ports.deliveries.list(t, system))
-      deliveries[d.id.value] = d;
+    foreach (b; ports.bindings.list(t, system))
+      if (b.isUsableAt(at))
+        factsOf(b.instanceId.value).bindings++;
+    foreach (r; ports.accessRules.list(t, system))
+      factsOf(r.instanceId.value).accessRules++;
+    foreach (b; ports.backups.list(t, system))
+      factsOf(b.instanceId.value).backups++;
     return items.map!((i) {
-      auto d = deliveries.get(i.deliveryId.value, Delivery.init);
-      return deliveryItemRow(i, d.number, d.isNull ? "" : cast(string) d.status);
+      auto f = facts.get(i.id.value, InstanceFacts.init);
+      f.planName = plans.get(i.planId.value, "");
+      return instanceRow(i, f);
     }).array;
   }
 
-  Json[] warehouseOrderRows(TenantId t, WarehouseOrder[] items) {
-    auto deliveries = numbersOf(ports.deliveries.list(t, system));
-    auto locations = namesOf(ports.locations.list(t, system));
-    WarehouseOrderFacts[string] facts;
-    foreach (task; ports.warehouseTasks.list(t, system)) {
-      auto f = facts.get(task.warehouseOrderId.value, WarehouseOrderFacts.init);
-      f.tasks++;
-      if (task.isOpen)
-        f.openTasks++;
-      else
-        f.finishedTasks++;
-      facts[task.warehouseOrderId.value] = f;
-    }
-    return items.map!((o) {
-      auto f = facts.get(o.id.value, WarehouseOrderFacts.init);
-      f.deliveryNumber = deliveries.get(o.deliveryId.value, "");
-      f.locationName = locations.get(o.locationId.value, "");
-      return warehouseOrderRow(o, f);
-    }).array;
+  Json[] bindingRows(TenantId t, ServiceBinding[] items) {
+    auto names = instanceNames(t);
+    auto at = clock.now;
+    return items.map!(b => bindingRow(b, names.get(b.instanceId.value, ""), at)).array;
   }
 
-  Json[] warehouseTaskRows(TenantId t, WarehouseTask[] items) {
-    auto orders = numbersOf(ports.warehouseOrders.list(t, system));
-    auto locations = namesOf(ports.locations.list(t, system));
-    return items.map!(x => warehouseTaskRow(x, orders.get(x.warehouseOrderId.value, ""),
-        locations.get(x.locationId.value, ""))).array;
+  Json[] accessRuleRows(TenantId t, AccessRule[] items) {
+    auto names = instanceNames(t);
+    return items.map!(r => accessRuleRow(r, names.get(r.instanceId.value, ""))).array;
+  }
+
+  Json[] backupRows(TenantId t, Backup[] items) {
+    auto names = instanceNames(t);
+    return items.map!(b => backupRow(b, names.get(b.instanceId.value, ""))).array;
+  }
+
+  Json[] cacheEntryRows(TenantId t, CacheEntry[] items) {
+    auto names = instanceNames(t);
+    auto at = clock.now;
+    return items.map!(e => cacheEntryRow(e, names.get(e.instanceId.value, ""), at)).array;
   }
 
   Json[] roleRows(TenantId t, Role[] items) {
@@ -245,22 +189,18 @@ ODataEngine redisEngine(RdsPorts ports, IClock clock, size_t maxPageSize = 0) {
   }
 
   // ── entity sets ─────────────────────────────────────────────────────────
-  engine.provide("Carriers", resourceProvider(
-      cast(IManageResource!(Carrier, CarrierId, CarrierInput)) ports.carriers, &carrierRows));
-  engine.provide("Locations", resourceProvider(
-      cast(IManageResource!(Location, LocationId, LocationInput)) ports.locations, &locationRows));
-  engine.provide("FreightOrders", resourceProvider(
-      cast(IManageResource!(FreightOrder, FreightOrderId, FreightOrderInput)) ports.freightOrders, &freightOrderRows));
-  engine.provide("Shipments", resourceProvider(
-      cast(IManageResource!(Shipment, ShipmentId, ShipmentInput)) ports.shipments, &shipmentRows));
-  engine.provide("Deliveries", resourceProvider(
-      cast(IManageResource!(Delivery, DeliveryId, DeliveryInput)) ports.deliveries, &deliveryRows));
-  engine.provide("DeliveryItems", resourceProvider(
-      cast(IManageResource!(DeliveryItem, DeliveryItemId, DeliveryItemInput)) ports.deliveryItems, &deliveryItemRows));
-  engine.provide("WarehouseOrders", resourceProvider(cast(IManageResource!(WarehouseOrder, WarehouseOrderId,
-      WarehouseOrderInput)) ports.warehouseOrders, &warehouseOrderRows));
-  engine.provide("WarehouseTasks", resourceProvider(cast(IManageResource!(WarehouseTask, WarehouseTaskId,
-      WarehouseTaskInput)) ports.warehouseTasks, &warehouseTaskRows));
+  engine.provide("ServicePlans", resourceProvider(
+      cast(IManageResource!(ServicePlan, PlanId, PlanInput)) ports.plans, &planRows));
+  engine.provide("ServiceInstances", resourceProvider(
+      cast(IManageResource!(ServiceInstance, InstanceId, InstanceInput)) ports.instances, &instanceRows));
+  engine.provide("ServiceBindings", resourceProvider(
+      cast(IManageResource!(ServiceBinding, BindingId, BindingInput)) ports.bindings, &bindingRows));
+  engine.provide("AccessRules", resourceProvider(
+      cast(IManageResource!(AccessRule, AccessRuleId, AccessRuleInput)) ports.accessRules, &accessRuleRows));
+  engine.provide("Backups", resourceProvider(
+      cast(IManageResource!(Backup, BackupId, BackupInput)) ports.backups, &backupRows));
+  engine.provide("CacheEntries", resourceProvider(
+      cast(IManageResource!(CacheEntry, CacheEntryId, CacheEntryInput)) ports.cacheEntries, &cacheEntryRows));
   engine.provide("Roles", resourceProvider(cast(IManageResource!(Role, RoleId, RoleInput)) ports.roles, &roleRows));
 
   auto users = new DelegateEntitySetProvider;
@@ -298,25 +238,35 @@ ODataEngine redisEngine(RdsPorts ports, IClock clock, size_t maxPageSize = 0) {
     return rows(tenantOf(ctx), [e])[0];
   }
 
-  action("SetCarrierStatus", (ctx, p) => one(&carrierRows, ctx, ports.carriers.setStatus(tenantOf(ctx),
-      CarrierId(idParam(p)), idParam(p, "status"), caller(ctx))));
-  action("SetFreightOrderStatus", (ctx, p) => one(&freightOrderRows, ctx, ports.freightOrders.setStatus(tenantOf(ctx),
-      FreightOrderId(idParam(p)), idParam(p, "status"), textOf(p, "message"), caller(ctx))));
-  action("SetShipmentStatus", (ctx, p) => one(&shipmentRows, ctx, ports.shipments.setStatus(tenantOf(ctx),
-      ShipmentId(idParam(p)), idParam(p, "status"), caller(ctx))));
-  action("SetDeliveryStatus", (ctx, p) => one(&deliveryRows, ctx, ports.deliveries.setStatus(tenantOf(ctx),
-      DeliveryId(idParam(p)), idParam(p, "status"), caller(ctx))));
-  action("SetWarehouseOrderStatus", (ctx, p) => one(&warehouseOrderRows, ctx, ports.warehouseOrders.setStatus(
-      tenantOf(ctx), WarehouseOrderId(idParam(p)), idParam(p, "status"), caller(ctx))));
-  action("SetWarehouseTaskStatus", (ctx, p) => one(&warehouseTaskRows, ctx, ports.warehouseTasks.setStatus(
-      tenantOf(ctx), WarehouseTaskId(idParam(p)), idParam(p, "status"), caller(ctx))));
-  action("ConfirmWarehouseTask", (ctx, p) => one(&warehouseTaskRows, ctx, ports.warehouseTasks.confirm(
-      confirmTaskRequest(ctx, engine.enforceScopes, p))));
-  action("RunHousekeeping", (ctx, p) => resultRow(ports.housekeeping.run(tenantOf(ctx), actorOf(ctx))));
+  action("SetPlanStatus", (ctx, p) => one(&planRows, ctx, ports.plans.setStatus(tenantOf(ctx),
+      PlanId(idParam(p)), idParam(p, "status"), caller(ctx))));
+  action("SetInstanceStatus", (ctx, p) => one(&instanceRows, ctx, ports.instances.setStatus(tenantOf(ctx),
+      InstanceId(idParam(p)), idParam(p, "status"), textOf(p, "message"), caller(ctx))));
+  action("FlushInstance", (ctx, p) => resultJson(ports.instances.flush(tenantOf(ctx),
+      InstanceId(idParam(p)), caller(ctx))));
+  action("ShowBindingCredentials", (ctx, p) => credentialsRow(ports.bindings.credentials(tenantOf(ctx),
+      BindingId(idParam(p)), caller(ctx))));
+  action("RotateBindingCredentials", (ctx, p) => credentialsRow(ports.bindings.rotate(tenantOf(ctx),
+      BindingId(idParam(p)), caller(ctx))));
+  action("RevokeBinding", (ctx, p) => one(&bindingRows, ctx, ports.bindings.revoke(tenantOf(ctx),
+      BindingId(idParam(p)), caller(ctx))));
+  action("CheckAccess", (ctx, p) {
+    auto instance = idParam(p, "instanceId");
+    auto address = idParam(p, "address");
+    return accessDecisionRow(ports.accessRules.check(tenantOf(ctx), InstanceId(instance), address, caller(ctx)),
+      instance, address);
+  });
+  action("SetBackupStatus", (ctx, p) => one(&backupRows, ctx, ports.backups.setStatus(tenantOf(ctx),
+      BackupId(idParam(p)), idParam(p, "status"), textOf(p, "message"), caller(ctx))));
+  action("RestoreBackup", (ctx, p) => one(&backupRows, ctx, ports.backups.restore(tenantOf(ctx),
+      BackupId(idParam(p)), caller(ctx))));
+  action("LookupKey", (ctx, p) => one(&cacheEntryRows, ctx, ports.cacheEntries.lookup(tenantOf(ctx),
+      InstanceId(idParam(p, "instanceId")), idParam(p, "key"), caller(ctx))));
+  action("RunHousekeeping", (ctx, p) => resultJson(ports.housekeeping.run(tenantOf(ctx), actorOf(ctx))));
   action("UnlockUser", (ctx, p) => userRowOf(tenantOf(ctx), ports.users.unlockUser(tenantOf(ctx),
       UserAccountId(idParam(p)), actorOf(ctx))));
-  action("PurgeLogs", (ctx, p) => resultRow(ports.auditLog.purge(tenantOf(ctx), actorOf(ctx))));
-  action("SeedDemoData", (ctx, p) => resultRow(seedDemoData(ports, tenantOf(ctx), actorOf(ctx))));
+  action("PurgeLogs", (ctx, p) => resultJson(ports.auditLog.purge(tenantOf(ctx), actorOf(ctx))));
+  action("SeedDemoData", (ctx, p) => resultJson(seedDemoData(ports, tenantOf(ctx), actorOf(ctx))));
   engine.maxPageSize = maxPageSize;
   engine.verify();
   return engine;

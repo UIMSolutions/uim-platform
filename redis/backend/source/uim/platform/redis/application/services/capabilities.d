@@ -26,18 +26,17 @@ Json capabilitiesJson(string storage, string securityMode, const RdsPolicy polic
   j["security"] = securityMode;
   j["storages"] = texts(["memory", "file", "sqlite", "mongodb"]);
   j["languages"] = texts(supportedLanguages);
-  j["carrierStatuses"] = texts(domainEnumValues!CarrierStatus);
-  j["transportModes"] = texts(domainEnumValues!TransportMode);
-  j["locationTypes"] = texts(domainEnumValues!LocationType);
-  j["locationStatuses"] = texts(domainEnumValues!LocationStatus);
-  j["directions"] = texts(domainEnumValues!LogisticsDirection);
-  j["freightOrderStatuses"] = texts(domainEnumValues!FreightOrderStatus);
-  j["shipmentStatuses"] = texts(domainEnumValues!ShipmentStatus);
-  j["deliveryStatuses"] = texts(domainEnumValues!DeliveryStatus);
-  j["warehouseOrderStatuses"] = texts(domainEnumValues!WarehouseOrderStatus);
-  j["warehouseTaskTypes"] = texts(domainEnumValues!WarehouseTaskType);
-  j["warehouseTaskStatuses"] = texts(domainEnumValues!WarehouseTaskStatus);
-  j["numberRanges"] = texts(["FO-", "SH-", "DL-", "WO-", "WT-"]);
+  j["planTiers"] = texts(domainEnumValues!PlanTier);
+  j["planStatuses"] = texts(domainEnumValues!PlanStatus);
+  j["hyperscalers"] = texts(domainEnumValues!Hyperscaler);
+  j["redisVersions"] = texts(domainEnumValues!RedisVersion);
+  j["instanceStatuses"] = texts(domainEnumValues!InstanceStatus);
+  j["maxMemoryPolicies"] = texts(domainEnumValues!MaxMemoryPolicy);
+  j["persistenceModes"] = texts(domainEnumValues!PersistenceMode);
+  j["bindingStatuses"] = texts(domainEnumValues!BindingStatus);
+  j["accessActions"] = texts(domainEnumValues!AccessAction);
+  j["backupStatuses"] = texts(domainEnumValues!BackupStatus);
+  j["entryTypes"] = texts(domainEnumValues!CacheEntryType);
   j["logCategories"] = texts(domainEnumValues!LogCategory);
   j["kpis"] = texts(statisticNames);
   j["scopes"] = texts(knownScopes);
@@ -47,7 +46,7 @@ Json capabilitiesJson(string storage, string securityMode, const RdsPolicy polic
   p["lockSeconds"] = policy.lockSeconds;
   p["minPasswordLength"] = policy.minPasswordLength;
   p["logRetentionDays"] = policy.logRetentionDays;
-  p["cancelledRetentionDays"] = policy.cancelledRetentionDays;
+  p["deletedRetentionDays"] = policy.deletedRetentionDays;
   j["policy"] = p;
   return j;
 }
@@ -55,6 +54,6 @@ Json capabilitiesJson(string storage, string securityMode, const RdsPolicy polic
 ///
 unittest {
   auto j = capabilitiesJson("memory", "open", RdsPolicy.init);
-  assert(j["transportModes"].length == 5 && j["scopes"].length == 5 && j["languages"].length == 2);
-  assert(j["freightOrderStatuses"][0].get!string == "draft" && j["warehouseTaskTypes"].length == 5);
+  assert(j["hyperscalers"].length == 4 && j["scopes"].length == 5 && j["languages"].length == 2);
+  assert(j["maxMemoryPolicies"][1].get!string == "allkeys-lru" && j["entryTypes"].length == 6);
 }

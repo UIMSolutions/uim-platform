@@ -21,7 +21,7 @@ CliApplication buildRdsCli(RdsContainer container, CliOutput output = null) {
   auto engine = container.engine;
   auto config = container.config;
   auto app = new CliApplication(cliProgram,
-    "Logistics management: carriers, locations, freight orders, shipments, deliveries, warehouse orders and tasks, users, roles and the audit log",
+    "Redis on SAP BTP: service plans, instances, bindings, access rules, backups, cache entries, users, roles and the audit log",
     output);
   app.defaultTenant = config.defaultTenant;
   app.defaultUser = "cli";
@@ -52,10 +52,9 @@ CliApplication buildRdsCli(RdsContainer container, CliOutput output = null) {
     return translated!Json(() => engine.invoke(c.request, action, parameters));
   }
 
-  /// Filters of the --status / --order / --delivery / … options.
+  /// Filters of the --status / --instance / --plan / … options.
   enum string[string] filterAttributes = [
-      "order": "warehouseOrderId", "delivery": "deliveryId", "shipment": "shipmentId",
-      "freight-order": "freightOrderId", "carrier": "carrierId", "location": "locationId", "type": "taskType"
+      "instance": "instanceId", "plan": "planId", "type": "entryType", "hyperscaler": "hyperscaler"
     ];
   string[string] filtered(CliContext c, string[string] options, string[] names...) {
     string[] filters;
@@ -67,17 +66,23 @@ CliApplication buildRdsCli(RdsContainer container, CliOutput output = null) {
     return options;
   }
 
-  /// "<command> <id> <status>" → the status action of a document.
-  void statusCommand(string command, string term, string action, string statuses) {
-    app.command(command, "<" ~ term ~ "> <" ~ statuses ~ ">" ~ (action == "SetFreightOrderStatus" ? " [--message=<text>]" : ""),
+  /// "<command> <id> <status>" → the status action.
+  void statusCommand(string command, string term, string action, string statuses, bool withMessage = false) {
+    app.command(command, "<" ~ term ~ "> <" ~ statuses ~ ">" ~ (withMessage ? " [--message=<text>]" : ""),
       "Set the status of a " ~ term, (CliContext c) {
       auto p = Json(["id": Json(c.operand(0, term)), "status": Json(c.operand(1, "status"))]);
-      if (c.args.has("message"))
+      if (withMessage && c.args.has("message"))
         p["message"] = c.args.opt("message");
       auto r = invoke(c, action, p);
-      auto label = "number" in r && r["number"].type == Json.Type.string ? r["number"].get!string : r["id"].get!string;
+      auto label = "name" in r && r["name"].type == Json.Type.string ? r["name"].get!string : r["id"].get!string;
       return c.done(r, format("%s '%s' is %s", term, label, r["status"].get!string));
-    }, action == "SetFreightOrderStatus" ? ["message"] : []);
+    }, withMessage ? ["message"] : []);
+  }
+
+  /// "<command> <id>" → an action on one resource, shown as key/value.
+  void idCommand(string command, string term, string action, string description) {
+    app.command(command, "<" ~ term ~ ">", description, (CliContext c) =>
+      show(c, invoke(c, action, Json(["id": Json(c.operand(0, term))]))), []);
   }
 
   app.command("stats", "", "Show the statistics of the tenant", (CliContext c) {
@@ -88,97 +93,89 @@ CliApplication buildRdsCli(RdsContainer container, CliOutput output = null) {
 
   app.command("seed", "", "Create the demo content in an empty tenant", (CliContext c) {
     auto r = invoke(c, "SeedDemoData", Json.emptyObject);
-    return c.done(r, format("Seeded tenant '%s': %d carriers, %d locations, %d freight orders, %d shipments, %d deliveries (%d items), %d warehouse orders (%d tasks)",
-      c.request.tenantId, r["carriers"].get!long, r["locations"].get!long, r["freightOrders"].get!long,
-      r["shipments"].get!long, r["deliveries"].get!long, r["deliveryItems"].get!long, r["warehouseOrders"].get!long,
-      r["warehouseTasks"].get!long));
+    return c.done(r, format("Seeded tenant '%s': %d plans, %d instances, %d bindings, %d access rules, %d backups, %d keys",
+      c.request.tenantId, r["plans"].get!long, r["instances"].get!long, r["bindings"].get!long,
+      r["accessRules"].get!long, r["backups"].get!long, r["cacheEntries"].get!long));
   }, []);
 
-  // ── master data ─────────────────────────────────────────────────────────
-  app.command("carriers", "[--status=<status>]", "List the carriers", (CliContext c) =>
-    listOf(c, "Carriers", filtered(c, ["$orderby": "name"], "status"), [
-      "id", "code", "name", "status", "transportModesText", "city", "country", "openFreightOrderCount"
+  // ── catalog and instances ───────────────────────────────────────────────
+  app.command("plans", "[--status=<status>]", "List the service plans", (CliContext c) =>
+    listOf(c, "ServicePlans", filtered(c, ["$orderby": "memoryMb"], "status"), [
+      "id", "code", "name", "tier", "status", "memoryMb", "maxConnections", "hyperscalersText", "instanceCount"
     ]), ["status"]);
-  statusCommand("carrier-status", "carrier", "SetCarrierStatus", "active|inactive|suspended");
-  app.command("locations", "[--type=<location type>]", "List the locations", (CliContext c) {
-    auto options = ["$orderby": "name"];
-    if (c.args.has("type"))
-      options["$filter"] = eq("locationType", c.args.opt("type"));
-    return listOf(c, "Locations", options, ["id", "code", "name", "locationType", "status", "place", "usageCount"]);
-  }, ["type"]);
+  statusCommand("plan-status", "plan", "SetPlanStatus", "available|deprecated");
+  app.command("instances", "[--status=<status>] [--plan=<id>] [--hyperscaler=<aws|azure|gcp|alicloud>]",
+    "List the service instances", (CliContext c) =>
+    listOf(c, "ServiceInstances", filtered(c, ["$orderby": "name"], "status", "plan", "hyperscaler"), [
+      "id", "name", "status", "planName", "hyperscaler", "region", "redisVersion", "memoryMb", "memoryUsagePercent",
+      "hitRatePercent", "bindingCount"
+    ]), ["status", "plan", "hyperscaler"]);
+  statusCommand("instance-status", "instance", "SetInstanceStatus",
+    "active|stopped|deleting|failed|provisioning", true);
+  idCommand("flush", "instance", "FlushInstance", "Remove every key of a running instance");
 
-  // ── transportation ──────────────────────────────────────────────────────
-  app.command("freight-orders", "[--status=<status>] [--carrier=<id>]", "List the freight orders", (CliContext c) =>
-    listOf(c, "FreightOrders", filtered(c, ["$orderby": "number"], "status", "carrier"), [
-      "number", "status", "originName", "destinationName", "carrierName", "transportMode", "plannedDeparture",
-      "plannedArrival"
-    ]), ["status", "carrier"]);
-  statusCommand("freight-order-status", "freight order", "SetFreightOrderStatus",
-    "draft|planned|inTransit|delivered|cancelled");
-  app.command("shipments", "[--status=<status>] [--freight-order=<id>]", "List the shipments", (CliContext c) =>
-    listOf(c, "Shipments", filtered(c, ["$orderby": "number"], "status", "freight-order"), [
-      "number", "direction", "status", "partnerName", "freightOrderNumber", "trackingNumber", "deliveryCount"
-    ]), ["status", "freight-order"]);
-  statusCommand("shipment-status", "shipment", "SetShipmentStatus", "inProgress|shipped|delivered|cancelled");
-
-  // ── deliveries ──────────────────────────────────────────────────────────
-  app.command("deliveries", "[--status=<status>] [--shipment=<id>] [--overdue]", "List the deliveries",
+  // ── connectivity ────────────────────────────────────────────────────────
+  app.command("bindings", "[--instance=<id>] [--status=<active|revoked>]", "List the service bindings",
+    (CliContext c) => listOf(c, "ServiceBindings", filtered(c, ["$orderby": "name"], "instance", "status"), [
+      "id", "name", "appName", "instanceName", "status", "usable", "expiresAt", "rotatedAt"
+    ]), ["instance", "status"]);
+  idCommand("credentials", "binding", "ShowBindingCredentials", "Show the credentials of a binding (audited)");
+  idCommand("rotate", "binding", "RotateBindingCredentials", "Replace the password of a binding");
+  idCommand("revoke", "binding", "RevokeBinding", "Revoke a binding (its credentials stop working)");
+  app.command("access-rules", "[--instance=<id>]", "List the access rules", (CliContext c) =>
+    listOf(c, "AccessRules", filtered(c, ["$orderby": "priority"], "instance"), [
+      "id", "instanceName", "priority", "cidr", "action", "status", "description"
+    ]), ["instance"]);
+  app.command("check-access", "<instance> <address>", "Would a client from the address reach the instance?",
     (CliContext c) {
-    auto options = filtered(c, ["$orderby": "number"], "status", "shipment");
-    if (c.args.has("overdue"))
-      options["$filter"] = ("$filter" in options ? options["$filter"] ~ " and " : "") ~ "overdue eq true";
-    return listOf(c, "Deliveries", options, [
-      "number", "direction", "status", "partnerName", "shipmentNumber", "plannedDate", "itemCount", "totalWeightKg",
-      "overdue"
-    ]);
-  }, ["status", "shipment", "overdue"]);
-  statusCommand("delivery-status", "delivery", "SetDeliveryStatus", "picking|packed|shipped|delivered|cancelled");
-  app.command("items", "<delivery>", "List the items of a delivery", (CliContext c) =>
-    listOf(c, "DeliveryItems", ["$orderby": "itemNumber", "$filter": eq("deliveryId", c.operand(0, "delivery"))], [
-      "itemNumber", "productId", "productDescription", "quantity", "unit", "weightKg", "volumeM3"
-    ]), []);
-  app.command("add-item", "<delivery> <product> <quantity> [--unit=<unit>] [--description=<text>] [--weight=<kg>]",
-    "Add an item to a new delivery", (CliContext c) {
-    auto p = Json(["deliveryId": Json(c.operand(0, "delivery")), "productId": Json(c.operand(1, "product")),
-        "quantity": Json(c.operand(2, "quantity"))]);
-    foreach (option, member; ["unit": "unit", "description": "productDescription", "weight": "weightKg",
-        "volume": "volumeM3"])
-      if (c.args.has(option))
-        p[member] = c.args.opt(option);
-    auto r = translated!Json(() => engine.create(c.request, "DeliveryItems", p));
-    return c.done(r, format("item %s of delivery '%s': %s %s %s", r["itemNumber"].get!string,
-      r["deliveryNumber"].type == Json.Type.string ? r["deliveryNumber"].get!string : r["deliveryId"].get!string,
-      r["quantity"].to!string, r["unit"].get!string, r["productId"].get!string));
-  }, ["unit", "description", "weight", "volume"]);
+    auto r = invoke(c, "CheckAccess", Json(["instanceId": Json(c.operand(0, "instance")),
+        "address": Json(c.operand(1, "address"))]));
+    immutable reasons = ["open": "no access rules, the instance is open",
+      "allowList": "the address matches no allow rule", "noMatch": "no rule matches"];
+    auto reason = r["reason"].get!string;
+    auto why = r["ruleId"].type == Json.Type.string ? "by rule '" ~ r["ruleId"].get!string ~ "'"
+      : reasons.get(reason, reason);
+    return c.done(r, format("%s: %s (%s)", r["address"].get!string, r["allowed"].get!bool ? "allowed" : "denied", why));
+  }, []);
 
-  // ── warehouse ───────────────────────────────────────────────────────────
-  app.command("warehouse-orders", "[--status=<status>] [--delivery=<id>]", "List the warehouse orders",
-    (CliContext c) => listOf(c, "WarehouseOrders", filtered(c, ["$orderby": "number"], "status", "delivery"), [
-      "number", "status", "locationName", "deliveryNumber", "assignedTo", "dueAt", "openTaskCount", "progress"
-    ]), ["status", "delivery"]);
-  statusCommand("warehouse-order-status", "warehouse order", "SetWarehouseOrderStatus",
-    "released|inProgress|completed|cancelled");
-  app.command("tasks", "[--order=<id>] [--status=<status>] [--type=<task type>]", "List the warehouse tasks",
-    (CliContext c) => listOf(c, "WarehouseTasks", filtered(c, ["$orderby": "number"], "order", "status", "type"), [
-      "id", "number", "taskType", "status", "warehouseOrderNumber", "productId", "quantity", "sourceBin",
-      "destinationBin", "confirmedQuantity"
-    ]), ["order", "status", "type"]);
-  statusCommand("task-status", "warehouse task", "SetWarehouseTaskStatus", "queued|inProgress|cancelled");
-  app.command("confirm", "<task> [--quantity=<n>] [--bin=<destination bin>]",
-    "Confirm a queued or started warehouse task (the planned quantity unless given)", (CliContext c) {
-    auto p = Json(["id": Json(c.operand(0, "task"))]);
-    if (c.args.has("quantity"))
-      p["quantity"] = c.args.opt("quantity");
-    if (c.args.has("bin"))
-      p["destinationBin"] = c.args.opt("bin");
-    auto r = invoke(c, "ConfirmWarehouseTask", p);
-    auto text = format("task '%s' confirmed: %s of %s %s", r["number"].get!string, r["confirmedQuantity"].to!string,
-      r["quantity"].to!string, r["unit"].get!string);
-    if (r["difference"].type != Json.Type.null_ && r["difference"].to!string != "0")
-      text ~= " (difference " ~ r["difference"].to!string ~ ")";
-    return c.done(r, text);
-  }, ["quantity", "bin"]);
-  app.command("housekeeping", "", "Purge old log entries and remove documents cancelled long ago", (CliContext c) =>
+  // ── data ────────────────────────────────────────────────────────────────
+  app.command("keys", "<instance> [--type=<entry type>]", "List the keys of an instance", (CliContext c) {
+    auto options = filtered(c, ["$orderby": "key"], "type");
+    auto f = eq("instanceId", c.operand(0, "instance"));
+    options["$filter"] = "$filter" in options ? options["$filter"] ~ " and " ~ f : f;
+    return listOf(c, "CacheEntries", options, ["key", "entryType", "remainingSeconds", "sizeBytes", "hits", "value"]);
+  }, ["type"]);
+  app.command("get-key", "<instance> <key>", "Read a key (counts a hit or a miss)", (CliContext c) {
+    auto r = invoke(c, "LookupKey", Json(["instanceId": Json(c.operand(0, "instance")),
+        "key": Json(c.operand(1, "key"))]));
+    return c.done(r, r["value"].get!string);
+  }, []);
+  app.command("set-key", "<instance> <key> <value> [--type=<entry type>] [--ttl=<seconds>]",
+    "Create a key (evicts by the policy of the instance when memory is full)", (CliContext c) {
+    auto p = Json(["instanceId": Json(c.operand(0, "instance")), "key": Json(c.operand(1, "key")),
+        "value": Json(c.operand(2, "value"))]);
+    if (c.args.has("type"))
+      p["entryType"] = c.args.opt("type");
+    if (c.args.has("ttl"))
+      p["ttlSeconds"] = c.args.opt("ttl");
+    auto r = translated!Json(() => engine.create(c.request, "CacheEntries", p));
+    return c.done(r, format("key '%s' set (%s bytes)", r["key"].get!string, r["sizeBytes"].to!string));
+  }, ["type", "ttl"]);
+  app.command("backups", "[--instance=<id>] [--status=<status>]", "List the backups", (CliContext c) =>
+    listOf(c, "Backups", filtered(c, ["$orderby": "createdAt desc"], "instance", "status"), [
+      "id", "instanceName", "kind", "status", "keyCount", "sizeKb", "completedAt", "expiresAt"
+    ]), ["instance", "status"]);
+  app.command("backup", "<instance> [--description=<text>]", "Request a backup (taken by the housekeeping)",
+    (CliContext c) {
+    auto p = Json(["instanceId": Json(c.operand(0, "instance"))]);
+    if (c.args.has("description"))
+      p["description"] = c.args.opt("description");
+    auto r = translated!Json(() => engine.create(c.request, "Backups", p));
+    return c.done(r, format("backup '%s' of '%s' %s", r["id"].get!string, r["instanceName"].get!string,
+      r["status"].get!string));
+  }, ["description"]);
+  idCommand("restore", "backup", "RestoreBackup", "Replace the keys of the instance by those of a completed backup");
+  app.command("housekeeping", "", "Finish instance operations, take backups, expire keys and backups, remove deleted instances, purge old log entries", (CliContext c) =>
     show(c, invoke(c, "RunHousekeeping", Json.emptyObject)), []);
 
   app.command("logs", "[--severity=<info|warning|error>] [--category=<category>] [--top=<n>]",

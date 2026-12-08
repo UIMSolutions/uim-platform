@@ -12,13 +12,13 @@ mixin(ShowModule!());
 
 @safe:
 
-interface IServicePlanRepository : IRdsRepository!(ServicePlan, ServicePlanId) {
+interface IServicePlanRepository : IRdsRepository!(ServicePlan, PlanId) {
 }
 
-interface IServiceInstanceRepository : IRdsRepository!(ServiceInstance, ServiceInstanceId) {
+interface IServiceInstanceRepository : IRdsRepository!(ServiceInstance, InstanceId) {
 }
 
-interface IServiceBindingRepository : IRdsRepository!(ServiceBinding, ServiceBindingId) {
+interface IServiceBindingRepository : IRdsRepository!(ServiceBinding, BindingId) {
 }
 
 interface IAccessRuleRepository : IRdsRepository!(AccessRule, AccessRuleId) {

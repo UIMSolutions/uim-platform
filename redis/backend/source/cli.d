@@ -7,8 +7,8 @@
 ///
 ///   dub run --config=cli -- help
 ///   ./build/uim-redis-cli seed --data-file=data/redis.json
-///   ./build/uim-redis-cli freight-orders --database-file=data/redis.db
-///   ./build/uim-redis-cli deliveries --overdue
+///   ./build/uim-redis-cli instances --database-file=data/redis.db
+///   ./build/uim-redis-cli check-access session-store 10.1.2.3
 ///   ./build/uim-redis-cli task-status wt-rhein-2 inProgress && ./build/uim-redis-cli confirm wt-rhein-2 --quantity=3
 ///   ./build/uim-redis-cli logs --severity=warning --lang=de
 module cli;

@@ -18,7 +18,7 @@ mixin(ShowModule!());
 struct Backup {
   mixin TenantEntity!BackupId;
 
-  ServiceInstanceId instanceId;
+  InstanceId instanceId;
   BackupKind kind = BackupKind.manual;
   BackupStatus status = BackupStatus.requested;
   string description;
@@ -57,7 +57,7 @@ unittest {
   Backup b;
   b.id = BackupId("b1");
   assert(failsWith(RdsErrorKind.invalid, () { b.validate(); }));
-  b.instanceId = ServiceInstanceId("i1");
+  b.instanceId = InstanceId("i1");
   b.validate();
   assert(b.isOpen && !b.isCompleted && !b.isExpiredAt(5));
   b.expiresAt = 5;

@@ -111,14 +111,14 @@ abstract class RdsInteractor {
     auto p = id.strip;
     if (p.length == 0)
       throw RdsException.invalid("error.required", "@field.planId");
-    return required(repos.plans.findById(t, ServicePlanId(p)), "plan", p);
+    return required(repos.plans.findById(t, PlanId(p)), "plan", p);
   }
 
   protected ServiceInstance instanceOf(TenantId t, string id) {
     auto i = id.strip;
     if (i.length == 0)
       throw RdsException.invalid("error.required", "@field.instanceId");
-    return required(repos.instances.findById(t, ServiceInstanceId(i)), "instance", i);
+    return required(repos.instances.findById(t, InstanceId(i)), "instance", i);
   }
 
   /// An instance that serves clients (active or updating).
@@ -312,15 +312,15 @@ unittest {
   assert(validityText(validityTime("2026-01-01T08:30:00Z", "expiresAt")) == "2026-01-01T08:30:00Z");
   assert(validityTime("", "expiresAt") == 0);
   ServicePlan a, b;
-  a.id = ServicePlanId("a");
+  a.id = PlanId("a");
   a.code = "STD";
-  b.id = ServicePlanId("b");
+  b.id = PlanId("b");
   b.code = "std";
   assert(failsWith(RdsErrorKind.conflict, () { requireUniqueCode([a], b, "plan"); }));
   ServiceInstance x, y;
-  x.id = ServiceInstanceId("x");
+  x.id = InstanceId("x");
   x.name = "cache";
-  y.id = ServiceInstanceId("y");
+  y.id = InstanceId("y");
   y.name = "cache";
   assert(failsWith(RdsErrorKind.conflict, () { requireUniqueName([x], y, "instance"); }));
   requireUniqueName([y], y, "instance");

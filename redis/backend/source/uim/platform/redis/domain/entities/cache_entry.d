@@ -23,7 +23,7 @@ enum long keyOverheadBytes = 64;
 struct CacheEntry {
   mixin TenantEntity!CacheEntryId;
 
-  ServiceInstanceId instanceId;
+  InstanceId instanceId;
   string key; /// unique per instance
   CacheEntryType entryType = CacheEntryType.string_;
   string value;
@@ -101,7 +101,7 @@ void requireValueShape(CacheEntryType type, string value) @trusted {
 unittest {
   CacheEntry e;
   e.id = CacheEntryId("e1");
-  e.instanceId = ServiceInstanceId("i1");
+  e.instanceId = InstanceId("i1");
   e.key = "session:1";
   e.value = "abc";
   e.validate();

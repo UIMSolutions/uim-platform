@@ -13,31 +13,31 @@ mixin(ShowModule!());
 
 @safe:
 
-interface IManagePlans : IManageResource!(ServicePlan, ServicePlanId, PlanInput) {
+interface IManagePlans : IManageResource!(ServicePlan, PlanId, PlanInput) {
   /// available | deprecated (Configure).
-  ServicePlan setStatus(TenantId t, ServicePlanId id, string status, const Caller caller);
+  ServicePlan setStatus(TenantId t, PlanId id, string status, const Caller caller);
 }
 
-interface IManageInstances : IManageResource!(ServiceInstance, ServiceInstanceId, InstanceInput) {
+interface IManageInstances : IManageResource!(ServiceInstance, InstanceId, InstanceInput) {
   /// Along the status network: start / stop / finish an operation (Operate),
   /// deprovision (deleting: Provision). message: the new status message ("" keeps it).
-  ServiceInstance setStatus(TenantId t, ServiceInstanceId id, string status, string message, const Caller caller);
+  ServiceInstance setStatus(TenantId t, InstanceId id, string status, string message, const Caller caller);
   /// Remove every key of a running instance (FLUSHALL, Provision).
-  FlushResult flush(TenantId t, ServiceInstanceId id, const Caller caller);
+  FlushResult flush(TenantId t, InstanceId id, const Caller caller);
 }
 
-interface IManageBindings : IManageResource!(ServiceBinding, ServiceBindingId, BindingInput) {
+interface IManageBindings : IManageResource!(ServiceBinding, BindingId, BindingInput) {
   /// The connection data with the password (Operate).
-  BindingCredentials credentials(TenantId t, ServiceBindingId id, const Caller caller);
+  BindingCredentials credentials(TenantId t, BindingId id, const Caller caller);
   /// A new password for an active binding (Operate); returns the new credentials.
-  BindingCredentials rotate(TenantId t, ServiceBindingId id, const Caller caller);
+  BindingCredentials rotate(TenantId t, BindingId id, const Caller caller);
   /// Withdraw the access of the binding (Operate).
-  ServiceBinding revoke(TenantId t, ServiceBindingId id, const Caller caller);
+  ServiceBinding revoke(TenantId t, BindingId id, const Caller caller);
 }
 
 interface IManageAccessRules : IManageResource!(AccessRule, AccessRuleId, AccessRuleInput) {
   /// Would a client from the address reach the instance (Read)?
-  AccessDecision check(TenantId t, ServiceInstanceId instance, string address, const Caller caller);
+  AccessDecision check(TenantId t, InstanceId instance, string address, const Caller caller);
 }
 
 interface IManageBackups : IManageResource!(Backup, BackupId, BackupInput) {
@@ -51,7 +51,7 @@ interface IManageBackups : IManageResource!(Backup, BackupId, BackupInput) {
 interface IManageCacheEntries : IManageResource!(CacheEntry, CacheEntryId, CacheEntryInput) {
   /// GET of a key (Operate): counts a hit (entry and instance) or a miss
   /// (instance; then notFound).
-  CacheEntry lookup(TenantId t, ServiceInstanceId instance, string key, const Caller caller);
+  CacheEntry lookup(TenantId t, InstanceId instance, string key, const Caller caller);
 }
 
 /// Periodic work of a tenant (the broker side of the asynchronous operations).

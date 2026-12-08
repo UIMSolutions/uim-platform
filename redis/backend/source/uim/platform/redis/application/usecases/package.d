@@ -7,10 +7,10 @@ module uim.platform.redis.application.usecases;
 
 public {
   import uim.platform.redis.application.usecases.access;
-  import uim.platform.redis.application.usecases.deliveries;
+  import uim.platform.redis.application.usecases.catalog;
+  import uim.platform.redis.application.usecases.connectivity;
+  import uim.platform.redis.application.usecases.data;
   import uim.platform.redis.application.usecases.housekeeping;
+  import uim.platform.redis.application.usecases.instances;
   import uim.platform.redis.application.usecases.logging;
-  import uim.platform.redis.application.usecases.masterdata;
-  import uim.platform.redis.application.usecases.transportation;
-  import uim.platform.redis.application.usecases.warehouse;
 }
