@@ -34,7 +34,7 @@ struct AnsConfig {
   StorageOptions storage; /// memory | file | sqlite (database) | mongodb
   string defaultTenant = "default";
   string defaultLanguage = "en"; /// language of messages without Accept-Language
-  string apiPath = "/api/v1"; /// REST: <apiPath>/redis/…
+  string apiPath = "/api/v1"; /// REST: <apiPath>/alert-notification/…
   string odataPath = "/odata/v4/alert-notification";
   size_t maxPageSize = 500;
   size_t maxRequestBytes = 1024 * 1024; /// a request body
@@ -46,7 +46,7 @@ struct AnsConfig {
   uint passwordIterations = 120_000; /// PBKDF2 rounds
   bool persistAuditLog = true; /// audit trail also into the persistent audit log
   string frontendDir = "../frontend";
-  uint housekeepingIntervalSeconds = 600; /// 0 = only on demand
+  uint housekeepingIntervalSeconds = 60; /// also the retry cadence of deliveries; 0 = only on demand
   string[] workerTenants = ["default"];
   AnsPolicy policy;
   Json raw; /// the merged document (incl. "services" from VCAP_SERVICES)
@@ -105,7 +105,9 @@ Json defaultConfigJson() {
   j["lockSeconds"] = d.policy.lockSeconds;
   j["minPasswordLength"] = d.policy.minPasswordLength;
   j["logRetentionDays"] = d.policy.logRetentionDays;
-  j["deletedRetentionDays"] = d.policy.deletedRetentionDays;
+  j["eventRetentionDays"] = d.policy.eventRetentionDays;
+  j["maxDeliveryAttempts"] = d.policy.maxDeliveryAttempts;
+  j["retryDelaySeconds"] = d.policy.retryDelaySeconds;
   j["persistAuditLog"] = d.persistAuditLog;
   j["frontendDir"] = d.frontendDir;
   j["housekeepingIntervalSeconds"] = d.housekeepingIntervalSeconds;
@@ -178,7 +180,9 @@ AnsConfig loadAnsConfig(Json[string] overrides = null, string configDir = "confi
   c.policy.lockSeconds = number(j, "lockSeconds", c.policy.lockSeconds);
   c.policy.minPasswordLength = cast(size_t) number(j, "minPasswordLength", c.policy.minPasswordLength);
   c.policy.logRetentionDays = number(j, "logRetentionDays", c.policy.logRetentionDays);
-  c.policy.deletedRetentionDays = number(j, "deletedRetentionDays", c.policy.deletedRetentionDays);
+  c.policy.eventRetentionDays = number(j, "eventRetentionDays", c.policy.eventRetentionDays);
+  c.policy.maxDeliveryAttempts = cast(int) number(j, "maxDeliveryAttempts", c.policy.maxDeliveryAttempts);
+  c.policy.retryDelaySeconds = number(j, "retryDelaySeconds", c.policy.retryDelaySeconds);
   c.persistAuditLog = flag(j, "persistAuditLog", c.persistAuditLog);
   c.frontendDir = text(j, "frontendDir", c.frontendDir);
   c.housekeepingIntervalSeconds = cast(uint) number(j, "housekeepingIntervalSeconds", c.housekeepingIntervalSeconds);
@@ -208,8 +212,12 @@ void validateConfig(const AnsConfig c) {
   enforce(isValidId(c.adminUser), "adminUser '" ~ c.adminUser ~ "' is not a valid user name");
   enforce(c.policy.minPasswordLength >= 8, "minPasswordLength must be at least 8");
   enforce(c.policy.logRetentionDays >= 1 && c.policy.logRetentionDays <= 3650, "logRetentionDays must be between 1 and 3650");
-  enforce(c.policy.deletedRetentionDays >= 0 && c.policy.deletedRetentionDays <= 3650,
-    "deletedRetentionDays must be between 0 and 3650");
+  enforce(c.policy.eventRetentionDays >= 1 && c.policy.eventRetentionDays <= 3650,
+    "eventRetentionDays must be between 1 and 3650");
+  enforce(c.policy.maxDeliveryAttempts >= 1 && c.policy.maxDeliveryAttempts <= 20,
+    "maxDeliveryAttempts must be between 1 and 20");
+  enforce(c.policy.retryDelaySeconds >= 1 && c.policy.retryDelaySeconds <= 86_400,
+    "retryDelaySeconds must be between 1 and 86400");
   enforce(c.housekeepingIntervalSeconds <= 86_400, "housekeepingIntervalSeconds must be between 0 and 86400");
 }
 
@@ -236,14 +244,14 @@ unittest {
   Json[string] o;
   o["storage"] = "database";
   o["port"] = 9001;
-  o["odataPath"] = "odata/v4/lgm/";
+  o["odataPath"] = "odata/v4/ans/";
   auto c = loadAnsConfig(o, "/nonexistent");
-  assert(c.port == 9001 && c.storage.kind == "sqlite" && c.odataPath == "/odata/v4/lgm");
+  assert(c.port == 9001 && c.storage.kind == "sqlite" && c.odataPath == "/odata/v4/ans");
   assert(c.authMode == "open" && c.defaultLanguage == "en");
   o["requireAuthentication"] = true;
   assert(loadAnsConfig(o, "/nonexistent").authMode == "jwt");
   o.remove("requireAuthentication");
-  o["mongoUri"] = "mongodb://lgm:secret@db:27017";
+  o["mongoUri"] = "mongodb://ans:secret@db:27017";
   assert(loadAnsConfig(o, "/nonexistent").toMaskedJson()["mongoUri"].get!string == "mongodb://***@db:27017");
   o["storage"] = "cassandra";
   bool failed;

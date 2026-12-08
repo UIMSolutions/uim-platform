@@ -6,16 +6,14 @@
 /// Authorization scopes (XSUAA local scope names; the built-in login maps
 /// roles to the same names) and the caller of a use case.
 ///
-///   Read       read the plan catalog, instances, bindings (without
-///              credentials), access rules, backups and the KPIs
-///   Operate    operate instances: start and stop them, bind applications
-///              and read their credentials, read and write cache entries,
-///              create and restore backups (developers and operators)
-///   Provision  provision and change instances (size, version, settings),
-///              maintain access rules, flush and delete instances
-///              (implies Operate)
-///   Configure  maintain the service plan catalog; housekeeping and demo
-///              content (implies Provision)
+///   Read       read conditions, actions, subscriptions, events, deliveries,
+///              stored and undelivered events and the KPIs
+///   Produce    send alert events (producer applications and CI pipelines)
+///   Operate    operate the routing: enable, disable and snooze
+///              subscriptions and actions, send test notifications, retry
+///              failed deliveries (implies Produce)
+///   Configure  maintain conditions, actions and subscriptions; remove
+///              events; housekeeping and demo content (implies Operate)
 ///   Admin      administration: users, roles and the audit log
 module uim.platform.alert_notification.domain.types.scopes;
 
@@ -26,12 +24,12 @@ mixin(ShowModule!());
 @safe:
 
 enum string readScope = "Read";
+enum string produceScope = "Produce";
 enum string operateScope = "Operate";
-enum string provisionScope = "Provision";
 enum string configureScope = "Configure";
 enum string adminScope = "Admin";
 
-enum string[] knownScopes = [readScope, operateScope, provisionScope, configureScope, adminScope];
+enum string[] knownScopes = [readScope, produceScope, operateScope, configureScope, adminScope];
 
 /// The canonical name of a scope ("" if unknown; case insensitive).
 string canonicalScope(string name) {
@@ -45,7 +43,7 @@ string canonicalScope(string name) {
 }
 
 /// Validated, de-duplicated scopes in canonical order. Every scope implies
-/// Read; Configure implies Provision, Provision implies Operate.
+/// Read; Configure implies Operate, Operate implies Produce.
 string[] normalizeScopes(const string[] scopes) {
   bool[string] wanted;
   foreach (s; scopes) {
@@ -59,9 +57,9 @@ string[] normalizeScopes(const string[] scopes) {
   if (wanted.length)
     wanted[readScope] = true;
   if (configureScope in wanted)
-    wanted[provisionScope] = true;
-  if (provisionScope in wanted)
     wanted[operateScope] = true;
+  if (operateScope in wanted)
+    wanted[produceScope] = true;
   string[] result;
   foreach (k; knownScopes)
     if (k in wanted)
@@ -95,7 +93,7 @@ struct Caller {
     return c;
   }
 
-  /// Scopes are matched exactly or by their local part ("app!t1.Provision" → Provision).
+  /// Scopes are matched exactly or by their local part ("app!t1.Operate" → Operate).
   bool has(string scope_) const {
     if (trusted)
       return true;
@@ -117,15 +115,15 @@ struct Caller {
 
 ///
 unittest {
-  assert(normalizeScopes(["configure", " admin "]) == ["Read", "Operate", "Provision", "Configure", "Admin"]);
-  assert(normalizeScopes(["operate"]) == ["Read", "Operate"]);
-  assert(normalizeScopes(["Provision"]) == ["Read", "Operate", "Provision"]);
+  assert(normalizeScopes(["configure", " admin "]) == ["Read", "Produce", "Operate", "Configure", "Admin"]);
+  assert(normalizeScopes(["operate"]) == ["Read", "Produce", "Operate"]);
+  assert(normalizeScopes(["Produce"]) == ["Read", "Produce"]);
   assert(normalizeScopes(knownScopes) == knownScopes);
   assert(normalizeScopes([]).length == 0 && normalizeScopes(["Read"]) == ["Read"]);
-  assert(canonicalScope("PROVISION") == "Provision" && canonicalScope("root") == "");
+  assert(canonicalScope("OPERATE") == "Operate" && canonicalScope("root") == "");
   assert(failsWith(AnsErrorKind.invalid, () { normalizeScopes(["root"]); }));
-  auto c = Caller.withScopes("ada", ["xsapp!t1.Provision", "Read"]);
-  assert(c.has("Provision") && c.has("Read") && !c.has("Configure"));
+  auto c = Caller.withScopes("ada", ["xsapp!t1.Operate", "Read"]);
+  assert(c.has("Operate") && c.has("Read") && !c.has("Configure"));
   assert(failsWith(AnsErrorKind.forbidden, () { c.require(configureScope); }));
   assert(Caller.system.has(adminScope));
 }

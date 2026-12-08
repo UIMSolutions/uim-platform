@@ -6,8 +6,8 @@
 module uim.platform.alert_notification.domain.services;
 
 public {
-  import uim.platform.alert_notification.domain.services.access;
-  import uim.platform.alert_notification.domain.services.eviction;
+  import uim.platform.alert_notification.domain.services.matching;
   import uim.platform.alert_notification.domain.services.roles;
+  import uim.platform.alert_notification.domain.services.routing;
   import uim.platform.alert_notification.domain.services.transitions;
 }

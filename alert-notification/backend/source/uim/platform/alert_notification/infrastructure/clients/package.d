@@ -7,4 +7,5 @@ module uim.platform.alert_notification.infrastructure.clients;
 
 public {
   import uim.platform.alert_notification.infrastructure.clients.clock;
+  import uim.platform.alert_notification.infrastructure.clients.delivery;
 }

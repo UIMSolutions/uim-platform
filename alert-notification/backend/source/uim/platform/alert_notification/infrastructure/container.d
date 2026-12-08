@@ -7,7 +7,7 @@
 module uim.platform.alert_notification.infrastructure.container;
 
 import uim.platform.alert_notification;
-import uim.platform.alert_notification.presentation.odata.engine : redisEngine;
+import uim.platform.alert_notification.presentation.odata.engine : alertNotificationEngine;
 
 mixin(ShowModule!());
 
@@ -23,11 +23,15 @@ class AnsContainer {
   AnsRepositories repositories;
   AnsPorts ports;
   HousekeepingMetrics metrics;
+  IDeliveryChannel channel; /// endpoints of the actions
+  DeliveryDispatcher dispatcher; /// routing, retries, fallbacks
   ODataEngine engine; /// drives OData, REST, CLI and GUI
   SecuritySetup security; /// authentication mode, verifier and token issuer
 
-  /// storage / clock may be injected (tests); defaults follow the configuration.
-  this(AnsConfig config, StorageSetup storage = StorageSetup.init, IClock clock = null) {
+  /// storage, clock and delivery channel may be injected (tests); defaults
+  /// follow the configuration.
+  this(AnsConfig config, StorageSetup storage = StorageSetup.init, IClock clock = null,
+    IDeliveryChannel channel = null) {
     this.config = config;
     setDefaultLanguage(config.defaultLanguage);
     if (storage.store is null)
@@ -52,13 +56,14 @@ class AnsContainer {
       return new T(repositories, this.clock, audit, unitOfWork, p, extra);
     }
 
-    ports.plans = wire!ManagePlansUseCase();
-    ports.instances = wire!ManageInstancesUseCase();
-    ports.bindings = wire!ManageBindingsUseCase(cast(ISecretGenerator) new RandomSecretGenerator);
-    ports.accessRules = wire!ManageAccessRulesUseCase();
-    ports.backups = wire!ManageBackupsUseCase();
-    ports.cacheEntries = wire!ManageCacheEntriesUseCase();
-    ports.housekeeping = wire!HousekeepingUseCase();
+    this.channel = channel !is null ? channel : new SimulatedDeliveryChannel;
+    dispatcher = new DeliveryDispatcher(repositories, this.clock, audit, this.channel, p);
+    ports.conditions = wire!ManageConditionsUseCase();
+    ports.actions = wire!ManageActionsUseCase(dispatcher);
+    ports.subscriptions = wire!ManageSubscriptionsUseCase();
+    ports.events = wire!ManageEventsUseCase(dispatcher);
+    ports.deliveries = wire!ManageDeliveriesUseCase(dispatcher);
+    ports.housekeeping = wire!HousekeepingUseCase(dispatcher);
     auto access = wire!AccessUseCase(cast(IPasswordHasher) hasher, security.issuer);
     ports.authentication = access;
     ports.users = access;
@@ -68,7 +73,7 @@ class AnsContainer {
 
     // one engine for all management adapters; the HTTP server switches on
     // scope enforcement (CLI and GUI are trusted local adapters)
-    engine = redisEngine(ports, this.clock, config.maxPageSize);
+    engine = alertNotificationEngine(ports, this.clock, config.maxPageSize);
   }
 
   /// Built-in roles of a tenant (idempotent).

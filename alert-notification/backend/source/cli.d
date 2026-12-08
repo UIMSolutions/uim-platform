@@ -7,9 +7,9 @@
 ///
 ///   dub run --config=cli -- help
 ///   ./build/uim-alert-notification-cli seed --data-file=data/alert-notification.json
-///   ./build/uim-alert-notification-cli instances --database-file=data/alert-notification.db
-///   ./build/uim-alert-notification-cli check-access session-store 10.1.2.3
-///   ./build/uim-alert-notification-cli task-status wt-rhein-2 inProgress && ./build/uim-alert-notification-cli confirm wt-rhein-2 --quantity=3
+///   ./build/uim-alert-notification-cli subscriptions --database-file=data/alert-notification.db
+///   ./build/uim-alert-notification-cli send DeploymentFailed "Deployment of orders failed" --severity=error --tags=env=prod
+///   ./build/uim-alert-notification-cli undelivered && ./build/uim-alert-notification-cli retry <delivery>
 ///   ./build/uim-alert-notification-cli logs --severity=warning --lang=de
 module cli;
 

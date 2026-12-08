@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Requests and results of the built-in login, the own profile, the user
-/// administration and the confirmation of warehouse tasks.
+/// administration.
 module uim.platform.alert_notification.application.dtos.access;
 
 import uim.platform.alert_notification;

@@ -77,9 +77,8 @@ class AnsODataEngine : ODataEngine {
   }
 }
 
-ODataEngine redisEngine(AnsPorts ports, IClock clock, size_t maxPageSize = 0) {
-  auto engine = new AnsODataEngine(redisModel());
-
+ODataEngine alertNotificationEngine(AnsPorts ports, IClock clock, size_t maxPageSize = 0) {
+  auto engine = new AnsODataEngine(alertNotificationModel());
   Caller caller(const RequestContext ctx) {
     return callerOf(ctx, engine.enforceScopes);
   }
@@ -112,68 +111,44 @@ ODataEngine redisEngine(AnsPorts ports, IClock clock, size_t maxPageSize = 0) {
     return names;
   }
 
-  string[string] instanceNames(TenantId t) {
-    return namesOf(ports.instances.list(t, system));
+  /// How many subscriptions use each condition / action.
+  long[string] usage(bool conditions)(TenantId t) {
+    long[string] n;
+    foreach (s; ports.subscriptions.list(t, system))
+      foreach (id; conditions ? s.conditionIds : s.actionIds)
+        n[id]++;
+    return n;
   }
 
   // ── row builders with derived facts ─────────────────────────────────────
-  Json[] planRows(TenantId t, ServicePlan[] items) {
-    long[string] instances;
-    foreach (i; ports.instances.list(t, system))
-      if (!i.isDeleted)
-        instances[i.planId.value]++;
-    return items.map!(p => planRow(p, instances.get(p.id.value, 0))).array;
+  Json[] conditionRows(TenantId t, Condition[] items) {
+    auto used = usage!true(t);
+    return items.map!(c => conditionRow(c, used.get(c.id.value, 0))).array;
   }
 
-  Json[] instanceRows(TenantId t, ServiceInstance[] items) {
-    auto plans = namesOf(ports.plans.list(t, system));
+  Json[] actionRows(TenantId t, Action[] items) {
+    auto used = usage!false(t);
+    auto names = namesOf(ports.actions.list(t, system));
+    return items.map!(a => actionRow(a, names.get(a.fallbackActionId, ""), used.get(a.id.value, 0))).array;
+  }
+
+  Json[] subscriptionRows(TenantId t, Subscription[] items) {
+    auto conditions = namesOf(ports.conditions.list(t, system));
+    auto actions = namesOf(ports.actions.list(t, system));
     auto at = clock.now;
-    InstanceFacts[string] facts;
-    InstanceFacts* factsOf(string id) {
-      if (id !in facts)
-        facts[id] = InstanceFacts.init;
-      return &facts[id];
-    }
-
-    foreach (e; ports.cacheEntries.list(t, system)) {
-      auto f = factsOf(e.instanceId.value);
-      f.keys++;
-      f.usedBytes += e.sizeBytes;
-    }
-    foreach (b; ports.bindings.list(t, system))
-      if (b.isUsableAt(at))
-        factsOf(b.instanceId.value).bindings++;
-    foreach (r; ports.accessRules.list(t, system))
-      factsOf(r.instanceId.value).accessRules++;
-    foreach (b; ports.backups.list(t, system))
-      factsOf(b.instanceId.value).backups++;
-    return items.map!((i) {
-      auto f = facts.get(i.id.value, InstanceFacts.init);
-      f.planName = plans.get(i.planId.value, "");
-      return instanceRow(i, f);
-    }).array;
+    return items.map!(s => subscriptionRow(s, conditions, actions, at)).array;
   }
 
-  Json[] bindingRows(TenantId t, ServiceBinding[] items) {
-    auto names = instanceNames(t);
-    auto at = clock.now;
-    return items.map!(b => bindingRow(b, names.get(b.instanceId.value, ""), at)).array;
+  Json[] eventRows(TenantId t, AlertEvent[] items) {
+    auto subscriptions = namesOf(ports.subscriptions.list(t, system));
+    return items.map!(e => eventRow(e, subscriptions)).array;
   }
 
-  Json[] accessRuleRows(TenantId t, AccessRule[] items) {
-    auto names = instanceNames(t);
-    return items.map!(r => accessRuleRow(r, names.get(r.instanceId.value, ""))).array;
-  }
-
-  Json[] backupRows(TenantId t, Backup[] items) {
-    auto names = instanceNames(t);
-    return items.map!(b => backupRow(b, names.get(b.instanceId.value, ""))).array;
-  }
-
-  Json[] cacheEntryRows(TenantId t, CacheEntry[] items) {
-    auto names = instanceNames(t);
-    auto at = clock.now;
-    return items.map!(e => cacheEntryRow(e, names.get(e.instanceId.value, ""), at)).array;
+  Json[] deliveryRows(TenantId t, Delivery[] items) {
+    auto subscriptions = namesOf(ports.subscriptions.list(t, system));
+    auto actions = namesOf(ports.actions.list(t, system));
+    return items.map!(d => deliveryRow(d, subscriptions.get(d.subscriptionId.value, ""),
+        actions.get(d.actionId.value, ""))).array;
   }
 
   Json[] roleRows(TenantId t, Role[] items) {
@@ -189,18 +164,20 @@ ODataEngine redisEngine(AnsPorts ports, IClock clock, size_t maxPageSize = 0) {
   }
 
   // ── entity sets ─────────────────────────────────────────────────────────
-  engine.provide("ServicePlans", resourceProvider(
-      cast(IManageResource!(ServicePlan, PlanId, PlanInput)) ports.plans, &planRows));
-  engine.provide("ServiceInstances", resourceProvider(
-      cast(IManageResource!(ServiceInstance, InstanceId, InstanceInput)) ports.instances, &instanceRows));
-  engine.provide("ServiceBindings", resourceProvider(
-      cast(IManageResource!(ServiceBinding, BindingId, BindingInput)) ports.bindings, &bindingRows));
-  engine.provide("AccessRules", resourceProvider(
-      cast(IManageResource!(AccessRule, AccessRuleId, AccessRuleInput)) ports.accessRules, &accessRuleRows));
-  engine.provide("Backups", resourceProvider(
-      cast(IManageResource!(Backup, BackupId, BackupInput)) ports.backups, &backupRows));
-  engine.provide("CacheEntries", resourceProvider(
-      cast(IManageResource!(CacheEntry, CacheEntryId, CacheEntryInput)) ports.cacheEntries, &cacheEntryRows));
+  engine.provide("Conditions", resourceProvider(
+      cast(IManageResource!(Condition, ConditionId, ConditionInput)) ports.conditions, &conditionRows));
+  engine.provide("Actions", resourceProvider(
+      cast(IManageResource!(Action, ActionId, ActionInput)) ports.actions, &actionRows));
+  engine.provide("Subscriptions", resourceProvider(
+      cast(IManageResource!(Subscription, SubscriptionId, SubscriptionInput)) ports.subscriptions, &subscriptionRows));
+  engine.provide("Events", resourceProvider(
+      cast(IManageResource!(AlertEvent, AlertEventId, EventInput)) ports.events, &eventRows));
+  auto deliveries = new DelegateEntitySetProvider;
+  deliveries.onList = (const RequestContext ctx) => deliveryRows(tenantOf(ctx),
+    ports.deliveries.list(tenantOf(ctx), caller(ctx)));
+  deliveries.onGet = (const RequestContext ctx, string key) => deliveryRows(tenantOf(ctx),
+    [ports.deliveries.get(tenantOf(ctx), DeliveryId(key), caller(ctx))])[0];
+  engine.provide("Deliveries", new PortProvider(deliveries));
   engine.provide("Roles", resourceProvider(cast(IManageResource!(Role, RoleId, RoleInput)) ports.roles, &roleRows));
 
   auto users = new DelegateEntitySetProvider;
@@ -238,30 +215,18 @@ ODataEngine redisEngine(AnsPorts ports, IClock clock, size_t maxPageSize = 0) {
     return rows(tenantOf(ctx), [e])[0];
   }
 
-  action("SetPlanStatus", (ctx, p) => one(&planRows, ctx, ports.plans.setStatus(tenantOf(ctx),
-      PlanId(idParam(p)), idParam(p, "status"), caller(ctx))));
-  action("SetInstanceStatus", (ctx, p) => one(&instanceRows, ctx, ports.instances.setStatus(tenantOf(ctx),
-      InstanceId(idParam(p)), idParam(p, "status"), textOf(p, "message"), caller(ctx))));
-  action("FlushInstance", (ctx, p) => resultJson(ports.instances.flush(tenantOf(ctx),
-      InstanceId(idParam(p)), caller(ctx))));
-  action("ShowBindingCredentials", (ctx, p) => credentialsRow(ports.bindings.credentials(tenantOf(ctx),
-      BindingId(idParam(p)), caller(ctx))));
-  action("RotateBindingCredentials", (ctx, p) => credentialsRow(ports.bindings.rotate(tenantOf(ctx),
-      BindingId(idParam(p)), caller(ctx))));
-  action("RevokeBinding", (ctx, p) => one(&bindingRows, ctx, ports.bindings.revoke(tenantOf(ctx),
-      BindingId(idParam(p)), caller(ctx))));
-  action("CheckAccess", (ctx, p) {
-    auto instance = idParam(p, "instanceId");
-    auto address = idParam(p, "address");
-    return accessDecisionRow(ports.accessRules.check(tenantOf(ctx), InstanceId(instance), address, caller(ctx)),
-      instance, address);
-  });
-  action("SetBackupStatus", (ctx, p) => one(&backupRows, ctx, ports.backups.setStatus(tenantOf(ctx),
-      BackupId(idParam(p)), idParam(p, "status"), textOf(p, "message"), caller(ctx))));
-  action("RestoreBackup", (ctx, p) => one(&backupRows, ctx, ports.backups.restore(tenantOf(ctx),
-      BackupId(idParam(p)), caller(ctx))));
-  action("LookupKey", (ctx, p) => one(&cacheEntryRows, ctx, ports.cacheEntries.lookup(tenantOf(ctx),
-      InstanceId(idParam(p, "instanceId")), idParam(p, "key"), caller(ctx))));
+  action("SetActionState", (ctx, p) => one(&actionRows, ctx, ports.actions.setState(tenantOf(ctx),
+      ActionId(idParam(p)), idParam(p, "state"), caller(ctx))));
+  action("TestAction", (ctx, p) => one(&deliveryRows, ctx, ports.actions.sendTest(tenantOf(ctx),
+      ActionId(idParam(p)), caller(ctx))));
+  action("SetSubscriptionState", (ctx, p) => one(&subscriptionRows, ctx, ports.subscriptions.setState(tenantOf(ctx),
+      SubscriptionId(idParam(p)), idParam(p, "state"), caller(ctx))));
+  action("SnoozeSubscription", (ctx, p) => one(&subscriptionRows, ctx, ports.subscriptions.snooze(tenantOf(ctx),
+      SubscriptionId(idParam(p)), has(p, "minutes") ? integerOf(p, "minutes") : 0, caller(ctx))));
+  action("RetryDelivery", (ctx, p) => one(&deliveryRows, ctx, ports.deliveries.retry(tenantOf(ctx),
+      DeliveryId(idParam(p)), caller(ctx))));
+  action("PreviewRouting", (ctx, p) => previewRow(ports.events.preview(
+      createCommandOf!EventInput(ctx, engine.enforceScopes, p))));
   action("RunHousekeeping", (ctx, p) => resultJson(ports.housekeeping.run(tenantOf(ctx), actorOf(ctx))));
   action("UnlockUser", (ctx, p) => userRowOf(tenantOf(ctx), ports.users.unlockUser(tenantOf(ctx),
       UserAccountId(idParam(p)), actorOf(ctx))));

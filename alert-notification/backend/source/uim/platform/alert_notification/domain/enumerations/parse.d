@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Parsing of the string valued domain enumerations (case insensitive;
-/// "allkeys-lru", "allkeys_lru" and "allkeysLru" name the same value).
+/// "NOT_EQUALS", "not-equals" and "notEquals" name the same value).
 module uim.platform.alert_notification.domain.enumerations.parse;
 
 import std.traits : EnumMembers;
@@ -51,13 +51,13 @@ E domainEnumOr(E)(string text, E fallback) if (is(E : string) && is(E == enum)) 
 
 ///
 unittest {
-  assert(parseDomainEnum!InstanceStatus("ACTIVE", "status") == InstanceStatus.active);
-  assert(parseDomainEnum!MaxMemoryPolicy("allkeysLru", "maxMemoryPolicy") == MaxMemoryPolicy.allkeysLru);
-  assert(parseDomainEnum!MaxMemoryPolicy("volatile_ttl", "maxMemoryPolicy") == MaxMemoryPolicy.volatileTtl);
-  assert(parseDomainEnum!RedisVersion("7.2", "redisVersion") == RedisVersion.v7_2);
-  assert(parseDomainEnum!CacheEntryType("String", "entryType") == CacheEntryType.string_);
-  assert(parseDomainEnumOr!PlanStatus("", PlanStatus.available, "status") == PlanStatus.available);
-  assert(domainEnumOr!BackupStatus("garbage", BackupStatus.requested) == BackupStatus.requested);
-  assert(failsWith(AnsErrorKind.invalid, () { parseDomainEnum!Hyperscaler("ibm", "hyperscaler"); }));
-  assert(domainEnumValues!AccessAction == ["allow", "deny"]);
+  assert(parseDomainEnum!EventSeverity("ERROR", "severity") == EventSeverity.error);
+  assert(parseDomainEnum!Predicate("NOT_EQUALS", "predicate") == Predicate.notEquals);
+  assert(parseDomainEnum!Predicate("starts-with", "predicate") == Predicate.startsWith);
+  assert(parseDomainEnum!ActionType("WEB_HOOK", "type") == ActionType.webhook);
+  assert(parseDomainEnum!EventCategory("Exception", "category") == EventCategory.exception_);
+  assert(parseDomainEnumOr!ResourceState("", ResourceState.enabled, "state") == ResourceState.enabled);
+  assert(domainEnumOr!DeliveryStatus("garbage", DeliveryStatus.pending) == DeliveryStatus.pending);
+  assert(failsWith(AnsErrorKind.invalid, () { parseDomainEnum!PropertyKey("colour", "propertyKey"); }));
+  assert(domainEnumValues!ResourceState == ["enabled", "disabled"]);
 }

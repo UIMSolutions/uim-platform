@@ -8,6 +8,6 @@ module uim.platform.alert_notification.ports.usecases;
 public {
   import uim.platform.alert_notification.ports.usecases.access;
   import uim.platform.alert_notification.ports.usecases.logging;
-  import uim.platform.alert_notification.ports.usecases.redis;
+  import uim.platform.alert_notification.ports.usecases.alerts;
   import uim.platform.alert_notification.ports.usecases.resources;
 }

@@ -12,22 +12,25 @@ mixin(ShowModule!());
 
 @safe:
 
-interface IServicePlanRepository : IAnsRepository!(ServicePlan, PlanId) {
+interface IConditionRepository : IAnsRepository!(Condition, ConditionId) {
 }
 
-interface IServiceInstanceRepository : IAnsRepository!(ServiceInstance, InstanceId) {
+interface IActionRepository : IAnsRepository!(Action, ActionId) {
 }
 
-interface IServiceBindingRepository : IAnsRepository!(ServiceBinding, BindingId) {
+interface ISubscriptionRepository : IAnsRepository!(Subscription, SubscriptionId) {
 }
 
-interface IAccessRuleRepository : IAnsRepository!(AccessRule, AccessRuleId) {
+interface IAlertEventRepository : IAnsRepository!(AlertEvent, AlertEventId) {
+  /// Events created before the cut-off (std time); oldest first.
+  AlertEvent[] findBefore(TenantId t, long cutoff);
+  /// Number of events created at or after since (optionally error and fatal only).
+  size_t countSince(TenantId t, long since, bool criticalOnly = false);
 }
 
-interface IBackupRepository : IAnsRepository!(Backup, BackupId) {
-}
-
-interface ICacheEntryRepository : IAnsRepository!(CacheEntry, CacheEntryId) {
+interface IDeliveryRepository : IAnsRepository!(Delivery, DeliveryId) {
+  /// Pending deliveries whose next attempt is due.
+  Delivery[] findDue(TenantId t, long now);
 }
 
 interface IRoleRepository : IAnsRepository!(Role, RoleId) {
@@ -45,12 +48,11 @@ interface ILogEntryRepository : IAnsRepository!(LogEntry, LogEntryId) {
 
 /// All repositories (passed to the interactors as one bundle).
 struct AnsRepositories {
-  IServicePlanRepository plans;
-  IServiceInstanceRepository instances;
-  IServiceBindingRepository bindings;
-  IAccessRuleRepository accessRules;
-  IBackupRepository backups;
-  ICacheEntryRepository cacheEntries;
+  IConditionRepository conditions;
+  IActionRepository actions;
+  ISubscriptionRepository subscriptions;
+  IAlertEventRepository events;
+  IDeliveryRepository deliveries;
   IRoleRepository roles;
   IUserAccountRepository users;
   ILogEntryRepository logs;

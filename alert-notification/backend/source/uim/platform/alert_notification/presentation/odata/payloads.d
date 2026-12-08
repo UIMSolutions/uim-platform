@@ -232,18 +232,69 @@ string idParam(Json p, string name = "id") {
   return id;
 }
 
+/// Accept the producer format of SAP Alert Notification next to the flat
+/// one: "affectedResource" {name, type, instance, tags} becomes
+/// resourceName / resourceType / resourceInstance (its tags join the event
+/// tags), a tags object {"k": "v"} becomes ["k=v"], upper case enum values
+/// ("ERROR") are kept (parsing ignores case) and "eventTimestamp" in unix
+/// seconds becomes an ISO timestamp. Other members stay untouched.
+Json normalizeEventPayload(Json p) @trusted {
+  import std.datetime.systime : unixTimeToStdTime;
+
+  if (!p.isObject)
+    return p;
+  auto j = p.clone;
+  string[] tags;
+  void addTags(Json t) {
+    if (t.type == Json.Type.object)
+      foreach (string k, v; t)
+        tags ~= k ~ "=" ~ (v.type == Json.Type.string ? v.get!string : v.toString);
+    else if (t.type == Json.Type.array)
+      foreach (v; t)
+        if (v.type == Json.Type.string)
+          tags ~= v.get!string;
+  }
+
+  if ("tags" in j && j["tags"].type != Json.Type.string)
+    addTags(j["tags"]);
+  else if ("tags" in j)
+    tags ~= textsOf(j, "tags");
+  if ("affectedResource" in j && j["affectedResource"].type == Json.Type.object) {
+    auto r = j["affectedResource"];
+    foreach (member, field; ["name": "resourceName", "type": "resourceType", "instance": "resourceInstance"])
+      if (member in r && r[member].type == Json.Type.string && field !in j)
+        j[field] = r[member];
+    if ("tags" in r)
+      addTags(r["tags"]);
+    j.remove("affectedResource");
+  }
+  if ("tags" in j || tags.length)
+    j["tags"] = texts(tags);
+  if ("eventTimestamp" in j && (j["eventTimestamp"].type == Json.Type.int_ || j["eventTimestamp"].type == Json.Type.float_)) {
+    auto seconds = j["eventTimestamp"].type == Json.Type.int_ ? j["eventTimestamp"].get!long
+      : cast(long) j["eventTimestamp"].get!double;
+    j["eventTimestamp"] = isoTimeText(SysTime(unixTimeToStdTime(seconds), UTC()).stdTime);
+  }
+  return j;
+}
+
 ///
 unittest {
-  auto c = changesOf!PlanInput(Json(["hyperscalers": Json("aws\ngcp"), "name": Json("Std"), "memoryMb": Json("2048")]));
-  assert(c.has("hyperscalers") && c.values.hyperscalers == ["aws", "gcp"] && c.has("name") && !c.has("code"));
-  assert(c.values.memoryMb == 2048);
-  auto i = changesOf!InstanceInput(Json(["haEnabled": Json("yes"), "timeoutSeconds": Json(30)]));
-  assert(i.values.haEnabled && i.values.timeoutSeconds == 30 && !i.has("memoryMb"));
-  assert(failsWith(AnsErrorKind.invalid, () { changesOf!InstanceInput(Json(["memoryMb": Json("much")])); }));
-  assert(failsWith(AnsErrorKind.invalid, () { changesOf!InstanceInput(Json(["memoryMb": Json(1.5)])); }));
-  auto e = changesOf!CacheEntryInput(Json(["value": Json(["a": Json(1)])]));
-  assert(e.values.value == `{"a":1}`, "JSON values become their text");
-  assert(listOf(Json(["roles": Json("Viewer, PlatformOperator")]), "roles") == ["Viewer", "PlatformOperator"]);
+  auto c = changesOf!ConditionInput(Json(["labels": Json("ops\nprod"), "name": Json("Crit"), "mandatory": Json("yes")]));
+  assert(c.has("labels") && c.values.labels == ["ops", "prod"] && c.has("name") && !c.has("predicate"));
+  assert(c.values.mandatory);
+  auto a = changesOf!ActionInput(Json(["type": Json("slack")]));
+  assert(a.has("type_") && a.values.type_ == "slack", "D keywords: type_ is sent as type");
+  assert(listOf(Json(["roles": Json("Viewer, AlertOperator")]), "roles") == ["Viewer", "AlertOperator"]);
   assert(failsWith(AnsErrorKind.invalid, () { idParam(Json.emptyObject); }));
   assert(callerOf(RequestContext.local("t", "cli", "ada"), false).trusted);
+
+  auto ans = parseJsonString(`{"eventType":"DeploymentFailed","severity":"ERROR","category":"EXCEPTION",
+    "subject":"x","eventTimestamp":1767225600,"tags":{"team":"platform"},
+    "affectedResource":{"name":"orders","type":"app","instance":"orders-0","tags":{"env":"prod"}}}`);
+  auto n = normalizeEventPayload(ans);
+  assert(n["resourceName"].get!string == "orders" && n["resourceInstance"].get!string == "orders-0");
+  assert("affectedResource" !in n && n["tags"].length == 2 && n["tags"][1].get!string == "env=prod", n.toString);
+  assert(n["eventTimestamp"].get!string == "2026-01-01T00:00:00Z", n.toString);
+  assert(normalizeEventPayload(Json(["subject": Json("flat")]))["subject"].get!string == "flat");
 }

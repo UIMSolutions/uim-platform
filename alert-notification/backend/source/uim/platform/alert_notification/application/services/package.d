@@ -8,6 +8,7 @@ module uim.platform.alert_notification.application.services;
 public {
   import uim.platform.alert_notification.application.services.capabilities;
   import uim.platform.alert_notification.application.services.demo_data;
+  import uim.platform.alert_notification.application.services.dispatcher;
   import uim.platform.alert_notification.application.services.statistics;
   import uim.platform.alert_notification.application.services.support;
 }

@@ -3,8 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Driven ports of the built-in login (password hashing, token issuing) and
-/// of the binding credentials (secret generation)
+/// Driven ports of the built-in login (password hashing, token issuing)
 /// (adapters in infrastructure/security).
 module uim.platform.alert_notification.ports.gateways.credentials;
 
@@ -21,12 +20,6 @@ interface IPasswordHasher {
   bool verify(string password, string encoded);
   /// True if the stored hash uses weaker parameters than the current ones.
   bool needsRehash(string encoded);
-}
-
-/// Generator of service credentials (binding passwords).
-interface ISecretGenerator {
-  /// A random, URL safe secret of at least 32 characters.
-  string secret();
 }
 
 struct IssuedToken {

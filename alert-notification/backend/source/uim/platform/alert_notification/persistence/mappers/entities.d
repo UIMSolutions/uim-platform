@@ -94,26 +94,26 @@ E recordToEntity(E, TId)(Json d) @trusted {
 
 ///
 unittest {
-  ServiceInstance i;
-  i.id = InstanceId("i1");
-  i.tenantId = TenantId("t");
-  i.name = "cache";
-  i.planId = PlanId("std");
-  i.maxMemoryPolicy = MaxMemoryPolicy.allkeysLru;
-  i.redisVersion = RedisVersion.v6_2;
-  i.memoryMb = 512;
-  i.createdAt = 42;
-  auto doc = entityToRecord(i);
-  assert(doc["maxMemoryPolicy"].get!string == "allkeys-lru" && doc["planId"].get!string == "std", doc.toString);
-  assert(doc["redisVersion"].get!string == "6.2");
-  auto back = recordToEntity!(ServiceInstance, InstanceId)(doc);
-  assert(back.id == i.id && back.tenantId == i.tenantId && back.createdAt == 42 && back.memoryMb == 512);
-  assert(back.maxMemoryPolicy == MaxMemoryPolicy.allkeysLru && back.redisVersion == RedisVersion.v6_2);
-  ServicePlan p;
-  p.hyperscalers = ["aws", "gcp"];
-  assert(recordToEntity!(ServicePlan, PlanId)(entityToRecord(p)).hyperscalers == ["aws", "gcp"]);
+  Action a;
+  a.id = ActionId("a1");
+  a.tenantId = TenantId("t");
+  a.name = "Slack";
+  a.type_ = ActionType.msTeams;
+  a.destination = "https://x.example/hook";
+  a.labels = ["ops", "chat"];
+  a.createdAt = 42;
+  auto doc = entityToRecord(a);
+  assert(doc["type"].get!string == "msTeams" && "type_" !in doc, doc.toString);
+  auto back = recordToEntity!(Action, ActionId)(doc);
+  assert(back.id == a.id && back.tenantId == a.tenantId && back.createdAt == 42 && back.labels == ["ops", "chat"]);
+  assert(back.type_ == ActionType.msTeams && back.destination == a.destination);
+  Delivery d;
+  d.eventId = AlertEventId("e1");
+  d.attempts = 2;
+  auto dd = recordToEntity!(Delivery, DeliveryId)(entityToRecord(d));
+  assert(dd.eventId == AlertEventId("e1") && dd.attempts == 2 && dd.subscriptionId.isNull);
   // tolerant reading: unknown enum values and missing members keep the defaults; doubles read as integers
-  auto bad = Json(["id": Json("x"), "status": Json("exploded"), "memoryMb": Json(3.0)]);
-  auto read = recordToEntity!(ServiceInstance, InstanceId)(bad);
-  assert(read.status == InstanceStatus.provisioning && read.memoryMb == 3 && read.tlsEnabled);
+  auto bad = Json(["id": Json("x"), "state": Json("exploded"), "deliveredCount": Json(3.0)]);
+  auto read = recordToEntity!(Action, ActionId)(bad);
+  assert(read.state == ResourceState.enabled && read.deliveredCount == 3 && read.type_ == ActionType.store);
 }

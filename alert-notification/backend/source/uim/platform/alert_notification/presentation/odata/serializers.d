@@ -50,153 +50,126 @@ private void list(ref Json j, string name, const string[] values, string separat
   j[name ~ "Text"] = values.join(separator);
 }
 
-// ── catalog and instances ─────────────────────────────────────────────────
+// ── routing configuration ─────────────────────────────────────────────────
 
-Json planRow(const ServicePlan p, long instances) {
-  auto j = auditRow(p);
-  j["name"] = p.name;
-  j["description"] = p.description;
-  j["code"] = p.code;
-  j["tier"] = cast(string) p.tier;
-  j["status"] = cast(string) p.status;
-  list(j, "hyperscalers", p.hyperscalers);
-  j["memoryMb"] = p.memoryMb;
-  j["maxConnections"] = p.maxConnections;
-  j["maxBindings"] = p.maxBindings;
-  j["haSupported"] = p.haSupported;
-  j["persistenceSupported"] = p.persistenceSupported;
-  j["backupRetentionDays"] = p.backupRetentionDays;
-  j["instanceCount"] = instances;
+/// "severity > warning", "tag env = prod", "resourceName exists" (lists, CLI).
+string conditionExpression(const Condition c) {
+  immutable string[string] symbols = [
+    "equals": "=", "notEquals": "≠", "lessThan": "<", "greaterThan": ">", "contains": "contains",
+    "notContains": "does not contain", "startsWith": "starts with", "endsWith": "ends with", "exists": "exists",
+    "notExists": "does not exist"
+  ];
+  auto property = c.propertyKey == PropertyKey.tag ? "tag " ~ c.tagKey : cast(string) c.propertyKey;
+  auto op = symbols.get(cast(string) c.predicate, cast(string) c.predicate);
+  return needsValue(c.predicate) ? property ~ " " ~ op ~ " " ~ c.propertyValue : property ~ " " ~ op;
+}
+
+Json conditionRow(const Condition c, long subscriptions) {
+  auto j = auditRow(c);
+  j["name"] = c.name;
+  j["description"] = c.description;
+  j["propertyKey"] = cast(string) c.propertyKey;
+  j["tagKey"] = textOrNull(c.tagKey);
+  j["predicate"] = cast(string) c.predicate;
+  j["propertyValue"] = c.propertyValue;
+  j["mandatory"] = c.mandatory;
+  j["expression"] = conditionExpression(c);
+  list(j, "labels", c.labels);
+  j["subscriptionCount"] = subscriptions;
   return j;
 }
 
-/// Derived facts of an instance.
-struct InstanceFacts {
-  string planName;
-  long keys;
-  long usedBytes;
-  long bindings; /// usable bindings
-  long accessRules;
-  long backups;
-}
-
-Json instanceRow(const ServiceInstance i, const InstanceFacts f) {
-  auto j = auditRow(i);
-  j["name"] = i.name;
-  j["description"] = i.description;
-  j["planId"] = i.planId.value;
-  j["planName"] = textOrNull(f.planName);
-  j["hyperscaler"] = cast(string) i.hyperscaler;
-  j["region"] = i.region;
-  j["redisVersion"] = cast(string) i.redisVersion;
-  j["status"] = cast(string) i.status;
-  j["statusMessage"] = textOrNull(i.statusMessage);
-  j["memoryMb"] = i.memoryMb;
-  j["maxConnections"] = i.maxConnections;
-  j["haEnabled"] = i.haEnabled;
-  j["tlsEnabled"] = i.tlsEnabled;
-  j["persistenceMode"] = cast(string) i.persistenceMode;
-  j["maxMemoryPolicy"] = cast(string) i.maxMemoryPolicy;
-  j["timeoutSeconds"] = i.timeoutSeconds;
-  j["notifyKeyspaceEvents"] = i.notifyKeyspaceEvents;
-  j["backupEnabled"] = i.backupEnabled;
-  j["backupIntervalHours"] = i.backupIntervalHours;
-  j["backupRetentionDays"] = i.backupRetentionDays;
-  j["host"] = textOrNull(i.host);
-  j["port"] = cast(long) i.port;
-  j["provisionedAt"] = isoTime(i.provisionedAt);
-  j["lastBackupAt"] = isoTime(i.lastBackupAt);
-  j["keyCount"] = f.keys;
-  j["usedMemoryKb"] = (f.usedBytes + 1023) / 1024;
-  j["memoryUsagePercent"] = i.memoryBytes > 0 ? f.usedBytes * 100 / i.memoryBytes : 0;
-  j["hits"] = i.hits;
-  j["misses"] = i.misses;
-  j["hitRatePercent"] = i.hitRatePercent;
-  j["evictedKeys"] = i.evictedKeys;
-  j["expiredKeys"] = i.expiredKeys;
-  j["bindingCount"] = f.bindings;
-  j["accessRuleCount"] = f.accessRules;
-  j["backupCount"] = f.backups;
+Json actionRow(const Action a, string fallbackName, long subscriptions) {
+  auto j = auditRow(a);
+  j["name"] = a.name;
+  j["description"] = a.description;
+  j["type"] = cast(string) a.type_;
+  j["state"] = cast(string) a.state;
+  j["destination"] = a.destination;
+  j["fallbackActionId"] = textOrNull(a.fallbackActionId);
+  j["fallbackActionName"] = textOrNull(fallbackName);
+  list(j, "labels", a.labels);
+  j["deliveredCount"] = a.deliveredCount;
+  j["failedCount"] = a.failedCount;
+  j["lastDeliveredAt"] = isoTime(a.lastDeliveredAt);
+  j["lastFailedAt"] = isoTime(a.lastFailedAt);
+  j["subscriptionCount"] = subscriptions;
   return j;
 }
 
-// ── connectivity ──────────────────────────────────────────────────────────
-
-/// The password is never part of a row (ShowBindingCredentials).
-Json bindingRow(const ServiceBinding b, string instanceName, long now) {
-  auto j = auditRow(b);
-  j["instanceId"] = b.instanceId.value;
-  j["instanceName"] = textOrNull(instanceName);
-  j["name"] = b.name;
-  j["appName"] = b.appName;
-  j["description"] = b.description;
-  j["status"] = cast(string) b.status;
-  j["usable"] = b.isUsableAt(now);
-  j["username"] = b.username;
-  j["expiresAt"] = textOrNull(validityText(b.expiresAt, true));
-  j["rotatedAt"] = isoTime(b.rotatedAt);
-  j["revokedAt"] = isoTime(b.revokedAt);
+/// conditionIdsText / actionIdsText carry the names (ids as fallback).
+Json subscriptionRow(const Subscription s, const string[string] conditionNames, const string[string] actionNames,
+  long now) {
+  auto j = auditRow(s);
+  j["name"] = s.name;
+  j["description"] = s.description;
+  j["conditionIds"] = texts(s.conditionIds);
+  j["conditionIdsText"] = s.conditionIds.map!(id => conditionNames.get(id, id)).join(", ");
+  j["actionIds"] = texts(s.actionIds);
+  j["actionIdsText"] = s.actionIds.map!(id => actionNames.get(id, id)).join(", ");
+  j["state"] = cast(string) s.state;
+  j["active"] = s.isActiveAt(now);
+  j["snoozedUntil"] = s.isSnoozedAt(now) ? isoTime(s.snoozedUntil) : Json(null);
+  list(j, "labels", s.labels);
+  j["matchedCount"] = s.matchedCount;
+  j["lastMatchedAt"] = isoTime(s.lastMatchedAt);
   return j;
 }
 
-Json accessRuleRow(const AccessRule r, string instanceName) {
-  auto j = auditRow(r);
-  j["instanceId"] = r.instanceId.value;
-  j["instanceName"] = textOrNull(instanceName);
-  j["cidr"] = r.cidr;
-  j["action"] = cast(string) r.action;
-  j["priority"] = r.priority;
-  j["description"] = r.description;
-  j["status"] = cast(string) r.status;
-  return j;
-}
+// ── events and deliveries ─────────────────────────────────────────────────
 
-Json credentialsRow(const BindingCredentials c) {
-  return resultJson(c);
-}
-
-Json accessDecisionRow(const AccessDecision d, string instanceId, string address) {
+/// The routing preview (ids comma separated: complex types have no collections).
+Json previewRow(const RoutingPreview p) {
   auto j = Json.emptyObject;
-  j["instanceId"] = instanceId;
-  j["address"] = address;
-  j["allowed"] = d.allowed;
-  j["ruleId"] = textOrNull(d.ruleId.value);
-  j["reason"] = d.reason;
+  j["subscriptionIds"] = p.subscriptionIds.join(",");
+  j["actionIds"] = p.actionIds.join(",");
+  j["subscriptionsText"] = p.subscriptionsText;
+  j["actionsText"] = p.actionsText;
   return j;
 }
 
-// ── data ──────────────────────────────────────────────────────────────────
-
-/// The snapshot is never part of a row.
-Json backupRow(const Backup b, string instanceName) {
-  auto j = auditRow(b);
-  j["instanceId"] = b.instanceId.value;
-  j["instanceName"] = textOrNull(instanceName);
-  j["kind"] = cast(string) b.kind;
-  j["status"] = cast(string) b.status;
-  j["description"] = b.description;
-  j["message"] = textOrNull(b.message);
-  j["sizeKb"] = (b.sizeBytes + 1023) / 1024;
-  j["keyCount"] = b.keyCount;
-  j["completedAt"] = isoTime(b.completedAt);
-  j["expiresAt"] = isoTime(b.expiresAt);
-  j["restoredAt"] = isoTime(b.restoredAt);
-  return j;
-}
-
-Json cacheEntryRow(const CacheEntry e, string instanceName, long now) {
+Json eventRow(const AlertEvent e, const string[string] subscriptionNames) {
   auto j = auditRow(e);
-  j["instanceId"] = e.instanceId.value;
-  j["instanceName"] = textOrNull(instanceName);
-  j["key"] = e.key;
-  j["entryType"] = cast(string) e.entryType;
-  j["value"] = e.value;
-  j["ttlSeconds"] = e.ttlSeconds;
-  j["expiresAt"] = isoTime(e.expiresAt);
-  j["remainingSeconds"] = e.remainingSecondsAt(now);
-  j["sizeBytes"] = e.sizeBytes;
-  j["hits"] = e.hits;
-  j["lastAccessedAt"] = isoTime(e.lastAccessedAt);
+  j["eventType"] = e.eventType;
+  j["category"] = cast(string) e.category;
+  j["severity"] = cast(string) e.severity;
+  j["subject"] = e.subject;
+  j["body"] = e.body;
+  j["region"] = textOrNull(e.region);
+  j["resourceName"] = textOrNull(e.resourceName);
+  j["resourceType"] = textOrNull(e.resourceType);
+  j["resourceInstance"] = textOrNull(e.resourceInstance);
+  list(j, "tags", e.tags);
+  j["eventTimestamp"] = isoTime(e.eventTimestamp);
+  j["status"] = cast(string) e.status;
+  j["subscriptionsText"] = e.subscriptionIds.map!(id => subscriptionNames.get(id, id)).join(", ");
+  j["deliveryCount"] = e.deliveryCount;
+  j["deliveredCount"] = e.deliveredCount;
+  j["pendingCount"] = e.pendingCount;
+  j["failedCount"] = e.failedCount;
+  return j;
+}
+
+Json deliveryRow(const Delivery d, string subscriptionName, string actionName) {
+  auto j = auditRow(d);
+  j["eventId"] = d.eventId.value;
+  j["eventType"] = d.eventType;
+  j["severity"] = cast(string) d.severity;
+  j["subject"] = d.subject;
+  j["subscriptionId"] = textOrNull(d.subscriptionId.value);
+  j["subscriptionName"] = textOrNull(subscriptionName);
+  j["actionId"] = d.actionId.value;
+  j["actionName"] = textOrNull(actionName);
+  j["actionType"] = cast(string) d.actionType;
+  j["status"] = cast(string) d.status;
+  j["stored"] = d.isStored;
+  j["attempts"] = cast(long) d.attempts;
+  j["lastAttemptAt"] = isoTime(d.lastAttemptAt);
+  j["nextAttemptAt"] = isoTime(d.nextAttemptAt);
+  j["deliveredAt"] = isoTime(d.deliveredAt);
+  j["message"] = textOrNull(d.message);
+  j["viaFallback"] = d.viaFallback;
+  j["test"] = d.test;
   return j;
 }
 
@@ -257,26 +230,30 @@ unittest {
   u.roles = ["Viewer"];
   auto ur = userRow(u, ["Read"], 0);
   assert(!ur.toString.canFind("pbkdf2") && ur["rolesText"].get!string == "Viewer" && ur["scopes"].length == 1);
-  ServicePlan p;
-  p.hyperscalers = ["aws", "gcp"];
-  assert(planRow(p, 2)["hyperscalersText"].get!string == "aws, gcp");
-  ServiceBinding b;
-  b.password = "very secret password";
-  b.expiresAt = validityTime("2026-01-01", "expiresAt", true);
-  auto br = bindingRow(b, "cache", validityTime("2026-02-01", "date"));
-  assert(!br.toString.canFind("very secret") && br["expiresAt"].get!string == "2026-01-01" && !br["usable"].get!bool);
-  ServiceInstance i;
-  i.memoryMb = 1;
-  InstanceFacts f;
-  f.usedBytes = 524_288;
-  auto ir = instanceRow(i, f);
-  assert(ir["memoryUsagePercent"].get!long == 50 && ir["usedMemoryKb"].get!long == 512 && ir["port"].get!long == 6380);
-  assert(ir["provisionedAt"].type == Json.Type.null_);
-  Backup bk;
-  bk.snapshot = `[{"key":"secret"}]`;
-  assert(!backupRow(bk, "cache").toString.canFind("secret"));
-  CacheEntry e;
-  e.key = "k";
-  assert(cacheEntryRow(e, "cache", 0)["remainingSeconds"].get!long == -1);
-  assert(resultJson(SeedResult(1, 2, 3, 4, 5, 6))["cacheEntries"].get!long == 6);
+  Condition c;
+  c.propertyKey = PropertyKey.severity;
+  c.predicate = Predicate.greaterThan;
+  c.propertyValue = "warning";
+  assert(conditionRow(c, 2)["expression"].get!string == "severity > warning");
+  c.propertyKey = PropertyKey.tag;
+  c.tagKey = "env";
+  c.predicate = Predicate.exists;
+  assert(conditionExpression(c) == "tag env exists");
+  Subscription s;
+  s.conditionIds = ["c1", "gone"];
+  s.snoozedUntil = 50;
+  auto sr = subscriptionRow(s, ["c1": "Critical"], null, 10);
+  assert(sr["conditionIdsText"].get!string == "Critical, gone" && !sr["active"].get!bool);
+  assert(subscriptionRow(s, null, null, 60)["snoozedUntil"].type == Json.Type.null_, "an ended snooze");
+  AlertEvent e;
+  e.tags = ["env=prod", "team=ops"];
+  e.subscriptionIds = ["s1"];
+  auto er = eventRow(e, ["s1": "Ops"]);
+  assert(er["tagsText"].get!string == "env=prod, team=ops" && er["subscriptionsText"].get!string == "Ops");
+  assert(er["region"].type == Json.Type.null_);
+  Delivery d;
+  d.actionType = ActionType.store;
+  d.status = DeliveryStatus.delivered;
+  assert(deliveryRow(d, "", "Store")["stored"].get!bool);
+  assert(resultJson(SeedResult(1, 2, 3, 4, 5))["deliveries"].get!long == 5);
 }

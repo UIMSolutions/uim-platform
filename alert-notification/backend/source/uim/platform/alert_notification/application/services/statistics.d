@@ -36,55 +36,51 @@ class AnsStatisticsService : IAnsStatisticsService {
     s.tenantId = t;
     auto now = clock.now;
     auto since = plusDays(now, -1);
-    auto soon = plusDays(now, 7);
-    foreach (p; repos.plans.findAll(t)) {
-      s.plans++;
-      if (p.isAvailable)
-        s.availablePlans++;
+    s.conditions = repos.conditions.countAll(t);
+    foreach (a; repos.actions.findAll(t)) {
+      s.actions++;
+      if (a.isEnabled)
+        s.enabledActions++;
     }
-    long hits, misses;
-    foreach (i; repos.instances.findAll(t)) {
-      if (i.isDeleted)
+    foreach (sub; repos.subscriptions.findAll(t)) {
+      s.subscriptions++;
+      if (!sub.isEnabled)
+        s.disabledSubscriptions++;
+      else if (sub.isSnoozedAt(now))
+        s.snoozedSubscriptions++;
+      else
+        s.activeSubscriptions++;
+    }
+    foreach (e; repos.events.findAll(t)) {
+      s.events++;
+      if (e.createdAt >= since) {
+        s.eventsLast24h++;
+        if (isCritical(e.severity))
+          s.criticalEventsLast24h++;
+      }
+      if (e.status == EventStatus.unmatched)
+        s.unmatchedEvents++;
+    }
+    foreach (d; repos.deliveries.findAll(t)) {
+      if (d.test)
         continue;
-      s.instances++;
-      s.provisionedMemoryMb += i.memoryMb;
-      if (i.status == InstanceStatus.active)
-        s.activeInstances++;
-      else if (i.isPending)
-        s.pendingInstances++;
-      else if (i.status == InstanceStatus.stopped)
-        s.stoppedInstances++;
-      else if (i.status == InstanceStatus.failed)
-        s.failedInstances++;
-      hits += i.hits;
-      misses += i.misses;
-      s.evictedKeys += i.evictedKeys;
-      s.expiredKeys += i.expiredKeys;
-    }
-    s.hitRatePercent = hits + misses > 0 ? hits * 100 / (hits + misses) : 0;
-    foreach (b; repos.bindings.findAll(t)) {
-      s.bindings++;
-      if (b.isUsableAt(now)) {
-        s.activeBindings++;
-        if (b.expiresAt > 0 && b.expiresAt <= soon)
-          s.expiringBindings++;
+      s.deliveries++;
+      final switch (d.status) {
+      case DeliveryStatus.delivered:
+        s.deliveredDeliveries++;
+        break;
+      case DeliveryStatus.pending:
+        s.pendingDeliveries++;
+        break;
+      case DeliveryStatus.failed:
+        s.failedDeliveries++;
+        break;
       }
+      if (d.isStored)
+        s.storedEvents++;
     }
-    s.accessRules = repos.accessRules.countAll(t);
-    long used;
-    foreach (e; repos.cacheEntries.findAll(t))
-      if (!e.isExpiredAt(now)) {
-        s.cacheEntries++;
-        used += e.sizeBytes;
-      }
-    s.usedMemoryKb = (used + 1023) / 1024;
-    foreach (b; repos.backups.findAll(t)) {
-      s.backups++;
-      if (b.isCompleted)
-        s.completedBackups++;
-      if (b.status == BackupStatus.failed)
-        s.failedBackups++;
-    }
+    auto finished = s.deliveredDeliveries + s.failedDeliveries;
+    s.deliveryRatePercent = finished > 0 ? s.deliveredDeliveries * 100 / finished : 0;
     auto users = repos.users.findAll(t);
     s.users = users.length;
     s.lockedUsers = users.count!(u => u.isLockedAt(now));
@@ -97,5 +93,5 @@ class AnsStatisticsService : IAnsStatisticsService {
 
 ///
 unittest {
-  assert(statisticNames.length == 25 && statisticNames[0] == "plans");
+  assert(statisticNames.length == 22 && statisticNames[0] == "conditions");
 }

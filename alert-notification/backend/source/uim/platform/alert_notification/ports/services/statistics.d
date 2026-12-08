@@ -14,26 +14,23 @@ mixin(ShowModule!());
 
 struct AnsStatistics {
   TenantId tenantId;
-  long plans;
-  long availablePlans;
-  long instances; /// not deleted
-  long activeInstances;
-  long pendingInstances; /// provisioning, updating or deleting
-  long stoppedInstances;
-  long failedInstances;
-  long provisionedMemoryMb; /// memory of the instances that are not deleted
-  long bindings;
-  long activeBindings; /// active and not expired
-  long expiringBindings; /// active, expiring within 7 days
-  long accessRules;
-  long cacheEntries; /// keys that are not expired
-  long usedMemoryKb;
-  long hitRatePercent; /// over all instances
-  long evictedKeys;
-  long expiredKeys;
-  long backups;
-  long completedBackups;
-  long failedBackups;
+  long conditions;
+  long actions;
+  long enabledActions;
+  long subscriptions;
+  long activeSubscriptions; /// enabled and not snoozed
+  long snoozedSubscriptions;
+  long disabledSubscriptions;
+  long events; /// within the retention
+  long eventsLast24h;
+  long criticalEventsLast24h; /// error and fatal
+  long unmatchedEvents;
+  long deliveries; /// without tests
+  long deliveredDeliveries;
+  long pendingDeliveries;
+  long failedDeliveries;
+  long storedEvents; /// consumer API
+  long deliveryRatePercent; /// delivered of the finished deliveries
   long users;
   long lockedUsers;
   long roles;

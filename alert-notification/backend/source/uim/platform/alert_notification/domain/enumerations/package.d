@@ -6,6 +6,6 @@
 module uim.platform.alert_notification.domain.enumerations;
 
 public {
-  import uim.platform.alert_notification.domain.enumerations.redis;
+  import uim.platform.alert_notification.domain.enumerations.alert;
   import uim.platform.alert_notification.domain.enumerations.parse;
 }

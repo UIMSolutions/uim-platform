@@ -21,7 +21,7 @@ CliApplication buildAnsCli(AnsContainer container, CliOutput output = null) {
   auto engine = container.engine;
   auto config = container.config;
   auto app = new CliApplication(cliProgram,
-    "Redis on SAP BTP: service plans, instances, bindings, access rules, backups, cache entries, users, roles and the audit log",
+    "Alert Notification: conditions, actions, subscriptions, events, deliveries, users, roles and the audit log",
     output);
   app.defaultTenant = config.defaultTenant;
   app.defaultUser = "cli";
@@ -52,9 +52,10 @@ CliApplication buildAnsCli(AnsContainer container, CliOutput output = null) {
     return translated!Json(() => engine.invoke(c.request, action, parameters));
   }
 
-  /// Filters of the --status / --instance / --plan / … options.
+  /// Filters of the --status / --action / --severity / … options.
   enum string[string] filterAttributes = [
-      "instance": "instanceId", "plan": "planId", "type": "entryType", "hyperscaler": "hyperscaler"
+      "action": "actionId", "event": "eventId", "subscription": "subscriptionId", "type": "eventType",
+      "channel": "actionType"
     ];
   string[string] filtered(CliContext c, string[string] options, string[] names...) {
     string[] filters;
@@ -66,25 +67,6 @@ CliApplication buildAnsCli(AnsContainer container, CliOutput output = null) {
     return options;
   }
 
-  /// "<command> <id> <status>" → the status action.
-  void statusCommand(string command, string term, string action, string statuses, bool withMessage = false) {
-    app.command(command, "<" ~ term ~ "> <" ~ statuses ~ ">" ~ (withMessage ? " [--message=<text>]" : ""),
-      "Set the status of a " ~ term, (CliContext c) {
-      auto p = Json(["id": Json(c.operand(0, term)), "status": Json(c.operand(1, "status"))]);
-      if (withMessage && c.args.has("message"))
-        p["message"] = c.args.opt("message");
-      auto r = invoke(c, action, p);
-      auto label = "name" in r && r["name"].type == Json.Type.string ? r["name"].get!string : r["id"].get!string;
-      return c.done(r, format("%s '%s' is %s", term, label, r["status"].get!string));
-    }, withMessage ? ["message"] : []);
-  }
-
-  /// "<command> <id>" → an action on one resource, shown as key/value.
-  void idCommand(string command, string term, string action, string description) {
-    app.command(command, "<" ~ term ~ ">", description, (CliContext c) =>
-      show(c, invoke(c, action, Json(["id": Json(c.operand(0, term))]))), []);
-  }
-
   app.command("stats", "", "Show the statistics of the tenant", (CliContext c) {
     auto row = engine.read(c.request, "Statistics", "");
     auto set = engine.model.find("Statistics");
@@ -93,90 +75,100 @@ CliApplication buildAnsCli(AnsContainer container, CliOutput output = null) {
 
   app.command("seed", "", "Create the demo content in an empty tenant", (CliContext c) {
     auto r = invoke(c, "SeedDemoData", Json.emptyObject);
-    return c.done(r, format("Seeded tenant '%s': %d plans, %d instances, %d bindings, %d access rules, %d backups, %d keys",
-      c.request.tenantId, r["plans"].get!long, r["instances"].get!long, r["bindings"].get!long,
-      r["accessRules"].get!long, r["backups"].get!long, r["cacheEntries"].get!long));
+    return c.done(r, format("Seeded tenant '%s': %d conditions, %d actions, %d subscriptions, %d events, %d deliveries",
+      c.request.tenantId, r["conditions"].get!long, r["actions"].get!long, r["subscriptions"].get!long,
+      r["events"].get!long, r["deliveries"].get!long));
   }, []);
 
-  // ── catalog and instances ───────────────────────────────────────────────
-  app.command("plans", "[--status=<status>]", "List the service plans", (CliContext c) =>
-    listOf(c, "ServicePlans", filtered(c, ["$orderby": "memoryMb"], "status"), [
-      "id", "code", "name", "tier", "status", "memoryMb", "maxConnections", "hyperscalersText", "instanceCount"
-    ]), ["status"]);
-  statusCommand("plan-status", "plan", "SetPlanStatus", "available|deprecated");
-  app.command("instances", "[--status=<status>] [--plan=<id>] [--hyperscaler=<aws|azure|gcp|alicloud>]",
-    "List the service instances", (CliContext c) =>
-    listOf(c, "ServiceInstances", filtered(c, ["$orderby": "name"], "status", "plan", "hyperscaler"), [
-      "id", "name", "status", "planName", "hyperscaler", "region", "redisVersion", "memoryMb", "memoryUsagePercent",
-      "hitRatePercent", "bindingCount"
-    ]), ["status", "plan", "hyperscaler"]);
-  statusCommand("instance-status", "instance", "SetInstanceStatus",
-    "active|stopped|deleting|failed|provisioning", true);
-  idCommand("flush", "instance", "FlushInstance", "Remove every key of a running instance");
+  /// "<command> <id> <state>" → the state action of actions / subscriptions.
+  void stateCommand(string command, string term, string action) {
+    app.command(command, "<" ~ term ~ "> <enabled|disabled>", "Enable or disable a " ~ term, (CliContext c) {
+      auto r = invoke(c, action, Json(["id": Json(c.operand(0, term)), "state": Json(c.operand(1, "state"))]));
+      return c.done(r, format("%s '%s' is %s", term, r["name"].get!string, r["state"].get!string));
+    }, []);
+  }
 
-  // ── connectivity ────────────────────────────────────────────────────────
-  app.command("bindings", "[--instance=<id>] [--status=<active|revoked>]", "List the service bindings",
-    (CliContext c) => listOf(c, "ServiceBindings", filtered(c, ["$orderby": "name"], "instance", "status"), [
-      "id", "name", "appName", "instanceName", "status", "usable", "expiresAt", "rotatedAt"
-    ]), ["instance", "status"]);
-  idCommand("credentials", "binding", "ShowBindingCredentials", "Show the credentials of a binding (audited)");
-  idCommand("rotate", "binding", "RotateBindingCredentials", "Replace the password of a binding");
-  idCommand("revoke", "binding", "RevokeBinding", "Revoke a binding (its credentials stop working)");
-  app.command("access-rules", "[--instance=<id>]", "List the access rules", (CliContext c) =>
-    listOf(c, "AccessRules", filtered(c, ["$orderby": "priority"], "instance"), [
-      "id", "instanceName", "priority", "cidr", "action", "status", "description"
-    ]), ["instance"]);
-  app.command("check-access", "<instance> <address>", "Would a client from the address reach the instance?",
-    (CliContext c) {
-    auto r = invoke(c, "CheckAccess", Json(["instanceId": Json(c.operand(0, "instance")),
-        "address": Json(c.operand(1, "address"))]));
-    immutable reasons = ["open": "no access rules, the instance is open",
-      "allowList": "the address matches no allow rule", "noMatch": "no rule matches"];
-    auto reason = r["reason"].get!string;
-    auto why = r["ruleId"].type == Json.Type.string ? "by rule '" ~ r["ruleId"].get!string ~ "'"
-      : reasons.get(reason, reason);
-    return c.done(r, format("%s: %s (%s)", r["address"].get!string, r["allowed"].get!bool ? "allowed" : "denied", why));
+  // ── routing configuration ───────────────────────────────────────────────
+  app.command("conditions", "", "List the conditions", (CliContext c) =>
+    listOf(c, "Conditions", ["$orderby": "name"], ["id", "name", "expression", "mandatory", "subscriptionCount"]), []);
+  app.command("actions", "[--state=<enabled|disabled>]", "List the actions", (CliContext c) =>
+    listOf(c, "Actions", filtered(c, ["$orderby": "name"], "state"), [
+      "id", "name", "type", "state", "destination", "fallbackActionName", "deliveredCount", "failedCount"
+    ]), ["state"]);
+  stateCommand("action-state", "action", "SetActionState");
+  app.command("test-action", "<action>", "Send a test notification through an action", (CliContext c) {
+    auto r = invoke(c, "TestAction", Json(["id": Json(c.operand(0, "action"))]));
+    return c.done(r, format("test via '%s': %s (%s)", r["actionName"].get!string, r["status"].get!string,
+      r["message"].type == Json.Type.string ? r["message"].get!string : ""));
+  }, []);
+  app.command("subscriptions", "[--state=<enabled|disabled>]", "List the subscriptions", (CliContext c) =>
+    listOf(c, "Subscriptions", filtered(c, ["$orderby": "name"], "state"), [
+      "id", "name", "state", "active", "conditionIdsText", "actionIdsText", "snoozedUntil", "matchedCount"
+    ]), ["state"]);
+  stateCommand("subscription-state", "subscription", "SetSubscriptionState");
+  app.command("snooze", "<subscription> <minutes>", "Pause a subscription (0 ends the pause)", (CliContext c) {
+    auto r = invoke(c, "SnoozeSubscription", Json(["id": Json(c.operand(0, "subscription")),
+        "minutes": Json(c.operand(1, "minutes"))]));
+    auto until = r["snoozedUntil"].type == Json.Type.string ? "snoozed until " ~ r["snoozedUntil"].get!string : "active";
+    return c.done(r, format("subscription '%s' %s", r["name"].get!string, until));
   }, []);
 
-  // ── data ────────────────────────────────────────────────────────────────
-  app.command("keys", "<instance> [--type=<entry type>]", "List the keys of an instance", (CliContext c) {
-    auto options = filtered(c, ["$orderby": "key"], "type");
-    auto f = eq("instanceId", c.operand(0, "instance"));
-    options["$filter"] = "$filter" in options ? options["$filter"] ~ " and " ~ f : f;
-    return listOf(c, "CacheEntries", options, ["key", "entryType", "remainingSeconds", "sizeBytes", "hits", "value"]);
-  }, ["type"]);
-  app.command("get-key", "<instance> <key>", "Read a key (counts a hit or a miss)", (CliContext c) {
-    auto r = invoke(c, "LookupKey", Json(["instanceId": Json(c.operand(0, "instance")),
-        "key": Json(c.operand(1, "key"))]));
-    return c.done(r, r["value"].get!string);
+  // ── events ──────────────────────────────────────────────────────────────
+  /// The event of "send" / "preview": operands and options.
+  Json eventOf(CliContext c) {
+    auto p = Json(["eventType": Json(c.operand(0, "event type")), "subject": Json(c.operand(1, "subject"))]);
+    foreach (o, member; ["severity": "severity", "category": "category", "region": "region", "body": "body",
+        "resource": "resourceName", "resource-type": "resourceType", "instance": "resourceInstance"])
+      if (c.args.has(o))
+        p[member] = c.args.opt(o);
+    if (c.args.has("tags")) // "k=v,k=v" → ["k=v", "k=v"] (Collection(Edm.String))
+      p["tags"] = Json(c.args.opt("tags").splitter(',').map!(t => t.strip).filter!(t => t.length > 0)
+          .map!(t => Json(t)).array);
+    return p;
+  }
+
+  enum string[] eventOptions = ["severity", "category", "region", "body", "resource", "resource-type", "instance", "tags"];
+  enum string eventSynopsis = "<event type> <subject> [--severity=<info|notice|warning|error|fatal>] "
+    ~ "[--category=<notification|alert|exception>] [--region=<r>] [--resource=<name>] [--tags=k=v,k=v]";
+  app.command("send", eventSynopsis, "Send an alert event (routed at once)", (CliContext c) {
+    auto r = translated!Json(() => engine.create(c.request, "Events", eventOf(c)));
+    return c.done(r, format("event '%s' %s: %d deliveries (%d delivered, %d pending, %d failed)",
+      r["id"].get!string, r["status"].get!string, r["deliveryCount"].get!long, r["deliveredCount"].get!long,
+      r["pendingCount"].get!long, r["failedCount"].get!long));
+  }, eventOptions);
+  app.command("preview", eventSynopsis, "Show where an event would go, without sending it", (CliContext c) {
+    auto r = invoke(c, "PreviewRouting", eventOf(c));
+    auto subs = r["subscriptionsText"].get!string;
+    return c.done(r, subs.length ? format("subscriptions: %s\nactions: %s", subs, r["actionsText"].get!string)
+      : "no subscription matches");
+  }, eventOptions);
+  app.command("events", "[--severity=<s>] [--status=<status>] [--type=<event type>] [--top=<n>]",
+    "List the events (newest first)", (CliContext c) =>
+    listOf(c, "Events", filtered(c, ["$orderby": "createdAt desc", "$top": c.args.opt("top", "30")], "severity",
+      "status", "type"), ["id", "createdAt", "severity", "eventType", "subject", "status", "deliveryCount"]),
+    ["severity", "status", "type", "top"]);
+
+  // ── deliveries ──────────────────────────────────────────────────────────
+  app.command("deliveries", "[--status=<pending|delivered|failed>] [--action=<id>] [--event=<id>] [--channel=<type>]",
+    "List the deliveries (newest first)", (CliContext c) =>
+    listOf(c, "Deliveries", filtered(c, ["$orderby": "createdAt desc", "$top": c.args.opt("top", "50")], "status",
+      "action", "event", "channel"), ["id", "createdAt", "subject", "actionName", "status", "attempts", "message"]),
+    ["status", "action", "event", "channel", "top"]);
+  app.command("stored-events", "", "The stored events of the consumer API", (CliContext c) =>
+    listOf(c, "Deliveries", ["$filter": "stored eq true", "$orderby": "createdAt desc"], [
+      "eventId", "deliveredAt", "severity", "eventType", "subject", "subscriptionName"
+    ]), []);
+  app.command("undelivered", "", "Deliveries that failed for good", (CliContext c) =>
+    listOf(c, "Deliveries", ["$filter": "status eq 'failed'", "$orderby": "createdAt desc"], [
+      "id", "eventId", "subject", "actionName", "attempts", "message"
+    ]), []);
+  app.command("retry", "<delivery>", "Attempt a failed delivery again", (CliContext c) {
+    auto r = invoke(c, "RetryDelivery", Json(["id": Json(c.operand(0, "delivery"))]));
+    return c.done(r, format("delivery '%s' %s (%s)", r["id"].get!string, r["status"].get!string,
+      r["message"].type == Json.Type.string ? r["message"].get!string : ""));
   }, []);
-  app.command("set-key", "<instance> <key> <value> [--type=<entry type>] [--ttl=<seconds>]",
-    "Create a key (evicts by the policy of the instance when memory is full)", (CliContext c) {
-    auto p = Json(["instanceId": Json(c.operand(0, "instance")), "key": Json(c.operand(1, "key")),
-        "value": Json(c.operand(2, "value"))]);
-    if (c.args.has("type"))
-      p["entryType"] = c.args.opt("type");
-    if (c.args.has("ttl"))
-      p["ttlSeconds"] = c.args.opt("ttl");
-    auto r = translated!Json(() => engine.create(c.request, "CacheEntries", p));
-    return c.done(r, format("key '%s' set (%s bytes)", r["key"].get!string, r["sizeBytes"].to!string));
-  }, ["type", "ttl"]);
-  app.command("backups", "[--instance=<id>] [--status=<status>]", "List the backups", (CliContext c) =>
-    listOf(c, "Backups", filtered(c, ["$orderby": "createdAt desc"], "instance", "status"), [
-      "id", "instanceName", "kind", "status", "keyCount", "sizeKb", "completedAt", "expiresAt"
-    ]), ["instance", "status"]);
-  app.command("backup", "<instance> [--description=<text>]", "Request a backup (taken by the housekeeping)",
-    (CliContext c) {
-    auto p = Json(["instanceId": Json(c.operand(0, "instance"))]);
-    if (c.args.has("description"))
-      p["description"] = c.args.opt("description");
-    auto r = translated!Json(() => engine.create(c.request, "Backups", p));
-    return c.done(r, format("backup '%s' of '%s' %s", r["id"].get!string, r["instanceName"].get!string,
-      r["status"].get!string));
-  }, ["description"]);
-  idCommand("restore", "backup", "RestoreBackup", "Replace the keys of the instance by those of a completed backup");
-  app.command("housekeeping", "", "Finish instance operations, take backups, expire keys and backups, remove deleted instances, purge old log entries", (CliContext c) =>
-    show(c, invoke(c, "RunHousekeeping", Json.emptyObject)), []);
+  app.command("housekeeping", "", "Retry due deliveries, end snoozes, remove old events, purge old log entries",
+    (CliContext c) => show(c, invoke(c, "RunHousekeeping", Json.emptyObject)), []);
 
   app.command("logs", "[--severity=<info|warning|error>] [--category=<category>] [--top=<n>]",
     "Show the audit log (newest first)", (CliContext c) =>

@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// HTTP server entry point (composition root):
-///   REST    /api/v1/alert-notification/...      (plans, instances, bindings, accessrules, backups, entries,
-///                                       status changes, credentials, restore, users, roles, logs)
-///   OData   /odata/v4/alert-notification        ($metadata, $batch — SAP Fiori)
+///   REST    /api/v1/alert-notification/...  (events, matched-events, undelivered-events, conditions,
+///                                         actions, subscriptions, deliveries, users, roles, logs)
+///   OData   /odata/v4/alert-notification    ($metadata, $batch — SAP Fiori)
 ///   Fiori   /app/index.html                 (local development; approuter on BTP)
 ///   Auth    /auth/config, /auth/login, /auth/me, /auth/password, /auth/logout (built-in JWT login)
 ///   Health  /health, /api/v1/health
@@ -62,7 +62,7 @@ version (unittest) {
     logServiceEvent("info", "listening", Json([
         "host": Json(config.host), "port": Json(config.port), "storage": Json(config.storage.kind),
         "location": Json(maskUriCredentials(container.storage.location)), "security": Json(security.mode),
-        "api": Json(config.apiPath ~ "/redis"), "odata": Json(config.odataPath),
+        "api": Json(config.apiPath ~ "/alert-notification"), "odata": Json(config.odataPath),
         "fiori": Json(frontend.available ? "/app/index.html" : ""), "language": Json(config.defaultLanguage),
         "sources": Json(config.sources.map!(s => Json(s)).array)
       ]));

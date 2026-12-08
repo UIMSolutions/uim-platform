@@ -3,8 +3,8 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Results of the housekeeping, purge, flush and demo operations, and the
-/// binding credentials.
+/// Results of the housekeeping, purge and demo operations, and the routing
+/// preview of an event.
 module uim.platform.alert_notification.application.dtos.results;
 
 import uim.platform.alert_notification;
@@ -20,12 +20,12 @@ struct PurgeResult {
 /// What one housekeeping run did (all counts).
 struct HousekeepingResult {
   long logEntries; /// audit log entries beyond the retention
-  long completedOperations; /// provisioning / updating / deleting finished
-  long backupsTaken; /// requested and scheduled backups completed
-  long expiredBackups; /// completed backups beyond their retention
-  long expiredKeys; /// cache entries past their TTL
-  long removedInstances; /// instances deleted longer than the retention ago (with their data)
-  long removedBindings; /// bindings revoked longer than the retention ago
+  long retriedDeliveries; /// due deliveries attempted again
+  long recoveredDeliveries; /// of them delivered
+  long failedDeliveries; /// of them failed for good
+  long fallbackDeliveries; /// deliveries to fallback actions
+  long endedSnoozes; /// subscriptions whose pause ended
+  long expiredEvents; /// events beyond the event retention (with their deliveries)
 
   /// Add the counts of another run.
   void add(const HousekeepingResult other) @trusted {
@@ -46,29 +46,19 @@ struct HousekeepingResult {
 }
 
 struct SeedResult {
-  long plans;
-  long instances;
-  long bindings;
-  long accessRules;
-  long backups;
-  long cacheEntries;
+  long conditions;
+  long actions;
+  long subscriptions;
+  long events;
+  long deliveries;
 }
 
-struct FlushResult {
-  long entries;
-}
-
-/// Connection data of a binding (returned by the credentials and rotate
-/// operations only).
-struct BindingCredentials {
-  string bindingId;
-  string instanceId;
-  string host;
-  long port;
-  string username;
-  string password;
-  bool tls;
-  string uri;
+/// Where an event would go (PreviewRouting).
+struct RoutingPreview {
+  string[] subscriptionIds;
+  string[] actionIds;
+  string subscriptionsText; /// names
+  string actionsText; /// names
 }
 
 /// A result as JSON: every member under its name (audit data, OData results).
@@ -76,8 +66,15 @@ Json resultJson(R)(const R r) @trusted {
   import std.traits : FieldNameTuple;
 
   auto j = Json.emptyObject;
-  static foreach (name; FieldNameTuple!R)
-    j[name] = __traits(getMember, r, name);
+  static foreach (name; FieldNameTuple!R) {{
+    static if (is(typeof(__traits(getMember, r, name)) : const(string[]))) {
+      auto a = Json.emptyArray;
+      foreach (v; __traits(getMember, r, name))
+        a ~= Json(v);
+      j[name] = a;
+    } else
+      j[name] = __traits(getMember, r, name);
+  }}
   return j;
 }
 
@@ -85,6 +82,7 @@ Json resultJson(R)(const R r) @trusted {
 unittest {
   auto a = HousekeepingResult(1, 2);
   a.add(HousekeepingResult(0, 1, 3));
-  assert(a.logEntries == 1 && a.completedOperations == 3 && a.backupsTaken == 3 && a.total == 7);
-  assert(resultJson(a)["backupsTaken"].get!long == 3);
+  assert(a.logEntries == 1 && a.retriedDeliveries == 3 && a.recoveredDeliveries == 3 && a.total == 7);
+  assert(resultJson(a)["recoveredDeliveries"].get!long == 3);
+  assert(resultJson(RoutingPreview(["s1"], ["a1", "a2"]))["actionIds"].length == 2);
 }

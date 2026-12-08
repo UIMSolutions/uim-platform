@@ -3,13 +3,14 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Redis on SAP BTP, hyperscaler option: a catalog of service plans,
-/// Redis service instances on AWS, Azure, GCP or Alibaba Cloud with their
-/// configuration and status network, service bindings with generated
-/// credentials, network access rules, backups with restore and the cache
-/// entries of the instances (TTL, eviction by the maxmemory policy, hit and
-/// miss counters) — plus the built-in JWT login with users and roles
-/// (identity and access management) and an audit log.
+/// Alert Notification (in the style of SAP Alert Notification service for
+/// SAP BTP): producers send alert events; conditions filter them by type,
+/// category, severity, subject, region, the affected resource or tags;
+/// subscriptions route the matching events to actions (store for the
+/// consumer pull API, e-mail, webhook, Slack, Microsoft Teams, ServiceNow,
+/// PagerDuty, Jira) with retries, fallback actions and snoozing — plus the
+/// built-in JWT login with users and roles (identity and access management)
+/// and an audit log.
 ///
 /// Layers (hexagonal / clean architecture):
 ///   domain → ports → application → persistence / infrastructure → presentation

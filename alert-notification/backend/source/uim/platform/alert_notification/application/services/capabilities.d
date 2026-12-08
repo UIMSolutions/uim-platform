@@ -26,17 +26,14 @@ Json capabilitiesJson(string storage, string securityMode, const AnsPolicy polic
   j["security"] = securityMode;
   j["storages"] = texts(["memory", "file", "sqlite", "mongodb"]);
   j["languages"] = texts(supportedLanguages);
-  j["planTiers"] = texts(domainEnumValues!PlanTier);
-  j["planStatuses"] = texts(domainEnumValues!PlanStatus);
-  j["hyperscalers"] = texts(domainEnumValues!Hyperscaler);
-  j["redisVersions"] = texts(domainEnumValues!RedisVersion);
-  j["instanceStatuses"] = texts(domainEnumValues!InstanceStatus);
-  j["maxMemoryPolicies"] = texts(domainEnumValues!MaxMemoryPolicy);
-  j["persistenceModes"] = texts(domainEnumValues!PersistenceMode);
-  j["bindingStatuses"] = texts(domainEnumValues!BindingStatus);
-  j["accessActions"] = texts(domainEnumValues!AccessAction);
-  j["backupStatuses"] = texts(domainEnumValues!BackupStatus);
-  j["entryTypes"] = texts(domainEnumValues!CacheEntryType);
+  j["eventCategories"] = texts(domainEnumValues!EventCategory);
+  j["eventSeverities"] = texts(domainEnumValues!EventSeverity);
+  j["eventStatuses"] = texts(domainEnumValues!EventStatus);
+  j["propertyKeys"] = texts(domainEnumValues!PropertyKey);
+  j["predicates"] = texts(domainEnumValues!Predicate);
+  j["actionTypes"] = texts(domainEnumValues!ActionType);
+  j["resourceStates"] = texts(domainEnumValues!ResourceState);
+  j["deliveryStatuses"] = texts(domainEnumValues!DeliveryStatus);
   j["logCategories"] = texts(domainEnumValues!LogCategory);
   j["kpis"] = texts(statisticNames);
   j["scopes"] = texts(knownScopes);
@@ -46,7 +43,9 @@ Json capabilitiesJson(string storage, string securityMode, const AnsPolicy polic
   p["lockSeconds"] = policy.lockSeconds;
   p["minPasswordLength"] = policy.minPasswordLength;
   p["logRetentionDays"] = policy.logRetentionDays;
-  p["deletedRetentionDays"] = policy.deletedRetentionDays;
+  p["eventRetentionDays"] = policy.eventRetentionDays;
+  p["maxDeliveryAttempts"] = policy.maxDeliveryAttempts;
+  p["retryDelaySeconds"] = policy.retryDelaySeconds;
   j["policy"] = p;
   return j;
 }
@@ -54,6 +53,7 @@ Json capabilitiesJson(string storage, string securityMode, const AnsPolicy polic
 ///
 unittest {
   auto j = capabilitiesJson("memory", "open", AnsPolicy.init);
-  assert(j["hyperscalers"].length == 4 && j["scopes"].length == 5 && j["languages"].length == 2);
-  assert(j["maxMemoryPolicies"][1].get!string == "allkeys-lru" && j["entryTypes"].length == 6);
+  assert(j["actionTypes"].length == 8 && j["scopes"].length == 5 && j["languages"].length == 2);
+  assert(j["predicates"][1].get!string == "notEquals" && j["eventSeverities"].length == 5);
+  assert(j["policy"]["maxDeliveryAttempts"].get!long == 3);
 }

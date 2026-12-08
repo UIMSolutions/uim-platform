@@ -47,7 +47,7 @@ class AlertNotificationException : Exception {
     return new AlertNotificationException(AnsErrorKind.invalid, key, args);
   }
 
-  /// "<Term> '<id>' not found" — term: catalog term key ("plan", "instance", …).
+  /// "<Term> '<id>' not found" — term: catalog term key ("condition", "action", …).
   static AlertNotificationException notFound(string term, string id) {
     return new AlertNotificationException(AnsErrorKind.notFound, "error.notFound", ["@term." ~ term, id]);
   }
@@ -105,12 +105,12 @@ void requireRange(long value, long min, long max, string field) {
 
 ///
 unittest {
-  auto e = AnsException.notFound("instance", "cache");
-  assert(e.msg == "Service instance 'cache' not found", e.msg);
-  assert(e.localized("de") == "Service-Instanz 'cache' wurde nicht gefunden", e.localized("de"));
-  assert(failsWith(AnsErrorKind.notFound, () { throw AnsException.notFound("backup", "x"); }));
+  auto e = AnsException.notFound("subscription", "ops");
+  assert(e.msg == "Subscription 'ops' not found", e.msg);
+  assert(e.localized("de") == "Abonnement 'ops' wurde nicht gefunden", e.localized("de"));
+  assert(failsWith(AnsErrorKind.notFound, () { throw AnsException.notFound("event", "x"); }));
   assert(!failsWith(AnsErrorKind.conflict, () {}));
   assert(failsWith(AnsErrorKind.invalid, () { requireText(" ", "name"); }));
   assert(failsWith(AnsErrorKind.invalid, () { requireMaxLength("abc", 2, "name"); }));
-  assert(failsWith(AnsErrorKind.invalid, () { requireRange(0, 1, 999, "memoryMb"); }));
+  assert(failsWith(AnsErrorKind.invalid, () { requireRange(0, 1, 999, "eventType"); }));
 }

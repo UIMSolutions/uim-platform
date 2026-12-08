@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// REST API under <root>/redis (default /api/v1/alert-notification).
+/// REST API under <root>/alert-notification (default /api/v1/alert-notification).
 /// Every call goes through the OData engine, so REST, OData, CLI and GUI
 /// validate, authorize and answer alike.
 ///
@@ -13,18 +13,21 @@
 ///   PUT    /<resource>/{id}      (also PATCH; partial update)
 ///   DELETE /<resource>/{id}                                             → 204
 ///
-///   resources: plans, instances, bindings, accessrules, backups, entries,
-///   users, roles, logs (read only)
+///   resources: conditions, actions, subscriptions, events (no update),
+///   deliveries (read only), users, roles, logs (read only)
 ///
-///   POST   /plans/{id}/status {status}
-///   POST   /instances/{id}/status {status, message?};  /instances/{id}/flush
-///   POST   /instances/{id}/check-access {address}
-///   GET    /instances/{id}/keys/{key}               (GET of a key: counts hits and misses)
-///   POST   /bindings/{id}/credentials;  /bindings/{id}/rotate;  /bindings/{id}/revoke
-///   POST   /backups/{id}/status {status, message?};  /backups/{id}/restore
-///   POST   /users/{id}/unlock
-///   GET    /plans/{id}/instances;  /instances/{id}/bindings;  /instances/{id}/accessrules
-///   GET    /instances/{id}/backups;  /instances/{id}/entries
+///   Producer API
+///   POST   /events                 flat or SAP format (affectedResource, tags object,
+///                                  unix eventTimestamp) → 201 with status and counters
+///   POST   /events/preview         where would the event go? (nothing is sent)
+///   Consumer API
+///   GET    /matched-events         stored events (delivered to store actions)
+///   GET    /undelivered-events     deliveries that failed for good
+///   Operations
+///   POST   /actions/{id}/state {state};  /actions/{id}/test
+///   POST   /subscriptions/{id}/state {state};  /subscriptions/{id}/snooze {minutes}
+///   POST   /deliveries/{id}/retry;  /users/{id}/unlock
+///   GET    /events/{id}/deliveries;  /actions/{id}/deliveries;  /subscriptions/{id}/deliveries
 ///   POST   /logs/purge | /housekeeping | /demo-data
 ///   GET    /statistics | /capabilities | /meta
 ///
@@ -44,9 +47,8 @@ mixin(ShowModule!());
 
 /// REST resource path → entity set.
 enum string[string] restResources = [
-    "plans": "ServicePlans", "instances": "ServiceInstances", "bindings": "ServiceBindings",
-    "accessrules": "AccessRules", "backups": "Backups", "entries": "CacheEntries", "users": "Users", "roles": "Roles",
-    "logs": "LogEntries"
+    "conditions": "Conditions", "actions": "Actions", "subscriptions": "Subscriptions", "events": "Events",
+    "deliveries": "Deliveries", "users": "Users", "roles": "Roles", "logs": "LogEntries"
   ];
 
 /// The state of one REST call.
@@ -92,7 +94,7 @@ class AnsApiController {
     this.engine = engine;
     this.ports = ports;
     this.security = security;
-    this.root = "/" ~ apiPath.strip("/") ~ "/redis";
+    this.root = "/" ~ apiPath.strip("/") ~ "/alert-notification";
     this.serviceVersion = serviceVersion;
     this.maxBody = maxBody;
     this.capabilities = capabilities;
@@ -105,29 +107,28 @@ class AnsApiController {
     route(router, "POST", "/demo-data", (ref ApiCall c) => engine.invoke(c.ctx, "SeedDemoData", Json.emptyObject));
     route(router, "POST", "/logs/purge", (ref ApiCall c) => engine.invoke(c.ctx, "PurgeLogs", Json.emptyObject));
     route(router, "POST", "/housekeeping", (ref ApiCall c) => engine.invoke(c.ctx, "RunHousekeeping", Json.emptyObject));
-    // status changes and operations
-    operation(router, "plans", "status", "SetPlanStatus", "status");
-    operation(router, "instances", "status", "SetInstanceStatus", "status", "message");
-    operation(router, "instances", "flush", "FlushInstance");
-    route(router, "POST", "/instances/:id/check-access", (ref ApiCall c) {
-      auto p = pick(c.body, "address");
-      p["instanceId"] = c.param("id");
-      return engine.invoke(c.ctx, "CheckAccess", p);
+    // producer API (registered before the generic POST /events)
+    route(router, "POST", "/events/preview", (ref ApiCall c) => engine.invoke(c.ctx, "PreviewRouting",
+      pick(normalizeEventPayload(c.body), "eventType", "category", "severity", "subject", "region", "resourceName",
+      "resourceType", "resourceInstance", "tags")));
+    route(router, "POST", "/events", (ref ApiCall c) {
+      c.status = 201;
+      return engine.create(c.ctx, "Events", normalizeEventPayload(c.body));
     });
-    route(router, "GET", "/instances/:id/keys/:key", (ref ApiCall c) => engine.invoke(c.ctx, "LookupKey",
-      Json(["instanceId": Json(c.param("id")), "key": Json(c.param("key"))])));
-    operation(router, "bindings", "credentials", "ShowBindingCredentials");
-    operation(router, "bindings", "rotate", "RotateBindingCredentials");
-    operation(router, "bindings", "revoke", "RevokeBinding");
-    operation(router, "backups", "status", "SetBackupStatus", "status", "message");
-    operation(router, "backups", "restore", "RestoreBackup");
+    // consumer API
+    route(router, "GET", "/matched-events", (ref ApiCall c) => filtered(c, "Deliveries", "stored eq true"));
+    route(router, "GET", "/undelivered-events", (ref ApiCall c) => filtered(c, "Deliveries", "status eq 'failed'"));
+    // operations
+    operation(router, "actions", "state", "SetActionState", "state");
+    operation(router, "actions", "test", "TestAction");
+    operation(router, "subscriptions", "state", "SetSubscriptionState", "state");
+    operation(router, "subscriptions", "snooze", "SnoozeSubscription", "minutes");
+    operation(router, "deliveries", "retry", "RetryDelivery");
     operation(router, "users", "unlock", "UnlockUser");
     // children
-    children(router, "plans", "instances", "ServiceInstances", "planId", "name");
-    children(router, "instances", "bindings", "ServiceBindings", "instanceId", "name");
-    children(router, "instances", "accessrules", "AccessRules", "instanceId", "priority");
-    children(router, "instances", "backups", "Backups", "instanceId", "createdAt desc");
-    children(router, "instances", "entries", "CacheEntries", "instanceId", "key");
+    children(router, "events", "deliveries", "Deliveries", "eventId", "createdAt");
+    children(router, "actions", "deliveries", "Deliveries", "actionId", "createdAt desc");
+    children(router, "subscriptions", "deliveries", "Deliveries", "subscriptionId", "createdAt desc");
     // CRUD of every resource
     foreach (path, set; restResources)
       resource(router, path, set);
@@ -183,6 +184,15 @@ class AnsApiController {
     });
   }
 
+  /// A set with a fixed filter (and the caller's options), newest first.
+  protected Json filtered(ref ApiCall c, string set, string filter) {
+    auto options = c.queryOptions;
+    options["$filter"] = "$filter" in options ? "(" ~ options["$filter"] ~ ") and " ~ filter : filter;
+    if ("$orderby" !in options)
+      options["$orderby"] = "createdAt desc";
+    return page(engine.query(c.ctx, set, options));
+  }
+
   protected static Json page(ODataPage p) {
     return Json(["count": Json(p.total), "resources": Json(p.rows)]);
   }
@@ -194,8 +204,8 @@ class AnsApiController {
     j["security"] = security.mode;
     j["language"] = currentLanguage;
     j["resources"] = texts(restResources.keys.sort.array);
-    j["hyperscalers"] = texts(domainEnumValues!Hyperscaler);
-    j["maxMemoryPolicies"] = texts(domainEnumValues!MaxMemoryPolicy);
+    j["actionTypes"] = texts(domainEnumValues!ActionType);
+    j["severities"] = texts(domainEnumValues!EventSeverity);
     j["scopes"] = texts(knownScopes);
     j["kpis"] = texts(statisticNames);
     return j;

@@ -5,8 +5,8 @@
 *****************************************************************************************************************/
 /// Document collections. A record is a flat JSON object: the audit fields
 /// (id, tenantId, createdAt/By, updatedAt/By — std time) plus the entity
-/// attributes under their API names (references such as "instanceId" or
-/// "planId" can therefore be filtered without mapping).
+/// attributes under their API names (references such as "eventId" or
+/// "actionId" can therefore be filtered without mapping).
 module uim.platform.alert_notification.persistence.records.collections;
 
 import uim.platform.alert_notification;
@@ -16,12 +16,11 @@ mixin(ShowModule!());
 @safe:
 
 enum Collections : string {
-  plans = "ans.plans",
-  instances = "ans.instances",
-  bindings = "ans.bindings",
-  accessRules = "ans.accessRules",
-  backups = "ans.backups",
-  cacheEntries = "ans.cacheEntries",
+  conditions = "ans.conditions",
+  actions = "ans.actions",
+  subscriptions = "ans.subscriptions",
+  events = "ans.events",
+  deliveries = "ans.deliveries",
   roles = "ans.roles",
   users = "ans.users",
   logs = "ans.logs"

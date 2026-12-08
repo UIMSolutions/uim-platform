@@ -5,8 +5,8 @@
 *****************************************************************************************************************/
 /// Background worker (vibe.d timer, same fiber scheduler as the server):
 /// every housekeepingIntervalSeconds the housekeeping use case runs for all
-/// worker tenants (finishing instance operations, backups, expiry, removal of
-/// deleted instances, audit log retention). Runs never overlap and never throw.
+/// worker tenants (retries of due deliveries with fallbacks, end of snoozes,
+/// event retention, audit log retention). Runs never overlap and never throw.
 module uim.platform.alert_notification.infrastructure.workers.housekeeping;
 
 import vibe.core.core : setTimer, Timer;

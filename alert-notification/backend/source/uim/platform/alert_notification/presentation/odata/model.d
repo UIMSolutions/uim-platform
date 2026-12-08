@@ -7,14 +7,13 @@
 /// OData v4 endpoint ($metadata incl. Fiori UI annotations), the REST API,
 /// the CLI and the GtkD GUI.
 ///
-/// Entity set scopes (read / write): plans Read / Configure, instances and
-/// access rules Read / Provision, bindings and backups Read / Operate, cache
-/// entries Operate / Operate (data is not visible to Read); users, roles and
-/// the audit log Admin. Status changes and operations are actions. Statuses,
-/// endpoints, names of referenced objects, usage and counts are computed;
-/// binding passwords only come from the credential actions. Expiry dates
-/// are texts (an ISO date or timestamp); times are Edm.DateTimeOffset. User
-/// passwords are write-only.
+/// Entity set scopes (read / write): conditions, actions and subscriptions
+/// Read / Configure; events Read / Produce (they cannot be changed; deleting
+/// needs Configure); deliveries Read (read only); users, roles and the audit
+/// log Admin. Enabling, disabling, snoozing, tests, retries and the routing
+/// preview are actions. Statuses, counters and the names of referenced
+/// objects are computed. Times are Edm.DateTimeOffset; tags are "key=value"
+/// texts. User passwords are write-only.
 module uim.platform.alert_notification.presentation.odata.model;
 
 import uim.platform.alert_notification;
@@ -40,158 +39,112 @@ private ODataEntitySetDef listed(ODataEntitySetDef set, string name, string labe
   return set.collection(name, Edm.string_, label).property(name ~ "Text", Edm.string_, label).computed(name ~ "Text");
 }
 
-ODataServiceModel redisModel() {
-  auto m = new ODataServiceModel(odataNamespace, "RedisService", "Redis on SAP BTP, Hyperscaler Option");
-
-  // ── catalog ─────────────────────────────────────────────────────────────
-  audited(listed(m.entitySet("ServicePlans", "ServicePlan")
-      .property("id", Edm.string_, "Plan", false)
+ODataServiceModel alertNotificationModel() {
+  auto m = new ODataServiceModel(odataNamespace, "AlertNotificationService", "Alert Notification");
+  // ── routing configuration ───────────────────────────────────────────────
+  audited(listed(m.entitySet("Conditions", "Condition")
+      .property("id", Edm.string_, "Condition", false)
       .property("name", Edm.string_, "Name", false)
       .property("description", Edm.string_, "Description")
-      .property("code", Edm.string_, "Code", false)
-      .property("tier", Edm.string_, "Tier")
-      .property("status", Edm.string_, "Status"), "hyperscalers", "Hyperscalers")
-      .property("memoryMb", Edm.int32, "Memory (MB)")
-      .property("maxConnections", Edm.int32, "Max. Connections")
-      .property("maxBindings", Edm.int32, "Max. Bindings")
-      .property("haSupported", Edm.boolean, "High Availability")
-      .property("persistenceSupported", Edm.boolean, "Persistence")
-      .property("backupRetentionDays", Edm.int32, "Backup Retention (days)")
-      .property("instanceCount", Edm.int32, "Instances")
-      .computed("instanceCount")
-      .immutableProps("status"))
+      .property("propertyKey", Edm.string_, "Property", false)
+      .property("tagKey", Edm.string_, "Tag")
+      .property("predicate", Edm.string_, "Predicate", false)
+      .property("propertyValue", Edm.string_, "Value")
+      .property("mandatory", Edm.boolean, "Mandatory")
+      .property("expression", Edm.string_, "Expression"), "labels", "Labels")
+      .property("subscriptionCount", Edm.int32, "Subscriptions")
+      .computed("expression", "subscriptionCount"))
     .writable()
-    .titled("Service Plan", "Service Plans", "name", "code")
-    .columns("name", "code", "tier", "status", "memoryMb", "maxConnections", "hyperscalersText", "instanceCount")
-    .filters("tier", "status", "code")
+    .titled("Condition", "Conditions", "name", "expression")
+    .columns("name", "expression", "mandatory", "subscriptionCount")
+    .filters("propertyKey", "predicate", "mandatory")
     .scopes(readScope, configureScope);
-  // ── instances ───────────────────────────────────────────────────────────
-  audited(m.entitySet("ServiceInstances", "ServiceInstance")
-      .property("id", Edm.string_, "Instance", false)
+  audited(listed(m.entitySet("Actions", "Action")
+      .property("id", Edm.string_, "Action", false)
       .property("name", Edm.string_, "Name", false)
       .property("description", Edm.string_, "Description")
-      .property("planId", Edm.string_, "Plan", false)
-      .property("planName", Edm.string_, "Plan Name")
-      .property("hyperscaler", Edm.string_, "Hyperscaler", false)
-      .property("region", Edm.string_, "Region", false)
-      .property("redisVersion", Edm.string_, "Redis Version")
-      .property("status", Edm.string_, "Status")
-      .property("statusMessage", Edm.string_, "Status Message")
-      .property("memoryMb", Edm.int32, "Memory (MB)")
-      .property("maxConnections", Edm.int32, "Max. Connections")
-      .property("haEnabled", Edm.boolean, "High Availability")
-      .property("tlsEnabled", Edm.boolean, "TLS")
-      .property("persistenceMode", Edm.string_, "Persistence")
-      .property("maxMemoryPolicy", Edm.string_, "Eviction Policy")
-      .property("timeoutSeconds", Edm.int32, "Idle Timeout (s)")
-      .property("notifyKeyspaceEvents", Edm.boolean, "Keyspace Events")
-      .property("backupEnabled", Edm.boolean, "Scheduled Backups")
-      .property("backupIntervalHours", Edm.int32, "Backup Interval (h)")
-      .property("backupRetentionDays", Edm.int32, "Backup Retention (days)")
-      .property("host", Edm.string_, "Host")
-      .property("port", Edm.int32, "Port")
-      .property("provisionedAt", Edm.dateTimeOffset, "Provisioned At")
-      .property("lastBackupAt", Edm.dateTimeOffset, "Last Backup")
-      .property("keyCount", Edm.int32, "Keys")
-      .property("usedMemoryKb", Edm.int32, "Used Memory (KB)")
-      .property("memoryUsagePercent", Edm.int32, "Memory Usage (%)")
-      .property("hits", Edm.int32, "Hits")
-      .property("misses", Edm.int32, "Misses")
-      .property("hitRatePercent", Edm.int32, "Hit Rate (%)")
-      .property("evictedKeys", Edm.int32, "Evicted Keys")
-      .property("expiredKeys", Edm.int32, "Expired Keys")
-      .property("bindingCount", Edm.int32, "Active Bindings")
-      .property("accessRuleCount", Edm.int32, "Access Rules")
-      .property("backupCount", Edm.int32, "Backups")
-      .computed("planName", "status", "statusMessage", "host", "port", "provisionedAt", "lastBackupAt", "keyCount",
-        "usedMemoryKb", "memoryUsagePercent", "hits", "misses", "hitRatePercent", "evictedKeys", "expiredKeys",
-        "bindingCount", "accessRuleCount", "backupCount")
-      .immutableProps("name", "hyperscaler", "region"))
+      .property("type", Edm.string_, "Type", false)
+      .property("state", Edm.string_, "State")
+      .property("destination", Edm.string_, "Destination")
+      .property("fallbackActionId", Edm.string_, "Fallback Action")
+      .property("fallbackActionName", Edm.string_, "Fallback"), "labels", "Labels")
+      .property("deliveredCount", Edm.int32, "Delivered")
+      .property("failedCount", Edm.int32, "Failed")
+      .property("lastDeliveredAt", Edm.dateTimeOffset, "Last Delivery")
+      .property("lastFailedAt", Edm.dateTimeOffset, "Last Failure")
+      .property("subscriptionCount", Edm.int32, "Subscriptions")
+      .computed("fallbackActionName", "deliveredCount", "failedCount", "lastDeliveredAt", "lastFailedAt",
+        "subscriptionCount"))
     .writable()
-    .titled("Service Instance", "Service Instances", "name", "description")
-    .columns("name", "status", "planName", "hyperscaler", "region", "redisVersion", "memoryMb", "memoryUsagePercent",
-      "bindingCount")
-    .filters("status", "planId", "hyperscaler", "region", "redisVersion")
-    .scopes(readScope, provisionScope);
-  // ── connectivity ────────────────────────────────────────────────────────
-  audited(m.entitySet("ServiceBindings", "ServiceBinding")
-      .property("id", Edm.string_, "Binding", false)
-      .property("instanceId", Edm.string_, "Instance", false)
-      .property("instanceName", Edm.string_, "Instance Name")
+    .titled("Action", "Actions", "name", "type")
+    .columns("name", "type", "state", "destination", "fallbackActionName", "deliveredCount", "failedCount")
+    .filters("type", "state")
+    .scopes(readScope, configureScope);
+  audited(listed(listed(listed(m.entitySet("Subscriptions", "Subscription")
+      .property("id", Edm.string_, "Subscription", false)
       .property("name", Edm.string_, "Name", false)
-      .property("appName", Edm.string_, "Application", false)
-      .property("description", Edm.string_, "Description")
-      .property("status", Edm.string_, "Status")
-      .property("usable", Edm.boolean, "Usable")
-      .property("username", Edm.string_, "User Name")
-      .property("expiresAt", Edm.string_, "Expires")
-      .property("rotatedAt", Edm.dateTimeOffset, "Rotated At")
-      .property("revokedAt", Edm.dateTimeOffset, "Revoked At")
-      .computed("instanceName", "status", "usable", "username", "rotatedAt", "revokedAt")
-      .immutableProps("instanceId", "name"))
+      .property("description", Edm.string_, "Description"), "conditionIds", "Conditions"), "actionIds", "Actions")
+      .property("state", Edm.string_, "State")
+      .property("active", Edm.boolean, "Active")
+      .property("snoozedUntil", Edm.dateTimeOffset, "Snoozed Until"), "labels", "Labels")
+      .property("matchedCount", Edm.int32, "Matched Events")
+      .property("lastMatchedAt", Edm.dateTimeOffset, "Last Match")
+      .computed("active", "snoozedUntil", "matchedCount", "lastMatchedAt"))
     .writable()
-    .titled("Service Binding", "Service Bindings", "name", "appName")
-    .columns("name", "appName", "instanceName", "status", "usable", "expiresAt", "rotatedAt")
-    .filters("instanceId", "status", "usable", "appName")
-    .scopes(readScope, operateScope);
-  audited(m.entitySet("AccessRules", "AccessRule")
-      .property("id", Edm.string_, "Rule", false)
-      .property("instanceId", Edm.string_, "Instance", false)
-      .property("instanceName", Edm.string_, "Instance Name")
-      .property("cidr", Edm.string_, "CIDR Block", false)
-      .property("action", Edm.string_, "Action")
-      .property("priority", Edm.int32, "Priority")
-      .property("description", Edm.string_, "Description")
+    .titled("Subscription", "Subscriptions", "name", "description")
+    .columns("name", "state", "active", "conditionIdsText", "actionIdsText", "snoozedUntil", "matchedCount")
+    .filters("state", "active")
+    .scopes(readScope, configureScope);
+  // ── events and deliveries ───────────────────────────────────────────────
+  audited(listed(m.entitySet("Events", "Event")
+      .property("id", Edm.string_, "Event", false)
+      .property("eventType", Edm.string_, "Event Type", false)
+      .property("category", Edm.string_, "Category")
+      .property("severity", Edm.string_, "Severity")
+      .property("subject", Edm.string_, "Subject", false)
+      .property("body", Edm.string_, "Body")
+      .property("region", Edm.string_, "Region")
+      .property("resourceName", Edm.string_, "Resource")
+      .property("resourceType", Edm.string_, "Resource Type")
+      .property("resourceInstance", Edm.string_, "Resource Instance"), "tags", "Tags")
+      .property("eventTimestamp", Edm.dateTimeOffset, "Event Time")
       .property("status", Edm.string_, "Status")
-      .computed("instanceName")
-      .immutableProps("instanceId"))
-    .writable()
-    .titled("Access Rule", "Access Rules", "cidr", "description")
-    .columns("instanceName", "priority", "cidr", "action", "status", "description")
-    .filters("instanceId", "action", "status")
-    .scopes(readScope, provisionScope);
-  // ── data ────────────────────────────────────────────────────────────────
-  audited(m.entitySet("Backups", "Backup")
-      .property("id", Edm.string_, "Backup", false)
-      .property("instanceId", Edm.string_, "Instance", false)
-      .property("instanceName", Edm.string_, "Instance Name")
-      .property("kind", Edm.string_, "Kind")
+      .property("subscriptionsText", Edm.string_, "Subscriptions")
+      .property("deliveryCount", Edm.int32, "Deliveries")
+      .property("deliveredCount", Edm.int32, "Delivered")
+      .property("pendingCount", Edm.int32, "Pending")
+      .property("failedCount", Edm.int32, "Failed")
+      .computed("status", "subscriptionsText", "deliveryCount", "deliveredCount", "pendingCount", "failedCount"))
+    .writable(true, false, true)
+    .titled("Event", "Events", "subject", "eventType")
+    .columns("createdAt", "severity", "eventType", "subject", "resourceName", "region", "status", "deliveryCount")
+    .filters("severity", "category", "eventType", "status", "region", "resourceName")
+    .scopes(readScope, produceScope);
+  audited(m.entitySet("Deliveries", "Delivery")
+      .property("id", Edm.string_, "Delivery", false)
+      .property("eventId", Edm.string_, "Event")
+      .property("eventType", Edm.string_, "Event Type")
+      .property("severity", Edm.string_, "Severity")
+      .property("subject", Edm.string_, "Subject")
+      .property("subscriptionId", Edm.string_, "Subscription")
+      .property("subscriptionName", Edm.string_, "Subscription Name")
+      .property("actionId", Edm.string_, "Action")
+      .property("actionName", Edm.string_, "Action Name")
+      .property("actionType", Edm.string_, "Channel")
       .property("status", Edm.string_, "Status")
-      .property("description", Edm.string_, "Description")
+      .property("stored", Edm.boolean, "Stored Event")
+      .property("attempts", Edm.int32, "Attempts")
+      .property("lastAttemptAt", Edm.dateTimeOffset, "Last Attempt")
+      .property("nextAttemptAt", Edm.dateTimeOffset, "Next Attempt")
+      .property("deliveredAt", Edm.dateTimeOffset, "Delivered At")
       .property("message", Edm.string_, "Message")
-      .property("sizeKb", Edm.int32, "Size (KB)")
-      .property("keyCount", Edm.int32, "Keys")
-      .property("completedAt", Edm.dateTimeOffset, "Completed At")
-      .property("expiresAt", Edm.dateTimeOffset, "Expires At")
-      .property("restoredAt", Edm.dateTimeOffset, "Restored At")
-      .computed("instanceName", "kind", "status", "message", "sizeKb", "keyCount", "completedAt", "expiresAt",
-        "restoredAt")
-      .immutableProps("instanceId"))
-    .writable()
-    .titled("Backup", "Backups", "createdAt", "instanceName")
-    .columns("createdAt", "instanceName", "kind", "status", "keyCount", "sizeKb", "expiresAt")
-    .filters("instanceId", "kind", "status")
+      .property("viaFallback", Edm.boolean, "Fallback")
+      .property("test", Edm.boolean, "Test"))
+    .writable(false, false, false)
+    .titled("Delivery", "Deliveries", "subject", "actionName")
+    .columns("createdAt", "subject", "actionName", "actionType", "status", "attempts", "message")
+    .filters("status", "actionType", "actionId", "eventId", "subscriptionId", "stored", "test")
     .scopes(readScope, operateScope);
-  audited(m.entitySet("CacheEntries", "CacheEntry")
-      .property("id", Edm.string_, "Entry", false)
-      .property("instanceId", Edm.string_, "Instance", false)
-      .property("instanceName", Edm.string_, "Instance Name")
-      .property("key", Edm.string_, "Key", false)
-      .property("entryType", Edm.string_, "Type")
-      .property("value", Edm.string_, "Value")
-      .property("ttlSeconds", Edm.int32, "TTL (s)")
-      .property("expiresAt", Edm.dateTimeOffset, "Expires At")
-      .property("remainingSeconds", Edm.int32, "Remaining (s)")
-      .property("sizeBytes", Edm.int32, "Size (bytes)")
-      .property("hits", Edm.int32, "Hits")
-      .property("lastAccessedAt", Edm.dateTimeOffset, "Last Access")
-      .computed("instanceName", "expiresAt", "remainingSeconds", "sizeBytes", "hits", "lastAccessedAt")
-      .immutableProps("instanceId", "key"))
-    .writable()
-    .titled("Cache Entry", "Cache Entries", "key", "entryType")
-    .columns("instanceName", "key", "entryType", "remainingSeconds", "sizeBytes", "hits")
-    .filters("instanceId", "entryType", "key")
-    .scopes(operateScope, operateScope);
   // ── identity and access management ──────────────────────────────────────
   audited(listed(listed(m.entitySet("Users", "User")
       .property("id", Edm.string_, "User", false)
@@ -245,48 +198,32 @@ ODataServiceModel redisModel() {
 
   // ── result types ────────────────────────────────────────────────────────
   m.complexType("PurgeResult").property("entries", Edm.int32, "Entries");
-  m.complexType("FlushResult").property("entries", Edm.int32, "Entries");
   auto housekeeping = m.complexType("HousekeepingResult");
   foreach (name; housekeepingResultNames)
     housekeeping.property(name, Edm.int32);
   auto seed = m.complexType("SeedResult");
   foreach (name; seedResultNames)
     seed.property(name, Edm.int32);
-  m.complexType("BindingCredentials")
-    .property("bindingId", Edm.string_, "Binding")
-    .property("instanceId", Edm.string_, "Instance")
-    .property("host", Edm.string_, "Host")
-    .property("port", Edm.int32, "Port")
-    .property("username", Edm.string_, "User Name")
-    .property("password", Edm.string_, "Password")
-    .property("tls", Edm.boolean, "TLS")
-    .property("uri", Edm.string_, "URI");
-  m.complexType("AccessDecision")
-    .property("instanceId", Edm.string_, "Instance")
-    .property("address", Edm.string_, "Address")
-    .property("allowed", Edm.boolean, "Allowed")
-    .property("ruleId", Edm.string_, "Rule")
-    .property("reason", Edm.string_, "Reason");
+  m.complexType("RoutingPreview")
+    .property("subscriptionIds", Edm.string_, "Subscription IDs")
+    .property("actionIds", Edm.string_, "Action IDs")
+    .property("subscriptionsText", Edm.string_, "Subscriptions")
+    .property("actionsText", Edm.string_, "Actions");
   // ── actions ─────────────────────────────────────────────────────────────
-  m.action("SetPlanStatus", "ServicePlan").parameter("id", Edm.string_, false).parameter("status", Edm.string_, false)
-    .labelled("Set Status").requires(configureScope);
-  m.action("SetInstanceStatus", "ServiceInstance").parameter("id", Edm.string_, false)
-    .parameter("status", Edm.string_, false).parameter("message").labelled("Set Status").requires(operateScope);
-  m.action("FlushInstance", "FlushResult").parameter("id", Edm.string_, false).labelled("Flush")
-    .requires(provisionScope);
-  m.action("ShowBindingCredentials", "BindingCredentials").parameter("id", Edm.string_, false)
-    .labelled("Show Credentials").requires(operateScope);
-  m.action("RotateBindingCredentials", "BindingCredentials").parameter("id", Edm.string_, false)
-    .labelled("Rotate Credentials").requires(operateScope);
-  m.action("RevokeBinding", "ServiceBinding").parameter("id", Edm.string_, false).labelled("Revoke")
+  m.action("SetActionState", "Action").parameter("id", Edm.string_, false).parameter("state", Edm.string_, false)
+    .labelled("Enable / Disable").requires(operateScope);
+  m.action("TestAction", "Delivery").parameter("id", Edm.string_, false).labelled("Send Test")
     .requires(operateScope);
-  m.action("CheckAccess", "AccessDecision").parameter("instanceId", Edm.string_, false)
-    .parameter("address", Edm.string_, false).labelled("Check Address").requires(readScope);
-  m.action("SetBackupStatus", "Backup").parameter("id", Edm.string_, false).parameter("status", Edm.string_, false)
-    .parameter("message").labelled("Set Status").requires(operateScope);
-  m.action("RestoreBackup", "Backup").parameter("id", Edm.string_, false).labelled("Restore").requires(operateScope);
-  m.action("LookupKey", "CacheEntry").parameter("instanceId", Edm.string_, false).parameter("key", Edm.string_, false)
-    .labelled("Get Key").requires(operateScope);
+  m.action("SetSubscriptionState", "Subscription").parameter("id", Edm.string_, false)
+    .parameter("state", Edm.string_, false).labelled("Enable / Disable").requires(operateScope);
+  m.action("SnoozeSubscription", "Subscription").parameter("id", Edm.string_, false)
+    .parameter("minutes", Edm.int32, false).labelled("Snooze").requires(operateScope);
+  m.action("RetryDelivery", "Delivery").parameter("id", Edm.string_, false).labelled("Retry").requires(operateScope);
+  auto preview = m.action("PreviewRouting", "RoutingPreview").parameter("eventType", Edm.string_, false)
+    .parameter("category").parameter("severity").parameter("subject", Edm.string_, false).parameter("region")
+    .parameter("resourceName").parameter("resourceType").parameter("resourceInstance").parameter("tags")
+    .labelled("Preview Routing").requires(readScope);
+  preview.parameters[$ - 1].collection = true; // tags: Collection(Edm.String), like the property of Events
   m.action("RunHousekeeping", "HousekeepingResult").labelled("Run Housekeeping").requires(configureScope);
   m.action("UnlockUser", "User").parameter("id", Edm.string_, false).labelled("Unlock").requires(adminScope);
   m.action("PurgeLogs", "PurgeResult").labelled("Purge Old Entries").requires(adminScope);
@@ -295,14 +232,14 @@ ODataServiceModel redisModel() {
 }
 
 /// Members of SeedResult / HousekeepingResult.
-enum string[] seedResultNames = ["plans", "instances", "bindings", "accessRules", "backups", "cacheEntries"];
+enum string[] seedResultNames = ["conditions", "actions", "subscriptions", "events", "deliveries"];
 enum string[] housekeepingResultNames = [
-    "logEntries", "completedOperations", "backupsTaken", "expiredBackups", "expiredKeys", "removedInstances",
-    "removedBindings"
+    "logEntries", "retriedDeliveries", "recoveredDeliveries", "failedDeliveries", "fallbackDeliveries",
+    "endedSnoozes", "expiredEvents"
   ];
 
-/// "activeInstances" → "Active Instances", "logEntriesLast24h" → "Log Entries (24 h)",
-/// "usedMemoryKb" → "Used Memory (KB)", "hitRatePercent" → "Hit Rate (%)"
+/// "activeSubscriptions" → "Active Subscriptions", "logEntriesLast24h" → "Log Entries (24 h)",
+/// "deliveryRatePercent" → "Delivery Rate (%)"
 string statisticLabel(string name) {
   import std.uni : isUpper, toUpper;
 
@@ -329,14 +266,15 @@ string statisticLabel(string name) {
 unittest {
   import std.traits : FieldNameTuple;
 
-  auto m = redisModel();
+  auto m = alertNotificationModel();
   m.validate();
-  assert(m.has("ServiceInstances") && m.find("Statistics").singleton && m.find("LogEntries").key == "id");
-  assert(m.find("CacheEntries").propertyOf("key").immutable_ && m.find("ServiceBindings").propertyOf("status").computed);
-  assert(!m.find("ServiceBindings").hasProperty("password"), "passwords only come from the credential actions");
-  assert(m.findAction("RestoreBackup").returnEdmType == "uim.alertnotification.Backup");
-  assert(statisticLabel("logEntriesLast24h") == "Log Entries (24 h)" && statisticLabel("usedMemoryKb") == "Used Memory (KB)");
-  assert(statisticLabel("hitRatePercent") == "Hit Rate (%)" && statisticLabel("activeInstances") == "Active Instances");
+  assert(m.has("Subscriptions") && m.find("Statistics").singleton && m.find("LogEntries").key == "id");
+  assert(m.find("Events").propertyOf("status").computed && m.find("Subscriptions").propertyOf("active").computed);
+  assert(m.findAction("RetryDelivery").returnEdmType == "uim.alertnotification.Delivery");
+  assert(m.findAction("PreviewRouting").parameters[$ - 1].edmType == "Collection(Edm.String)", "tags are a list");
+  assert(statisticLabel("logEntriesLast24h") == "Log Entries (24 h)");
+  assert(statisticLabel("deliveryRatePercent") == "Delivery Rate (%)");
+  assert(statisticLabel("activeSubscriptions") == "Active Subscriptions");
   string[] seed, housekeeping;
   static foreach (name; FieldNameTuple!SeedResult)
     seed ~= name;

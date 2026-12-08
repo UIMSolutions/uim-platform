@@ -4,10 +4,10 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// GtkD (GTK 3) desktop adapter: the model driven entity browser of
-/// uim.service on top of the Redis engine — a page per entity set
-/// ($filter/$search, create/edit/delete forms generated from the EDM
+/// uim.service on top of the alert notification engine — a page per entity
+/// set ($filter/$search, create/edit/delete forms generated from the EDM
 /// types), the Statistics sheet and a runner for the actions
-/// (SetInstanceStatus, RotateBindingCredentials, RestoreBackup, …).
+/// (SnoozeSubscription, TestAction, RetryDelivery, PreviewRouting, …).
 /// Only compiled with --config=gui (version Have_gtk_d).
 module uim.platform.alert_notification.presentation.gui;
 

@@ -26,7 +26,7 @@ class AnsHealthController {
     info["version"] = config.serviceVersion;
     info["storage"] = config.storage.kind;
     info["security"] = securityMode;
-    info["api"] = config.apiPath ~ "/redis";
+    info["api"] = config.apiPath ~ "/alert-notification";
     info["odata"] = config.odataPath;
     info["languages"] = texts(supportedLanguages);
     info["housekeeping"] = config.housekeepingIntervalSeconds > 0

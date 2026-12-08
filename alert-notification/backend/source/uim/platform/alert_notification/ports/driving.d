@@ -14,14 +14,13 @@ mixin(ShowModule!());
 @safe:
 
 struct AnsPorts {
-  // catalog and instances
-  IManagePlans plans;
-  IManageInstances instances;
-  // connectivity and data
-  IManageBindings bindings;
-  IManageAccessRules accessRules;
-  IManageBackups backups;
-  IManageCacheEntries cacheEntries;
+  // routing configuration
+  IManageConditions conditions;
+  IManageActions actions;
+  IManageSubscriptions subscriptions;
+  // events and their deliveries
+  IManageEvents events;
+  IManageDeliveries deliveries;
   IHousekeeping housekeeping;
   // identity and access management
   IAuthenticate authentication;

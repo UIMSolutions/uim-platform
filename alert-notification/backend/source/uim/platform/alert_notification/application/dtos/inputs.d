@@ -14,74 +14,51 @@ mixin(ShowModule!());
 
 @safe:
 
-struct PlanInput {
+struct ConditionInput {
   string name;
   string description;
-  string code;
-  string tier = "standard";
-  string status = "available"; /// on create only (later: SetPlanStatus)
-  string[] hyperscalers;
-  long memoryMb = 1024;
-  long maxConnections = 1000;
-  long maxBindings = 20;
-  bool haSupported;
-  bool persistenceSupported;
-  long backupRetentionDays = 7;
+  string propertyKey = "eventType";
+  string tagKey;
+  string predicate = "equals";
+  string propertyValue;
+  bool mandatory;
+  string[] labels;
 }
 
-/// Instances start provisioning; their status changes by the status action
-/// and the housekeeping only. memoryMb / maxConnections 0 = the plan's.
-struct InstanceInput {
+/// destination: e-mail recipients or an http(s) URL ("" for store).
+struct ActionInput {
   string name;
   string description;
-  string planId;
-  string hyperscaler = "aws";
+  string type_ = "store";
+  string state = "enabled";
+  string destination;
+  string fallbackActionId;
+  string[] labels;
+}
+
+struct SubscriptionInput {
+  string name;
+  string description;
+  string[] conditionIds;
+  string[] actionIds;
+  string state = "enabled";
+  string[] labels;
+}
+
+/// An event of a producer. tags: "key=value"; eventTimestamp: ISO
+/// timestamp, "" = now.
+struct EventInput {
+  string eventType;
+  string category = "notification";
+  string severity = "info";
+  string subject;
+  string body;
   string region;
-  string redisVersion = "7.2";
-  long memoryMb;
-  long maxConnections;
-  bool haEnabled;
-  bool tlsEnabled = true;
-  string persistenceMode = "none";
-  string maxMemoryPolicy = "volatile-lru";
-  long timeoutSeconds;
-  bool notifyKeyspaceEvents;
-  bool backupEnabled;
-  long backupIntervalHours = 24;
-  long backupRetentionDays = 7;
-}
-
-/// The password is generated; expiresAt: ISO date or timestamp, "" = never.
-struct BindingInput {
-  string instanceId;
-  string name;
-  string appName;
-  string description;
-  string expiresAt;
-}
-
-struct AccessRuleInput {
-  string instanceId;
-  string cidr;
-  string action = "allow";
-  long priority = 100;
-  string description;
-  string status = "active";
-}
-
-/// A manual backup (taken by the housekeeping, or along SetBackupStatus).
-struct BackupInput {
-  string instanceId;
-  string description;
-}
-
-/// ttlSeconds: 0 = persistent; a change restarts the time to live.
-struct CacheEntryInput {
-  string instanceId;
-  string key;
-  string entryType = "string";
-  string value;
-  long ttlSeconds;
+  string resourceName;
+  string resourceType;
+  string resourceInstance;
+  string[] tags;
+  string eventTimestamp;
 }
 
 struct RoleInput {

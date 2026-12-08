@@ -8,7 +8,6 @@ module uim.platform.alert_notification.domain.types;
 public {
   import uim.platform.alert_notification.domain.types.ids;
   import uim.platform.alert_notification.domain.types.names;
-  import uim.platform.alert_notification.domain.types.network;
   import uim.platform.alert_notification.domain.types.scopes;
   import uim.platform.alert_notification.domain.types.time;
 }

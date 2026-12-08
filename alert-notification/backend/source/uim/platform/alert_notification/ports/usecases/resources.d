@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 /// Generic driving port of a maintained resource (create, update, read,
 /// list, delete). Every call takes the caller, whose scopes the use case
-/// checks (Operate, Provision or Configure).
+/// checks (Produce, Operate or Configure).
 module uim.platform.alert_notification.ports.usecases.resources;
 
 import uim.platform.alert_notification;

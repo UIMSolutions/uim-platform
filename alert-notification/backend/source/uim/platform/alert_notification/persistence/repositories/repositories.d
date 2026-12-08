@@ -18,12 +18,48 @@ private string repositoryClass(string name, string entity, string id, string col
     ~ " this(IDocumentStore store) { super(store, Collections." ~ collection ~ "); } }";
 }
 
-mixin(repositoryClass("ServicePlan", "ServicePlan", "PlanId", "plans"));
-mixin(repositoryClass("ServiceInstance", "ServiceInstance", "InstanceId", "instances"));
-mixin(repositoryClass("ServiceBinding", "ServiceBinding", "BindingId", "bindings"));
-mixin(repositoryClass("AccessRule", "AccessRule", "AccessRuleId", "accessRules"));
-mixin(repositoryClass("Backup", "Backup", "BackupId", "backups"));
-mixin(repositoryClass("CacheEntry", "CacheEntry", "CacheEntryId", "cacheEntries"));
+mixin(repositoryClass("Condition", "Condition", "ConditionId", "conditions"));
+mixin(repositoryClass("Action", "Action", "ActionId", "actions"));
+mixin(repositoryClass("Subscription", "Subscription", "SubscriptionId", "subscriptions"));
+
+class AlertEventRepository : DocumentRepository!(AlertEvent, AlertEventId), IAlertEventRepository {
+  this(IDocumentStore store) {
+    super(store, Collections.events);
+  }
+
+  AlertEvent[] findBefore(TenantId t, long cutoff) {
+    Json[] docs;
+    foreach (doc; store.all(collection, t.value))
+      if (longField(doc, "createdAt") < cutoff)
+        docs ~= doc;
+    return mapped(docs);
+  }
+
+  size_t countSince(TenantId t, long since, bool criticalOnly = false) {
+    size_t n;
+    foreach (doc; store.all(collection, t.value))
+      if (longField(doc, "createdAt") >= since && (!criticalOnly
+          || isCritical(domainEnumOr!EventSeverity(textField(doc, "severity"), EventSeverity.info))))
+        n++;
+    return n;
+  }
+}
+
+class DeliveryRepository : DocumentRepository!(Delivery, DeliveryId), IDeliveryRepository {
+  this(IDocumentStore store) {
+    super(store, Collections.deliveries);
+  }
+
+  /// Filters the records before mapping (the worker runs often).
+  Delivery[] findDue(TenantId t, long now) {
+    Json[] docs;
+    foreach (doc; store.all(collection, t.value))
+      if (textField(doc, "status") == cast(string) DeliveryStatus.pending && longField(doc, "nextAttemptAt") <= now)
+        docs ~= doc;
+    return mapped(docs);
+  }
+}
+
 mixin(repositoryClass("Role", "Role", "RoleId", "roles"));
 mixin(repositoryClass("UserAccount", "UserAccount", "UserAccountId", "users"));
 
@@ -48,12 +84,11 @@ class LogEntryRepository : DocumentRepository!(LogEntry, LogEntryId), ILogEntryR
 /// All repositories over one document store.
 AnsRepositories createRepositories(IDocumentStore store) {
   AnsRepositories r;
-  r.plans = new ServicePlanRepository(store);
-  r.instances = new ServiceInstanceRepository(store);
-  r.bindings = new ServiceBindingRepository(store);
-  r.accessRules = new AccessRuleRepository(store);
-  r.backups = new BackupRepository(store);
-  r.cacheEntries = new CacheEntryRepository(store);
+  r.conditions = new ConditionRepository(store);
+  r.actions = new ActionRepository(store);
+  r.subscriptions = new SubscriptionRepository(store);
+  r.events = new AlertEventRepository(store);
+  r.deliveries = new DeliveryRepository(store);
   r.roles = new RoleRepository(store);
   r.users = new UserAccountRepository(store);
   r.logs = new LogEntryRepository(store);
@@ -75,13 +110,24 @@ unittest {
   }
   assert(repos.logs.countSince(t, 20) == 2 && repos.logs.countSince(t, 0, true) == 1);
   assert(repos.logs.removeBefore(t, 25) == 2 && repos.logs.countAll(t) == 1);
-  CacheEntry e;
-  e.id = CacheEntryId("e");
+  Delivery d;
+  d.id = DeliveryId("d");
+  d.tenantId = t;
+  d.eventId = AlertEventId("e1");
+  d.actionId = ActionId("a");
+  d.nextAttemptAt = 25;
+  repos.deliveries.save(d);
+  d.id = DeliveryId("done");
+  d.status = DeliveryStatus.delivered;
+  repos.deliveries.save(d);
+  assert(repos.deliveries.findDue(t, 24).length == 0 && repos.deliveries.findDue(t, 25).length == 1);
+  assert(repos.deliveries.findByReference(t, "eventId", "e1").length == 2);
+  assert(repos.deliveries.removeByReference(t, "eventId", "e1") == 2 && repos.deliveries.countAll(t) == 0);
+  AlertEvent e;
+  e.id = AlertEventId("old");
   e.tenantId = t;
-  e.instanceId = InstanceId("i1");
-  e.key = "k";
-  e.ttlSeconds = 25;
-  repos.cacheEntries.save(e);
-  assert(repos.cacheEntries.findByReference(t, "instanceId", "i1")[0].ttlSeconds == 25);
-  assert(repos.cacheEntries.removeByReference(t, "instanceId", "i1") == 1 && repos.cacheEntries.countAll(t) == 0);
+  e.createdAt = 5;
+  e.severity = EventSeverity.fatal;
+  repos.events.save(e);
+  assert(repos.events.findBefore(t, 6).length == 1 && repos.events.countSince(t, 0, true) == 1);
 }

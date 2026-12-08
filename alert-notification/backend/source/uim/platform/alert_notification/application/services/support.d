@@ -21,7 +21,9 @@ struct AnsPolicy {
   long lockSeconds = 900; /// duration of the temporary lock
   size_t minPasswordLength = 10;
   long logRetentionDays = 30; /// audit log entries are purged afterwards
-  long deletedRetentionDays = 30; /// deleted instances and revoked bindings are removed afterwards (0 = keep)
+  long eventRetentionDays = 7; /// events (with their deliveries) are removed afterwards
+  int maxDeliveryAttempts = 3; /// attempts before a delivery fails for good
+  long retryDelaySeconds = 60; /// delay before the first retry (doubles each time)
 }
 
 /// API name of an input member ("version_" → "version": D keywords).
@@ -57,7 +59,7 @@ void stampUpdated(E)(ref E entity, UserId actor, long now) {
   entity.updatedBy = actor;
 }
 
-/// Trimmed, de-duplicated, non-empty list entries (hyperscalers, roles).
+/// Trimmed, de-duplicated, non-empty list entries (references, labels, roles).
 string[] cleanList(const string[] values) {
   string[] result;
   foreach (v; values) {
@@ -107,34 +109,13 @@ abstract class AnsInteractor {
   }
 
   // ── references ─────────────────────────────────────────────────────────
-  protected ServicePlan planOf(TenantId t, string id) {
-    auto p = id.strip;
-    if (p.length == 0)
-      throw AnsException.invalid("error.required", "@field.planId");
-    return required(repos.plans.findById(t, PlanId(p)), "plan", p);
+
+  protected Condition conditionOf(TenantId t, string id) {
+    return required(repos.conditions.findById(t, ConditionId(id.strip)), "condition", id.strip);
   }
 
-  protected ServiceInstance instanceOf(TenantId t, string id) {
-    auto i = id.strip;
-    if (i.length == 0)
-      throw AnsException.invalid("error.required", "@field.instanceId");
-    return required(repos.instances.findById(t, InstanceId(i)), "instance", i);
-  }
-
-  /// An instance that serves clients (active or updating).
-  protected ServiceInstance runningInstanceOf(TenantId t, string id) {
-    auto i = instanceOf(t, id);
-    if (!i.isRunning)
-      throw AnsException.ruleViolation("rule.instanceNotRunning", i.name, cast(string) i.status);
-    return i;
-  }
-
-  /// An instance that is not deleted (configuration such as access rules).
-  protected ServiceInstance liveInstanceOf(TenantId t, string id) {
-    auto i = instanceOf(t, id);
-    if (i.status == InstanceStatus.deleting || i.isDeleted)
-      throw AnsException.ruleViolation("rule.instanceDeleted", i.name);
-    return i;
+  protected Action actionOf(TenantId t, string id) {
+    return required(repos.actions.findById(t, ActionId(id.strip)), "action", id.strip);
   }
 }
 
@@ -167,9 +148,9 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : AnsInteractor, IManage
   }
 
   protected abstract IAnsRepository!(TEntity, TId) store();
-  /// Catalog term of the resource ("plan", "instance", …; messages)
+  /// Catalog term of the resource ("condition", "action", …; messages)
   protected abstract string term();
-  /// "plan" (audit entries)
+  /// "condition" (audit entries)
   protected abstract string eventPrefix();
   protected abstract TInput toInput(const TEntity e);
   /// Map (parse, check references); creating = false for updates.
@@ -185,7 +166,7 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : AnsInteractor, IManage
     return true;
   }
 
-  /// The scope that creates, changes and deletes (Operate, Provision or Configure).
+  /// The scope that creates, changes and deletes (Produce, Operate or Configure).
   protected abstract string writeScope();
 
   /// May the caller create, change or delete the entity? Throws forbidden /
@@ -284,44 +265,28 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : AnsInteractor, IManage
   }
 }
 
-/// Unique short codes (plans): another entity with the same code (case
-/// insensitive) is a conflict.
-void requireUniqueCode(E)(E[] others, const E e, string term) {
+/// Unique names (case insensitive) of conditions, actions and subscriptions.
+void requireUniqueName(E)(E[] others, const E e, string term) {
   import std.uni : icmp;
 
-  if (e.code.length == 0)
-    return;
   foreach (o; others)
-    if (o.id != e.id && icmp(o.code, e.code) == 0)
-      throw AnsException.conflict("rule.codeExists", "@term." ~ term, e.code);
-}
-
-/// Unique names (instances per tenant, bindings per instance).
-void requireUniqueName(E)(E[] others, const E e, string term) {
-  foreach (o; others)
-    if (o.id != e.id && o.name == e.name)
+    if (o.id != e.id && icmp(o.name, e.name) == 0)
       throw AnsException.conflict("rule.nameExists", "@term." ~ term, e.name);
 }
 
 ///
 unittest {
-  assert(apiName("version_") == "version" && apiName("name") == "name");
+  assert(apiName("type_") == "type" && apiName("name") == "name");
   assert(cleanList([" a", "b ", "a", ""]) == ["a", "b"]);
-  auto end = validityTime("2026-12-31", "expiresAt", true);
+  auto end = validityTime("2026-12-31", "snoozedUntil", true);
   assert(isoTimeText(end) == "2026-12-31T23:59:59Z" && validityText(end, true) == "2026-12-31");
-  assert(validityText(validityTime("2026-01-01T08:30:00Z", "expiresAt")) == "2026-01-01T08:30:00Z");
-  assert(validityTime("", "expiresAt") == 0);
-  ServicePlan a, b;
-  a.id = PlanId("a");
-  a.code = "STD";
-  b.id = PlanId("b");
-  b.code = "std";
-  assert(failsWith(AnsErrorKind.conflict, () { requireUniqueCode([a], b, "plan"); }));
-  ServiceInstance x, y;
-  x.id = InstanceId("x");
-  x.name = "cache";
-  y.id = InstanceId("y");
-  y.name = "cache";
-  assert(failsWith(AnsErrorKind.conflict, () { requireUniqueName([x], y, "instance"); }));
-  requireUniqueName([y], y, "instance");
+  assert(validityText(validityTime("2026-01-01T08:30:00Z", "eventTimestamp")) == "2026-01-01T08:30:00Z");
+  assert(validityTime("", "eventTimestamp") == 0);
+  Condition x, y;
+  x.id = ConditionId("x");
+  x.name = "Critical";
+  y.id = ConditionId("y");
+  y.name = "critical";
+  assert(failsWith(AnsErrorKind.conflict, () { requireUniqueName([x], y, "condition"); }));
+  requireUniqueName([y], y, "condition");
 }

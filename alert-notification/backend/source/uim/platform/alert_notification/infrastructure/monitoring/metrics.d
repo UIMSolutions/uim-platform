@@ -39,5 +39,5 @@ unittest {
   auto m = new HousekeepingMetrics;
   m.record(HousekeepingResult(5, 3), 0);
   m.record(HousekeepingResult(1), 0);
-  assert(m.runs == 2 && m.toJson()["totals"]["logEntries"].get!long == 6 && m.totals.completedOperations == 3);
+  assert(m.runs == 2 && m.toJson()["totals"]["logEntries"].get!long == 6 && m.totals.retriedDeliveries == 3);
 }

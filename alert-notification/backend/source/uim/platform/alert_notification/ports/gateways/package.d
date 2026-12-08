@@ -8,4 +8,5 @@ module uim.platform.alert_notification.ports.gateways;
 public {
   import uim.platform.alert_notification.ports.gateways.clock;
   import uim.platform.alert_notification.ports.gateways.credentials;
+  import uim.platform.alert_notification.ports.gateways.delivery;
 }
