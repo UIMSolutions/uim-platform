@@ -7,10 +7,9 @@
 ///
 ///   dub run --config=cli -- help
 ///   ./build/uim-feature-flags-cli seed --data-file=data/feature-flags.json
-///   ./build/uim-feature-flags-cli subscriptions --database-file=data/feature-flags.db
-///   ./build/uim-feature-flags-cli send DeploymentFailed "Deployment of orders failed" --severity=error --tags=env=prod
-///   ./build/uim-feature-flags-cli undelivered && ./build/uim-feature-flags-cli retry <delivery>
-///   ./build/uim-feature-flags-cli logs --severity=warning --lang=de
+///   ./build/uim-feature-flags-cli flags --instance=web-shop-prod --database-file=data/feature-flags.db
+///   ./build/uim-feature-flags-cli evaluate web-shop-prod dark-mode --identifier=ada --attributes=country=DE
+///   ./build/uim-feature-flags-cli enable prod-dark-mode && ./build/uim-feature-flags-cli notifications --lang=de
 module cli;
 
 import uim.platform.feature_flags;
@@ -33,13 +32,13 @@ version (unittest) {
       Json[string] o = cliOverrides(pre);
       if ("defaultLanguage" !in o && environment.get("LANG", "").toLower.startsWith("de"))
         o["defaultLanguage"] = "de";
-      container = new FflContainer(loadAnsConfig(o, pre.opt("config-dir", "config")));
+      container = new FflContainer(loadFflConfig(o, pre.opt("config-dir", "config")));
       container.audit.log = false;
       container.bootstrapTenant(pre.opt("tenant", container.config.defaultTenant));
     } catch (Exception e) {
       stderr.writeln("error: ", e.msg);
       return 1;
     }
-    return buildAnsCli(container).run(argv[1 .. $]);
+    return buildFflCli(container).run(argv[1 .. $]);
   }
 }

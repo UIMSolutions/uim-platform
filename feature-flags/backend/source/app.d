@@ -4,8 +4,8 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// HTTP server entry point (composition root):
-///   REST    /api/v1/feature-flags/...  (events, matched-events, undelivered-events, conditions,
-///                                         actions, subscriptions, deliveries, users, roles, logs)
+///   REST    /api/v1/feature-flags/...  (instances, flags, rules, evaluate, notifications, search,
+///                                         users, roles, logs)
 ///   OData   /odata/v4/feature-flags    ($metadata, $batch — SAP Fiori)
 ///   Fiori   /app/index.html                 (local development; approuter on BTP)
 ///   Auth    /auth/config, /auth/login, /auth/me, /auth/password, /auth/logout (built-in JWT login)
@@ -20,7 +20,7 @@ import uim.platform.feature_flags;
 version (unittest) {
 } else {
   int main() {
-    auto config = loadAnsConfig();
+    auto config = loadFflConfig();
     auto container = new FflContainer(config);
     auto security = container.security;
     container.engine.enforceScopes = security.requireAuthentication;

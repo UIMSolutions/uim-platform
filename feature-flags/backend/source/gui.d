@@ -16,12 +16,12 @@ version (unittest) {
   int main(string[] argv) {
     auto a = CliArgs.parse(argv[1 .. $]);
     Json[string] o = cliOverrides(a);
-    auto config = loadAnsConfig(o, a.opt("config-dir", "config"));
+    auto config = loadFflConfig(o, a.opt("config-dir", "config"));
     auto container = new FflContainer(config);
     container.audit.log = false;
     auto tenant = a.opt("tenant", config.defaultTenant);
     container.bootstrapTenant(tenant);
     auto refresh = cast(uint) a.intOpt("refresh", config.storage.kind == "memory" ? 0 : 5);
-    return runAnsGui(container, tenant, a.opt("user", "gui"), argv[0 .. 1], refresh);
+    return runFflGui(container, tenant, a.opt("user", "gui"), argv[0 .. 1], refresh);
   }
 }
