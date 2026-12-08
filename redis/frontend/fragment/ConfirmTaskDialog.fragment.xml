@@ -1,0 +1,17 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= ${i18n>confirmTask} + ': ' + %{view>/form/confirm/number} }" contentWidth="30rem" draggable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colProduct}"/>
+      <Text text="{view>/form/confirm/productId}"/>
+      <Label text="{i18n>plannedQuantity}"/>
+      <Text text="{parts: ['view>/form/confirm/plannedQuantity', 'view>/form/confirm/unit'], formatter: '.formatter.quantityUnit'}"/>
+      <Label text="{i18n>colConfirmedQuantity}"/>
+      <Input value="{view>/form/confirm/quantity}" type="Number" description="{view>/form/confirm/unit}"
+        placeholder="{i18n>confirmQuantityHint}"/>
+      <Label text="{i18n>colDestinationBin}" required="{view>/form/confirm/needsBin}"/>
+      <Input value="{view>/form/confirm/destinationBin}" placeholder="{i18n>binHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>confirmTask}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

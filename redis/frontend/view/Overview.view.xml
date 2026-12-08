@@ -1,0 +1,119 @@
+<mvc:View controllerName="uim.redis.controller.Overview"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canConfigure}"/>
+        <Button text="{i18n>housekeeping}" icon="sap-icon://broom" press=".onHousekeeping" visible="{session>/canConfigure}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <l:HorizontalLayout id="kpis" allowWrapping="true" class="sapUiSmallMargin" binding="{/Statistics}">
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_openFreightOrders}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="openFreightOrders"/><core:CustomData key="target" value="transportation"/><core:CustomData key="tab" value="freightOrders"/></customData>
+          <TileContent><NumericContent value="{path: 'openFreightOrders', formatter: '.formatter.count'}" icon="sap-icon://shipping-status" withMargin="false"
+            valueColor="{parts: [{value: 'openFreightOrders'}, {path: 'openFreightOrders'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_freightOrdersInTransit}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="freightOrdersInTransit"/><core:CustomData key="target" value="transportation"/><core:CustomData key="tab" value="freightOrders"/></customData>
+          <TileContent><NumericContent value="{path: 'freightOrdersInTransit', formatter: '.formatter.count'}" icon="sap-icon://journey-depart" withMargin="false"
+            valueColor="{parts: [{value: 'freightOrdersInTransit'}, {path: 'freightOrdersInTransit'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_openShipments}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="openShipments"/><core:CustomData key="target" value="transportation"/><core:CustomData key="tab" value="shipments"/></customData>
+          <TileContent><NumericContent value="{path: 'openShipments', formatter: '.formatter.count'}" icon="sap-icon://batch-payments" withMargin="false"
+            valueColor="{parts: [{value: 'openShipments'}, {path: 'openShipments'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_openDeliveries}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="openDeliveries"/><core:CustomData key="target" value="deliveries"/><core:CustomData key="tab" value="deliveries"/></customData>
+          <TileContent><NumericContent value="{path: 'openDeliveries', formatter: '.formatter.count'}" icon="sap-icon://outbox" withMargin="false"
+            valueColor="{parts: [{value: 'openDeliveries'}, {path: 'openDeliveries'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_overdueDeliveries}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="overdueDeliveries"/><core:CustomData key="target" value="deliveries"/><core:CustomData key="tab" value="deliveries"/></customData>
+          <TileContent><NumericContent value="{path: 'overdueDeliveries', formatter: '.formatter.count'}" icon="sap-icon://alert" withMargin="false"
+            valueColor="{parts: [{value: 'overdueDeliveries'}, {path: 'overdueDeliveries'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_openWarehouseOrders}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="openWarehouseOrders"/><core:CustomData key="target" value="warehouse"/><core:CustomData key="tab" value="orders"/></customData>
+          <TileContent><NumericContent value="{path: 'openWarehouseOrders', formatter: '.formatter.count'}" icon="sap-icon://inventory" withMargin="false"
+            valueColor="{parts: [{value: 'openWarehouseOrders'}, {path: 'openWarehouseOrders'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_openWarehouseTasks}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="openWarehouseTasks"/><core:CustomData key="target" value="warehouse"/><core:CustomData key="tab" value="tasks"/></customData>
+          <TileContent><NumericContent value="{path: 'openWarehouseTasks', formatter: '.formatter.count'}" icon="sap-icon://task" withMargin="false"
+            valueColor="{parts: [{value: 'openWarehouseTasks'}, {path: 'openWarehouseTasks'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_confirmedTasksLast24h}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="confirmedTasksLast24h"/><core:CustomData key="target" value="warehouse"/><core:CustomData key="tab" value="tasks"/></customData>
+          <TileContent><NumericContent value="{path: 'confirmedTasksLast24h', formatter: '.formatter.count'}" icon="sap-icon://accept" withMargin="false"
+            valueColor="{parts: [{value: 'confirmedTasksLast24h'}, {path: 'confirmedTasksLast24h'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_activeCarriers}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="activeCarriers"/><core:CustomData key="target" value="masterdata"/><core:CustomData key="tab" value="carriers"/></customData>
+          <TileContent><NumericContent value="{path: 'activeCarriers', formatter: '.formatter.count'}" icon="sap-icon://car-rental" withMargin="false"
+            valueColor="{parts: [{value: 'activeCarriers'}, {path: 'activeCarriers'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_warehouses}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="warehouses"/><core:CustomData key="target" value="masterdata"/><core:CustomData key="tab" value="locations"/></customData>
+          <TileContent><NumericContent value="{path: 'warehouses', formatter: '.formatter.count'}" icon="sap-icon://building" withMargin="false"
+            valueColor="{parts: [{value: 'warehouses'}, {path: 'warehouses'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_users}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="kpi" value="users"/><core:CustomData key="target" value="admin"/><core:CustomData key="tab" value="users"/></customData>
+          <TileContent><NumericContent value="{path: 'users', formatter: '.formatter.count'}" icon="sap-icon://employee-lookup" withMargin="false"
+            valueColor="{parts: [{value: 'users'}, {path: 'users'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_lockedUsers}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="kpi" value="lockedUsers"/><core:CustomData key="target" value="admin"/><core:CustomData key="tab" value="users"/></customData>
+          <TileContent><NumericContent value="{path: 'lockedUsers', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+            valueColor="{parts: [{value: 'lockedUsers'}, {path: 'lockedUsers'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="rdsKpiTile" header="{i18n>kpi_warningsLast24h}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="kpi" value="warningsLast24h"/><core:CustomData key="target" value="admin"/><core:CustomData key="tab" value="logs"/></customData>
+          <TileContent><NumericContent value="{path: 'warningsLast24h', formatter: '.formatter.count'}" icon="sap-icon://message-warning" withMargin="false"
+            valueColor="{parts: [{value: 'warningsLast24h'}, {path: 'warningsLast24h'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+      </l:HorizontalLayout>
+      <Table id="openDeliveries" class="sapUiSmallMargin" growing="true" growingThreshold="10" mode="None"
+        items="{path: '/Deliveries', parameters: {$orderby: 'overdue desc,plannedDate', $filter: &quot;status in ('created','picking','packed','shipped')&quot;}}"
+        noDataText="{i18n>noOpenDeliveries}" itemPress=".onOpenDelivery">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>openDeliveriesTitle}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allDeliveries}" icon="sap-icon://outbox" press=".onAllDeliveries"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colDelivery}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colPartner}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLocation}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colPlannedDate}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{number}" text="{description}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{= %{partnerName} || %{partnerId} }" icon="{path: 'direction', formatter: '.formatter.icon'}"
+              tooltip="{path: 'direction', formatter: '.formatter.enumText'}"/>
+            <Text text="{locationName}"/>
+            <ObjectStatus text="{path: 'plannedDate', formatter: '.formatter.plannedDate'}" state="{= %{overdue} ? 'Error' : 'None' }"
+              icon="{= %{overdue} ? 'sap-icon://alert' : '' }"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

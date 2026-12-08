@@ -1,0 +1,109 @@
+<mvc:View controllerName="uim.redis.controller.Deliveries"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="deliveriesPage" showHeader="false">
+    <content>
+      <IconTabBar selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="deliveries" icon="sap-icon://outbox" text="{i18n>tabDeliveries}">
+            <Table id="deliveriesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noDeliveries}"
+              items="{path: '/Deliveries', parameters: {$orderby: 'number desc'}, suspended: true}" itemPress=".onShowItems">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="deliveriesTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/deliveryStatus}" selectionChange=".onDeliveryFilter" change=".onDeliveryFilter" width="11rem" placeholder="{i18n>allStatuses}" showClearIcon="true"
+                    items="{path: 'view>/lists/deliveryStatuses', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <ComboBox selectedKey="{view>/deliveryShipment}" selectionChange=".onDeliveryFilter" change=".onDeliveryFilter" width="11rem"
+                    placeholder="{i18n>allShipments}" showClearIcon="true"
+                    items="{path: '/Shipments', parameters: {$orderby: 'number desc', $select: 'id,number'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{number}"/>
+                  </ComboBox>
+                  <ToggleButton text="{i18n>overdueOnly}" icon="sap-icon://alert" pressed="{view>/deliveryOverdue}" press=".onDeliveryFilter"/>
+                  <Button tooltip="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearDeliveryFilters"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canPlan}" type="Emphasized"><customData><core:CustomData key="dialog" value="delivery"/></customData></Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canPlan}"><customData><core:CustomData key="table" value="deliveriesTable"/><core:CustomData key="dialog" value="delivery"/></customData></Button>
+                  <Button text="{i18n>setStatus}" icon="sap-icon://workflow-tasks" press=".onStatusDialog" visible="{session>/canExecute}"><customData><core:CustomData key="table" value="deliveriesTable"/><core:CustomData key="action" value="SetDeliveryStatus"/></customData></Button>
+                  <Button text="{i18n>showItems}" icon="sap-icon://list" press=".onShowItems"><customData><core:CustomData key="table" value="deliveriesTable"/></customData></Button>
+                  <Button text="{i18n>createWarehouseOrder}" icon="sap-icon://add-process" press=".onCreateWarehouseOrder" visible="{session>/canPlan}"><customData><core:CustomData key="table" value="deliveriesTable"/></customData></Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canPlan}"><customData><core:CustomData key="table" value="deliveriesTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colDelivery}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colPartner}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLocation}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colShipment}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colPlannedDate}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colItems}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colWeight}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{number}" text="{description}"/>
+                  <VBox><ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                    <ObjectStatus text="{i18n>overdue}" state="Error" icon="sap-icon://alert" visible="{= !!%{overdue} }"/></VBox>
+                  <VBox><ObjectStatus text="{= %{partnerName} || %{partnerId} }" icon="{path: 'direction', formatter: '.formatter.icon'}"
+                    tooltip="{path: 'direction', formatter: '.formatter.enumText'}"/><Text text="{deliveryAddress}" wrapping="true"/></VBox>
+                  <Text text="{locationName}"/>
+                  <Text text="{shipmentNumber}"/>
+                  <Text text="{path: 'plannedDate', formatter: '.formatter.plannedDate'}"/>
+                  <Text text="{itemCount}"/>
+                  <Text text="{parts: ['totalWeightKg', 'totalVolumeM3'], formatter: '.formatter.load'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="items" icon="sap-icon://list" text="{i18n>tabItems}">
+            <Table id="itemsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noItems}"
+              items="{path: '/DeliveryItems', parameters: {$orderby: 'deliveryNumber desc,itemNumber'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="itemsTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/itemDelivery}" selectionChange=".onItemFilter" change=".onItemFilter" width="13rem"
+                    placeholder="{i18n>allDeliveries}" showClearIcon="true"
+                    items="{path: '/Deliveries', parameters: {$orderby: 'number desc', $select: 'id,number'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{number}"/>
+                  </ComboBox>
+                  <Button tooltip="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearItemFilters"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canPlan}" type="Emphasized"><customData><core:CustomData key="dialog" value="deliveryItem"/></customData></Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canPlan}"><customData><core:CustomData key="table" value="itemsTable"/><core:CustomData key="dialog" value="deliveryItem"/></customData></Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canPlan}"><customData><core:CustomData key="table" value="itemsTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colDelivery}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colProduct}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colQuantity}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colWeight}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colVolume}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colDeliveryStatus}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Inactive">
+                  <ObjectIdentifier title="{deliveryNumber}" text="{itemNumber}"/>
+                  <ObjectIdentifier title="{productDescription}" text="{productId}"/>
+                  <Text text="{parts: ['quantity', 'unit'], formatter: '.formatter.quantityUnit'}"/>
+                  <Text text="{path: 'weightKg', formatter: '.formatter.quantity'}"/>
+                  <Text text="{path: 'volumeM3', formatter: '.formatter.quantity'}"/>
+                  <ObjectStatus text="{path: 'deliveryStatus', formatter: '.formatter.enumText'}" state="{path: 'deliveryStatus', formatter: '.formatter.state'}"
+                    icon="{path: 'deliveryStatus', formatter: '.formatter.icon'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

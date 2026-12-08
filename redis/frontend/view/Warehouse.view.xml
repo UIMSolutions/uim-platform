@@ -1,0 +1,110 @@
+<mvc:View controllerName="uim.redis.controller.Warehouse"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="warehousePage" showHeader="false">
+    <content>
+      <IconTabBar selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="orders" icon="sap-icon://inventory" text="{i18n>tabWarehouseOrders}">
+            <Table id="warehouseOrdersTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noWarehouseOrders}"
+              items="{path: '/WarehouseOrders', parameters: {$orderby: 'number desc'}, suspended: true}" itemPress=".onShowTasks">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="warehouseOrdersTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/woStatus}" selectionChange=".onOrderFilter" change=".onOrderFilter" width="11rem" placeholder="{i18n>allStatuses}" showClearIcon="true"
+                    items="{path: 'view>/lists/warehouseOrderStatuses', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <Button tooltip="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearOrderFilters"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canPlan}" type="Emphasized"><customData><core:CustomData key="dialog" value="warehouseOrder"/></customData></Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canPlan}"><customData><core:CustomData key="table" value="warehouseOrdersTable"/><core:CustomData key="dialog" value="warehouseOrder"/></customData></Button>
+                  <Button text="{i18n>setStatus}" icon="sap-icon://workflow-tasks" press=".onStatusDialog" visible="{session>/canPlan}"><customData><core:CustomData key="table" value="warehouseOrdersTable"/><core:CustomData key="action" value="SetWarehouseOrderStatus"/></customData></Button>
+                  <Button text="{i18n>showTasks}" icon="sap-icon://task" press=".onShowTasks"><customData><core:CustomData key="table" value="warehouseOrdersTable"/></customData></Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canPlan}"><customData><core:CustomData key="table" value="warehouseOrdersTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colWarehouseOrder}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colWarehouse}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colDelivery}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colAssignedTo}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colDue}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colProgress}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{number}" text="{description}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{locationName}"/>
+                  <Text text="{deliveryNumber}"/>
+                  <Text text="{assignedTo}"/>
+                  <Text text="{path: 'dueAt', formatter: '.formatter.plannedDate'}"/>
+                  <ProgressIndicator percentValue="{path: 'progress', formatter: '.formatter.percent'}"
+                    displayValue="{parts: ['taskCount', 'openTaskCount'], formatter: '.formatter.progressText'}"
+                    state="{= %{openTaskCount} === 0 &amp;&amp; %{taskCount} > 0 ? 'Success' : 'Information' }" width="8rem" displayOnly="true"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="tasks" icon="sap-icon://task" text="{i18n>tabWarehouseTasks}">
+            <Table id="warehouseTasksTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noWarehouseTasks}"
+              items="{path: '/WarehouseTasks', parameters: {$orderby: 'number desc'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="warehouseTasksTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/taskStatus}" selectionChange=".onTaskFilter" change=".onTaskFilter" width="11rem" placeholder="{i18n>allStatuses}" showClearIcon="true"
+                    items="{path: 'view>/lists/warehouseTaskStatuses', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <ComboBox selectedKey="{view>/taskOrder}" selectionChange=".onTaskFilter" change=".onTaskFilter" width="13rem"
+                    placeholder="{i18n>allWarehouseOrders}" showClearIcon="true"
+                    items="{path: '/WarehouseOrders', parameters: {$orderby: 'number desc', $select: 'id,number'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{number}"/>
+                  </ComboBox>
+                  <Button tooltip="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearTaskFilters"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canPlan}" type="Emphasized"><customData><core:CustomData key="dialog" value="warehouseTask"/></customData></Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canPlan}"><customData><core:CustomData key="table" value="warehouseTasksTable"/><core:CustomData key="dialog" value="warehouseTask"/></customData></Button>
+                  <Button text="{i18n>setStatus}" icon="sap-icon://workflow-tasks" press=".onStatusDialog" visible="{session>/canExecute}"><customData><core:CustomData key="table" value="warehouseTasksTable"/><core:CustomData key="action" value="SetWarehouseTaskStatus"/></customData></Button>
+                  <Button text="{i18n>confirmTask}" icon="sap-icon://accept" press=".onConfirmTask" visible="{session>/canExecute}"><customData><core:CustomData key="table" value="warehouseTasksTable"/></customData></Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canPlan}"><customData><core:CustomData key="table" value="warehouseTasksTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colWarehouseTask}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colWarehouseOrder}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colProduct}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colQuantity}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colBins}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colAssignedTo}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Inactive">
+                  <ObjectIdentifier title="{number}" text="{path: 'taskType', formatter: '.formatter.enumText'}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <ObjectIdentifier title="{warehouseOrderNumber}" text="{locationName}"/>
+                  <ObjectIdentifier title="{productDescription}" text="{productId}"/>
+                  <VBox alignItems="End"><Text text="{parts: ['quantity', 'unit'], formatter: '.formatter.quantityUnit'}"/>
+                    <ObjectStatus text="{path: 'difference', formatter: '.formatter.difference'}" state="Warning"
+                      visible="{= !!%{difference} }" tooltip="{i18n>colDifference}"/></VBox>
+                  <Text text="{parts: ['sourceBin', 'destinationBin'], formatter: '.formatter.route'}"/>
+                  <Text text="{assignedTo}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>
