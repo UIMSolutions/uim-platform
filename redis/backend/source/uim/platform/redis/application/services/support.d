@@ -21,7 +21,7 @@ struct RdsPolicy {
   long lockSeconds = 900; /// duration of the temporary lock
   size_t minPasswordLength = 10;
   long logRetentionDays = 30; /// audit log entries are purged afterwards
-  long cancelledRetentionDays = 90; /// cancelled documents are removed afterwards (0 = keep)
+  long deletedRetentionDays = 30; /// deleted instances and revoked bindings are removed afterwards (0 = keep)
 }
 
 /// API name of an input member ("version_" → "version": D keywords).
@@ -57,7 +57,7 @@ void stampUpdated(E)(ref E entity, UserId actor, long now) {
   entity.updatedBy = actor;
 }
 
-/// Trimmed, de-duplicated, non-empty list entries (transport modes, roles).
+/// Trimmed, de-duplicated, non-empty list entries (hyperscalers, roles).
 string[] cleanList(const string[] values) {
   string[] result;
   foreach (v; values) {
@@ -107,45 +107,34 @@ abstract class RdsInteractor {
   }
 
   // ── references ─────────────────────────────────────────────────────────
-  protected Carrier carrierOf(TenantId t, string id) {
-    return required(repos.carriers.findById(t, CarrierId(id.strip)), "carrier", id.strip);
+  protected ServicePlan planOf(TenantId t, string id) {
+    auto p = id.strip;
+    if (p.length == 0)
+      throw RdsException.invalid("error.required", "@field.planId");
+    return required(repos.plans.findById(t, ServicePlanId(p)), "plan", p);
   }
 
-  protected Location locationOf(TenantId t, string id, string field = "locationId") {
-    auto l = id.strip;
-    if (l.length == 0)
-      throw RdsException.invalid("error.required", "@field." ~ field);
-    return required(repos.locations.findById(t, LocationId(l)), "location", l);
+  protected ServiceInstance instanceOf(TenantId t, string id) {
+    auto i = id.strip;
+    if (i.length == 0)
+      throw RdsException.invalid("error.required", "@field.instanceId");
+    return required(repos.instances.findById(t, ServiceInstanceId(i)), "instance", i);
   }
 
-  /// A location for new documents: it must be active.
-  protected Location activeLocationOf(TenantId t, string id, LocationId current, string field = "locationId") {
-    auto l = locationOf(t, id, field);
-    if (!l.isActive && l.id != current)
-      throw RdsException.ruleViolation("rule.locationInactive", l.id.value);
-    return l;
+  /// An instance that serves clients (active or updating).
+  protected ServiceInstance runningInstanceOf(TenantId t, string id) {
+    auto i = instanceOf(t, id);
+    if (!i.isRunning)
+      throw RdsException.ruleViolation("rule.instanceNotRunning", i.name, cast(string) i.status);
+    return i;
   }
 
-  protected FreightOrder freightOrderOf(TenantId t, string id) {
-    return required(repos.freightOrders.findById(t, FreightOrderId(id.strip)), "freightOrder", id.strip);
-  }
-
-  protected Shipment shipmentOf(TenantId t, string id) {
-    return required(repos.shipments.findById(t, ShipmentId(id.strip)), "shipment", id.strip);
-  }
-
-  protected Delivery deliveryOf(TenantId t, string id) {
-    auto d = id.strip;
-    if (d.length == 0)
-      throw RdsException.invalid("error.required", "@field.deliveryId");
-    return required(repos.deliveries.findById(t, DeliveryId(d)), "delivery", d);
-  }
-
-  protected WarehouseOrder warehouseOrderOf(TenantId t, string id) {
-    auto o = id.strip;
-    if (o.length == 0)
-      throw RdsException.invalid("error.required", "@field.warehouseOrderId");
-    return required(repos.warehouseOrders.findById(t, WarehouseOrderId(o)), "warehouseOrder", o);
+  /// An instance that is not deleted (configuration such as access rules).
+  protected ServiceInstance liveInstanceOf(TenantId t, string id) {
+    auto i = instanceOf(t, id);
+    if (i.status == InstanceStatus.deleting || i.isDeleted)
+      throw RdsException.ruleViolation("rule.instanceDeleted", i.name);
+    return i;
   }
 }
 
@@ -178,9 +167,9 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : RdsInteractor, IManage
   }
 
   protected abstract IRdsRepository!(TEntity, TId) store();
-  /// Catalog term of the resource ("carrier", "delivery", …; messages)
+  /// Catalog term of the resource ("plan", "instance", …; messages)
   protected abstract string term();
-  /// "carrier" (audit entries)
+  /// "plan" (audit entries)
   protected abstract string eventPrefix();
   protected abstract TInput toInput(const TEntity e);
   /// Map (parse, check references); creating = false for updates.
@@ -196,7 +185,7 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : RdsInteractor, IManage
     return true;
   }
 
-  /// The scope that creates, changes and deletes (Plan or Configure).
+  /// The scope that creates, changes and deletes (Operate, Provision or Configure).
   protected abstract string writeScope();
 
   /// May the caller create, change or delete the entity? Throws forbidden /
@@ -295,8 +284,8 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : RdsInteractor, IManage
   }
 }
 
-/// Unique short codes (carriers, locations): another entity
-/// with the same code (case insensitive) is a conflict.
+/// Unique short codes (plans): another entity with the same code (case
+/// insensitive) is a conflict.
 void requireUniqueCode(E)(E[] others, const E e, string term) {
   import std.uni : icmp;
 
@@ -307,47 +296,32 @@ void requireUniqueCode(E)(E[] others, const E e, string term) {
       throw RdsException.conflict("rule.codeExists", "@term." ~ term, e.code);
 }
 
-/// Unique document numbers per tenant (case sensitive; numbers are upper case).
-void requireUniqueNumber(E)(E[] others, const E e, string term) {
+/// Unique names (instances per tenant, bindings per instance).
+void requireUniqueName(E)(E[] others, const E e, string term) {
   foreach (o; others)
-    if (o.id != e.id && o.number == e.number)
-      throw RdsException.conflict("rule.numberExists", "@term." ~ term, e.number);
-}
-
-/// The requested number (upper case) or the next of the number range.
-string documentNumber(E)(string requested, E[] existing, string prefix) {
-  auto n = requested.strip.toUpper;
-  if (n.length)
-    return n;
-  return nextDocumentNumber(prefix, existing.map!(x => x.number).array);
-}
-
-/// Documents can be deleted while new or cancelled.
-void requireDeletable(E)(E status, E initial, E cancelled, string term, string id) if (is(E == enum)) {
-  if (status != initial && status != cancelled)
-    throw RdsException.ruleViolation("rule.notDeletable", "@term." ~ term, id, cast(string) status);
-}
-
-/// Planning data change only in the changeable statuses of a document.
-void requireChangeable(E)(bool changeable, E status, string term, string id) if (is(E == enum)) {
-  if (!changeable)
-    throw RdsException.ruleViolation("rule.notChangeable", "@term." ~ term, id, cast(string) status);
+    if (o.id != e.id && o.name == e.name)
+      throw RdsException.conflict("rule.nameExists", "@term." ~ term, e.name);
 }
 
 ///
 unittest {
   assert(apiName("version_") == "version" && apiName("name") == "name");
   assert(cleanList([" a", "b ", "a", ""]) == ["a", "b"]);
-  auto end = validityTime("2026-12-31", "dueAt", true);
+  auto end = validityTime("2026-12-31", "expiresAt", true);
   assert(isoTimeText(end) == "2026-12-31T23:59:59Z" && validityText(end, true) == "2026-12-31");
-  assert(validityText(validityTime("2026-01-01", "plannedDate")) == "2026-01-01" && validityTime("", "plannedDate") == 0);
-  assert(validityText(validityTime("2026-01-01T08:30:00Z", "plannedDeparture")) == "2026-01-01T08:30:00Z");
-  assert(documentNumber("fo-9", cast(FreightOrder[])[], "FO-") == "FO-9");
-  FreightOrder f;
-  f.number = "FO-000004";
-  assert(documentNumber("", [f], "FO-") == "FO-000005");
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      requireDeletable(DeliveryStatus.packed, DeliveryStatus.created, DeliveryStatus.cancelled, "delivery", "d1");
-    }));
-  requireDeletable(DeliveryStatus.cancelled, DeliveryStatus.created, DeliveryStatus.cancelled, "delivery", "d1");
+  assert(validityText(validityTime("2026-01-01T08:30:00Z", "expiresAt")) == "2026-01-01T08:30:00Z");
+  assert(validityTime("", "expiresAt") == 0);
+  ServicePlan a, b;
+  a.id = ServicePlanId("a");
+  a.code = "STD";
+  b.id = ServicePlanId("b");
+  b.code = "std";
+  assert(failsWith(RdsErrorKind.conflict, () { requireUniqueCode([a], b, "plan"); }));
+  ServiceInstance x, y;
+  x.id = ServiceInstanceId("x");
+  x.name = "cache";
+  y.id = ServiceInstanceId("y");
+  y.name = "cache";
+  assert(failsWith(RdsErrorKind.conflict, () { requireUniqueName([x], y, "instance"); }));
+  requireUniqueName([y], y, "instance");
 }

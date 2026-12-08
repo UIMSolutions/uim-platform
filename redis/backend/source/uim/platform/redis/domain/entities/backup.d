@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// A backup (RDB snapshot) of an instance: requested manually or by the
+/// A backup (snapshot) of an instance: requested manually or by the
 /// backup schedule of the instance, taken by the housekeeping and kept until
 /// it expires (the retention of the instance). A completed backup can be
 /// restored into its running instance.
@@ -28,6 +28,7 @@ struct Backup {
   long completedAt;
   long expiresAt; /// completed backups are removed afterwards
   long restoredAt; /// last restore
+  string snapshot; /// the keys at completion: JSON array of {key, type, value, ttl} (never in rows)
 
   bool isCompleted() const {
     return status == BackupStatus.completed;

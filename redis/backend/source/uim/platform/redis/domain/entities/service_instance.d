@@ -86,6 +86,17 @@ struct ServiceInstance {
     return lookups > 0 ? hits * 100 / lookups : 0;
   }
 
+  /// Move along the status network (throws ruleViolation); the first
+  /// activation records the provisioning time. message "" keeps the last one.
+  void moveTo(InstanceStatus to, long now, string message = "") {
+    requireTransition(status, to, "instance", name.length ? name : id.value);
+    status = to;
+    if (to == InstanceStatus.active && provisionedAt == 0)
+      provisionedAt = now;
+    if (message.strip.length)
+      statusMessage = message.strip;
+  }
+
   void validate() const {
     requireId(id.value, "instanceId");
     requireDnsLabel(name);
@@ -172,6 +183,12 @@ unittest {
   i.hyperscaler = Hyperscaler.gcp;
   assert(failsWith(RdsErrorKind.ruleViolation, () { i.requireWithin(p); }));
 
+  i.moveTo(InstanceStatus.active, 42, "Provisioned");
+  assert(i.isRunning && i.provisionedAt == 42 && i.statusMessage == "Provisioned");
+  i.moveTo(InstanceStatus.stopped, 50);
+  i.moveTo(InstanceStatus.active, 60);
+  assert(i.provisionedAt == 42 && i.statusMessage == "Provisioned");
+  assert(failsWith(RdsErrorKind.ruleViolation, () { i.moveTo(InstanceStatus.provisioning, 70); }));
   i.hits = 3;
   i.misses = 1;
   assert(i.hitRatePercent == 75);
