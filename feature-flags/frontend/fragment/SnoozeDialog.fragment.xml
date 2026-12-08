@@ -1,0 +1,19 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= ${i18n>snooze} + ': ' + %{view>/form/snooze/number} }" contentWidth="30rem" draggable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>snoozedUntil}" visible="{= !!%{view>/form/snooze/until} }"/>
+      <Text text="{path: 'view>/form/snooze/until', formatter: '.formatter.dateTime'}" visible="{= !!%{view>/form/snooze/until} }"/>
+      <Label text="{i18n>snoozeFor}" required="true"/>
+      <Select selectedKey="{view>/form/snooze/minutes}" width="100%" items="{path: 'view>/lists/snoozeMinutes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.minutes'}"/>
+      </Select>
+      <Label text=""/>
+      <Text text="{i18n>snoozeHint}"/>
+    </form:SimpleForm>
+    <buttons>
+      <Button text="{i18n>resumeNow}" icon="sap-icon://media-play" press=".onResume" visible="{= !!%{view>/form/snooze/until} }"/>
+      <Button text="{i18n>snooze}" icon="sap-icon://bed" type="Emphasized" press=".onSave"/>
+      <Button text="{i18n>cancel}" press=".onCloseDialog"/>
+    </buttons>
+  </Dialog>
+</core:FragmentDefinition>

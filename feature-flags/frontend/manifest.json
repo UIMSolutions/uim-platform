@@ -1,0 +1,147 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "uim.featureflags",
+    "type": "application",
+    "i18n": {
+      "bundleName": "uim.featureflags.i18n.i18n",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": ""
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "2.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/feature-flags/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0",
+          "localUri": "localService/metadata.xml"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://bell"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "uim.featureflags.view.App",
+      "type": "XML",
+      "id": "root"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "uim.featureflags.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": ""
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "uim.featureflags.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true
+      },
+      "routes": [
+        {
+          "name": "overview",
+          "pattern": "",
+          "target": "overview"
+        },
+        {
+          "name": "events",
+          "pattern": "events/:tab:",
+          "target": "events"
+        },
+        {
+          "name": "routing",
+          "pattern": "routing/:tab:",
+          "target": "routing"
+        },
+        {
+          "name": "deliveries",
+          "pattern": "deliveries/:tab:",
+          "target": "deliveries"
+        },
+        {
+          "name": "admin",
+          "pattern": "admin/:tab:",
+          "target": "admin"
+        }
+      ],
+      "targets": {
+        "overview": {
+          "id": "overview",
+          "name": "Overview",
+          "level": 1
+        },
+        "events": {
+          "id": "events",
+          "name": "Events",
+          "level": 2
+        },
+        "routing": {
+          "id": "routing",
+          "name": "Routing",
+          "level": 2
+        },
+        "deliveries": {
+          "id": "deliveries",
+          "name": "Deliveries",
+          "level": 2
+        },
+        "admin": {
+          "id": "admin",
+          "name": "Admin",
+          "level": 2
+        }
+      }
+    }
+  }
+}

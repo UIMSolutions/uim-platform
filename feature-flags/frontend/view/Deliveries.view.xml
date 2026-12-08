@@ -1,0 +1,76 @@
+<mvc:View controllerName="uim.featureflags.controller.Deliveries"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="deliveriesPage" showHeader="false">
+    <content>
+      <IconTabBar selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="all" icon="sap-icon://outbox" text="{i18n>tabAllDeliveries}"/>
+          <IconTabFilter key="stored" icon="sap-icon://inbox" text="{i18n>tabStoredEvents}"/>
+          <IconTabFilter key="undelivered" icon="sap-icon://error" text="{i18n>tabUndelivered}"/>
+        </items>
+        <content>
+          <MessageStrip text="{= ${view>/tab} === 'stored' ? ${i18n>storedHint} : ${i18n>undeliveredHint} }" showIcon="true"
+            class="sapUiSmallMarginBottom" visible="{= ${view>/tab} !== 'all' }"/>
+          <MessageStrip text="{parts: ['i18n>deliveriesOf', 'view>/deliveryContext'], formatter: '.formatText'}" type="Information"
+            showIcon="true" showCloseButton="true" close=".onClearContext" class="sapUiSmallMarginBottom"
+            visible="{= !!${view>/deliveryContext} }"/>
+          <Table id="deliveriesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+            noDataText="{i18n>noDeliveries}" items="{path: '/Deliveries', parameters: {$orderby: 'createdAt desc', $select: 'id,actionId,actionType,lastAttemptAt,deliveredAt'}, suspended: true}">
+            <headerToolbar>
+              <OverflowToolbar>
+                <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                  <customData><core:CustomData key="table" value="deliveriesTable"/></customData>
+                </SearchField>
+                <ComboBox selectedKey="{view>/deliveryStatus}" selectionChange=".onDeliveryFilter" change=".onDeliveryFilter"
+                  width="10rem" placeholder="{i18n>allStatuses}" showClearIcon="true" visible="{= ${view>/tab} === 'all' }"
+                  items="{path: 'view>/lists/deliveryStatuses', templateShareable: false}">
+                  <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                </ComboBox>
+                <ComboBox selectedKey="{view>/deliveryAction}" selectionChange=".onActionSelect" change=".onActionSelect" width="12rem"
+                  placeholder="{i18n>allActions}" showClearIcon="true" visible="{= ${view>/tab} !== 'stored' }"
+                  items="{path: '/Actions', parameters: {$orderby: 'name', $select: 'id,name,type'}, templateShareable: false}">
+                  <core:Item key="{id}" text="{name}"/>
+                </ComboBox>
+                <ToolbarSpacer/>
+                <Button text="{i18n>retry}" icon="sap-icon://redo" press=".onRetry" visible="{session>/canOperate}"/>
+                <Button text="{i18n>details}" icon="sap-icon://detail-view" press=".onDeliveryDetails"/>
+                <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+              </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+              <Column width="9rem"><Text text="{i18n>colTime}"/></Column>
+              <Column><Text text="{i18n>colEvent}"/></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colSeverity}"/></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAction}"/></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colSubscription}"/></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colAttempts}"/></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colMessage}"/></Column>
+            </columns>
+            <items>
+              <ColumnListItem>
+                <Text text="{path: 'createdAt', formatter: '.formatter.relativeTime'}"/>
+                <ObjectIdentifier title="{subject}" text="{eventType}"/>
+                <ObjectStatus text="{path: 'severity', formatter: '.formatter.enumText'}" state="{path: 'severity', formatter: '.formatter.state'}"
+                  icon="{path: 'severity', formatter: '.formatter.icon'}"/>
+                <VBox>
+                  <ObjectStatus text="{actionName}" icon="{path: 'actionType', formatter: '.formatter.icon'}"/>
+                  <ObjectStatus text="{i18n>viaFallback}" state="Warning" icon="sap-icon://share-2" visible="{= !!%{viaFallback} }"/>
+                </VBox>
+                <Text text="{= %{test} ? ${i18n>testDelivery} : %{subscriptionName} }"/>
+                <VBox>
+                  <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{parts: ['i18n>nextAttempt', 'nextAttemptAt'], formatter: '.whenText'}"
+                    visible="{= %{status} === 'pending' &amp;&amp; !!%{nextAttemptAt} }"/>
+                </VBox>
+                <Text text="{path: 'attempts', formatter: '.formatter.count'}"/>
+                <Text text="{message}" wrapping="true"/>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </content>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

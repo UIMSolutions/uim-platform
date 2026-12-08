@@ -1,0 +1,40 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/subscription/edit} ? ${i18n>editSubscription} : ${i18n>createSubscription} }" contentWidth="38rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/subscription/id}" enabled="{= !%{view>/form/subscription/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/subscription/name}" placeholder="{i18n>subscriptionNameHint}"/>
+      <Label text="{i18n>colConditions}" required="true"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/subscription/conditionIds', formatter: '.formatter.splitList'}" width="100%"
+        selectionFinish=".onListSelect"
+        items="{path: '/Conditions', parameters: {$orderby: 'name', $select: 'id,name,expression'}, templateShareable: false}">
+        <customData><core:CustomData key="target" value="/form/subscription/conditionIds"/></customData>
+        <core:ListItem key="{id}" text="{name}" additionalText="{expression}"/>
+      </MultiComboBox>
+      <Label text=""/>
+      <Text text="{i18n>matchingHint}"/>
+      <Label text="{i18n>colActions}" required="true"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/subscription/actionIds', formatter: '.formatter.splitList'}" width="100%"
+        selectionFinish=".onListSelect"
+        items="{path: '/Actions', parameters: {$orderby: 'name', $select: 'id,name,type'}, templateShareable: false}">
+        <customData><core:CustomData key="target" value="/form/subscription/actionIds"/></customData>
+        <core:ListItem key="{id}" text="{name}" icon="{path: 'type', formatter: '.formatter.icon'}"/>
+      </MultiComboBox>
+      <Label text="{i18n>colState}" visible="{= !%{view>/form/subscription/edit} }"/>
+      <SegmentedButton selectedKey="{view>/form/subscription/state}" visible="{= !%{view>/form/subscription/edit} }">
+        <items>
+          <SegmentedButtonItem key="enabled" text="{i18n>enum_enabled}" icon="sap-icon://status-positive"/>
+          <SegmentedButtonItem key="disabled" text="{i18n>enum_disabled}" icon="sap-icon://status-inactive"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>colLabels}"/>
+      <Input value="{view>/form/subscription/labels}" placeholder="{i18n>labelsHint}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/subscription/description}" rows="2" width="100%"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

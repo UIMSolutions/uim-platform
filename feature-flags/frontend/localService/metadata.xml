@@ -1,0 +1,586 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.featureflags" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Condition">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="propertyKey" Type="Edm.String" Nullable="false"/>
+        <Property Name="tagKey" Type="Edm.String"/>
+        <Property Name="predicate" Type="Edm.String" Nullable="false"/>
+        <Property Name="propertyValue" Type="Edm.String"/>
+        <Property Name="mandatory" Type="Edm.Boolean"/>
+        <Property Name="expression" Type="Edm.String"/>
+        <Property Name="labels" Type="Collection(Edm.String)"/>
+        <Property Name="labelsText" Type="Edm.String"/>
+        <Property Name="subscriptionCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Action">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="type" Type="Edm.String" Nullable="false"/>
+        <Property Name="state" Type="Edm.String"/>
+        <Property Name="destination" Type="Edm.String"/>
+        <Property Name="fallbackActionId" Type="Edm.String"/>
+        <Property Name="fallbackActionName" Type="Edm.String"/>
+        <Property Name="labels" Type="Collection(Edm.String)"/>
+        <Property Name="labelsText" Type="Edm.String"/>
+        <Property Name="deliveredCount" Type="Edm.Int32"/>
+        <Property Name="failedCount" Type="Edm.Int32"/>
+        <Property Name="lastDeliveredAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="lastFailedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="subscriptionCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Subscription">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="conditionIds" Type="Collection(Edm.String)"/>
+        <Property Name="conditionIdsText" Type="Edm.String"/>
+        <Property Name="actionIds" Type="Collection(Edm.String)"/>
+        <Property Name="actionIdsText" Type="Edm.String"/>
+        <Property Name="state" Type="Edm.String"/>
+        <Property Name="active" Type="Edm.Boolean"/>
+        <Property Name="snoozedUntil" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="labels" Type="Collection(Edm.String)"/>
+        <Property Name="labelsText" Type="Edm.String"/>
+        <Property Name="matchedCount" Type="Edm.Int32"/>
+        <Property Name="lastMatchedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Event">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="eventType" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String" Nullable="false"/>
+        <Property Name="body" Type="Edm.String"/>
+        <Property Name="region" Type="Edm.String"/>
+        <Property Name="resourceName" Type="Edm.String"/>
+        <Property Name="resourceType" Type="Edm.String"/>
+        <Property Name="resourceInstance" Type="Edm.String"/>
+        <Property Name="tags" Type="Collection(Edm.String)"/>
+        <Property Name="tagsText" Type="Edm.String"/>
+        <Property Name="eventTimestamp" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="subscriptionsText" Type="Edm.String"/>
+        <Property Name="deliveryCount" Type="Edm.Int32"/>
+        <Property Name="deliveredCount" Type="Edm.Int32"/>
+        <Property Name="pendingCount" Type="Edm.Int32"/>
+        <Property Name="failedCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Delivery">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="eventId" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="subscriptionId" Type="Edm.String"/>
+        <Property Name="subscriptionName" Type="Edm.String"/>
+        <Property Name="actionId" Type="Edm.String"/>
+        <Property Name="actionName" Type="Edm.String"/>
+        <Property Name="actionType" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="stored" Type="Edm.Boolean"/>
+        <Property Name="attempts" Type="Edm.Int32"/>
+        <Property Name="lastAttemptAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="nextAttemptAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="deliveredAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="viaFallback" Type="Edm.Boolean"/>
+        <Property Name="test" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="conditions" Type="Edm.Int32"/>
+        <Property Name="actions" Type="Edm.Int32"/>
+        <Property Name="enabledActions" Type="Edm.Int32"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="activeSubscriptions" Type="Edm.Int32"/>
+        <Property Name="snoozedSubscriptions" Type="Edm.Int32"/>
+        <Property Name="disabledSubscriptions" Type="Edm.Int32"/>
+        <Property Name="events" Type="Edm.Int32"/>
+        <Property Name="eventsLast24h" Type="Edm.Int32"/>
+        <Property Name="criticalEventsLast24h" Type="Edm.Int32"/>
+        <Property Name="unmatchedEvents" Type="Edm.Int32"/>
+        <Property Name="deliveries" Type="Edm.Int32"/>
+        <Property Name="deliveredDeliveries" Type="Edm.Int32"/>
+        <Property Name="pendingDeliveries" Type="Edm.Int32"/>
+        <Property Name="failedDeliveries" Type="Edm.Int32"/>
+        <Property Name="storedEvents" Type="Edm.Int32"/>
+        <Property Name="deliveryRatePercent" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="warningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+        <Property Name="retriedDeliveries" Type="Edm.Int32"/>
+        <Property Name="recoveredDeliveries" Type="Edm.Int32"/>
+        <Property Name="failedDeliveries" Type="Edm.Int32"/>
+        <Property Name="fallbackDeliveries" Type="Edm.Int32"/>
+        <Property Name="endedSnoozes" Type="Edm.Int32"/>
+        <Property Name="expiredEvents" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="conditions" Type="Edm.Int32"/>
+        <Property Name="actions" Type="Edm.Int32"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="events" Type="Edm.Int32"/>
+        <Property Name="deliveries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="RoutingPreview">
+        <Property Name="subscriptionIds" Type="Edm.String"/>
+        <Property Name="actionIds" Type="Edm.String"/>
+        <Property Name="subscriptionsText" Type="Edm.String"/>
+        <Property Name="actionsText" Type="Edm.String"/>
+      </ComplexType>
+      <Action Name="SetActionState" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="state" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.featureflags.Action"/>
+      </Action>
+      <Action Name="TestAction" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.featureflags.Delivery"/>
+      </Action>
+      <Action Name="SetSubscriptionState" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="state" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.featureflags.Subscription"/>
+      </Action>
+      <Action Name="SnoozeSubscription" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="minutes" Type="Edm.Int32" Nullable="false"/>
+        <ReturnType Type="uim.featureflags.Subscription"/>
+      </Action>
+      <Action Name="RetryDelivery" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.featureflags.Delivery"/>
+      </Action>
+      <Action Name="PreviewRouting" IsBound="false">
+        <Parameter Name="eventType" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="category" Type="Edm.String"/>
+        <Parameter Name="severity" Type="Edm.String"/>
+        <Parameter Name="subject" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="region" Type="Edm.String"/>
+        <Parameter Name="resourceName" Type="Edm.String"/>
+        <Parameter Name="resourceType" Type="Edm.String"/>
+        <Parameter Name="resourceInstance" Type="Edm.String"/>
+        <Parameter Name="tags" Type="Collection(Edm.String)"/>
+        <ReturnType Type="uim.featureflags.RoutingPreview"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.featureflags.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.featureflags.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.featureflags.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.featureflags.SeedResult"/>
+      </Action>
+      <EntityContainer Name="FeatureFlagsService">
+        <EntitySet Name="Conditions" EntityType="uim.featureflags.Condition"/>
+        <EntitySet Name="Actions" EntityType="uim.featureflags.Action"/>
+        <EntitySet Name="Subscriptions" EntityType="uim.featureflags.Subscription"/>
+        <EntitySet Name="Events" EntityType="uim.featureflags.Event"/>
+        <EntitySet Name="Deliveries" EntityType="uim.featureflags.Delivery"/>
+        <EntitySet Name="Users" EntityType="uim.featureflags.User"/>
+        <EntitySet Name="Roles" EntityType="uim.featureflags.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.featureflags.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.featureflags.Statistic"/>
+        <ActionImport Name="SetActionState" Action="uim.featureflags.SetActionState"/>
+        <ActionImport Name="TestAction" Action="uim.featureflags.TestAction"/>
+        <ActionImport Name="SetSubscriptionState" Action="uim.featureflags.SetSubscriptionState"/>
+        <ActionImport Name="SnoozeSubscription" Action="uim.featureflags.SnoozeSubscription"/>
+        <ActionImport Name="RetryDelivery" Action="uim.featureflags.RetryDelivery"/>
+        <ActionImport Name="PreviewRouting" Action="uim.featureflags.PreviewRouting"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.featureflags.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.featureflags.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.featureflags.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.featureflags.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.featureflags.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.featureflags.RoutingPreview/subscriptionIds"><Annotation Term="Common.Label" String="Subscription IDs"/></Annotations>
+      <Annotations Target="uim.featureflags.RoutingPreview/actionIds"><Annotation Term="Common.Label" String="Action IDs"/></Annotations>
+      <Annotations Target="uim.featureflags.RoutingPreview/subscriptionsText"><Annotation Term="Common.Label" String="Subscriptions"/></Annotations>
+      <Annotations Target="uim.featureflags.RoutingPreview/actionsText"><Annotation Term="Common.Label" String="Actions"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/id"><Annotation Term="Common.Label" String="Condition"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/propertyKey"><Annotation Term="Common.Label" String="Property"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/tagKey"><Annotation Term="Common.Label" String="Tag"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/predicate"><Annotation Term="Common.Label" String="Predicate"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/propertyValue"><Annotation Term="Common.Label" String="Value"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/mandatory"><Annotation Term="Common.Label" String="Mandatory"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/expression"><Annotation Term="Common.Label" String="Expression"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/labels"><Annotation Term="Common.Label" String="Labels"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/labelsText"><Annotation Term="Common.Label" String="Labels"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/subscriptionCount"><Annotation Term="Common.Label" String="Subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Condition">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Condition"/><PropertyValue Property="TypeNamePlural" String="Conditions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expression"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expression"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mandatory"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscriptionCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>propertyKey</PropertyPath><PropertyPath>predicate</PropertyPath><PropertyPath>mandatory</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.FeatureFlagsService/Conditions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.Action/id"><Annotation Term="Common.Label" String="Action"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/type"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/state"><Annotation Term="Common.Label" String="State"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/destination"><Annotation Term="Common.Label" String="Destination"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/fallbackActionId"><Annotation Term="Common.Label" String="Fallback Action"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/fallbackActionName"><Annotation Term="Common.Label" String="Fallback"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/labels"><Annotation Term="Common.Label" String="Labels"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/labelsText"><Annotation Term="Common.Label" String="Labels"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/deliveredCount"><Annotation Term="Common.Label" String="Delivered"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/failedCount"><Annotation Term="Common.Label" String="Failed"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/lastDeliveredAt"><Annotation Term="Common.Label" String="Last Delivery"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/lastFailedAt"><Annotation Term="Common.Label" String="Last Failure"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/subscriptionCount"><Annotation Term="Common.Label" String="Subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Action/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Action">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Action"/><PropertyValue Property="TypeNamePlural" String="Actions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="type"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="type"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="state"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="destination"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="fallbackActionName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deliveredCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>type</PropertyPath><PropertyPath>state</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.FeatureFlagsService/Actions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.Subscription/id"><Annotation Term="Common.Label" String="Subscription"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/conditionIds"><Annotation Term="Common.Label" String="Conditions"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/conditionIdsText"><Annotation Term="Common.Label" String="Conditions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/actionIds"><Annotation Term="Common.Label" String="Actions"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/actionIdsText"><Annotation Term="Common.Label" String="Actions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/state"><Annotation Term="Common.Label" String="State"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/active"><Annotation Term="Common.Label" String="Active"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/snoozedUntil"><Annotation Term="Common.Label" String="Snoozed Until"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/labels"><Annotation Term="Common.Label" String="Labels"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/labelsText"><Annotation Term="Common.Label" String="Labels"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/matchedCount"><Annotation Term="Common.Label" String="Matched Events"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/lastMatchedAt"><Annotation Term="Common.Label" String="Last Match"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Subscription">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Subscription"/><PropertyValue Property="TypeNamePlural" String="Subscriptions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="state"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="active"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="conditionIdsText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actionIdsText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="snoozedUntil"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="matchedCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>state</PropertyPath><PropertyPath>active</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.FeatureFlagsService/Subscriptions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.Event/id"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/eventType"><Annotation Term="Common.Label" String="Event Type"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/body"><Annotation Term="Common.Label" String="Body"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/region"><Annotation Term="Common.Label" String="Region"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/resourceName"><Annotation Term="Common.Label" String="Resource"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/resourceType"><Annotation Term="Common.Label" String="Resource Type"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/resourceInstance"><Annotation Term="Common.Label" String="Resource Instance"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/tags"><Annotation Term="Common.Label" String="Tags"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/tagsText"><Annotation Term="Common.Label" String="Tags"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/eventTimestamp"><Annotation Term="Common.Label" String="Event Time"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/subscriptionsText"><Annotation Term="Common.Label" String="Subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/deliveryCount"><Annotation Term="Common.Label" String="Deliveries"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/deliveredCount"><Annotation Term="Common.Label" String="Delivered"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/pendingCount"><Annotation Term="Common.Label" String="Pending"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/failedCount"><Annotation Term="Common.Label" String="Failed"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Event/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Event">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Event"/><PropertyValue Property="TypeNamePlural" String="Events"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subject"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subject"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="resourceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deliveryCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>severity</PropertyPath><PropertyPath>category</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>region</PropertyPath><PropertyPath>resourceName</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.FeatureFlagsService/Events">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.Delivery/id"><Annotation Term="Common.Label" String="Delivery"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/eventId"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/eventType"><Annotation Term="Common.Label" String="Event Type"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/subscriptionId"><Annotation Term="Common.Label" String="Subscription"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/subscriptionName"><Annotation Term="Common.Label" String="Subscription Name"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/actionId"><Annotation Term="Common.Label" String="Action"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/actionName"><Annotation Term="Common.Label" String="Action Name"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/actionType"><Annotation Term="Common.Label" String="Channel"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/stored"><Annotation Term="Common.Label" String="Stored Event"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/attempts"><Annotation Term="Common.Label" String="Attempts"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/lastAttemptAt"><Annotation Term="Common.Label" String="Last Attempt"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/nextAttemptAt"><Annotation Term="Common.Label" String="Next Attempt"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/deliveredAt"><Annotation Term="Common.Label" String="Delivered At"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/viaFallback"><Annotation Term="Common.Label" String="Fallback"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/test"><Annotation Term="Common.Label" String="Test"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Delivery">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Delivery"/><PropertyValue Property="TypeNamePlural" String="Deliveries"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subject"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actionName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subject"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actionName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actionType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="attempts"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>actionType</PropertyPath><PropertyPath>actionId</PropertyPath><PropertyPath>eventId</PropertyPath><PropertyPath>subscriptionId</PropertyPath><PropertyPath>stored</PropertyPath><PropertyPath>test</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.FeatureFlagsService/Deliveries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.featureflags.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.featureflags.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.featureflags.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.featureflags.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.featureflags.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.featureflags.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.featureflags.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.FeatureFlagsService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.featureflags.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.featureflags.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.featureflags.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.featureflags.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.FeatureFlagsService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.featureflags.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.FeatureFlagsService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/conditions"><Annotation Term="Common.Label" String="Conditions"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/actions"><Annotation Term="Common.Label" String="Actions"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/enabledActions"><Annotation Term="Common.Label" String="Enabled Actions"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/subscriptions"><Annotation Term="Common.Label" String="Subscriptions"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/activeSubscriptions"><Annotation Term="Common.Label" String="Active Subscriptions"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/snoozedSubscriptions"><Annotation Term="Common.Label" String="Snoozed Subscriptions"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/disabledSubscriptions"><Annotation Term="Common.Label" String="Disabled Subscriptions"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/events"><Annotation Term="Common.Label" String="Events"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/eventsLast24h"><Annotation Term="Common.Label" String="Events (24 h)"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/criticalEventsLast24h"><Annotation Term="Common.Label" String="Critical Events (24 h)"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/unmatchedEvents"><Annotation Term="Common.Label" String="Unmatched Events"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/deliveries"><Annotation Term="Common.Label" String="Deliveries"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/deliveredDeliveries"><Annotation Term="Common.Label" String="Delivered Deliveries"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/pendingDeliveries"><Annotation Term="Common.Label" String="Pending Deliveries"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/failedDeliveries"><Annotation Term="Common.Label" String="Failed Deliveries"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/storedEvents"><Annotation Term="Common.Label" String="Stored Events"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/deliveryRatePercent"><Annotation Term="Common.Label" String="Delivery Rate (%)"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic/warningsLast24h"><Annotation Term="Common.Label" String="Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.featureflags.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="conditions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="enabledActions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscriptions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeSubscriptions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="snoozedSubscriptions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="disabledSubscriptions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="events"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.featureflags.FeatureFlagsService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Feature Flags"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

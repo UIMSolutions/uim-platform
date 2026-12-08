@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/condition/edit} ? ${i18n>editCondition} : ${i18n>createCondition} }" contentWidth="36rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/condition/id}" enabled="{= !%{view>/form/condition/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/condition/name}" placeholder="{i18n>conditionNameHint}"/>
+      <Label text="{i18n>colProperty}" required="true"/>
+      <Select selectedKey="{view>/form/condition/propertyKey}" width="100%"
+        items="{path: 'view>/lists/propertyKeys', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colTagKey}" required="true" visible="{= %{view>/form/condition/propertyKey} === 'tag' }"/>
+      <Input value="{view>/form/condition/tagKey}" placeholder="{i18n>tagKeyHint}"
+        visible="{= %{view>/form/condition/propertyKey} === 'tag' }"/>
+      <Label text="{i18n>colPredicate}" required="true"/>
+      <Select selectedKey="{view>/form/condition/predicate}" width="100%"
+        items="{path: 'view>/lists/predicates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colValue}" required="true"
+        visible="{= %{view>/form/condition/predicate} !== 'exists' &amp;&amp; %{view>/form/condition/predicate} !== 'notExists' }"/>
+      <Input value="{view>/form/condition/propertyValue}" valueLiveUpdate="true" placeholder="{i18n>valueHint}"
+        visible="{= %{view>/form/condition/predicate} !== 'exists' &amp;&amp; %{view>/form/condition/predicate} !== 'notExists' }"/>
+      <Label text="{i18n>colExpression}"/>
+      <Text class="ansMono" text="{parts: ['view>/form/condition/propertyKey', 'view>/form/condition/tagKey',
+        'view>/form/condition/predicate', 'view>/form/condition/propertyValue'], formatter: '.formatter.conditionText'}"/>
+      <Label text="{i18n>colMandatory}"/>
+      <Switch state="{view>/form/condition/mandatory}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text=""/>
+      <Text text="{i18n>mandatoryHint}"/>
+      <Label text="{i18n>colLabels}"/>
+      <Input value="{view>/form/condition/labels}" placeholder="{i18n>labelsHint}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/condition/description}" rows="2" width="100%"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

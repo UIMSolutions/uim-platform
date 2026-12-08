@@ -1,0 +1,43 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{i18n>sendEvent}" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>eventWhat}"/>
+      <Label text="{i18n>colEventType}" required="true"/>
+      <Input value="{view>/form/event/eventType}" placeholder="{i18n>eventTypeHint}"/>
+      <Label text="{i18n>colCategory}"/>
+      <SegmentedButton selectedKey="{view>/form/event/category}" items="{path: 'view>/lists/categories', templateShareable: false}">
+        <items>
+          <SegmentedButtonItem key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"
+            icon="{path: 'view>key', formatter: '.formatter.icon'}"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>colSeverity}"/>
+      <Select selectedKey="{view>/form/event/severity}" items="{path: 'view>/lists/severities', templateShareable: false}">
+        <core:ListItem key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"
+          icon="{path: 'view>key', formatter: '.formatter.icon'}"/>
+      </Select>
+      <Label text="{i18n>colSubject}" required="true"/>
+      <Input value="{view>/form/event/subject}" placeholder="{i18n>subjectHint}"/>
+      <Label text="{i18n>colBody}"/>
+      <TextArea value="{view>/form/event/body}" rows="3" width="100%"/>
+      <core:Title text="{i18n>eventWhere}"/>
+      <Label text="{i18n>colResourceName}"/>
+      <Input value="{view>/form/event/resourceName}" placeholder="{i18n>resourceNameHint}"/>
+      <Label text="{i18n>colResourceType}"/>
+      <Input value="{view>/form/event/resourceType}" placeholder="{i18n>resourceTypeHint}"/>
+      <Label text="{i18n>colResourceInstance}"/>
+      <Input value="{view>/form/event/resourceInstance}"/>
+      <Label text="{i18n>colRegion}"/>
+      <Input value="{view>/form/event/region}" placeholder="{i18n>regionHint}"/>
+      <Label text="{i18n>colTags}"/>
+      <TextArea value="{view>/form/event/tags}" rows="2" width="100%" placeholder="{i18n>tagsHint}"/>
+    </form:SimpleForm>
+    <MessageStrip text="{view>/form/event/preview/text}" showIcon="true" class="sapUiSmallMargin"
+      type="{= %{view>/form/event/preview/matched} ? 'Success' : 'Warning' }" visible="{= !!%{view>/form/event/preview} }"/>
+    <buttons>
+      <Button text="{i18n>previewRouting}" icon="sap-icon://inspection" press=".onPreviewEvent"/>
+      <Button text="{i18n>send}" icon="sap-icon://paper-plane" type="Emphasized" press=".onSave" visible="{session>/canProduce}"/>
+      <Button text="{i18n>close}" press=".onCloseDialog"/>
+    </buttons>
+  </Dialog>
+</core:FragmentDefinition>

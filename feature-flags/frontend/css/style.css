@@ -1,0 +1,4 @@
+/* Feature Flags — small additions to SAP Fiori 3 */
+.ansKpiTile { margin: 0 1rem 1rem 0; }
+.ansLoginLogo { margin-bottom: 0.25rem; }
+.ansMono { font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
