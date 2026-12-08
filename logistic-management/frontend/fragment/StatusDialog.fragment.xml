@@ -1,0 +1,26 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= ${i18n>setStatus} + ': ' + %{view>/form/status/number} }" contentWidth="30rem" draggable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>currentStatus}"/>
+      <ObjectStatus text="{path: 'view>/form/status/current', formatter: '.formatter.enumText'}"
+        state="{path: 'view>/form/status/current', formatter: '.formatter.state'}"
+        icon="{path: 'view>/form/status/current', formatter: '.formatter.icon'}"/>
+      <Label text="{i18n>newStatus}" required="true"/>
+      <SegmentedButton selectedKey="{view>/form/status/status}" width="100%"
+        items="{path: 'view>/form/status/targets', templateShareable: false}">
+        <items>
+          <SegmentedButtonItem key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"
+            icon="{path: 'view>key', formatter: '.formatter.icon'}"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>colStatusMessage}" visible="{= %{view>/form/status/action} === 'SetFreightOrderStatus' }"/>
+      <Input value="{view>/form/status/message}" visible="{= %{view>/form/status/action} === 'SetFreightOrderStatus' }"
+        placeholder="{i18n>statusMessageHint}"/>
+      <Label text=""/>
+      <MessageStrip text="{i18n>cancelHint}" type="Warning" showIcon="true"
+        visible="{= %{view>/form/status/status} === 'cancelled' }"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>apply}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

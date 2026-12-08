@@ -1,0 +1,27 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/deliveryItem/edit} ? ${i18n>editItem} : ${i18n>createItem} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colDelivery}" required="true"/>
+      <ComboBox selectedKey="{view>/form/deliveryItem/deliveryId}" width="100%" showClearIcon="false" enabled="{= !%{view>/form/deliveryItem/edit} }"
+        items="{path: '/Deliveries', parameters: {$orderby: 'number desc', $select: 'id,number,partnerName', $filter: &quot;status eq 'created'&quot;}, templateShareable: false}">
+        <core:Item key="{id}" text="{= %{number} + (%{partnerName} ? ' · ' + %{partnerName} : '') }"/>
+      </ComboBox>
+      <Label text="{i18n>colItemNumber}"/>
+      <Input value="{view>/form/deliveryItem/itemNumber}" placeholder="{i18n>itemNumberHint}"/>
+      <Label text="{i18n>colProductId}" required="true"/>
+      <Input value="{view>/form/deliveryItem/productId}"/>
+      <Label text="{i18n>colProductDescription}"/>
+      <Input value="{view>/form/deliveryItem/productDescription}"/>
+      <Label text="{i18n>colQuantity}" required="true"/>
+      <Input value="{view>/form/deliveryItem/quantity}" type="Number"/>
+      <Label text="{i18n>colUnit}"/>
+      <Input value="{view>/form/deliveryItem/unit}" placeholder="{i18n>unitHint}"/>
+      <Label text="{i18n>colWeightKg}"/>
+      <Input value="{view>/form/deliveryItem/weightKg}" type="Number"/>
+      <Label text="{i18n>colVolumeM3}"/>
+      <Input value="{view>/form/deliveryItem/volumeM3}" type="Number"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

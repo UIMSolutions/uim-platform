@@ -1,0 +1,35 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/warehouseTask/edit} ? ${i18n>editWarehouseTask} : ${i18n>createWarehouseTask} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colNumber}"/>
+      <Input value="{view>/form/warehouseTask/number}" enabled="{= !%{view>/form/warehouseTask/edit} }" placeholder="{i18n>numberHint}"/>
+      <Label text="{i18n>colWarehouseOrder}" required="true"/>
+      <ComboBox selectedKey="{view>/form/warehouseTask/warehouseOrderId}" width="100%" showClearIcon="false" enabled="{= !%{view>/form/warehouseTask/edit} }"
+        items="{path: '/WarehouseOrders', parameters: {$orderby: 'number desc', $select: 'id,number,locationName', $filter: &quot;status in ('created','released','inProgress')&quot;}, templateShareable: false}">
+        <core:Item key="{id}" text="{= %{number} + (%{locationName} ? ' · ' + %{locationName} : '') }"/>
+      </ComboBox>
+      <Label text="{i18n>colTaskType}"/>
+      <Select selectedKey="{view>/form/warehouseTask/taskType}" items="{path: 'view>/lists/warehouseTaskTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colProductId}" required="true"/>
+      <Input value="{view>/form/warehouseTask/productId}"/>
+      <Label text="{i18n>colProductDescription}"/>
+      <Input value="{view>/form/warehouseTask/productDescription}"/>
+      <Label text="{i18n>colQuantity}" required="true"/>
+      <Input value="{view>/form/warehouseTask/quantity}" type="Number"/>
+      <Label text="{i18n>colUnit}"/>
+      <Input value="{view>/form/warehouseTask/unit}" placeholder="{i18n>unitHint}"/>
+      <Label text="{i18n>colSourceBin}"/>
+      <Input value="{view>/form/warehouseTask/sourceBin}" placeholder="{i18n>binHint}"/>
+      <Label text="{i18n>colDestinationBin}"/>
+      <Input value="{view>/form/warehouseTask/destinationBin}" placeholder="{i18n>binHint}"/>
+      <Label text=""/>
+      <Text text="{i18n>binRule}" wrapping="true"/>
+      <Label text="{i18n>colAssignedTo}"/>
+      <Input value="{view>/form/warehouseTask/assignedTo}" placeholder="{i18n>userHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

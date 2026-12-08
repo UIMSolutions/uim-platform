@@ -1,0 +1,34 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/delivery/edit} ? ${i18n>editDelivery} : ${i18n>createDelivery} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colNumber}"/>
+      <Input value="{view>/form/delivery/number}" enabled="{= !%{view>/form/delivery/edit} }" placeholder="{i18n>numberHint}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/delivery/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colDirection}"/>
+      <Select selectedKey="{view>/form/delivery/direction}" items="{path: 'view>/lists/directions', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colLocation}" required="true"/>
+      <ComboBox selectedKey="{view>/form/delivery/locationId}" width="100%" showClearIcon="false"
+        items="{path: '/Locations', parameters: {$orderby: 'name', $select: 'id,name,code', $filter: &quot;status eq 'active'&quot;}, templateShareable: false}">
+        <core:Item key="{id}" text="{= %{name} + (%{code} ? ' · ' + %{code} : '') }"/>
+      </ComboBox>
+      <Label text="{i18n>colShipment}"/>
+      <ComboBox selectedKey="{view>/form/delivery/shipmentId}" width="100%" showClearIcon="true"
+        items="{path: '/Shipments', parameters: {$orderby: 'number desc', $select: 'id,number,partnerName', $filter: &quot;status in ('created','inProgress')&quot;}, templateShareable: false}">
+        <core:Item key="{id}" text="{= %{number} + (%{partnerName} ? ' · ' + %{partnerName} : '') }"/>
+      </ComboBox>
+      <Label text="{i18n>colPartnerId}"/>
+      <Input value="{view>/form/delivery/partnerId}"/>
+      <Label text="{i18n>colPartnerName}"/>
+      <Input value="{view>/form/delivery/partnerName}"/>
+      <Label text="{i18n>colDeliveryAddress}"/>
+      <TextArea value="{view>/form/delivery/deliveryAddress}" rows="2" width="100%"/>
+      <Label text="{i18n>colPlannedDate}"/>
+      <DatePicker value="{view>/form/delivery/plannedDate}" valueFormat="yyyy-MM-dd" placeholder="{i18n>dateHint}" width="100%"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

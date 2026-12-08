@@ -1,0 +1,746 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.logistics" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Carrier">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="code" Type="Edm.String" Nullable="false"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="transportModes" Type="Collection(Edm.String)"/>
+        <Property Name="transportModesText" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="contactPhone" Type="Edm.String"/>
+        <Property Name="street" Type="Edm.String"/>
+        <Property Name="postalCode" Type="Edm.String"/>
+        <Property Name="city" Type="Edm.String"/>
+        <Property Name="country" Type="Edm.String"/>
+        <Property Name="taxId" Type="Edm.String"/>
+        <Property Name="freightOrderCount" Type="Edm.Int32"/>
+        <Property Name="openFreightOrderCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Location">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="code" Type="Edm.String" Nullable="false"/>
+        <Property Name="locationType" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="street" Type="Edm.String"/>
+        <Property Name="postalCode" Type="Edm.String"/>
+        <Property Name="city" Type="Edm.String"/>
+        <Property Name="country" Type="Edm.String"/>
+        <Property Name="place" Type="Edm.String"/>
+        <Property Name="warehouse" Type="Edm.Boolean"/>
+        <Property Name="usageCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="FreightOrder">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="number" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="originLocationId" Type="Edm.String" Nullable="false"/>
+        <Property Name="originName" Type="Edm.String"/>
+        <Property Name="destinationLocationId" Type="Edm.String" Nullable="false"/>
+        <Property Name="destinationName" Type="Edm.String"/>
+        <Property Name="carrierId" Type="Edm.String"/>
+        <Property Name="carrierName" Type="Edm.String"/>
+        <Property Name="transportMode" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="statusMessage" Type="Edm.String"/>
+        <Property Name="weightKg" Type="Edm.Double"/>
+        <Property Name="volumeM3" Type="Edm.Double"/>
+        <Property Name="plannedDeparture" Type="Edm.String"/>
+        <Property Name="plannedArrival" Type="Edm.String"/>
+        <Property Name="actualDeparture" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="actualArrival" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="shipmentCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Shipment">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="number" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="direction" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="freightOrderId" Type="Edm.String"/>
+        <Property Name="freightOrderNumber" Type="Edm.String"/>
+        <Property Name="locationId" Type="Edm.String" Nullable="false"/>
+        <Property Name="locationName" Type="Edm.String"/>
+        <Property Name="partnerId" Type="Edm.String"/>
+        <Property Name="partnerName" Type="Edm.String"/>
+        <Property Name="trackingNumber" Type="Edm.String"/>
+        <Property Name="plannedDate" Type="Edm.String"/>
+        <Property Name="actualDate" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="deliveryCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Delivery">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="number" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="direction" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="shipmentId" Type="Edm.String"/>
+        <Property Name="shipmentNumber" Type="Edm.String"/>
+        <Property Name="locationId" Type="Edm.String" Nullable="false"/>
+        <Property Name="locationName" Type="Edm.String"/>
+        <Property Name="partnerId" Type="Edm.String"/>
+        <Property Name="partnerName" Type="Edm.String"/>
+        <Property Name="deliveryAddress" Type="Edm.String"/>
+        <Property Name="plannedDate" Type="Edm.String"/>
+        <Property Name="actualDate" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="itemCount" Type="Edm.Int32"/>
+        <Property Name="totalWeightKg" Type="Edm.Double"/>
+        <Property Name="totalVolumeM3" Type="Edm.Double"/>
+        <Property Name="warehouseOrderCount" Type="Edm.Int32"/>
+        <Property Name="overdue" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="DeliveryItem">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="deliveryId" Type="Edm.String" Nullable="false"/>
+        <Property Name="deliveryNumber" Type="Edm.String"/>
+        <Property Name="deliveryStatus" Type="Edm.String"/>
+        <Property Name="itemNumber" Type="Edm.String"/>
+        <Property Name="productId" Type="Edm.String" Nullable="false"/>
+        <Property Name="productDescription" Type="Edm.String"/>
+        <Property Name="quantity" Type="Edm.Double" Nullable="false"/>
+        <Property Name="unit" Type="Edm.String"/>
+        <Property Name="weightKg" Type="Edm.Double"/>
+        <Property Name="volumeM3" Type="Edm.Double"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="WarehouseOrder">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="number" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="deliveryId" Type="Edm.String"/>
+        <Property Name="deliveryNumber" Type="Edm.String"/>
+        <Property Name="locationId" Type="Edm.String"/>
+        <Property Name="locationName" Type="Edm.String"/>
+        <Property Name="assignedTo" Type="Edm.String"/>
+        <Property Name="dueAt" Type="Edm.String"/>
+        <Property Name="taskCount" Type="Edm.Int32"/>
+        <Property Name="openTaskCount" Type="Edm.Int32"/>
+        <Property Name="progress" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="WarehouseTask">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="number" Type="Edm.String"/>
+        <Property Name="taskType" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="warehouseOrderId" Type="Edm.String" Nullable="false"/>
+        <Property Name="warehouseOrderNumber" Type="Edm.String"/>
+        <Property Name="locationId" Type="Edm.String"/>
+        <Property Name="locationName" Type="Edm.String"/>
+        <Property Name="sourceBin" Type="Edm.String"/>
+        <Property Name="destinationBin" Type="Edm.String"/>
+        <Property Name="productId" Type="Edm.String" Nullable="false"/>
+        <Property Name="productDescription" Type="Edm.String"/>
+        <Property Name="quantity" Type="Edm.Double" Nullable="false"/>
+        <Property Name="confirmedQuantity" Type="Edm.Double"/>
+        <Property Name="difference" Type="Edm.Double"/>
+        <Property Name="unit" Type="Edm.String"/>
+        <Property Name="assignedTo" Type="Edm.String"/>
+        <Property Name="confirmedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="carriers" Type="Edm.Int32"/>
+        <Property Name="activeCarriers" Type="Edm.Int32"/>
+        <Property Name="locations" Type="Edm.Int32"/>
+        <Property Name="warehouses" Type="Edm.Int32"/>
+        <Property Name="freightOrders" Type="Edm.Int32"/>
+        <Property Name="openFreightOrders" Type="Edm.Int32"/>
+        <Property Name="freightOrdersInTransit" Type="Edm.Int32"/>
+        <Property Name="shipments" Type="Edm.Int32"/>
+        <Property Name="openShipments" Type="Edm.Int32"/>
+        <Property Name="deliveries" Type="Edm.Int32"/>
+        <Property Name="openDeliveries" Type="Edm.Int32"/>
+        <Property Name="overdueDeliveries" Type="Edm.Int32"/>
+        <Property Name="warehouseOrders" Type="Edm.Int32"/>
+        <Property Name="openWarehouseOrders" Type="Edm.Int32"/>
+        <Property Name="openWarehouseTasks" Type="Edm.Int32"/>
+        <Property Name="confirmedTasksLast24h" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="warningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+        <Property Name="cancelledDocuments" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="carriers" Type="Edm.Int32"/>
+        <Property Name="locations" Type="Edm.Int32"/>
+        <Property Name="freightOrders" Type="Edm.Int32"/>
+        <Property Name="shipments" Type="Edm.Int32"/>
+        <Property Name="deliveries" Type="Edm.Int32"/>
+        <Property Name="deliveryItems" Type="Edm.Int32"/>
+        <Property Name="warehouseOrders" Type="Edm.Int32"/>
+        <Property Name="warehouseTasks" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="SetCarrierStatus" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.logistics.Carrier"/>
+      </Action>
+      <Action Name="SetFreightOrderStatus" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="message" Type="Edm.String"/>
+        <ReturnType Type="uim.logistics.FreightOrder"/>
+      </Action>
+      <Action Name="SetShipmentStatus" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.logistics.Shipment"/>
+      </Action>
+      <Action Name="SetDeliveryStatus" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.logistics.Delivery"/>
+      </Action>
+      <Action Name="SetWarehouseOrderStatus" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.logistics.WarehouseOrder"/>
+      </Action>
+      <Action Name="SetWarehouseTaskStatus" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.logistics.WarehouseTask"/>
+      </Action>
+      <Action Name="ConfirmWarehouseTask" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="quantity" Type="Edm.Double"/>
+        <Parameter Name="destinationBin" Type="Edm.String"/>
+        <ReturnType Type="uim.logistics.WarehouseTask"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.logistics.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.logistics.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.logistics.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.logistics.SeedResult"/>
+      </Action>
+      <EntityContainer Name="LogisticsService">
+        <EntitySet Name="Carriers" EntityType="uim.logistics.Carrier"/>
+        <EntitySet Name="Locations" EntityType="uim.logistics.Location"/>
+        <EntitySet Name="FreightOrders" EntityType="uim.logistics.FreightOrder"/>
+        <EntitySet Name="Shipments" EntityType="uim.logistics.Shipment"/>
+        <EntitySet Name="Deliveries" EntityType="uim.logistics.Delivery"/>
+        <EntitySet Name="DeliveryItems" EntityType="uim.logistics.DeliveryItem"/>
+        <EntitySet Name="WarehouseOrders" EntityType="uim.logistics.WarehouseOrder"/>
+        <EntitySet Name="WarehouseTasks" EntityType="uim.logistics.WarehouseTask"/>
+        <EntitySet Name="Users" EntityType="uim.logistics.User"/>
+        <EntitySet Name="Roles" EntityType="uim.logistics.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.logistics.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.logistics.Statistic"/>
+        <ActionImport Name="SetCarrierStatus" Action="uim.logistics.SetCarrierStatus"/>
+        <ActionImport Name="SetFreightOrderStatus" Action="uim.logistics.SetFreightOrderStatus"/>
+        <ActionImport Name="SetShipmentStatus" Action="uim.logistics.SetShipmentStatus"/>
+        <ActionImport Name="SetDeliveryStatus" Action="uim.logistics.SetDeliveryStatus"/>
+        <ActionImport Name="SetWarehouseOrderStatus" Action="uim.logistics.SetWarehouseOrderStatus"/>
+        <ActionImport Name="SetWarehouseTaskStatus" Action="uim.logistics.SetWarehouseTaskStatus"/>
+        <ActionImport Name="ConfirmWarehouseTask" Action="uim.logistics.ConfirmWarehouseTask"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.logistics.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.logistics.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.logistics.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.logistics.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.logistics.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/id"><Annotation Term="Common.Label" String="Carrier"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/code"><Annotation Term="Common.Label" String="Code"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/transportModes"><Annotation Term="Common.Label" String="Transport Modes"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/transportModesText"><Annotation Term="Common.Label" String="Transport Modes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/contactEmail"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/contactPhone"><Annotation Term="Common.Label" String="Phone"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/street"><Annotation Term="Common.Label" String="Street"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/postalCode"><Annotation Term="Common.Label" String="Postal Code"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/city"><Annotation Term="Common.Label" String="City"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/country"><Annotation Term="Common.Label" String="Country"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/taxId"><Annotation Term="Common.Label" String="Tax ID"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/freightOrderCount"><Annotation Term="Common.Label" String="Freight Orders"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/openFreightOrderCount"><Annotation Term="Common.Label" String="Open Freight Orders"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Carrier">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Carrier"/><PropertyValue Property="TypeNamePlural" String="Carriers"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="transportModesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="city"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="country"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="openFreightOrderCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>code</PropertyPath><PropertyPath>country</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogisticsService/Carriers">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.Location/id"><Annotation Term="Common.Label" String="Location"/></Annotations>
+      <Annotations Target="uim.logistics.Location/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.logistics.Location/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.logistics.Location/code"><Annotation Term="Common.Label" String="Code"/></Annotations>
+      <Annotations Target="uim.logistics.Location/locationType"><Annotation Term="Common.Label" String="Location Type"/></Annotations>
+      <Annotations Target="uim.logistics.Location/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.logistics.Location/street"><Annotation Term="Common.Label" String="Street"/></Annotations>
+      <Annotations Target="uim.logistics.Location/postalCode"><Annotation Term="Common.Label" String="Postal Code"/></Annotations>
+      <Annotations Target="uim.logistics.Location/city"><Annotation Term="Common.Label" String="City"/></Annotations>
+      <Annotations Target="uim.logistics.Location/country"><Annotation Term="Common.Label" String="Country"/></Annotations>
+      <Annotations Target="uim.logistics.Location/place"><Annotation Term="Common.Label" String="Place"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Location/warehouse"><Annotation Term="Common.Label" String="Warehouse"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Location/usageCount"><Annotation Term="Common.Label" String="Documents"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Location/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Location/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Location/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Location/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Location/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Location">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Location"/><PropertyValue Property="TypeNamePlural" String="Locations"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locationType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="place"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="usageCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locationType</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>code</PropertyPath><PropertyPath>country</PropertyPath><PropertyPath>warehouse</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogisticsService/Locations">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/id"><Annotation Term="Common.Label" String="Freight Order"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/number"><Annotation Term="Common.Label" String="Number"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/originLocationId"><Annotation Term="Common.Label" String="Origin"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/originName"><Annotation Term="Common.Label" String="Origin Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/destinationLocationId"><Annotation Term="Common.Label" String="Destination"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/destinationName"><Annotation Term="Common.Label" String="Destination Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/carrierId"><Annotation Term="Common.Label" String="Carrier"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/carrierName"><Annotation Term="Common.Label" String="Carrier Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/transportMode"><Annotation Term="Common.Label" String="Transport Mode"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/statusMessage"><Annotation Term="Common.Label" String="Status Message"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/weightKg"><Annotation Term="Common.Label" String="Weight (kg)"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/volumeM3"><Annotation Term="Common.Label" String="Volume (m³)"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/plannedDeparture"><Annotation Term="Common.Label" String="Planned Departure"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/plannedArrival"><Annotation Term="Common.Label" String="Planned Arrival"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/actualDeparture"><Annotation Term="Common.Label" String="Actual Departure"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/actualArrival"><Annotation Term="Common.Label" String="Actual Arrival"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/shipmentCount"><Annotation Term="Common.Label" String="Shipments"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.FreightOrder">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Freight Order"/><PropertyValue Property="TypeNamePlural" String="Freight Orders"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="originName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="destinationName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="carrierName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="transportMode"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plannedDeparture"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>carrierId</PropertyPath><PropertyPath>transportMode</PropertyPath><PropertyPath>originLocationId</PropertyPath><PropertyPath>destinationLocationId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogisticsService/FreightOrders">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.Shipment/id"><Annotation Term="Common.Label" String="Shipment"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/number"><Annotation Term="Common.Label" String="Number"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/direction"><Annotation Term="Common.Label" String="Direction"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/freightOrderId"><Annotation Term="Common.Label" String="Freight Order"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/freightOrderNumber"><Annotation Term="Common.Label" String="Freight Order Number"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/locationId"><Annotation Term="Common.Label" String="Location"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/locationName"><Annotation Term="Common.Label" String="Location Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/partnerId"><Annotation Term="Common.Label" String="Partner"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/partnerName"><Annotation Term="Common.Label" String="Partner Name"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/trackingNumber"><Annotation Term="Common.Label" String="Tracking Number"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/plannedDate"><Annotation Term="Common.Label" String="Planned Date"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/actualDate"><Annotation Term="Common.Label" String="Actual Date"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/deliveryCount"><Annotation Term="Common.Label" String="Deliveries"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Shipment">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Shipment"/><PropertyValue Property="TypeNamePlural" String="Shipments"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="partnerName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="direction"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="partnerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="freightOrderNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="trackingNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plannedDate"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>direction</PropertyPath><PropertyPath>freightOrderId</PropertyPath><PropertyPath>locationId</PropertyPath><PropertyPath>partnerId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogisticsService/Shipments">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.Delivery/id"><Annotation Term="Common.Label" String="Delivery"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/number"><Annotation Term="Common.Label" String="Number"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/direction"><Annotation Term="Common.Label" String="Direction"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/shipmentId"><Annotation Term="Common.Label" String="Shipment"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/shipmentNumber"><Annotation Term="Common.Label" String="Shipment Number"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/locationId"><Annotation Term="Common.Label" String="Location"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/locationName"><Annotation Term="Common.Label" String="Location Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/partnerId"><Annotation Term="Common.Label" String="Partner"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/partnerName"><Annotation Term="Common.Label" String="Partner Name"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/deliveryAddress"><Annotation Term="Common.Label" String="Delivery Address"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/plannedDate"><Annotation Term="Common.Label" String="Planned Date"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/actualDate"><Annotation Term="Common.Label" String="Actual Date"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/itemCount"><Annotation Term="Common.Label" String="Items"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/totalWeightKg"><Annotation Term="Common.Label" String="Total Weight (kg)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/totalVolumeM3"><Annotation Term="Common.Label" String="Total Volume (m³)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/warehouseOrderCount"><Annotation Term="Common.Label" String="Warehouse Orders"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/overdue"><Annotation Term="Common.Label" String="Overdue"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Delivery">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Delivery"/><PropertyValue Property="TypeNamePlural" String="Deliveries"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="partnerName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="direction"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="partnerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="shipmentNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plannedDate"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="itemCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="overdue"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>direction</PropertyPath><PropertyPath>shipmentId</PropertyPath><PropertyPath>locationId</PropertyPath><PropertyPath>partnerId</PropertyPath><PropertyPath>overdue</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogisticsService/Deliveries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/id"><Annotation Term="Common.Label" String="Item"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/deliveryId"><Annotation Term="Common.Label" String="Delivery"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/deliveryNumber"><Annotation Term="Common.Label" String="Delivery Number"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/deliveryStatus"><Annotation Term="Common.Label" String="Delivery Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/itemNumber"><Annotation Term="Common.Label" String="Item Number"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/productId"><Annotation Term="Common.Label" String="Product"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/productDescription"><Annotation Term="Common.Label" String="Product Description"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/quantity"><Annotation Term="Common.Label" String="Quantity"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/unit"><Annotation Term="Common.Label" String="Unit"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/weightKg"><Annotation Term="Common.Label" String="Weight (kg)"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/volumeM3"><Annotation Term="Common.Label" String="Volume (m³)"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.DeliveryItem">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Delivery Item"/><PropertyValue Property="TypeNamePlural" String="Delivery Items"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="productDescription"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="itemNumber"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deliveryNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="itemNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="productId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="productDescription"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="quantity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="unit"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="weightKg"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>deliveryId</PropertyPath><PropertyPath>productId</PropertyPath><PropertyPath>unit</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogisticsService/DeliveryItems">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/id"><Annotation Term="Common.Label" String="Warehouse Order"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/number"><Annotation Term="Common.Label" String="Number"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/deliveryId"><Annotation Term="Common.Label" String="Delivery"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/deliveryNumber"><Annotation Term="Common.Label" String="Delivery Number"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/locationId"><Annotation Term="Common.Label" String="Warehouse"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/locationName"><Annotation Term="Common.Label" String="Warehouse Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/assignedTo"><Annotation Term="Common.Label" String="Assigned To"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/dueAt"><Annotation Term="Common.Label" String="Due"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/taskCount"><Annotation Term="Common.Label" String="Tasks"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/openTaskCount"><Annotation Term="Common.Label" String="Open Tasks"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/progress"><Annotation Term="Common.Label" String="Progress (%)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseOrder">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Warehouse Order"/><PropertyValue Property="TypeNamePlural" String="Warehouse Orders"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locationName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deliveryNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="assignedTo"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dueAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="progress"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>deliveryId</PropertyPath><PropertyPath>locationId</PropertyPath><PropertyPath>assignedTo</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogisticsService/WarehouseOrders">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/id"><Annotation Term="Common.Label" String="Warehouse Task"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/number"><Annotation Term="Common.Label" String="Number"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/taskType"><Annotation Term="Common.Label" String="Task Type"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/warehouseOrderId"><Annotation Term="Common.Label" String="Warehouse Order"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/warehouseOrderNumber"><Annotation Term="Common.Label" String="Warehouse Order Number"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/locationId"><Annotation Term="Common.Label" String="Warehouse"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/locationName"><Annotation Term="Common.Label" String="Warehouse Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/sourceBin"><Annotation Term="Common.Label" String="Source Bin"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/destinationBin"><Annotation Term="Common.Label" String="Destination Bin"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/productId"><Annotation Term="Common.Label" String="Product"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/productDescription"><Annotation Term="Common.Label" String="Product Description"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/quantity"><Annotation Term="Common.Label" String="Quantity"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/confirmedQuantity"><Annotation Term="Common.Label" String="Confirmed Quantity"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/difference"><Annotation Term="Common.Label" String="Difference"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/unit"><Annotation Term="Common.Label" String="Unit"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/assignedTo"><Annotation Term="Common.Label" String="Assigned To"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/confirmedAt"><Annotation Term="Common.Label" String="Confirmed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.WarehouseTask">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Warehouse Task"/><PropertyValue Property="TypeNamePlural" String="Warehouse Tasks"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="productDescription"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="taskType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="warehouseOrderNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="productId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="quantity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sourceBin"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="destinationBin"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="assignedTo"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>taskType</PropertyPath><PropertyPath>warehouseOrderId</PropertyPath><PropertyPath>locationId</PropertyPath><PropertyPath>productId</PropertyPath><PropertyPath>assignedTo</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogisticsService/WarehouseTasks">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.logistics.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.logistics.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.logistics.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.logistics.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.logistics.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.logistics.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.logistics.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogisticsService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.logistics.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.logistics.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.logistics.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.logistics.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogisticsService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.logistics.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogisticsService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/carriers"><Annotation Term="Common.Label" String="Carriers"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/activeCarriers"><Annotation Term="Common.Label" String="Active Carriers"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/locations"><Annotation Term="Common.Label" String="Locations"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/warehouses"><Annotation Term="Common.Label" String="Warehouses"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/freightOrders"><Annotation Term="Common.Label" String="Freight Orders"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/openFreightOrders"><Annotation Term="Common.Label" String="Open Freight Orders"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/freightOrdersInTransit"><Annotation Term="Common.Label" String="Freight Orders In Transit"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/shipments"><Annotation Term="Common.Label" String="Shipments"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/openShipments"><Annotation Term="Common.Label" String="Open Shipments"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/deliveries"><Annotation Term="Common.Label" String="Deliveries"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/openDeliveries"><Annotation Term="Common.Label" String="Open Deliveries"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/overdueDeliveries"><Annotation Term="Common.Label" String="Overdue Deliveries"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/warehouseOrders"><Annotation Term="Common.Label" String="Warehouse Orders"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/openWarehouseOrders"><Annotation Term="Common.Label" String="Open Warehouse Orders"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/openWarehouseTasks"><Annotation Term="Common.Label" String="Open Warehouse Tasks"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/confirmedTasksLast24h"><Annotation Term="Common.Label" String="Confirmed Tasks (24 h)"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic/warningsLast24h"><Annotation Term="Common.Label" String="Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.logistics.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="carriers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeCarriers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locations"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="warehouses"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="freightOrders"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="openFreightOrders"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="freightOrdersInTransit"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="shipments"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.logistics.LogisticsService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Logistics Management Service"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

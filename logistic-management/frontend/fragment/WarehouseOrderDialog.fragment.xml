@@ -1,0 +1,28 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/warehouseOrder/edit} ? ${i18n>editWarehouseOrder} : ${i18n>createWarehouseOrder} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colNumber}"/>
+      <Input value="{view>/form/warehouseOrder/number}" enabled="{= !%{view>/form/warehouseOrder/edit} }" placeholder="{i18n>numberHint}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/warehouseOrder/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colDelivery}"/>
+      <ComboBox selectedKey="{view>/form/warehouseOrder/deliveryId}" width="100%" showClearIcon="true"
+        items="{path: '/Deliveries', parameters: {$orderby: 'number desc', $select: 'id,number,partnerName', $filter: &quot;status in ('created','picking','packed')&quot;}, templateShareable: false}">
+        <core:Item key="{id}" text="{= %{number} + (%{partnerName} ? ' · ' + %{partnerName} : '') }"/>
+      </ComboBox>
+      <Label text="{i18n>colWarehouse}"/>
+      <ComboBox selectedKey="{view>/form/warehouseOrder/locationId}" width="100%" showClearIcon="true"
+        items="{path: '/Locations', parameters: {$orderby: 'name', $select: 'id,name,code', $filter: &quot;warehouse eq true and status eq 'active'&quot;}, templateShareable: false}">
+        <core:Item key="{id}" text="{= %{name} + (%{code} ? ' · ' + %{code} : '') }"/>
+      </ComboBox>
+      <Label text=""/>
+      <Text text="{i18n>warehouseHint}" wrapping="true"/>
+      <Label text="{i18n>colAssignedTo}"/>
+      <Input value="{view>/form/warehouseOrder/assignedTo}" placeholder="{i18n>userHint}"/>
+      <Label text="{i18n>colDue}"/>
+      <DateTimePicker value="{view>/form/warehouseOrder/dueAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" placeholder="{i18n>dateHint}" width="100%"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

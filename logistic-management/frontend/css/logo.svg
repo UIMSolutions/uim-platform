@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logistics Management">
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="#0a6ed1"/>
+  <path d="M24 18 40 10 56 18 40 26Z" fill="#fff" opacity=".85" transform="translate(-8 6)"/>
+  <path d="M16 24v16l16 8V32Z" fill="#fff"/>
+  <path d="M48 24v16l-16 8V32Z" fill="#fff" opacity=".7"/>
+  <path d="M10 54h12m6 0h8m6 0h12" stroke="#8fd14f" stroke-width="3" stroke-linecap="round"/>
+</svg>
