@@ -6,7 +6,9 @@ metadata:
   labels:
     app: logistic-management
 data:
-  LOGMGMT_HOST: "0.0.0.0"
-  LOGMGMT_PORT: "8086"
-  LOGMGMT_MONGO_URI: ""
-  LOGMGMT_DATA_DIR: ""
+  LOGISTICS_HOST: "0.0.0.0"
+  LOGISTICS_PORT: "8119"
+  # memory | file | sqlite | mongodb (secrets such as LOGISTICS_MONGO_URI: k8s/secret.example.yaml)
+  LOGISTICS_STORAGE: "mongodb"
+  # open | jwt | xsuaa
+  LOGISTICS_AUTH_MODE: "jwt"

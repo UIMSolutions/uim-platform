@@ -6,11 +6,11 @@ metadata:
   labels:
     app: logistic-management
 spec:
-  type: ClusterIP
   selector:
     app: logistic-management
+  type: ClusterIP
   ports:
   - name: http
-    port: 8086
-    targetPort: 8086
+    port: 8119
+    targetPort: 8119
     protocol: TCP
