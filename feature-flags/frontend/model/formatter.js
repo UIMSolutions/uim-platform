@@ -5,47 +5,53 @@ sap.ui.define([
   "use strict";
 
   var dateTime = DateFormat.getDateTimeInstance({ style: "medium" });
+  var date = DateFormat.getDateInstance({ style: "medium" });
   var relative = DateFormat.getDateTimeInstance({ relative: true, relativeScale: "auto" });
   var integer = NumberFormat.getIntegerInstance({ groupingEnabled: true });
   var decimal = NumberFormat.getFloatInstance({ groupingEnabled: true, maxFractionDigits: 1 });
 
-  /** Status value → sap.ui.core.ValueState / IndicationColor */
+  /** Status value → sap.ui.core.ValueState */
   var STATES = {
-    // conditions, actions, subscriptions
-    enabled: "Success", disabled: "Warning", snoozed: "Information",
-    // events
-    unmatched: "None", delivered: "Success", pending: "Information", partial: "Warning", undelivered: "Error",
-    // deliveries
-    failed: "Error",
-    // severities (events, audit log)
-    info: "None", notice: "Information", warning: "Warning", error: "Error", fatal: "Error",
-    // categories
-    notification: "Information", alert: "Warning", exception: "Error"
+    // flags
+    enabled: "Success", disabled: "Warning", archived: "None", expired: "Error",
+    // environments
+    production: "Error", staging: "Warning", test: "Information", development: "None",
+    // evaluation reasons
+    rule: "Success", "default": "Information", off: "Warning", notFound: "Error",
+    // notification priorities, severities of the audit log
+    high: "Error", medium: "Warning", low: "Information",
+    info: "None", warning: "Warning", error: "Error"
   };
 
   var ICONS = {
-    enabled: "sap-icon://status-positive", disabled: "sap-icon://status-inactive", snoozed: "sap-icon://bed",
-    unmatched: "sap-icon://less", delivered: "sap-icon://accept", pending: "sap-icon://pending",
-    partial: "sap-icon://status-critical", undelivered: "sap-icon://error", failed: "sap-icon://error",
-    info: "sap-icon://hint", notice: "sap-icon://message-information", warning: "sap-icon://message-warning",
-    error: "sap-icon://message-error", fatal: "sap-icon://alert",
-    notification: "sap-icon://bell", alert: "sap-icon://alert", exception: "sap-icon://error",
-    // action types (channels)
-    store: "sap-icon://inbox", email: "sap-icon://email", webhook: "sap-icon://chain-link",
-    slack: "sap-icon://discussion", msTeams: "sap-icon://group", serviceNow: "sap-icon://wrench",
-    pagerDuty: "sap-icon://call", jira: "sap-icon://task"
+    enabled: "sap-icon://status-positive", disabled: "sap-icon://status-inactive", archived: "sap-icon://attachment-zip-file",
+    expired: "sap-icon://past",
+    production: "sap-icon://factory", staging: "sap-icon://shipping-status", test: "sap-icon://lab",
+    development: "sap-icon://developer-settings",
+    boolean: "sap-icon://switch-classes", string: "sap-icon://text", number: "sap-icon://number-sign",
+    json: "sap-icon://syntax",
+    identifiers: "sap-icon://group", percentage: "sap-icon://pie-chart", attribute: "sap-icon://filter",
+    rule: "sap-icon://filter", "default": "sap-icon://arrow-right", off: "sap-icon://status-inactive",
+    notFound: "sap-icon://question-mark",
+    info: "sap-icon://hint", warning: "sap-icon://message-warning", error: "sap-icon://message-error",
+    // search hits and notification targets
+    instance: "sap-icon://it-instance", flag: "sap-icon://flag", user: "sap-icon://person-placeholder",
+    role: "sap-icon://role",
+    // notification kinds
+    flagExpired: "sap-icon://past", flagExpiring: "sap-icon://fob-watch", flagUnused: "sap-icon://sleep",
+    change: "sap-icon://edit", lockedUser: "sap-icon://locked", failedLogins: "sap-icon://alert"
   };
 
-  /** Comparison signs of the condition predicates (the backend's expression uses them as well). */
-  var PREDICATE_SIGNS = {
-    equals: "=", notEquals: "≠", contains: "contains", notContains: "does not contain", startsWith: "starts with",
-    endsWith: "ends with", lessThan: "<", greaterThan: ">", exists: "exists", notExists: "does not exist"
+  /** Comparison signs of the attribute rules. */
+  var OPERATOR_SIGNS = {
+    equals: "=", notEquals: "≠", "in": "in", notIn: "not in", contains: "contains", startsWith: "starts with",
+    endsWith: "ends with", greaterThan: ">", lessThan: "<"
   };
 
   /**
    * A number from a binding: OData V4 property bindings take their type from
    * $metadata, so composite bindings hand formatters the formatted text
-   * ("6,000" for Edm.Int64, "1.234" in German); null for empty values.
+   * ("6,000" for Edm.Int32, "1.234" in German); null for empty values.
    */
   function num(value) {
     if (value === undefined || value === null || value === "") {
@@ -58,12 +64,19 @@ sap.ui.define([
     return isNaN(n) ? Number(value) : n;
   }
 
+  /** Booleans from composite bindings come typed (true) or as text ("true", "Yes"). */
+  function bool(value) {
+    return value === true || value === "true";
+  }
+
   /** KPIs that are good news when non-zero, and those that need attention. */
-  var GOOD_KPIS = ["activeSubscriptions", "enabledActions", "storedEvents"];
-  var ERROR_KPIS = ["failedDeliveries", "criticalEventsLast24h", "lockedUsers"];
-  var CRITICAL_KPIS = ["unmatchedEvents", "pendingDeliveries", "snoozedSubscriptions", "warningsLast24h"];
+  var GOOD_KPIS = ["enabledFlags", "evaluations"];
+  var ERROR_KPIS = ["expiredFlags", "lockedUsers"];
+  var CRITICAL_KPIS = ["unusedFlags", "warningsLast24h"];
 
   return {
+    num: num,
+
     state: function (value) {
       return STATES[value] || "None";
     },
@@ -72,7 +85,7 @@ sap.ui.define([
       return ICONS[value] || "";
     },
 
-    /** Value → translated text ("enum_pagerDuty", "enum_greaterThan"), the value itself if unknown. */
+    /** Value → translated text ("enum_percentage", "enum_greaterThan"), the value itself if unknown. */
     enumText: function (value) {
       if (value === undefined || value === null || value === "") {
         return "";
@@ -85,12 +98,25 @@ sap.ui.define([
       return String(value);
     },
 
+    /** State of a flag for tables: an enabled, but expired temporary flag shows "expired". */
+    flagStatus: function (state, expired) {
+      return state !== "archived" && bool(expired) ? "expired" : state || "";
+    },
+
     dateTime: function (value) {
       if (!value) {
         return "";
       }
       var d = new Date(value);
       return isNaN(d.getTime()) ? "" : dateTime.format(d);
+    },
+
+    date: function (value) {
+      if (!value) {
+        return "";
+      }
+      var d = new Date(value);
+      return isNaN(d.getTime()) ? "" : date.format(d);
     },
 
     relativeTime: function (value) {
@@ -101,17 +127,23 @@ sap.ui.define([
       return isNaN(d.getTime()) ? "" : relative.format(d);
     },
 
+    /** DatePicker value of an ISO timestamp (null: no date). */
+    toDate: function (value) {
+      if (!value) {
+        return null;
+      }
+      var d = value instanceof Date ? value : new Date(value);
+      return isNaN(d.getTime()) ? null : d;
+    },
+
     count: function (value) {
       var n = num(value);
       return n === null ? "" : integer.format(n);
     },
 
-    /** NumericContent colour of a KPI: failures, critical events and locks stand out. */
+    /** NumericContent colour of a KPI: expired flags and locks stand out. */
     kpiColor: function (kpi, value) {
       var n = num(value);
-      if (kpi === "deliveryRatePercent") {
-        return n === null ? "Neutral" : n >= 95 ? "Good" : n >= 80 ? "Critical" : "Error";
-      }
       if (!n) {
         return "Neutral";
       }
@@ -130,70 +162,30 @@ sap.ui.define([
       return n === null ? "" : integer.format(n) + " %";
     },
 
-    /**
-     * State of a subscription: enabled, disabled or snoozed (enabled, but
-     * paused until snoozedUntil). active comes as boolean (targetType any).
-     */
-    subscriptionState: function (state, active, snoozedUntil) {
-      if (state === "enabled" && !active && snoozedUntil) {
-        return "snoozed";
-      }
-      return state || "";
-    },
-
-    /** "3 / 4 delivered", for an event: delivered and all deliveries; empty without deliveries. */
-    deliveryProgress: function (delivered, total) {
+    /** Share of enabled flags of an instance in percent (ProgressIndicator). */
+    share: function (part, total) {
       var t = num(total);
-      if (!t) {
-        return "";
-      }
-      return integer.format(num(delivered) || 0) + " / " + integer.format(t);
+      return t ? Math.round(100 * (num(part) || 0) / t) : 0;
     },
 
-    /** Share of the delivered deliveries in percent (ProgressIndicator). */
-    deliveryPercent: function (delivered, total) {
-      var t = num(total);
-      return t ? Math.round(100 * (num(delivered) || 0) / t) : 0;
+    /** "3 / 4" */
+    ratio: function (part, total) {
+      return integer.format(num(part) || 0) + " / " + integer.format(num(total) || 0);
     },
 
-    /** ProgressIndicator state of an event: failures red, pending blue, all delivered green. */
-    deliveryState: function (failed, pending) {
-      return num(failed) ? "Error" : num(pending) ? "Information" : "Success";
-    },
-
-    /** Readable condition from its members: "severity > warning", "tag env = prod", "region exists". */
-    conditionText: function (propertyKey, tagKey, predicate, value) {
-      if (!propertyKey) {
-        return "";
+    /** Readable condition of a rule from its members (the backend sends "summary" as well). */
+    ruleText: function (ruleType, identifiers, percentage, attribute, operator, values) {
+      var list = Array.isArray(values) ? values.join(", ") : values || "";
+      if (ruleType === "identifiers") {
+        return Array.isArray(identifiers) ? identifiers.join(", ") : identifiers || "";
       }
-      var property = propertyKey === "tag" ? "tag " + (tagKey || "?") : propertyKey;
-      var sign = PREDICATE_SIGNS[predicate] || predicate || "";
-      return predicate === "exists" || predicate === "notExists" ? property + " " + sign
-        : property + " " + sign + " " + (value === undefined || value === null ? "" : value);
-    },
-
-    /** Minutes as a duration: 15 → "15 min", 60 → "1 h", 1440 → "1 d". */
-    minutes: function (value) {
-      var n = num(value);
-      if (n === null) {
-        return "";
+      if (ruleType === "percentage") {
+        return integer.format(num(percentage) || 0) + " %";
       }
-      if (n >= 1440 && n % 1440 === 0) {
-        return integer.format(n / 1440) + " d";
+      if (ruleType === "attribute") {
+        return (attribute || "?") + " " + (OPERATOR_SIGNS[operator] || operator || "") + " " + list;
       }
-      if (n >= 60 && n % 60 === 0) {
-        return integer.format(n / 60) + " h";
-      }
-      return integer.format(n) + " min";
-    },
-
-    /** Destination of an action shortened for tables: the host of a URL, the addresses of a mail action. */
-    destination: function (type, destination) {
-      if (!destination) {
-        return "";
-      }
-      var match = /^https?:\/\/([^/:?#]+)/i.exec(String(destination));
-      return match ? match[1] : String(destination);
+      return "";
     },
 
     /** "a, b" → ["a", "b"] (MultiComboBox selectedKeys from a form text) */
@@ -209,7 +201,7 @@ sap.ui.define([
       return Array.isArray(values) ? values.join(", ") : (values || "");
     },
 
-    /** Pretty print a JSON text (log details, hash/list values); the text itself if it is no JSON. */
+    /** Pretty print a JSON text (log details, JSON variations); the text itself if it is no JSON. */
     prettyJson: function (text) {
       if (!text) {
         return "";
@@ -225,6 +217,12 @@ sap.ui.define([
     shortValue: function (text) {
       var t = String(text === undefined || text === null ? "" : text).replace(/\s+/g, " ");
       return t.length > 80 ? t.substring(0, 79) + "…" : t;
+    },
+
+    /** Notification counter of the ShellBar: "" hides the badge. */
+    badge: function (value) {
+      var n = num(value);
+      return n ? (n > 99 ? "99+" : String(n)) : "";
     }
   };
 });

@@ -1,0 +1,67 @@
+<mvc:View controllerName="uim.featureflags.controller.Evaluate"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:l="sap.ui.layout">
+  <Page id="evaluatePage" showHeader="false">
+    <content>
+      <MessageStrip text="{i18n>evaluateHint}" showIcon="true" class="sapUiSmallMargin"/>
+      <l:Grid defaultSpan="XL6 L6 M12 S12" class="sapUiSmallMarginBeginEnd" hSpacing="1">
+        <Panel headerText="{i18n>evaluationContext}">
+          <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanL="4" labelSpanM="4">
+            <Label text="{i18n>colInstance}" required="true"/>
+            <Select id="evalInstance" selectedKey="{view>/evaluation/instanceId}" change=".onInstanceChange" width="100%"
+              forceSelection="false"
+              items="{path: '/Instances', parameters: {$orderby: 'name', $select: 'id,name,environment'}, templateShareable: false}">
+              <core:Item key="{id}" text="{parts: ['name', 'environment'], formatter: '.nameWithStatus'}"/>
+            </Select>
+            <Label text="{i18n>colFlag}"/>
+            <ComboBox id="evalFlag" selectedKey="{view>/evaluation/flagName}" width="100%" placeholder="{i18n>allFlagsOfInstance}"
+              items="{path: '/Flags', parameters: {$orderby: 'name', $select: 'id,name,state,instanceId'}, suspended: true, templateShareable: false}">
+              <core:Item key="{name}" text="{parts: ['name', 'state'], formatter: '.nameWithStatus'}"/>
+            </ComboBox>
+            <Label text="{i18n>colIdentifier}"/>
+            <Input id="evalIdentifier" value="{view>/evaluation/identifier}" placeholder="{i18n>identifierHint}" submit=".onEvaluate"/>
+            <Label text="{i18n>colAttributes}"/>
+            <TextArea id="evalAttributes" value="{view>/evaluation/attributes}" rows="3" placeholder="{i18n>attributesHint}"
+              class="fflMono"/>
+            <Label text=""/>
+            <HBox>
+              <Button id="evaluateButton" text="{i18n>evaluate}" icon="sap-icon://lab" type="Emphasized" press=".onEvaluate"
+                class="sapUiTinyMarginEnd"/>
+              <Button text="{i18n>clear}" press=".onClear"/>
+            </HBox>
+          </form:SimpleForm>
+        </Panel>
+        <Panel headerText="{i18n>apiCall}">
+          <Text text="{i18n>apiCallHint}" class="sapUiTinyMarginBottom"/>
+          <TextArea value="{view>/evaluation/curl}" editable="false" rows="6" width="100%" class="fflMono" growing="true"/>
+        </Panel>
+      </l:Grid>
+      <Table id="evaluationResults" class="sapUiSmallMargin" items="{view>/evaluation/results}" noDataText="{i18n>noEvaluation}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{parts: ['i18n>evaluationResults', 'view>/evaluation/results/length'], formatter: '.formatText'}" level="H3"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colFlag}"/></Column>
+          <Column><Text text="{i18n>colVariation}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="12rem"><Text text="{i18n>colReason}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colRule}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="{= ${view>flagId} ? 'Navigation' : 'Inactive' }" press=".onOpenResult">
+            <ObjectIdentifier title="{view>flagName}" text="{path: 'view>type', formatter: '.formatter.enumText'}"/>
+            <Text text="{view>variation}" class="fflMono" wrapping="true"/>
+            <ObjectStatus text="{path: 'view>reason', formatter: '.reasonText'}" state="{path: 'view>reason', formatter: '.formatter.state'}"
+              icon="{path: 'view>reason', formatter: '.formatter.icon'}"/>
+            <Text text="{view>ruleName}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <List id="evaluationHistory" headerText="{i18n>evaluationHistory}" items="{view>/evaluation/history}" class="sapUiSmallMargin"
+        noDataText="{i18n>noEvaluation}" visible="{= ${view>/evaluation/history}.length > 0 }">
+        <StandardListItem title="{view>title}" description="{view>description}" info="{view>time}" icon="sap-icon://history"
+          type="Active" press=".onReplay"/>
+      </List>
+    </content>
+  </Page>
+</mvc:View>

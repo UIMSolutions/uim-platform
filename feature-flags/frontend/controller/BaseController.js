@@ -17,9 +17,10 @@ sap.ui.define([
   "use strict";
 
   /**
-   * Shared behaviour of all pages: session (user menu, profile, language,
-   * password, logout), navigation, generic dialogs for create / edit,
-   * delete, unbound OData actions and table filters.
+   * Shared behaviour of all pages: navigation (also to the targets of
+   * search hits and notifications), generic dialogs for create / edit,
+   * delete, unbound OData actions, flag states and table filters. The
+   * header (search, notifications, help, user menu) is in the App controller.
    */
   return Controller.extend("uim.featureflags.controller.BaseController", {
     formatter: formatter,
@@ -44,9 +45,28 @@ sap.ui.define([
       return pattern ? formatMessage(pattern, args) : "";
     },
 
-    /** Selects: "Operations e-mail (Disabled)" */
+    /** Selects: "checkout-v2 (Disabled)" */
     nameWithStatus: function (name, status) {
       return status ? name + " (" + formatter.enumText.call(this, status) + ")" : name;
+    },
+
+    /** Flag status for tables: state, or "expired" for an expired temporary flag (text, state, icon). */
+    flagStatusText: function (state, expired) {
+      return formatter.enumText.call(this, formatter.flagStatus(state, expired));
+    },
+
+    flagStatusState: function (state, expired) {
+      return formatter.state(formatter.flagStatus(state, expired));
+    },
+
+    flagStatusIcon: function (state, expired) {
+      return formatter.icon(formatter.flagStatus(state, expired));
+    },
+
+    /** "ada, 5 minutes ago" */
+    changedText: function (user, time) {
+      var when = formatter.relativeTime(time);
+      return user ? user + (when ? ", " + when : "") : when;
     },
 
     toast: function (key, args) {
@@ -55,6 +75,11 @@ sap.ui.define([
 
     token: function () {
       return this.getModel("session").getProperty("/token");
+    },
+
+    /** Root of the REST API (search, notifications, evaluation): "/api/v1/feature-flags". */
+    apiRoot: function () {
+      return "/api/v1/feature-flags";
     },
 
     serviceUrl: function () {
@@ -74,12 +99,13 @@ sap.ui.define([
 
     // ── page / navigation ──────────────────────────────────────────────────
     /** Register a route: sets the shell title, the selected tab and the navigation item. */
-    attachPage: function (route, titleKey, defaultTab, onMatched) {
+    attachPage: function (route, titleKey, defaultTab, onMatched, navKey) {
       this.getRouter().getRoute(route).attachPatternMatched(function (event) {
         var args = event.getParameter("arguments") || {};
         var tab = args.tab || defaultTab;
         var view = this.getModel("view");
         view.setProperty("/page", route);
+        view.setProperty("/navKey", navKey || route);
         view.setProperty("/pageTitle", this.text(titleKey));
         view.setProperty("/tab", tab);
         if (onMatched) {
@@ -104,106 +130,6 @@ sap.ui.define([
 
     onHome: function () {
       this.getRouter().navTo("overview");
-    },
-
-    // ── session (built-in JWT login), profile and language ────────────────
-    onUserMenu: function (event) {
-      var source = event.getParameter("avatar") || event.getSource();
-      if (!this._userMenu) {
-        this._userMenu = Fragment.load({ id: this.getView().getId(), name: "uim.featureflags.fragment.UserMenu", controller: this })
-          .then(function (menu) {
-            this.getView().addDependent(menu);
-            return menu;
-          }.bind(this));
-      }
-      this._userMenu.then(function (menu) { menu.openBy(source); });
-    },
-
-    onCloseUserMenu: function () {
-      if (this._userMenu) {
-        this._userMenu.then(function (menu) { menu.close(); });
-      }
-    },
-
-    onLogout: function () {
-      this.getOwnerComponent().logout();
-    },
-
-    /** Language switch: kept in the profile (built-in login) and for the next start; reloads the app. */
-    onLanguageSelect: function (event) {
-      var language = event.getParameter("item").getKey();
-      var s = this.getModel("session");
-      var save = s.getProperty("/loginRequired") && s.getProperty("/authenticated")
-        ? session.updateProfile(this.token(), { language: language }) : Promise.resolve();
-      save.then(function () {
-        session.switchLanguage(language);
-      }, this.showError.bind(this));
-    },
-
-    onEditProfile: function () {
-      this.onCloseUserMenu();
-      var s = this.getModel("session");
-      this.getModel("view").setProperty("/profile", {
-        displayName: s.getProperty("/displayName"), email: s.getProperty("/email"), language: s.getProperty("/language")
-      });
-      if (!this._profileDialog) {
-        this._profileDialog = Fragment.load({ id: this.getView().getId(), name: "uim.featureflags.fragment.ProfileDialog",
-          controller: this }).then(function (dialog) {
-          this.getView().addDependent(dialog);
-          return dialog;
-        }.bind(this));
-      }
-      this._profileDialog.then(function (dialog) { dialog.open(); });
-    },
-
-    onSaveProfile: function () {
-      var p = this.getModel("view").getProperty("/profile");
-      session.updateProfile(this.token(), p).then(function (user) {
-        var s = this.getModel("session");
-        s.setProperty("/displayName", user.displayName);
-        s.setProperty("/initials", session.initials(user.displayName));
-        s.setProperty("/email", user.email);
-        this._profileDialog.then(function (dialog) { dialog.close(); });
-        this.toast("profileSaved");
-        session.switchLanguage(user.language);
-      }.bind(this), this.showError.bind(this));
-    },
-
-    onCloseProfile: function () {
-      this._profileDialog.then(function (dialog) { dialog.close(); });
-    },
-
-    onChangePassword: function () {
-      this.onCloseUserMenu();
-      if (!this._passwordDialog) {
-        this._passwordDialog = Fragment.load({ id: this.getView().getId(), name: "uim.featureflags.fragment.PasswordDialog",
-          controller: this }).then(function (dialog) {
-          this.getView().addDependent(dialog);
-          return dialog;
-        }.bind(this));
-      }
-      this.getModel("view").setProperty("/password", { current: "", next: "", repeat: "" });
-      this._passwordDialog.then(function (dialog) { dialog.open(); });
-    },
-
-    onSavePassword: function () {
-      var p = this.getModel("view").getProperty("/password");
-      if (!p.current || !p.next) {
-        this.toast("requiredMissing");
-        return;
-      }
-      if (p.next !== p.repeat) {
-        this.toast("passwordMismatch");
-        return;
-      }
-      session.changePassword(this.token(), p.current, p.next).then(function () {
-        this._passwordDialog.then(function (dialog) { dialog.close(); });
-        this.toast("passwordChanged");
-      }.bind(this), this.showError.bind(this));
-    },
-
-    onClosePassword: function () {
-      this._passwordDialog.then(function (dialog) { dialog.close(); });
     },
 
     // ── helpers ────────────────────────────────────────────────────────────
@@ -295,72 +221,80 @@ sap.ui.define([
     },
 
     /** $search on the table named in the SearchField's customData. */
-    onSearch: function (event) {
+    onTableSearch: function (event) {
       var table = this.byId(event.getSource().data("table"));
       var query = event.getParameter("query");
       table.getBinding("items").changeParameters({ $search: query ? query : undefined });
     },
 
-    // ── alert notification ─────────────────────────────────────────────────
-    /**
-     * The deliveries page (tab all, stored or undelivered), limited to one
-     * event, subscription or action ({deliveryEvent: id} …); context: the
-     * name shown above the table with a button to drop the limit.
-     */
-    showDeliveries: function (tab, limit, context) {
+    // ── navigation to objects ─────────────────────────────────────────────
+    /** An object of a search hit or a notification: instance, flag, rule (its flag), user, role, log. */
+    openTarget: function (type, id, parentId) {
+      var router = this.getRouter();
       var view = this.getModel("view");
-      var values = Object.assign({ deliveryStatus: "", deliveryAction: "", deliverySubscription: "", deliveryEvent: "" },
-        limit || {});
-      Object.keys(values).forEach(function (path) { view.setProperty("/" + path, values[path]); });
-      view.setProperty("/deliveryContext", context || "");
-      this.getRouter().navTo("deliveries", { tab: tab || "all" });
-    },
-
-    /** The events page with filters ({eventStatus: "unmatched"} …). */
-    showEvents: function (filters) {
-      var view = this.getModel("view");
-      var values = Object.assign({ eventSeverity: "", eventCategory: "", eventStatus: "" }, filters || {});
-      Object.keys(values).forEach(function (path) { view.setProperty("/" + path, values[path]); });
-      this.getRouter().navTo("events", { tab: "events" });
-    },
-
-    /** Send Event dialog (Produce; Read users can preview the routing only). */
-    onSendEvent: function () {
-      this.openDialog("event");
-    },
-
-    /** Which subscriptions and actions would the event of the dialog reach? Nothing is sent. */
-    onPreviewEvent: function () {
-      var form = this.currentForm();
-      if (!form) {
-        return;
+      switch (type) {
+      case "flag":
+        router.navTo("flag", { id: id });
+        break;
+      case "rule":
+        router.navTo("flag", { id: parentId || id });
+        break;
+      case "instance":
+        this.showFlags({ flagInstance: id });
+        break;
+      case "user":
+        router.navTo("admin", { tab: "users" });
+        break;
+      case "role":
+        router.navTo("admin", { tab: "roles" });
+        break;
+      case "log":
+        view.setProperty("/logCategory", "security");
+        router.navTo("admin", { tab: "logs" });
+        break;
+      default:
+        router.navTo("overview");
       }
-      this.getModel("view").setProperty("/form/event/preview", null);
-      var parameters = DIALOGS.event.payload(form);
-      var operation = this.getModel().bindContext("/PreviewRouting(...)");
-      Object.keys(parameters).forEach(function (key) { operation.setParameter(key, parameters[key]); });
-      this.setBusy(true);
-      operation.execute().then(function () {
-        var r = operation.getBoundContext().getObject() || {};
-        var matched = !!r.subscriptionsText;
-        this.getModel("view").setProperty("/form/event/preview", {
-          matched: matched,
-          text: matched ? this.text("previewMatched", [r.subscriptionsText, r.actionsText || "—"])
-            : this.text("previewUnmatched")
-        });
-      }.bind(this), this.showError.bind(this)).finally(function () {
-        this.setBusy(false);
+    },
+
+    /** The flags page with filters ({flagInstance: id, flagState: "enabled", flagSpecial: "expired"}). */
+    showFlags: function (filters) {
+      var view = this.getModel("view");
+      var values = Object.assign({ flagInstance: "", flagState: "", flagType: "", flagSpecial: "" }, filters || {});
+      Object.keys(values).forEach(function (path) { view.setProperty("/" + path, values[path]); });
+      this.getRouter().navTo("flags");
+    },
+
+    // ── flags (Toggle) ────────────────────────────────────────────────────
+    /** Enable, disable, archive or restore a flag; resolves with the changed flag. */
+    setFlagState: function (flag, state) {
+      return this.invokeAction("SetFlagState", { id: flag.id, state: state }).then(function (r) {
+        this.toast("statusChanged", [r.name || flag.name, this.formatter.enumText.call(this, r.state)]);
+        return r;
+      }.bind(this), function (error) {
+        this.showError(error);
+        throw error;
       }.bind(this));
     },
 
-    /** Snooze result: "… snoozed until 14:30". */
-    showSnoozed: function (subscription) {
-      if (subscription.snoozedUntil) {
-        this.toast("snoozed", [subscription.name, this.formatter.dateTime(subscription.snoozedUntil)]);
-      } else {
-        this.toast("resumed", [subscription.name]);
-      }
+    /** Archiving asks first (the flag then serves its off variation everywhere). */
+    changeFlagState: function (flag, state) {
+      var go = state === "archived" ? this.confirm("confirmArchive", [flag.name]) : Promise.resolve();
+      return go.then(function () {
+        return this.setFlagState(flag, state);
+      }.bind(this));
+    },
+
+    /** Copy dialog of a flag (target instance). */
+    openCopy: function (flag) {
+      this.openDialog("copy", { id: flag.id, number: flag.name, instanceId: "" });
+    },
+
+    /** Result of CopyFlag: open the copy. */
+    showCopied: function (flag) {
+      this.toast("flagCopied", [flag.name, flag.instanceName || flag.instanceId]);
       this.refreshAll();
+      this.getRouter().navTo("flag", { id: flag.id });
     },
 
     // ── dialogs ─────────────────────────────────────────────────────────────
@@ -375,6 +309,9 @@ sap.ui.define([
       this._dialogs = this._dialogs || {};
       this._current = key;
       this.getModel("view").setProperty("/form/" + key, Object.assign(models.emptyForms()[key], prefill || {}));
+      if (key === "flag") {
+        this.syncVariations();
+      }
       if (!this._dialogs[key]) {
         this._dialogs[key] = Fragment.load({
           id: this.getView().getId(),
@@ -390,6 +327,34 @@ sap.ui.define([
         dialog.open();
         return dialog;
       }.bind(this));
+    },
+
+    // ── flag dialog: variations ───────────────────────────────────────────
+    /**
+     * The selects of the default and off variation offer the lines of the
+     * variations text; a variation that is gone falls back to the last one.
+     */
+    syncVariations: function () {
+      var view = this.getModel("view");
+      var form = view.getProperty("/form/flag");
+      var values = models.lines(form.variations);
+      view.setProperty("/form/flag/variationList", values.map(function (v) { return { key: v }; }));
+      ["defaultVariation", "offVariation"].forEach(function (name) {
+        if (values.length && values.indexOf(form[name]) < 0) {
+          view.setProperty("/form/flag/" + name, values[values.length - 1]);
+        }
+      });
+    },
+
+    /** A new type brings its default variations (boolean: true / false, fixed). */
+    onFlagTypeChange: function () {
+      var view = this.getModel("view");
+      var type = view.getProperty("/form/flag/type");
+      var values = models.DEFAULT_VARIATIONS[type] || [];
+      view.setProperty("/form/flag/variations", values.join("\n"));
+      view.setProperty("/form/flag/defaultVariation", values[values.length - 1] || "");
+      view.setProperty("/form/flag/offVariation", values[values.length - 1] || "");
+      this.syncVariations();
     },
 
     onOpenDialog: function (event) {
@@ -408,24 +373,29 @@ sap.ui.define([
       var source = event.getSource();
       var context = this.selected(source.data("table"));
       if (context) {
-        this.editRow(source.data("dialog"), context.getObject());
+        this.editRow(source.data("dialog"), context.getObject(), this.dialogPrefill(source.data("dialog")));
       }
     },
 
-    /** Lists become comma separated text (conditions, actions, labels, roles, scopes); numbers the text of their input. */
-    editRow: function (dialog, row) {
+    /**
+     * Lists become text (variations one per line, the others "a, b");
+     * only the members named like a dialog field are copied.
+     */
+    editRow: function (dialog, row, extra) {
       var form = models.emptyForms()[dialog];
       Object.keys(form).forEach(function (name) {
         if (row[name] !== undefined && row[name] !== null) {
-          form[name] = Array.isArray(row[name]) ? row[name].join(", ") : typeof row[name] === "number"
-            ? String(row[name]) : row[name];
+          form[name] = Array.isArray(row[name]) ? row[name].join(name === "variations" ? "\n" : ", ") : row[name];
         }
       });
+      if (form.expiresAt !== undefined) {
+        form.expiresAt = formatter.toDate(row.expiresAt); // DatePicker dateValue
+      }
       form.edit = true;
-      this.openDialog(dialog, form);
+      this.openDialog(dialog, Object.assign(form, extra || {}, { edit: true }));
     },
 
-    /** A MultiComboBox (customData target = form path, e.g. "/form/rule/roles") → form text "a, b". */
+    /** A MultiComboBox (customData target = form path, e.g. "/form/user/roles") → form text "a, b". */
     onListSelect: function (event) {
       var source = event.getSource();
       this.getModel("view").setProperty(source.data("target"), source.getSelectedKeys().join(", "));
@@ -436,7 +406,7 @@ sap.ui.define([
       this.getModel("view").setProperty("/form/user/roles", event.getSource().getSelectedKeys().join(", "));
     },
 
-    /** MultiComboBox of the role dialog → form text "Read, Operate". */
+    /** MultiComboBox of the role dialog → form text "Read, Toggle". */
     onRoleScopes: function (event) {
       this.getModel("view").setProperty("/form/role/scopes", event.getSource().getSelectedKeys().join(", "));
     },

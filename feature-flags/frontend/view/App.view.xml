@@ -4,31 +4,43 @@
     <tnt:header>
       <f:ShellBar id="shellBar" title="{i18n>appTitle}" secondTitle="{view>/pageTitle}" homeIcon="./css/logo.svg"
         homeIconTooltip="{i18n>home}" homeIconPressed=".onHome" showMenuButton="true" menuButtonPressed=".onMenuPressed"
-        avatarPressed=".onAvatarPressed">
-        <f:profile>
-          <Avatar id="avatar" initials="{session>/initials}" displaySize="XS" tooltip="{session>/displayName}"/>
-        </f:profile>
+        showNotifications="true" notificationsNumber="{path: 'view>/notifications/unread', formatter: '.formatter.badge'}"
+        notificationsPressed=".onNotificationsPressed" avatarPressed=".onAvatarPressed">
+        <f:searchManager>
+          <f:SearchManager id="searchManager" placeholder="{i18n>searchPlaceholder}" enableSuggestions="true"
+            suggest=".onSearchSuggest" search=".onSearch"
+            suggestionItems="{path: 'view>/search/hits', templateShareable: false}">
+            <f:suggestionItems>
+              <SuggestionItem key="{view>key}" text="{view>title}" description="{view>typeText}" icon="{view>icon}"/>
+            </f:suggestionItems>
+          </f:SearchManager>
+        </f:searchManager>
         <f:additionalContent>
-          <SegmentedButton id="languageSwitch" selectedKey="{session>/language}" selectionChange=".onLanguageSelect"
-            tooltip="{i18n>language}">
-            <items>
-              <SegmentedButtonItem key="en" text="EN" tooltip="English"/>
-              <SegmentedButtonItem key="de" text="DE" tooltip="Deutsch"/>
-            </items>
-          </SegmentedButton>
+          <OverflowToolbarButton id="helpButton" icon="sap-icon://sys-help" text="{i18n>help}" tooltip="{i18n>helpTooltip}"
+            type="Transparent" press=".onHelp"/>
         </f:additionalContent>
+        <f:profile>
+          <Avatar id="avatar" initials="{session>/initials}" displaySize="XS"
+            tooltip="{= ${session>/displayName} || ${i18n>openMode} }"/>
+        </f:profile>
       </f:ShellBar>
     </tnt:header>
     <tnt:sideContent>
-      <tnt:SideNavigation id="sideNavigation" itemSelect=".onNavItemSelect" selectedKey="{view>/page}">
+      <tnt:SideNavigation id="sideNavigation" itemSelect=".onNavItemSelect" selectedKey="{view>/navKey}">
         <tnt:NavigationList>
           <tnt:NavigationListItem key="overview" text="{i18n>navOverview}" icon="sap-icon://home"/>
-          <tnt:NavigationListItem key="events" text="{i18n>navEvents}" icon="sap-icon://bell"/>
-          <tnt:NavigationListItem key="routing" text="{i18n>navRouting}" icon="sap-icon://split"/>
-          <tnt:NavigationListItem key="deliveries" text="{i18n>navDeliveries}" icon="sap-icon://outbox"/>
+          <tnt:NavigationListItem key="instances" text="{i18n>navInstances}" icon="sap-icon://it-instance"/>
+          <tnt:NavigationListItem key="flags" text="{i18n>navFlags}" icon="sap-icon://flag"/>
+          <tnt:NavigationListItem key="evaluate" text="{i18n>navEvaluate}" icon="sap-icon://lab"
+            visible="{session>/canEvaluate}"/>
           <tnt:NavigationListItem key="admin" text="{i18n>navAdmin}" icon="sap-icon://key-user-settings"
             visible="{session>/isAdmin}"/>
         </tnt:NavigationList>
+        <tnt:fixedItem>
+          <tnt:NavigationList>
+            <tnt:NavigationListItem key="help" text="{i18n>help}" icon="sap-icon://sys-help" selectable="false"/>
+          </tnt:NavigationList>
+        </tnt:fixedItem>
       </tnt:SideNavigation>
     </tnt:sideContent>
     <tnt:mainContents>

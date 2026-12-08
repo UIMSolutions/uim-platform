@@ -4,8 +4,9 @@ sap.ui.define([
   "sap/ui/model/odata/v4/ODataModel",
   "sap/ui/model/json/JSONModel",
   "uim/featureflags/model/models",
-  "uim/featureflags/model/session"
-], function (UIComponent, Fragment, ODataModel, JSONModel, models, session) {
+  "uim/featureflags/model/session",
+  "uim/featureflags/model/settings"
+], function (UIComponent, Fragment, ODataModel, JSONModel, models, session, settings) {
   "use strict";
 
   return UIComponent.extend("uim.featureflags.Component", {
@@ -20,12 +21,14 @@ sap.ui.define([
      * the built-in login (authMode "jwt"). Behind the approuter (XSUAA) or
      * in open mode there is no login dialog. The UI language follows the
      * profile of the user (en, de); a different one reloads the app once.
+     * Theme and density come from the settings of this browser.
      */
     init: function () {
       UIComponent.prototype.init.apply(this, arguments);
       this.setModel(models.createDeviceModel(), "device");
       this.setModel(models.createViewModel(), "view");
       this.setModel(session.createSessionModel(), "session");
+      this.getModel("view").setProperty("/settings", settings.apply(settings.load()));
 
       session.loadConfig().then(function (config) {
         this._authConfig = config;
@@ -41,11 +44,21 @@ sap.ui.define([
         }
         session.apply(this.getModel("session"), this._authConfig, current);
         this.setModel(this.createDataModel(current ? current.token : ""));
-        this.getRouter().initialize();
+        this.startRouter();
         if (current) {
           session.scheduleExpiry(current, this.onSessionExpired.bind(this));
         }
       }.bind(this));
+    },
+
+    /** Start the router; an empty hash opens the start page of the settings. */
+    startRouter: function () {
+      var router = this.getRouter();
+      var start = this.getModel("view").getProperty("/settings/startPage");
+      if (!window.location.hash.replace(/^#\/?/, "") && start && start !== "overview") {
+        window.history.replaceState(window.history.state, "", "#/" + start);
+      }
+      router.initialize();
     },
 
     createDataModel: function (token) {

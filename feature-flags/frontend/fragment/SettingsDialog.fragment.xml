@@ -1,0 +1,46 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="settingsDialog" title="{i18n>settings}" contentWidth="30rem" icon="sap-icon://action-settings"
+    escapeHandler=".onSettingsEscape">
+    <MessageStrip text="{i18n>settingsHint}" showIcon="true" class="sapUiSmallMargin"/>
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4" labelSpanS="12">
+      <core:Title text="{i18n>appearance}"/>
+      <Label text="{i18n>theme}"/>
+      <Select id="settingsTheme" selectedKey="{view>/settings/theme}" change=".onSettingsChange" width="100%">
+        <core:Item key="sap_fiori_3" text="{i18n>theme_sap_fiori_3}"/>
+        <core:Item key="sap_fiori_3_dark" text="{i18n>theme_sap_fiori_3_dark}"/>
+        <core:Item key="sap_horizon" text="{i18n>theme_sap_horizon}"/>
+        <core:Item key="sap_horizon_dark" text="{i18n>theme_sap_horizon_dark}"/>
+        <core:Item key="sap_fiori_3_hcb" text="{i18n>theme_sap_fiori_3_hcb}"/>
+      </Select>
+      <Label text="{i18n>density}"/>
+      <SegmentedButton id="settingsDensity" selectedKey="{view>/settings/density}" selectionChange=".onSettingsChange">
+        <items>
+          <SegmentedButtonItem key="auto" text="{i18n>density_auto}"/>
+          <SegmentedButtonItem key="compact" text="{i18n>density_compact}"/>
+          <SegmentedButtonItem key="cozy" text="{i18n>density_cozy}"/>
+        </items>
+      </SegmentedButton>
+      <core:Title text="{i18n>behaviour}"/>
+      <Label text="{i18n>startPage}"/>
+      <Select selectedKey="{view>/settings/startPage}" width="100%">
+        <core:Item key="overview" text="{i18n>navOverview}"/>
+        <core:Item key="flags" text="{i18n>navFlags}"/>
+        <core:Item key="evaluate" text="{i18n>navEvaluate}"/>
+      </Select>
+      <Label text="{i18n>pollNotifications}"/>
+      <Select id="settingsPolling" selectedKey="{path: 'view>/settings/pollSeconds', type: 'sap.ui.model.type.String'}" width="100%">
+        <core:Item key="0" text="{i18n>poll_0}"/>
+        <core:Item key="30" text="{i18n>poll_30}"/>
+        <core:Item key="60" text="{i18n>poll_60}"/>
+        <core:Item key="300" text="{i18n>poll_300}"/>
+      </Select>
+      <Label text="{i18n>language}"/>
+      <Text text="{i18n>languageInMenu}"/>
+    </form:SimpleForm>
+    <buttons>
+      <Button text="{i18n>reset}" type="Transparent" press=".onResetSettings"/>
+      <Button id="settingsSave" text="{i18n>save}" type="Emphasized" press=".onSaveSettings"/>
+      <Button text="{i18n>cancel}" press=".onCloseSettings"/>
+    </buttons>
+  </Dialog>
+</core:FragmentDefinition>

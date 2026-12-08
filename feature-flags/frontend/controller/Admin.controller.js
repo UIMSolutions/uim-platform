@@ -16,12 +16,8 @@ sap.ui.define([
         if (!this.getModel("session").getProperty("/isAdmin")) {
           return;
         }
-        ADMIN_TABLES.forEach(function (id) {
-          var binding = this.byId(id).getBinding("items");
-          if (binding && binding.isSuspended()) {
-            binding.resume();
-          }
-        }.bind(this));
+        this.resumeTables(ADMIN_TABLES);
+        this.onLogFilter(); // a notification may have set the category
       });
     },
 

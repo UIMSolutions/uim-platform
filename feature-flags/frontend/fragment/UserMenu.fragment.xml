@@ -1,24 +1,45 @@
 <core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
-  <ResponsivePopover title="{= ${session>/displayName} || ${i18n>openMode} }" placement="Bottom" contentWidth="19rem">
+  <ResponsivePopover id="userMenu" showHeader="false" placement="Bottom" contentWidth="20rem">
     <content>
-      <VBox class="sapUiSmallMargin">
-        <ObjectAttribute title="{i18n>colUser}" text="{session>/user}" visible="{session>/authenticated}"/>
-        <ObjectAttribute title="{i18n>colEmail}" text="{session>/email}" visible="{= !!${session>/email} }"/>
-        <ObjectAttribute title="{i18n>loginTenant}" text="{session>/tenant}"/>
-        <ObjectAttribute title="{i18n>colRoles}" text="{path: 'session>/roles', formatter: '.formatter.join'}" visible="{session>/authenticated}"/>
+      <HBox class="sapUiSmallMargin" alignItems="Center">
+        <Avatar initials="{session>/initials}" displaySize="M" class="sapUiSmallMarginEnd"/>
+        <VBox>
+          <Title text="{= ${session>/displayName} || ${i18n>openMode} }" level="H3" wrapping="true"/>
+          <Text text="{= ${session>/authenticated} ? ${session>/user} + ' · ' + ${session>/tenant} : ${session>/tenant} }"/>
+          <Text text="{session>/email}" visible="{= !!${session>/email} }"/>
+        </VBox>
+      </HBox>
+      <VBox class="sapUiSmallMarginBeginEnd sapUiTinyMarginBottom">
+        <ObjectAttribute title="{i18n>colRoles}" text="{path: 'session>/roles', formatter: '.formatter.join'}"
+          visible="{session>/authenticated}"/>
         <ObjectAttribute title="{i18n>colScopes}" text="{path: 'session>/scopes', formatter: '.formatter.join'}"/>
         <ObjectAttribute title="{i18n>security}" text="{path: 'session>/mode', formatter: '.formatter.enumText'}"/>
-        <ObjectAttribute title="{i18n>language}" text="{path: 'session>/language', formatter: '.formatter.enumText'}"/>
       </VBox>
-      <List showSeparators="None">
-        <StandardListItem title="{i18n>editProfile}" icon="sap-icon://person-placeholder" type="Active" press=".onEditProfile"
-          visible="{= ${session>/loginRequired} &amp;&amp; ${session>/authenticated} }"/>
-        <StandardListItem title="{i18n>changePassword}" icon="sap-icon://key" type="Active" press=".onChangePassword"
-          visible="{= ${session>/loginRequired} &amp;&amp; ${session>/authenticated} }"/>
-        <StandardListItem title="{i18n>logout}" icon="sap-icon://log" type="Active" press=".onLogout"
+      <List showSeparators="Inner">
+        <StandardListItem id="menuProfile" title="{i18n>editProfile}" icon="sap-icon://person-placeholder" type="Active"
+          press=".onEditProfile" visible="{= ${session>/loginRequired} &amp;&amp; ${session>/authenticated} }"/>
+        <StandardListItem id="menuSettings" title="{i18n>settings}" icon="sap-icon://action-settings" type="Active"
+          press=".onOpenSettings"/>
+        <CustomListItem id="menuLanguage">
+          <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiSmallMarginBeginEnd sapUiTinyMarginTopBottom">
+            <HBox alignItems="Center">
+              <core:Icon src="sap-icon://world" class="sapUiSmallMarginEnd"/>
+              <Label text="{i18n>language}"/>
+            </HBox>
+            <SegmentedButton id="languageSwitch" selectedKey="{session>/language}" selectionChange=".onLanguageSelect">
+              <items>
+                <SegmentedButtonItem key="en" text="EN" tooltip="English"/>
+                <SegmentedButtonItem key="de" text="DE" tooltip="Deutsch"/>
+              </items>
+            </SegmentedButton>
+          </HBox>
+        </CustomListItem>
+        <StandardListItem id="menuPassword" title="{i18n>changePassword}" icon="sap-icon://key" type="Active"
+          press=".onChangePassword" visible="{= ${session>/loginRequired} &amp;&amp; ${session>/authenticated} }"/>
+        <StandardListItem id="menuHelp" title="{i18n>help}" icon="sap-icon://sys-help" type="Active" press=".onHelp"/>
+        <StandardListItem id="menuLogout" title="{i18n>logout}" icon="sap-icon://log" type="Active" press=".onLogout"
           visible="{session>/loginRequired}"/>
       </List>
     </content>
-    <endButton><Button text="{i18n>close}" press=".onCloseUserMenu"/></endButton>
   </ResponsivePopover>
 </core:FragmentDefinition>

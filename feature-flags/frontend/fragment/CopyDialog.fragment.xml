@@ -1,0 +1,16 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="copyDialog" title="{parts: ['i18n>copyTitle', 'view>/form/copy/number'], formatter: '.formatText'}"
+    contentWidth="28rem">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>copyTo}" required="true"/>
+      <Select id="copyInstance" selectedKey="{view>/form/copy/instanceId}" forceSelection="false" width="100%"
+        items="{path: '/Instances', parameters: {$orderby: 'name', $select: 'id,name,environment'}, templateShareable: false}">
+        <core:Item key="{id}" text="{parts: ['name', 'environment'], formatter: '.nameWithStatus'}"/>
+      </Select>
+      <Label text=""/>
+      <Text text="{i18n>copyHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>copy}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

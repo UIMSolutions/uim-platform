@@ -1,0 +1,149 @@
+<mvc:View controllerName="uim.featureflags.controller.FlagDetail"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout"
+  xmlns:form="sap.ui.layout.form">
+  <f:DynamicPage id="flagPage" showFooter="false" toggleHeaderOnTitleClick="true">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:breadcrumbs>
+          <Breadcrumbs>
+            <Link text="{i18n>navFlags}" press=".onBackToFlags"/>
+            <Link text="{view>/detail/instanceName}" press=".onInstanceFlags"/>
+          </Breadcrumbs>
+        </f:breadcrumbs>
+        <f:heading>
+          <HBox alignItems="Center">
+            <Title id="flagTitle" text="{view>/detail/name}" wrapping="true" class="sapUiSmallMarginEnd"/>
+            <ObjectStatus text="{parts: ['view>/detail/state', 'view>/detail/expired'], formatter: '.flagStatusText'}"
+              state="{parts: ['view>/detail/state', 'view>/detail/expired'], formatter: '.flagStatusState'}"
+              icon="{parts: ['view>/detail/state', 'view>/detail/expired'], formatter: '.flagStatusIcon'}" inverted="true"/>
+          </HBox>
+        </f:heading>
+        <f:expandedContent>
+          <Text text="{view>/detail/description}"/>
+        </f:expandedContent>
+        <f:actions>
+          <Switch id="flagSwitch" state="{= ${view>/detail/state} === 'enabled' }" change=".onToggle"
+            enabled="{= ${session>/canToggle} &amp;&amp; ${view>/detail/state} !== 'archived' }" tooltip="{i18n>toggleTooltip}"/>
+          <Button text="{i18n>edit}" icon="sap-icon://edit" type="Emphasized" press=".onEditFlag"
+            visible="{= ${session>/canConfigure} &amp;&amp; ${view>/detail/state} !== 'archived' }"/>
+          <Button text="{i18n>copy}" icon="sap-icon://copy" press=".onCopy" visible="{session>/canConfigure}"/>
+          <Button text="{= ${view>/detail/state} === 'archived' ? ${i18n>restore} : ${i18n>archiveOnly} }"
+            icon="sap-icon://attachment-zip-file" press=".onArchive" visible="{session>/canToggle}"/>
+          <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteFlag" visible="{session>/canConfigure}"/>
+        </f:actions>
+        <f:navigationActions>
+          <Button icon="sap-icon://decline" type="Transparent" tooltip="{i18n>close}" press=".onBackToFlags"/>
+        </f:navigationActions>
+      </f:DynamicPageTitle>
+    </f:title>
+    <f:header>
+      <f:DynamicPageHeader pinnable="true">
+        <l:HorizontalLayout allowWrapping="true">
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <ObjectAttribute title="{i18n>colInstance}" text="{view>/detail/instanceName}"/>
+            <ObjectAttribute title="{i18n>colType}" text="{path: 'view>/detail/type', formatter: '.formatter.enumText'}"/>
+            <ObjectAttribute title="{i18n>colId}" text="{view>/detail/id}"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <ObjectAttribute title="{i18n>colOwner}" text="{= ${view>/detail/owner} || '—' }"/>
+            <ObjectAttribute title="{i18n>colLabels}" text="{= ${view>/detail/labelsText} || '—' }"/>
+            <ObjectAttribute title="{i18n>colExpiresAt}"
+              text="{path: 'view>/detail/expiresAt', formatter: '.expiryText'}"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <ObjectNumber number="{path: 'view>/detail/evaluationCount', formatter: '.formatter.count'}" unit="{i18n>colEvaluations}"
+              emphasized="true"/>
+            <ObjectAttribute title="{i18n>colLastEvaluation}"
+              text="{path: 'view>/detail/lastEvaluatedAt', formatter: '.lastEvaluationText'}"/>
+            <ObjectAttribute title="{i18n>colChanged}"
+              text="{parts: ['view>/detail/updatedBy', 'view>/detail/updatedAt'], formatter: '.changedText'}"/>
+          </VBox>
+        </l:HorizontalLayout>
+      </f:DynamicPageHeader>
+    </f:header>
+    <f:content>
+      <VBox>
+        <MessageStrip text="{i18n>archivedHint}" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"
+          visible="{= ${view>/detail/state} === 'archived' }"/>
+        <MessageStrip text="{i18n>expiredHint}" type="Error" showIcon="true" class="sapUiSmallMarginBottom"
+          visible="{= !!${view>/detail/expired} &amp;&amp; ${view>/detail/state} !== 'archived' }"/>
+        <l:Grid defaultSpan="XL6 L6 M12 S12" hSpacing="1" vSpacing="0">
+          <!-- variations -->
+          <List id="variationsList" headerText="{i18n>colVariations}" items="{view>/detail/variationRows}" class="sapUiSmallMarginBottom">
+            <CustomListItem>
+              <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiSmallMarginBeginEnd sapUiTinyMarginTopBottom">
+                <Text text="{view>value}" class="fflMono" wrapping="true"/>
+                <HBox>
+                  <ObjectStatus text="{i18n>colDefaultVariation}" state="Information" inverted="true" visible="{view>isDefault}"
+                    class="sapUiTinyMarginBegin"/>
+                  <ObjectStatus text="{i18n>colOffVariation}" state="Warning" inverted="true" visible="{view>isOff}"
+                    class="sapUiTinyMarginBegin"/>
+                  <ObjectStatus text="{parts: ['i18n>servedBy', 'view>rules'], formatter: '.formatText'}" visible="{= ${view>rules} > 0 }"
+                    class="sapUiTinyMarginBegin"/>
+                </HBox>
+              </HBox>
+            </CustomListItem>
+          </List>
+          <!-- quick test -->
+          <Panel headerText="{i18n>quickTest}" class="sapUiSmallMarginBottom" visible="{session>/canEvaluate}">
+            <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanL="4" labelSpanM="4">
+              <Label text="{i18n>colIdentifier}"/>
+              <Input id="testIdentifier" value="{view>/test/identifier}" placeholder="{i18n>identifierHint}" submit=".onTest"/>
+              <Label text="{i18n>colAttributes}"/>
+              <Input value="{view>/test/attributes}" placeholder="{i18n>attributesHint}" submit=".onTest"/>
+              <Label text=""/>
+              <Button id="testButton" text="{i18n>evaluate}" icon="sap-icon://lab" press=".onTest"/>
+            </form:SimpleForm>
+            <MessageStrip text="{view>/test/text}" type="{view>/test/type}" showIcon="true" visible="{= !!${view>/test/text} }"
+              class="sapUiSmallMarginBeginEnd sapUiSmallMarginBottom"/>
+          </Panel>
+        </l:Grid>
+        <!-- rules -->
+        <Table id="rulesTable" mode="SingleSelectLeft" noDataText="{i18n>noRules}"
+          items="{path: '/Rules', parameters: {$orderby: 'priority,createdAt', $select: 'id,flagId,description,identifiers,percentage,attribute,operator,values,ruleType'}, suspended: true}">
+          <headerToolbar>
+            <OverflowToolbar>
+              <Title text="{i18n>rulesTitle}" level="H3"/>
+              <ToolbarSpacer/>
+              <Button id="createRule" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+                visible="{= ${session>/canConfigure} &amp;&amp; ${view>/detail/state} !== 'archived' }">
+                <customData><core:CustomData key="dialog" value="rule"/></customData>
+              </Button>
+              <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit"
+                visible="{= ${session>/canConfigure} &amp;&amp; ${view>/detail/state} !== 'archived' }">
+                <customData><core:CustomData key="table" value="rulesTable"/><core:CustomData key="dialog" value="rule"/></customData>
+              </Button>
+              <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+                <customData><core:CustomData key="table" value="rulesTable"/></customData>
+              </Button>
+            </OverflowToolbar>
+          </headerToolbar>
+          <infoToolbar>
+            <OverflowToolbar>
+              <Text text="{i18n>rulesOrderHint}"/>
+            </OverflowToolbar>
+          </infoToolbar>
+          <columns>
+            <Column width="5rem" hAlign="End"><Text text="{i18n>colPriority}"/></Column>
+            <Column><Text text="{i18n>colRule}"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colCondition}"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colVariation}"/></Column>
+            <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colMatches}"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true" width="6rem" hAlign="Center"><Text text="{i18n>enum_enabled}"/></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <Text text="{path: 'priority', formatter: '.formatter.count'}"/>
+              <ObjectIdentifier title="{name}" text="{description}"/>
+              <ObjectStatus text="{summary}" icon="{path: 'ruleType', formatter: '.formatter.icon'}"
+                tooltip="{path: 'ruleType', formatter: '.formatter.enumText'}"/>
+              <Text text="{variation}" class="fflMono"/>
+              <Text text="{path: 'matchedCount', formatter: '.formatter.count'}"/>
+              <Switch state="{path: 'enabled', mode: 'OneWay'}" change=".onToggleRule" enabled="{session>/canConfigure}"/>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>

@@ -21,21 +21,13 @@ sap.ui.define([
     return result;
   }
 
-  /** Text lists of the form → arrays. */
-  function lists(names, then) {
-    return function (p, edit) {
-      names.forEach(function (n) { p[n] = models.list(p[n]); });
-      return then ? then(p, edit) : p;
-    };
-  }
-
   /**
    * A maintained resource: create with a compact payload (POST), change
    * with every editable member (PATCH): empty texts and lists clear
-   * optional values. omit: members that are never sent (computed or
-   * changed by an action of their own).
+   * optional values. immutable: members fixed after the create (not sent
+   * on PATCH); omit: members of the form only.
    */
-  function resource(fragment, set, required, transform, omit) {
+  function resource(fragment, set, required, transform, immutable, omit) {
     return {
       fragment: fragment, set: set, required: required,
       patch: function (f) { return f.edit ? f.id : ""; },
@@ -44,19 +36,9 @@ sap.ui.define([
         if (transform) {
           p = transform(p, !!f.edit);
         }
-        return f.edit ? without(p, ["id"]) : compact(p);
+        return f.edit ? without(p, ["id"].concat(immutable || [])) : compact(p);
       }
     };
-  }
-
-  /** The event members of the event form (without the preview result). */
-  function eventPayload(f) {
-    var p = compact(without(f, ["preview"]));
-    p.tags = models.tags(f.tags);
-    if (!p.tags.length) {
-      delete p.tags;
-    }
-    return p;
   }
 
   /**
@@ -66,44 +48,45 @@ sap.ui.define([
    * result of an action instead of the generic toast.
    */
   return {
-    // routing configuration (Configure)
-    condition: resource("ConditionDialog", "Conditions", ["name", "propertyKey", "predicate"],
-      lists(["labels"], function (p) {
-        if (p.propertyKey !== "tag") {
-          p.tagKey = "";
-        }
-        if (models.NO_VALUE.indexOf(p.predicate) >= 0) {
-          p.propertyValue = "";
-        }
-        return p;
-      })),
-    // the state of an action and a subscription changes via SetActionState / SetSubscriptionState (Operate)
-    action: resource("ActionDialog", "Actions", ["name", "type"], lists(["labels"], function (p, edit) {
-      if (p.type === "store") {
-        p.destination = "";
-      }
+    // configuration (Configure)
+    instance: resource("InstanceDialog", "Instances", ["name", "environment"], function (p) {
+      p.labels = models.list(p.labels);
+      return p;
+    }),
+    // the state changes via SetFlagState (Toggle); instance, name and type are fixed once created
+    flag: resource("FlagDialog", "Flags", ["instanceId", "name", "type"], function (p, edit) {
+      p.variations = models.lines(p.variations);
+      p.labels = models.list(p.labels);
+      p.expiresAt = models.endOfDay(p.expiresAt);
       if (edit) {
         delete p.state;
+        p.expiresAt = p.expiresAt || null; // clears the expiry
       }
       return p;
-    })),
-    subscription: resource("SubscriptionDialog", "Subscriptions", ["name", "conditionIds", "actionIds"],
-      lists(["conditionIds", "actionIds", "labels"], function (p, edit) {
-        if (edit) {
-          delete p.state;
-        }
-        return p;
-      })),
-    // send an event (Produce): POST /Events, routed at once; the same dialog
-    // previews the routing (PreviewRouting, Read; nothing is sent)
-    event: { fragment: "EventDialog", set: "Events", required: ["eventType", "subject"], createdText: "eventSent",
-      payload: eventPayload },
-    // pause the routing of a subscription (Operate)
-    snooze: { fragment: "SnoozeDialog", required: ["id", "minutes"], result: "showSnoozed",
-      action: function () { return "SnoozeSubscription"; },
-      payload: function (f) { return { id: f.id, minutes: models.number(f.minutes) }; } },
+    }, ["instanceId", "name", "type"], ["variationList"]),
+    // only the members of the rule type are sent; the flag is fixed once created
+    rule: resource("RuleDialog", "Rules", ["flagId", "name", "ruleType", "variation"], function (p) {
+      p.priority = models.number(p.priority);
+      p.identifiers = p.ruleType === "identifiers" ? models.list(p.identifiers) : [];
+      p.percentage = p.ruleType === "percentage" ? models.number(p.percentage) : 0;
+      if (p.ruleType !== "attribute") {
+        p.attribute = "";
+        p.values = [];
+        p.operator = "equals";
+      } else {
+        p.values = models.list(p.values);
+      }
+      return p;
+    }, ["flagId"], ["flagType", "variationList"]),
+    // copy a flag with its rules to an instance (Configure); the copy starts disabled
+    copy: { fragment: "CopyDialog", required: ["id", "instanceId"], result: "showCopied",
+      action: function () { return "CopyFlag"; },
+      payload: function (f) { return { id: f.id, instanceId: f.instanceId }; } },
     // identity and access management (Admin)
-    role: resource("RoleDialog", "Roles", ["id", "name", "scopes"], lists(["scopes"])),
+    role: resource("RoleDialog", "Roles", ["id", "name", "scopes"], function (p) {
+      p.scopes = models.list(p.scopes);
+      return p;
+    }),
     user: { fragment: "UserDialog", set: "Users", required: ["id"],
       patch: function (f) { return f.edit ? f.id : ""; },
       payload: function (f) {

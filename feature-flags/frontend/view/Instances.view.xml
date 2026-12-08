@@ -1,0 +1,53 @@
+<mvc:View controllerName="uim.featureflags.controller.Instances"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="instancesPage" showHeader="false">
+    <content>
+      <MessageStrip text="{i18n>instancesHint}" showIcon="true" class="sapUiSmallMargin"/>
+      <Table id="instancesTable" class="sapUiSmallMarginBeginEnd" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+        noDataText="{i18n>noInstances}" itemPress=".onOpenInstance"
+        items="{path: '/Instances', parameters: {$orderby: 'name', $select: 'id,description,labels'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+              <customData><core:CustomData key="table" value="instancesTable"/></customData>
+            </SearchField>
+            <Select selectedKey="{view>/instanceEnvironment}" change=".onFilter" width="12rem" forceSelection="false"
+              items="{path: 'view>/lists/environments', templateShareable: false}">
+              <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+            </Select>
+            <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+            <ToolbarSpacer/>
+            <Button id="createInstance" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canConfigure}">
+              <customData><core:CustomData key="dialog" value="instance"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canConfigure}">
+              <customData><core:CustomData key="table" value="instancesTable"/><core:CustomData key="dialog" value="instance"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteInstance" visible="{session>/canConfigure}"/>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colInstance}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colEnvironment}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="12rem"><Text text="{i18n>colEnabledFlags}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLabels}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{= %{description} ? %{id} + ' · ' + %{description} : %{id} }"/>
+            <ObjectStatus text="{path: 'environment', formatter: '.formatter.enumText'}"
+              state="{path: 'environment', formatter: '.formatter.state'}" icon="{path: 'environment', formatter: '.formatter.icon'}"/>
+            <ProgressIndicator percentValue="{parts: ['enabledFlagCount', 'flagCount'], formatter: '.formatter.share'}"
+              displayValue="{parts: ['enabledFlagCount', 'flagCount'], formatter: '.formatter.ratio'}" showValue="true"
+              state="Success"/>
+            <Text text="{labelsText}"/>
+            <Text text="{parts: ['updatedBy', 'updatedAt'], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

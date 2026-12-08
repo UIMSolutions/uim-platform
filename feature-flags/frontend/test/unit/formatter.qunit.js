@@ -5,46 +5,35 @@ sap.ui.define(["uim/featureflags/model/formatter"], function (formatter) {
   QUnit.module("formatter");
 
   QUnit.test("states and icons", function (assert) {
-    assert.strictEqual(formatter.state("delivered"), "Success");
-    assert.strictEqual(formatter.state("undelivered"), "Error");
-    assert.strictEqual(formatter.state("partial"), "Warning");
-    assert.strictEqual(formatter.state("fatal"), "Error");
-    assert.strictEqual(formatter.state("nonsense"), "None");
-    assert.strictEqual(formatter.icon("email"), "sap-icon://email");
-    assert.strictEqual(formatter.icon("snoozed"), "sap-icon://bed");
+    assert.strictEqual(formatter.state("enabled"), "Success");
+    assert.strictEqual(formatter.state("production"), "Error");
+    assert.strictEqual(formatter.state("unknown"), "None");
+    assert.strictEqual(formatter.icon("flag"), "sap-icon://flag");
+    assert.strictEqual(formatter.flagStatus("enabled", true), "expired");
+    assert.strictEqual(formatter.flagStatus("archived", true), "archived");
+    assert.strictEqual(formatter.flagStatus("disabled", "false"), "disabled");
   });
 
-  QUnit.test("routing texts", function (assert) {
-    assert.strictEqual(formatter.enumText("pagerDuty"), "pagerDuty", "without component: the value");
-    assert.strictEqual(formatter.subscriptionState("enabled", false, "2026-12-08T14:00:00Z"), "snoozed");
-    assert.strictEqual(formatter.subscriptionState("enabled", true, null), "enabled");
-    assert.strictEqual(formatter.subscriptionState("disabled", false, null), "disabled");
-    assert.strictEqual(formatter.conditionText("severity", null, "greaterThan", "warning"), "severity > warning");
-    assert.strictEqual(formatter.conditionText("tag", "env", "equals", "prod"), "tag env = prod");
-    assert.strictEqual(formatter.conditionText("region", null, "exists", ""), "region exists");
-    assert.strictEqual(formatter.destination("slack", "https://hooks.slack.example.com/T1/B2"), "hooks.slack.example.com");
-    assert.strictEqual(formatter.destination("email", "ops@example.com"), "ops@example.com");
-    assert.strictEqual(formatter.minutes(15), "15 min");
-    assert.strictEqual(formatter.minutes("240"), "4 h");
-    assert.strictEqual(formatter.minutes(10080), "7 d");
+  QUnit.test("numbers and KPIs", function (assert) {
+    assert.strictEqual(formatter.num(""), null);
+    assert.strictEqual(formatter.num(5), 5);
+    assert.strictEqual(formatter.kpiColor("expiredFlags", 2), "Error");
+    assert.strictEqual(formatter.kpiColor("unusedFlags", 1), "Critical");
+    assert.strictEqual(formatter.kpiColor("enabledFlags", 3), "Good");
+    assert.strictEqual(formatter.kpiColor("flags", 0), "Neutral");
+    assert.strictEqual(formatter.share(1, 4), 25);
+    assert.strictEqual(formatter.share(1, 0), 0);
+    assert.strictEqual(formatter.badge(0), "");
+    assert.strictEqual(formatter.badge(120), "99+");
   });
 
-  QUnit.test("deliveries and KPIs", function (assert) {
-    assert.strictEqual(formatter.deliveryProgress(3, 4), "3 / 4");
-    assert.strictEqual(formatter.deliveryProgress(0, 0), "");
-    assert.strictEqual(formatter.deliveryPercent("1", "4"), 25, "formatted texts of typed V4 bindings");
-    assert.strictEqual(formatter.deliveryState(1, 0), "Error");
-    assert.strictEqual(formatter.deliveryState(0, 2), "Information");
-    assert.strictEqual(formatter.deliveryState(0, 0), "Success");
-    assert.strictEqual(formatter.kpiColor("failedDeliveries", 1), "Error");
-    assert.strictEqual(formatter.kpiColor("failedDeliveries", 0), "Neutral");
-    assert.strictEqual(formatter.kpiColor("activeSubscriptions", 2), "Good");
-    assert.strictEqual(formatter.kpiColor("unmatchedEvents", 1), "Critical");
-    assert.strictEqual(formatter.kpiColor("deliveryRatePercent", 100), "Good");
-    assert.strictEqual(formatter.kpiColor("deliveryRatePercent", 50), "Error");
-    assert.strictEqual(formatter.kpiColor("conditions", 9), "Neutral");
-    assert.strictEqual(formatter.percentText("80"), "80 %");
-    assert.deepEqual(formatter.splitList("a, b;c"), ["a", "b", "c"]);
+  QUnit.test("rules and texts", function (assert) {
+    assert.strictEqual(formatter.ruleText("identifiers", ["ada", "bob"]), "ada, bob");
+    assert.strictEqual(formatter.ruleText("attribute", [], 0, "plan", "in", ["gold", "platinum"]), "plan in gold, platinum");
+    assert.strictEqual(formatter.join(["a", "b"]), "a, b");
+    assert.deepEqual(formatter.splitList("a, b"), ["a", "b"]);
     assert.strictEqual(formatter.prettyJson("{\"a\":1}"), "{\n  \"a\": 1\n}");
+    assert.strictEqual(formatter.shortValue(new Array(100).join("x")).length, 80);
+    assert.strictEqual(formatter.toDate(""), null);
   });
 });

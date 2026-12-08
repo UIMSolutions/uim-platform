@@ -4,8 +4,8 @@ sap.ui.define([
   "use strict";
 
   /**
-   * Overview: KPIs of the tenant, the latest events, the deliveries that
-   * need attention, sending an event, demo content and housekeeping.
+   * Overview: KPIs of the tenant, the flags that need attention (expired),
+   * the recently changed flags, demo content and housekeeping.
    */
   return BaseController.extend("uim.featureflags.controller.Overview", {
     onInit: function () {
@@ -17,7 +17,7 @@ sap.ui.define([
       });
     },
 
-    /** "Your permissions: Read, Operate" */
+    /** "Your permissions: Read, Toggle" */
     scopesText: function (label, scopes) {
       return label + ": " + (Array.isArray(scopes) ? scopes.join(", ") : "");
     },
@@ -25,60 +25,46 @@ sap.ui.define([
     /** A KPI tile leads to the page (and tab) that lists it, with the matching filter. */
     onKpiPress: function (event) {
       var source = event.getSource();
-      var kpi = source.data("kpi");
       var target = source.data("target");
-      var tab = source.data("tab");
-      if (target === "events") {
-        this.showEvents({ eventStatus: kpi === "unmatchedEvents" ? "unmatched" : "",
-          eventSeverity: kpi === "criticalEventsLast24h" ? "critical" : "" });
+      var filter = source.data("filter");
+      if (target === "flags") {
+        var states = ["enabled", "disabled", "archived"];
+        this.showFlags(states.indexOf(filter) >= 0 ? { flagState: filter } : { flagSpecial: filter });
         return;
       }
-      if (target === "deliveries") {
-        this.showDeliveries(tab, { deliveryStatus: kpi === "pendingDeliveries" ? "pending" : "" });
+      if (target === "notifications") {
+        this.getOwnerComponent().getRootControl().getController().byId("shellBar")
+          .fireNotificationsPressed({ button: source });
         return;
       }
-      var view = this.getModel("view");
-      if (target === "routing") {
-        view.setProperty("/subscriptionState", kpi === "activeSubscriptions" ? "enabled" : "");
-        view.setProperty("/actionState", kpi === "enabledActions" ? "enabled" : "");
-        view.setProperty("/actionType", "");
-        view.setProperty("/conditionProperty", "");
-      }
-      this.getRouter().navTo(target, { tab: tab });
+      var parts = target.split(":");
+      this.getRouter().navTo(parts[0], parts[1] ? { tab: parts[1] } : {});
     },
 
-    /** An event: its deliveries. */
-    onOpenEvent: function (event) {
+    onOpenFlag: function (event) {
       var row = event.getParameter("listItem").getBindingContext().getObject();
-      this.showDeliveries("all", { deliveryEvent: row.id }, row.subject);
+      this.getRouter().navTo("flag", { id: row.id });
     },
 
-    /** A delivery that needs attention: the deliveries of its action. */
-    onOpenDelivery: function (event) {
-      var row = event.getParameter("listItem").getBindingContext().getObject();
-      this.showDeliveries("all", { deliveryAction: row.actionId }, row.actionName);
+    onAllFlags: function () {
+      this.showFlags({});
     },
 
-    onAllEvents: function () {
-      this.showEvents({});
-    },
-
-    onAllDeliveries: function () {
-      this.showDeliveries("all");
+    onEvaluate: function () {
+      this.getRouter().navTo("evaluate");
     },
 
     onSeed: function () {
       this.confirm("confirmSeed").then(function () {
         this.invokeAction("SeedDemoData", {}).then(function (r) {
-          this.toast("seeded", [r.conditions, r.actions, r.subscriptions, r.events, r.deliveries]);
+          this.toast("seeded", [r.instances, r.flags, r.rules, r.evaluations]);
         }.bind(this), this.showError.bind(this));
       }.bind(this));
     },
 
     onHousekeeping: function () {
       this.invokeAction("RunHousekeeping", {}).then(function (r) {
-        this.toast("housekeepingDone", [r.retriedDeliveries, r.recoveredDeliveries, r.failedDeliveries,
-          r.fallbackDeliveries, r.endedSnoozes, r.expiredEvents, r.logEntries]);
+        this.toast("housekeepingDone", [r.flushedEvaluations, r.flushedFlags, r.expiredFlags, r.logEntries]);
       }.bind(this), this.showError.bind(this));
     }
   });

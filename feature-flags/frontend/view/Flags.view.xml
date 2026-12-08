@@ -1,0 +1,80 @@
+<mvc:View controllerName="uim.featureflags.controller.Flags"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="flagsPage" showHeader="false">
+    <content>
+      <MessageStrip text="{i18n>flagsHint}" showIcon="true" class="sapUiSmallMargin"/>
+      <Table id="flagsTable" class="sapUiSmallMarginBeginEnd" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+        noDataText="{i18n>noFlags}" itemPress=".onOpenFlag" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Flags', parameters: {$orderby: 'instanceName,name', $select: 'id,instanceId,description,expired,temporary,variations,labels,owner,offVariation,expiresAt'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
+              <customData><core:CustomData key="table" value="flagsTable"/></customData>
+            </SearchField>
+            <Select id="flagInstanceFilter" selectedKey="{view>/flagInstance}" change=".onFilter" width="12rem" forceSelection="false"
+              items="{path: '/Instances', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+              <core:Item key="{id}" text="{name}"/>
+            </Select>
+            <Select selectedKey="{view>/flagState}" change=".onFilter" width="9rem" forceSelection="false"
+              items="{path: 'view>/lists/flagStates', templateShareable: false}">
+              <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+            </Select>
+            <Select selectedKey="{view>/flagType}" change=".onFilter" width="8rem" forceSelection="false"
+              items="{path: 'view>/lists/flagTypes', templateShareable: false}">
+              <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+            </Select>
+            <SegmentedButton selectedKey="{view>/flagSpecial}" selectionChange=".onFilter">
+              <items>
+                <SegmentedButtonItem key="" text="{i18n>all}"/>
+                <SegmentedButtonItem key="temporary" icon="sap-icon://fob-watch" tooltip="{i18n>kpi_temporaryFlags}"/>
+                <SegmentedButtonItem key="expired" icon="sap-icon://past" tooltip="{i18n>kpi_expiredFlags}"/>
+                <SegmentedButtonItem key="unused" icon="sap-icon://sleep" tooltip="{i18n>kpi_unusedFlags}"/>
+              </items>
+            </SegmentedButton>
+            <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+            <ToolbarSpacer/>
+            <Button id="createFlag" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canConfigure}">
+              <customData><core:CustomData key="dialog" value="flag"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canConfigure}">
+              <customData><core:CustomData key="table" value="flagsTable"/><core:CustomData key="dialog" value="flag"/></customData>
+            </Button>
+            <Button text="{i18n>copy}" icon="sap-icon://copy" press=".onCopy" visible="{session>/canConfigure}"/>
+            <Button text="{i18n>archive}" icon="sap-icon://attachment-zip-file" press=".onArchive" visible="{session>/canToggle}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+              <customData><core:CustomData key="table" value="flagsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colFlag}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colInstance}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="6rem" hAlign="Center"><Text text="{i18n>colOn}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colState}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colDefaultVariation}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="5rem"><Text text="{i18n>colRules}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colEvaluations}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colExpiresAt}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <Text text="{instanceName}"/>
+            <Switch state="{path: 'enabled', mode: 'OneWay'}" change=".onToggle"
+              enabled="{= ${session>/canToggle} &amp;&amp; %{state} !== 'archived' }" tooltip="{i18n>toggleTooltip}"/>
+            <ObjectStatus text="{parts: ['state', 'expired'], formatter: '.flagStatusText'}"
+              state="{parts: ['state', 'expired'], formatter: '.flagStatusState'}"
+              icon="{parts: ['state', 'expired'], formatter: '.flagStatusIcon'}"/>
+            <ObjectStatus text="{path: 'defaultVariation', formatter: '.formatter.shortValue'}"
+              icon="{path: 'type', formatter: '.formatter.icon'}" class="fflMono"/>
+            <Text text="{path: 'ruleCount', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'evaluationCount', formatter: '.formatter.count'}"/>
+            <ObjectStatus text="{path: 'expiresAt', formatter: '.formatter.date'}" state="{= %{expired} ? 'Error' : 'None' }"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

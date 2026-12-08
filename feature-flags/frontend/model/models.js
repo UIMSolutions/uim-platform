@@ -5,34 +5,32 @@ sap.ui.define([
   "use strict";
 
   /** The KPIs of the Statistics singleton shown on the overview (without the admin figures). */
-  var KPIS = ["eventsLast24h", "criticalEventsLast24h", "unmatchedEvents", "deliveryRatePercent", "pendingDeliveries",
-    "failedDeliveries", "storedEvents", "activeSubscriptions", "snoozedSubscriptions", "enabledActions", "conditions"];
+  var KPIS = ["instances", "productionInstances", "flags", "enabledFlags", "disabledFlags", "archivedFlags",
+    "temporaryFlags", "expiredFlags", "unusedFlags", "rules", "evaluations", "changesLast24h"];
 
   /** KPIs only administrators see (the backend counts users and the audit log). */
-  var ADMIN_KPIS = ["users", "lockedUsers", "warningsLast24h"];
+  var ADMIN_KPIS = ["users", "lockedUsers", "roles", "warningsLast24h"];
 
-  /** Value lists of the selects (the domain enumerations of the backend, domain/enumerations/alert.d). */
+  /** Value lists of the selects (the domain enumerations of the backend, domain/enumerations/flags.d). */
   var LISTS = {
-    categories: ["notification", "alert", "exception"],
-    severities: ["info", "notice", "warning", "error", "fatal"],
-    eventStatuses: ["unmatched", "delivered", "pending", "partial", "undelivered"],
-    propertyKeys: ["eventType", "category", "severity", "subject", "body", "region", "resourceName", "resourceType",
-      "resourceInstance", "tag"],
-    predicates: ["equals", "notEquals", "contains", "notContains", "startsWith", "endsWith", "lessThan", "greaterThan",
-      "exists", "notExists"],
-    actionTypes: ["store", "email", "webhook", "slack", "msTeams", "serviceNow", "pagerDuty", "jira"],
-    states: ["enabled", "disabled"],
-    deliveryStatuses: ["pending", "delivered", "failed"]
+    environments: ["development", "test", "staging", "production"],
+    flagTypes: ["boolean", "string", "number", "json"],
+    flagStates: ["enabled", "disabled", "archived"],
+    ruleTypes: ["identifiers", "percentage", "attribute"],
+    operators: ["equals", "notEquals", "in", "notIn", "contains", "startsWith", "endsWith", "greaterThan", "lessThan"],
+    reasons: ["rule", "default", "off", "archived", "notFound"]
   };
 
-  /** Predicates without a value (the property or tag is present or not). */
-  var NO_VALUE = ["exists", "notExists"];
+  /** Operators that take several values (the others compare with the first). */
+  var MULTI_VALUE = ["in", "notIn"];
 
-  /** Action types whose destination is a URL (the others: e-mail addresses; store: none). */
-  var URL_TYPES = ["webhook", "slack", "msTeams", "serviceNow", "pagerDuty", "jira"];
-
-  /** Snooze durations offered in minutes (the backend allows up to 30 days). */
-  var SNOOZE_MINUTES = [15, 60, 240, 480, 1440, 10080];
+  /** Default variations of a new flag per type (the backend fills them in as well). */
+  var DEFAULT_VARIATIONS = {
+    boolean: ["true", "false"],
+    string: ["a", "b"],
+    number: ["0", "1"],
+    json: ["{}", "{\"enabled\":true}"]
+  };
 
   function items(values) {
     return values.map(function (v) { return { key: v }; });
@@ -42,9 +40,8 @@ sap.ui.define([
     KPIS: KPIS,
     ADMIN_KPIS: ADMIN_KPIS,
     LISTS: LISTS,
-    NO_VALUE: NO_VALUE,
-    URL_TYPES: URL_TYPES,
-    SNOOZE_MINUTES: SNOOZE_MINUTES,
+    MULTI_VALUE: MULTI_VALUE,
+    DEFAULT_VARIATIONS: DEFAULT_VARIATIONS,
 
     createDeviceModel: function () {
       var model = new JSONModel(Device);
@@ -54,23 +51,20 @@ sap.ui.define([
 
     /**
      * Empty forms of the dialogs (the keys of model/dialogs). List valued
-     * members (conditions and actions of a subscription, tags, labels,
-     * roles, scopes) are edited as text "a, b"; numbers as texts of the inputs.
+     * members (variations, identifiers, values, labels, roles, scopes) are
+     * edited as text: variations one per line, the others "a, b".
      */
     emptyForms: function () {
       return {
-        // routing configuration (Configure)
-        condition: { id: "", name: "", description: "", propertyKey: "severity", tagKey: "", predicate: "equals",
-          propertyValue: "", mandatory: false, labels: "", edit: false },
-        action: { id: "", name: "", description: "", type: "email", state: "enabled", destination: "",
-          fallbackActionId: "", labels: "", edit: false },
-        subscription: { id: "", name: "", description: "", conditionIds: "", actionIds: "", state: "enabled",
-          labels: "", edit: false },
-        // events (Produce) and the routing preview (Read)
-        event: { eventType: "", category: "notification", severity: "info", subject: "", body: "", region: "",
-          resourceName: "", resourceType: "", resourceInstance: "", tags: "", preview: null },
-        // snooze a subscription (Operate)
-        snooze: { id: "", number: "", minutes: "60", until: "" },
+        // configuration (Configure)
+        instance: { id: "", name: "", description: "", environment: "development", labels: "", edit: false },
+        flag: { id: "", instanceId: "", name: "", description: "", type: "boolean", state: "disabled",
+          variations: DEFAULT_VARIATIONS.boolean.join("\n"), defaultVariation: "false", offVariation: "false",
+          variationList: [{ key: "true" }, { key: "false" }], expiresAt: null, owner: "", labels: "", edit: false },
+        rule: { id: "", flagId: "", flagType: "boolean", variationList: [], name: "", description: "",
+          ruleType: "identifiers", priority: 100, enabled: true, variation: "", identifiers: "", percentage: 10,
+          attribute: "", operator: "equals", values: "", edit: false },
+        copy: { id: "", number: "", instanceId: "" },
         // identity and access management (Admin)
         user: { id: "", displayName: "", email: "", language: "en", password: "", roles: "Viewer", locked: false,
           edit: false },
@@ -78,34 +72,37 @@ sap.ui.define([
       };
     },
 
-    /** UI state: page, tab, filters, dialog forms, value lists, profile. */
+    /** UI state: page, tab, filters, dialog forms, value lists, header (search, notifications), profile, settings. */
     createViewModel: function () {
       var lists = {};
       Object.keys(LISTS).forEach(function (k) { lists[k] = items(LISTS[k]); });
-      lists.snoozeMinutes = items(SNOOZE_MINUTES.map(String));
-      // event filter: "critical" stands for error or fatal (the critical events of the KPI)
-      lists.severityFilters = items(["critical"].concat(LISTS.severities));
       return new JSONModel({
         busy: false,
         page: "overview",
         pageTitle: "",
+        helpTopic: "start",
         tab: "",
-        eventSeverity: "",
-        eventCategory: "",
-        eventStatus: "",
-        conditionProperty: "",
-        actionType: "",
-        actionState: "",
-        subscriptionState: "",
-        deliveryStatus: "",
-        deliveryAction: "",
-        deliverySubscription: "",
-        deliveryEvent: "",
-        deliveryContext: "",
+        // filters
+        instanceEnvironment: "",
+        flagInstance: "",
+        flagState: "",
+        flagType: "",
+        flagSpecial: "",
         logSeverity: "",
         logCategory: "",
+        // evaluation console
+        evaluation: { instanceId: "", flagName: "", identifier: "", attributes: "", results: [], history: [], curl: "" },
+        // flag page: the flag, its quick test
+        detail: {},
+        test: { identifier: "", attributes: "", text: "", type: "None" },
+        // header
+        search: { term: "", hits: [], busy: false },
+        notifications: { items: [], unread: 0, loaded: false, error: "" },
+        version: "",
+        // user menu
         password: { current: "", next: "", repeat: "" },
         profile: { displayName: "", email: "", language: "en" },
+        settings: {},
         lists: lists,
         form: this.emptyForms()
       });
@@ -119,14 +116,22 @@ sap.ui.define([
       return String(text || "").split(/[\n,;]/).map(function (s) { return s.trim(); }).filter(Boolean);
     },
 
+    /** Variations: one per line (JSON values may contain commas). */
+    lines: function (text) {
+      if (Array.isArray(text)) {
+        return text;
+      }
+      return String(text || "").split(/\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    },
+
     /**
-     * Tags of an event: "env=prod, team=ops" or lines → ["env=prod", "team=ops"];
-     * a bare key ("urgent") is a tag without value.
+     * Attributes of the evaluation console: "plan=gold, country=DE" or lines
+     * → ["plan=gold", "country=DE"] (entries without "=" are dropped).
      */
-    tags: function (text) {
-      return this.list(text).map(function (t) {
-        var i = t.indexOf("=");
-        return i < 0 ? t : t.substring(0, i).trim() + "=" + t.substring(i + 1).trim();
+    attributes: function (text) {
+      return this.list(text).filter(function (a) { return a.indexOf("=") > 0; }).map(function (a) {
+        var i = a.indexOf("=");
+        return a.substring(0, i).trim() + "=" + a.substring(i + 1).trim();
       });
     },
 
@@ -143,7 +148,20 @@ sap.ui.define([
       return isNaN(n) ? t : n;
     },
 
-    /** Path of an entity with a string key: "/Conditions('it''s')" */
+    /** A date of a DatePicker (or an ISO text) → end of that day in UTC, "" for none (Edm.DateTimeOffset). */
+    endOfDay: function (value) {
+      if (!value) {
+        return "";
+      }
+      var d = value instanceof Date ? value : new Date(value);
+      if (isNaN(d.getTime())) {
+        return "";
+      }
+      return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59)).toISOString()
+        .replace(".000Z", "Z");
+    },
+
+    /** Path of an entity with a string key: "/Flags('it''s')" */
     entityPath: function (set, key) {
       return "/" + set + "('" + String(key).replace(/'/g, "''") + "')";
     }

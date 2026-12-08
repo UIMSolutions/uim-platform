@@ -1,49 +1,58 @@
 /* global QUnit */
-sap.ui.define(["uim/featureflags/model/dialogs", "uim/featureflags/model/models"], function (dialogs, models) {
+sap.ui.define(["uim/featureflags/model/dialogs", "uim/featureflags/model/models"], function (DIALOGS, models) {
   "use strict";
 
   QUnit.module("dialogs");
 
-  QUnit.test("routing configuration payloads", function (assert) {
-    var condition = Object.assign(models.emptyForms().condition, { name: "Production", propertyKey: "tag", tagKey: "env",
-      predicate: "equals", propertyValue: "prod", labels: "team:ops, prod" });
-    var created = dialogs.condition.payload(condition);
-    assert.deepEqual(created, { name: "Production", propertyKey: "tag", tagKey: "env", predicate: "equals",
-      propertyValue: "prod", mandatory: false, labels: ["team:ops", "prod"] }, "empty values are left to the backend");
-    var exists = dialogs.condition.payload(Object.assign(models.emptyForms().condition, { id: "c", name: "Region set",
-      propertyKey: "region", tagKey: "env", predicate: "exists", propertyValue: "x", edit: true }));
-    assert.strictEqual(exists.tagKey, "", "a tag key only for tags");
-    assert.strictEqual(exists.propertyValue, "", "exists takes no value");
-    assert.notOk("id" in exists || "edit" in exists, "the key is not patched");
-    assert.deepEqual(exists.labels, [], "an empty list clears on PATCH");
-
-    var store = dialogs.action.payload(Object.assign(models.emptyForms().action, { name: "Store", type: "store",
-      destination: "ignored" }));
-    assert.notOk("destination" in store, "the event store has no destination");
-    assert.strictEqual(store.state, "enabled");
-    var hook = dialogs.action.payload(Object.assign(models.emptyForms().action, { id: "a", name: "Hook", type: "webhook",
-      destination: "https://hooks.example.com", state: "disabled", edit: true }));
-    assert.notOk("state" in hook, "the state changes via SetActionState only");
-    assert.strictEqual(hook.fallbackActionId, "", "an empty fallback clears it");
-
-    var subscription = dialogs.subscription.payload(Object.assign(models.emptyForms().subscription, { name: "Prod",
-      conditionIds: "production, critical", actionIds: "ops-mail" }));
-    assert.deepEqual(subscription.conditionIds, ["production", "critical"]);
-    assert.deepEqual(subscription.actionIds, ["ops-mail"]);
-    assert.notOk("state" in dialogs.subscription.payload(Object.assign({}, subscription, { id: "s", edit: true,
-      conditionIds: "a", actionIds: "b" })), "the state changes via SetSubscriptionState only");
+  QUnit.test("flag: create compact, edit without the fixed members", function (assert) {
+    var form = Object.assign(models.emptyForms().flag, { instanceId: "web-dev", name: "new-checkout", type: "string",
+      variations: "classic\nnew\n", defaultVariation: "classic", offVariation: "classic", labels: "team:shop" });
+    var create = DIALOGS.flag.payload(form);
+    assert.deepEqual(create.variations, ["classic", "new"]);
+    assert.deepEqual(create.labels, ["team:shop"]);
+    assert.notOk("expiresAt" in create, "no expiry: left out");
+    assert.notOk("variationList" in create, "form helper not sent");
+    assert.strictEqual(DIALOGS.flag.patch(form), "");
+    form.edit = true;
+    form.id = "f1";
+    form.expiresAt = new Date(2030, 0, 31);
+    var edit = DIALOGS.flag.payload(form);
+    assert.strictEqual(DIALOGS.flag.patch(form), "f1");
+    assert.notOk("instanceId" in edit || "name" in edit || "type" in edit || "id" in edit || "state" in edit,
+      "fixed members and the state are not patched");
+    assert.strictEqual(edit.expiresAt, "2030-01-31T23:59:59Z");
+    form.expiresAt = null;
+    assert.strictEqual(DIALOGS.flag.payload(form).expiresAt, null, "an empty date clears the expiry");
   });
 
-  QUnit.test("events and snoozes", function (assert) {
-    var form = Object.assign(models.emptyForms().event, { eventType: "DeploymentFailed", subject: "Deploy failed",
-      severity: "error", tags: "env = prod, team=ops\nurgent", preview: { matched: true } });
-    assert.deepEqual(dialogs.event.payload(form), { eventType: "DeploymentFailed", category: "notification",
-      severity: "error", subject: "Deploy failed", tags: ["env=prod", "team=ops", "urgent"] });
-    assert.notOk("tags" in dialogs.event.payload(Object.assign({}, form, { tags: "" })), "no tags: left out");
-    assert.strictEqual(dialogs.event.set, "Events");
-    var snooze = Object.assign(models.emptyForms().snooze, { id: "s", minutes: "240" });
-    assert.strictEqual(dialogs.snooze.action(snooze), "SnoozeSubscription");
-    assert.deepEqual(dialogs.snooze.payload(snooze), { id: "s", minutes: 240 });
-    assert.deepEqual(dialogs.snooze.payload(Object.assign(snooze, { minutes: "0" })), { id: "s", minutes: 0 }, "0 resumes");
+  QUnit.test("rule: only the members of its type", function (assert) {
+    var form = Object.assign(models.emptyForms().rule, { flagId: "f1", name: "Beta", ruleType: "identifiers",
+      identifiers: "ada, bob", variation: "true", attribute: "plan", values: "gold" });
+    var p = DIALOGS.rule.payload(form);
+    assert.deepEqual(p.identifiers, ["ada", "bob"]);
+    assert.notOk(p.attribute || p.values, "attribute members dropped");
+    assert.notOk("flagType" in p || "variationList" in p);
+    form.ruleType = "attribute";
+    form.operator = "in";
+    form.values = "gold, platinum";
+    p = DIALOGS.rule.payload(form);
+    assert.deepEqual(p.values, ["gold", "platinum"]);
+    assert.strictEqual(p.operator, "in");
+    form.ruleType = "percentage";
+    form.percentage = 25;
+    form.edit = true;
+    p = DIALOGS.rule.payload(form);
+    assert.strictEqual(p.percentage, 25);
+    assert.notOk("flagId" in p, "the flag of a rule is fixed");
+  });
+
+  QUnit.test("copy, role and user", function (assert) {
+    assert.strictEqual(DIALOGS.copy.action(), "CopyFlag");
+    assert.deepEqual(DIALOGS.copy.payload({ id: "f1", number: "x", instanceId: "web-prod" }), { id: "f1", instanceId: "web-prod" });
+    assert.deepEqual(DIALOGS.role.payload({ id: "R", name: "R", scopes: "Read, Toggle", description: "", edit: false }).scopes,
+      ["Read", "Toggle"]);
+    var user = DIALOGS.user.payload({ id: "ada", displayName: "Ada", email: "", language: "de", password: "",
+      roles: "Viewer", locked: false, edit: true });
+    assert.notOk("password" in user, "empty password kept");
   });
 });

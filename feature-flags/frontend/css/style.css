@@ -1,4 +1,7 @@
 /* Feature Flags — small additions to SAP Fiori 3 */
-.ansKpiTile { margin: 0 1rem 1rem 0; }
-.ansLoginLogo { margin-bottom: 0.25rem; }
-.ansMono { font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+.fflKpiTile { margin: 0 1rem 1rem 0; }
+.fflLoginLogo { margin-bottom: 0.25rem; }
+.fflMono, .fflMono .sapMText, .fflMono .sapMObjStatusText, .fflMono textarea {
+  font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+.fflNotifications .sapMNLI { border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); }

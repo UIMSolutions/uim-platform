@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Feature Flags">
   <rect x="4" y="4" width="56" height="56" rx="12" fill="#0a6ed1"/>
-  <path d="M32 13c-7 0-12 5.5-12 12.5V35l-4.5 6.5h33L44 35v-9.5C44 18.5 39 13 32 13Z" fill="#fff"/>
-  <path d="M27 45a5 5 0 0 0 10 0Z" fill="#fff" opacity=".8"/>
-  <circle cx="44" cy="17" r="6" fill="#e9730c"/>
+  <rect x="18" y="12" width="4" height="42" rx="2" fill="#fff"/>
+  <path d="M22 14h22l-5 8 5 8H22Z" fill="#fff"/>
+  <circle cx="45" cy="45" r="7" fill="#e9730c"/>
+  <path d="M41.5 45l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

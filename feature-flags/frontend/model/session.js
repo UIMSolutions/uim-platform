@@ -16,7 +16,7 @@ sap.ui.define([
   var KEY = "uim.featureflags.session";
   var LANGUAGE_KEY = "uim.featureflags.language";
   var LANGUAGES = ["en", "de"];
-  var ALL_SCOPES = ["Read", "Produce", "Operate", "Configure", "Admin"];
+  var ALL_SCOPES = ["Read", "Evaluate", "Toggle", "Configure", "Admin"];
 
   function readStored() {
     try {
@@ -113,7 +113,7 @@ sap.ui.define([
       return new JSONModel({
         mode: "open", loginRequired: false, authenticated: false, user: "", displayName: "", initials: "?", email: "",
         tenant: "", language: currentLanguage(), roles: [], scopes: ALL_SCOPES.slice(), isAdmin: true, canConfigure: true,
-        canOperate: true, canProduce: true, token: "", expiresAt: 0
+        canToggle: true, canEvaluate: true, token: "", expiresAt: 0
       });
     },
 
@@ -177,48 +177,9 @@ sap.ui.define([
       return request("GET", url, null, token);
     },
 
-    /**
-     * Download a file of the service with the bearer token (an anchor with
-     * the token cannot be used) and hand it to the browser as a download.
-     */
-    download: function (url, token, fileName) {
-      var headers = { "Accept-Language": currentLanguage() };
-      if (token) {
-        headers.Authorization = "Bearer " + token;
-      }
-      return fetch(url, { headers: headers, credentials: "same-origin" }).then(function (response) {
-        if (!response.ok) {
-          return response.json().catch(function () { return {}; }).then(function (json) {
-            var error = new Error((json.error && json.error.message) || response.statusText);
-            error.status = response.status;
-            throw error;
-          });
-        }
-        return response.blob();
-      }).then(function (blob) {
-        var link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = fileName || "document";
-        document.body.appendChild(link);
-        link.click();
-        window.setTimeout(function () {
-          URL.revokeObjectURL(link.href);
-          link.remove();
-        }, 1000);
-      });
-    },
-
-    /** Read a browser File as Base64 (without the "data:…;base64," prefix). */
-    readBase64: function (file) {
-      return new Promise(function (resolve, reject) {
-        var reader = new FileReader();
-        reader.onload = function () {
-          var text = String(reader.result || "");
-          resolve(text.substring(text.indexOf(",") + 1));
-        };
-        reader.onerror = function () { reject(reader.error); };
-        reader.readAsDataURL(file);
-      });
+    /** POST to a REST endpoint of the service (evaluation API). */
+    post: function (url, body, token) {
+      return request("POST", url, body, token);
     },
 
     /**
@@ -269,8 +230,8 @@ sap.ui.define([
         scopes: scopes,
         isAdmin: has("Admin"),
         canConfigure: has("Configure"),
-        canOperate: has("Operate") || has("Configure"), // Configure implies Operate
-        canProduce: has("Produce") || has("Operate") || has("Configure"), // Operate implies Produce
+        canToggle: has("Toggle") || has("Configure"), // Configure implies Toggle
+        canEvaluate: has("Evaluate") || has("Toggle") || has("Configure"), // Toggle implies Evaluate
         token: (session && session.token) || "",
         expiresAt: (session && session.expiresAt) || 0
       });

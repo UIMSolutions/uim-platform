@@ -30,7 +30,7 @@
   "sap.ui": {
     "technology": "UI5",
     "icons": {
-      "icon": "sap-icon://bell"
+      "icon": "sap-icon://flag"
     },
     "deviceTypes": {
       "desktop": true,
@@ -86,7 +86,10 @@
         "path": "uim.featureflags.view",
         "controlId": "app",
         "controlAggregation": "pages",
-        "async": true
+        "async": true,
+        "bypassed": {
+          "target": "overview"
+        }
       },
       "routes": [
         {
@@ -95,19 +98,24 @@
           "target": "overview"
         },
         {
-          "name": "events",
-          "pattern": "events/:tab:",
-          "target": "events"
+          "name": "instances",
+          "pattern": "instances",
+          "target": "instances"
         },
         {
-          "name": "routing",
-          "pattern": "routing/:tab:",
-          "target": "routing"
+          "name": "flags",
+          "pattern": "flags",
+          "target": "flags"
         },
         {
-          "name": "deliveries",
-          "pattern": "deliveries/:tab:",
-          "target": "deliveries"
+          "name": "flag",
+          "pattern": "flags/{id}",
+          "target": "flag"
+        },
+        {
+          "name": "evaluate",
+          "pattern": "evaluate",
+          "target": "evaluate"
         },
         {
           "name": "admin",
@@ -121,19 +129,24 @@
           "name": "Overview",
           "level": 1
         },
-        "events": {
-          "id": "events",
-          "name": "Events",
+        "instances": {
+          "id": "instances",
+          "name": "Instances",
           "level": 2
         },
-        "routing": {
-          "id": "routing",
-          "name": "Routing",
+        "flags": {
+          "id": "flags",
+          "name": "Flags",
           "level": 2
         },
-        "deliveries": {
-          "id": "deliveries",
-          "name": "Deliveries",
+        "flag": {
+          "id": "flag",
+          "name": "FlagDetail",
+          "level": 3
+        },
+        "evaluate": {
+          "id": "evaluate",
+          "name": "Evaluate",
           "level": 2
         },
         "admin": {

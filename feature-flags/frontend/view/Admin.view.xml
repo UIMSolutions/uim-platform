@@ -12,7 +12,7 @@
               items="{path: '/Users', parameters: {$orderby: 'id', $select: 'roles'}, suspended: true}">
               <headerToolbar>
                 <OverflowToolbar>
-                  <SearchField width="14rem" search=".onSearch" placeholder="{i18n>search}">
+                  <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
                     <customData><core:CustomData key="table" value="usersTable"/></customData>
                   </SearchField>
                   <ToolbarSpacer/>
@@ -103,7 +103,7 @@
                     <core:Item key="security" text="{i18n>enum_security}"/>
                     <core:Item key="administration" text="{i18n>enum_administration}"/>
                     <core:Item key="configuration" text="{i18n>enum_configuration}"/>
-                    <core:Item key="routing" text="{i18n>enum_routing}"/>
+                    <core:Item key="operation" text="{i18n>enum_operation}"/>
                     <core:Item key="system" text="{i18n>enum_system}"/>
                   </Select>
                   <ToolbarSpacer/>

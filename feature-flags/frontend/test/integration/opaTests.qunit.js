@@ -3,78 +3,104 @@ QUnit.config.autostart = false;
 sap.ui.require([
   "sap/ui/test/Opa5",
   "sap/ui/test/opaQunit",
-  "sap/ui/test/actions/Press"
-], function (Opa5, opaQunit, Press) {
+  "sap/ui/test/actions/Press",
+  "sap/ui/test/actions/EnterText"
+], function (Opa5, opaQunit, Press, EnterText) {
   "use strict";
 
   /**
    * Journey against the real backend in open mode with demo content
-   * (POST /api/v1/feature-flags/demo-data): overview → deliveries of
-   * an event → events → routing → deliveries.
+   * (POST /api/v1/feature-flags/demo-data): overview → a flag with its
+   * rules → flags → evaluation → header (notifications, search, user menu, help).
    */
   Opa5.extendConfig({ autoWait: true, timeout: 45, viewNamespace: "uim.featureflags.view." });
 
-  function navigate(index) {
+  function navigate(key) {
     return {
       id: "sideNavigation", viewName: "App",
       success: function (nav) {
-        nav.fireItemSelect({ item: nav.getItem().getItems()[index] });
+        var item = nav.getItem().getItems().filter(function (i) { return i.getKey() === key; })[0];
+        nav.fireItemSelect({ item: item });
       }
     };
   }
 
-  QUnit.module("Alert notification journey");
+  QUnit.module("Feature flags journey");
 
-  opaTest("The overview lists the latest events", function (Given, When, Then) {
+  opaTest("The overview lists the recently changed flags", function (Given, When, Then) {
     Given.iStartMyUIComponent({ componentConfig: { name: "uim.featureflags", async: true } });
     Then.waitFor({
-      id: "recentEvents", viewName: "Overview",
+      id: "recentFlags", viewName: "Overview",
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "events are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "flags are listed");
       }
     });
   });
 
-  opaTest("An event leads to its deliveries", function (Given, When, Then) {
+  opaTest("A flag shows its variations and rules", function (Given, When, Then) {
     When.waitFor({
-      id: "recentEvents", viewName: "Overview",
+      id: "recentFlags", viewName: "Overview",
       success: function (table) {
-        var routed = table.getItems().filter(function (item) {
-          return item.getBindingContext().getProperty("deliveryCount") > 0;
+        var withRules = table.getItems().filter(function (item) {
+          return item.getBindingContext().getProperty("ruleCount") > 0;
         });
-        new Press().executeOn(routed[0] || table.getItems()[0]);
+        new Press().executeOn(withRules[0] || table.getItems()[0]);
       }
     });
     Then.waitFor({
-      id: "deliveriesTable", viewName: "Deliveries",
-      success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "the deliveries of the event are listed");
-      }
-    });
-  });
-
-  opaTest("The events page lists the events", function (Given, When, Then) {
-    When.waitFor(navigate(1));
-    Then.waitFor({
-      id: "eventsTable", viewName: "Events",
-      success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "events are listed");
+      id: "variationsList", viewName: "FlagDetail",
+      success: function (list) {
+        Opa5.assert.ok(list.getItems().length >= 2, "at least two variations");
       }
     });
   });
 
-  opaTest("The routing page lists subscriptions, conditions and actions", function (Given, When, Then) {
-    When.waitFor(navigate(2));
+  opaTest("The flags page lists flags and filters them", function (Given, When, Then) {
+    When.waitFor(navigate("flags"));
     Then.waitFor({
-      id: "subscriptionsTable", viewName: "Routing",
+      id: "flagsTable", viewName: "Flags",
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "subscriptions are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "flags are listed");
+      }
+    });
+  });
+
+  opaTest("The evaluation console answers all flags of an instance", function (Given, When, Then) {
+    When.waitFor(navigate("evaluate"));
+    When.waitFor({ id: "evalIdentifier", viewName: "Evaluate", actions: new EnterText({ text: "ada" }) });
+    When.waitFor({ id: "evaluateButton", viewName: "Evaluate", actions: new Press() });
+    Then.waitFor({
+      id: "evaluationResults", viewName: "Evaluate",
+      check: function (table) { return table.getItems().length > 0; },
+      success: function () {
+        Opa5.assert.ok(true, "results are listed");
+      }
+    });
+  });
+
+  opaTest("The header has notifications, search and the user menu", function (Given, When, Then) {
+    When.waitFor({
+      id: "shellBar", viewName: "App",
+      success: function (shellBar) {
+        shellBar.fireNotificationsPressed({ button: shellBar });
       }
     });
     Then.waitFor({
-      id: "actionsTable", viewName: "Routing", visible: false, // an unselected tab
-      success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "actions are listed");
+      id: "notificationList", viewName: "App", searchOpenDialogs: true,
+      success: function () {
+        Opa5.assert.ok(true, "the notifications open");
+      }
+    });
+    When.waitFor({
+      id: "shellBar", viewName: "App",
+      success: function (shellBar) {
+        shellBar.fireAvatarPressed({ avatar: shellBar.getProfile() });
+      }
+    });
+    Then.waitFor({
+      id: "languageSwitch", viewName: "App", searchOpenDialogs: true,
+      success: function (segmented) {
+        Opa5.assert.ok(["en", "de"].indexOf(segmented.getSelectedKey()) >= 0, "the language can be switched");
       }
     });
     Then.iTeardownMyUIComponent();

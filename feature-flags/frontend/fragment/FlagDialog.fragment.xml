@@ -1,0 +1,48 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="flagDialog" title="{= %{view>/form/flag/edit} ? ${i18n>editFlag} : ${i18n>createFlag} }" contentWidth="38rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>flagWhat}"/>
+      <Label text="{i18n>colInstance}" required="true"/>
+      <Select id="flagInstance" selectedKey="{view>/form/flag/instanceId}" enabled="{= !%{view>/form/flag/edit} }" width="100%"
+        forceSelection="false"
+        items="{path: '/Instances', parameters: {$orderby: 'name', $select: 'id,name,environment'}, templateShareable: false}">
+        <core:Item key="{id}" text="{parts: ['name', 'environment'], formatter: '.nameWithStatus'}"/>
+      </Select>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="flagName" value="{view>/form/flag/name}" enabled="{= !%{view>/form/flag/edit} }"
+        placeholder="{i18n>flagNameHint}"/>
+      <Label text="{i18n>colType}" required="true"/>
+      <Select id="flagType" selectedKey="{view>/form/flag/type}" enabled="{= !%{view>/form/flag/edit} }"
+        items="{view>/lists/flagTypes}" change=".onFlagTypeChange" width="100%">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/flag/description}" rows="2"/>
+      <core:Title text="{i18n>colVariations}"/>
+      <Label text="{i18n>colVariations}" required="true"/>
+      <TextArea id="flagVariations" value="{view>/form/flag/variations}" rows="4" valueLiveUpdate="true" liveChange=".syncVariations"
+        enabled="{= %{view>/form/flag/type} !== 'boolean' }" placeholder="{i18n>variationsHint}" growing="true"
+        growingMaxLines="10" class="fflMono"/>
+      <Label text="{i18n>colDefaultVariation}"/>
+      <Select id="flagDefault" selectedKey="{view>/form/flag/defaultVariation}" forceSelection="false" width="100%"
+        items="{path: 'view>/form/flag/variationList', templateShareable: false}">
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </Select>
+      <Label text="{i18n>colOffVariation}"/>
+      <Select id="flagOff" selectedKey="{view>/form/flag/offVariation}" forceSelection="false" width="100%"
+        items="{path: 'view>/form/flag/variationList', templateShareable: false}">
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </Select>
+      <core:Title text="{i18n>flagLifecycle}"/>
+      <Label text="{i18n>colExpiresAt}"/>
+      <DatePicker dateValue="{view>/form/flag/expiresAt}" placeholder="{i18n>expiresHint}"/>
+      <Label text="{i18n>colOwner}"/>
+      <Input value="{view>/form/flag/owner}" placeholder="{i18n>ownerHint}"/>
+      <Label text="{i18n>colLabels}"/>
+      <Input value="{view>/form/flag/labels}" placeholder="{i18n>labelsHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>
