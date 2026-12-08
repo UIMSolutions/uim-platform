@@ -5,55 +5,51 @@ sap.ui.define([
   "use strict";
 
   /** The KPIs of the Statistics singleton shown on the overview (without the admin figures). */
-  var KPIS = ["openFreightOrders", "freightOrdersInTransit", "openShipments", "openDeliveries", "overdueDeliveries",
-    "openWarehouseOrders", "openWarehouseTasks", "confirmedTasksLast24h", "activeCarriers", "warehouses"];
+  var KPIS = ["activeInstances", "pendingInstances", "stoppedInstances", "failedInstances", "provisionedMemoryMb",
+    "hitRatePercent", "cacheEntries", "activeBindings", "expiringBindings", "completedBackups", "failedBackups",
+    "availablePlans"];
 
   /** KPIs only administrators see (the backend counts users and the audit log). */
   var ADMIN_KPIS = ["users", "lockedUsers", "warningsLast24h"];
 
   /** Value lists of the selects (the domain enumerations of the backend). */
   var LISTS = {
-    carrierStatuses: ["active", "inactive", "suspended"],
-    transportModes: ["road", "rail", "sea", "air", "inlandWaterway"],
-    locationTypes: ["warehouse", "distributionCenter", "plant", "hub", "port", "customer", "supplier"],
-    locationStatuses: ["active", "inactive"],
-    directions: ["outbound", "inbound"],
-    freightOrderStatuses: ["draft", "planned", "inTransit", "delivered", "cancelled"],
-    shipmentStatuses: ["created", "inProgress", "shipped", "delivered", "cancelled"],
-    deliveryStatuses: ["created", "picking", "packed", "shipped", "delivered", "cancelled"],
-    warehouseOrderStatuses: ["created", "released", "inProgress", "completed", "cancelled"],
-    warehouseTaskTypes: ["picking", "packing", "putaway", "transfer", "counting"],
-    warehouseTaskStatuses: ["created", "queued", "inProgress", "confirmed", "cancelled"]
+    planTiers: ["free", "basic", "standard", "premium"],
+    planStatuses: ["available", "deprecated"],
+    hyperscalers: ["aws", "azure", "gcp", "alicloud"],
+    redisVersions: ["6.2", "7.0", "7.2"],
+    instanceStatuses: ["provisioning", "active", "updating", "stopped", "failed", "deleting", "deleted"],
+    maxMemoryPolicies: ["noeviction", "allkeys-lru", "volatile-lru", "allkeys-lfu", "volatile-lfu", "allkeys-random",
+      "volatile-random", "volatile-ttl"],
+    persistenceModes: ["none", "rdb", "aof", "rdb-aof"],
+    bindingStatuses: ["active", "revoked"],
+    accessActions: ["allow", "deny"],
+    ruleStatuses: ["active", "inactive"],
+    backupStatuses: ["requested", "running", "completed", "failed"],
+    entryTypes: ["string", "hash", "list", "set", "zset", "stream"]
   };
 
   /**
    * Status networks of the backend (domain/services/transitions.d): status
    * action → current status → allowed next statuses. The status dialog offers
-   * only these; the backend checks them again (and the scopes: cancelling
-   * needs Plan).
+   * only these; the backend checks them again (and the scopes: deleting an
+   * instance needs Provision).
    */
   var TRANSITIONS = {
-    SetCarrierStatus: {
-      active: ["inactive", "suspended"], inactive: ["active", "suspended"], suspended: ["active", "inactive"]
+    SetPlanStatus: {
+      available: ["deprecated"], deprecated: ["available"]
     },
-    SetFreightOrderStatus: {
-      draft: ["planned", "cancelled"], planned: ["draft", "inTransit", "cancelled"], inTransit: ["delivered"]
+    SetInstanceStatus: {
+      provisioning: ["active", "failed"], active: ["updating", "stopped", "deleting"], updating: ["active", "failed"],
+      stopped: ["active", "deleting"], failed: ["provisioning", "deleting"], deleting: ["deleted"]
     },
-    SetShipmentStatus: {
-      created: ["inProgress", "cancelled"], inProgress: ["shipped", "cancelled"], shipped: ["delivered"]
-    },
-    SetDeliveryStatus: {
-      created: ["picking", "cancelled"], picking: ["packed", "cancelled"], packed: ["shipped", "cancelled"],
-      shipped: ["delivered"]
-    },
-    SetWarehouseOrderStatus: {
-      created: ["released", "cancelled"], released: ["inProgress", "cancelled"], inProgress: ["completed", "cancelled"]
-    },
-    SetWarehouseTaskStatus: {
-      created: ["queued", "inProgress", "cancelled"], queued: ["inProgress", "cancelled"],
-      inProgress: ["confirmed", "cancelled"]
+    SetBackupStatus: {
+      requested: ["running", "failed"], running: ["completed", "failed"]
     }
   };
+
+  /** Status actions that take a note (the status message of the entity). */
+  var WITH_MESSAGE = ["SetInstanceStatus", "SetBackupStatus"];
 
   function items(values) {
     return values.map(function (v) { return { key: v }; });
@@ -64,6 +60,7 @@ sap.ui.define([
     ADMIN_KPIS: ADMIN_KPIS,
     LISTS: LISTS,
     TRANSITIONS: TRANSITIONS,
+    WITH_MESSAGE: WITH_MESSAGE,
 
     createDeviceModel: function () {
       var model = new JSONModel(Device);
@@ -73,34 +70,27 @@ sap.ui.define([
 
     /**
      * Empty forms of the dialogs (the keys of model/dialogs). List valued
-     * members (transport modes, roles, scopes) are edited as text; numbers
-     * as texts of the inputs. An empty document number takes the next one of
-     * the number range.
+     * members (hyperscalers, roles, scopes) are edited as text; numbers as
+     * texts of the inputs. An empty number leaves the default to the backend
+     * (instances: 0 = the limit of the plan).
      */
     emptyForms: function () {
       return {
-        carrier: { id: "", name: "", description: "", code: "", status: "active", transportModes: "road",
-          contactEmail: "", contactPhone: "", street: "", postalCode: "", city: "", country: "", taxId: "", edit: false },
-        location: { id: "", name: "", description: "", code: "", locationType: "warehouse", status: "active",
-          street: "", postalCode: "", city: "", country: "", edit: false },
-        freightOrder: { id: "", number: "", description: "", originLocationId: "", destinationLocationId: "",
-          carrierId: "", transportMode: "road", weightKg: "", volumeM3: "", plannedDeparture: "", plannedArrival: "",
-          edit: false },
-        shipment: { id: "", number: "", description: "", direction: "outbound", freightOrderId: "", locationId: "",
-          partnerId: "", partnerName: "", trackingNumber: "", plannedDate: "", edit: false },
-        delivery: { id: "", number: "", description: "", direction: "outbound", shipmentId: "", locationId: "",
-          partnerId: "", partnerName: "", deliveryAddress: "", plannedDate: "", edit: false },
-        deliveryItem: { id: "", deliveryId: "", itemNumber: "", productId: "", productDescription: "", quantity: "",
-          unit: "PC", weightKg: "", volumeM3: "", edit: false },
-        warehouseOrder: { id: "", number: "", description: "", deliveryId: "", locationId: "", assignedTo: "",
-          dueAt: "", edit: false },
-        warehouseTask: { id: "", number: "", taskType: "picking", warehouseOrderId: "", sourceBin: "",
-          destinationBin: "", productId: "", productDescription: "", quantity: "", unit: "PC", assignedTo: "",
-          edit: false },
+        plan: { id: "", name: "", description: "", code: "", tier: "standard", status: "available",
+          hyperscalers: "aws, azure, gcp", memoryMb: "1024", maxConnections: "1000", maxBindings: "20",
+          haSupported: false, persistenceSupported: false, backupRetentionDays: "7", edit: false },
+        instance: { id: "", name: "", description: "", planId: "", hyperscaler: "aws", region: "", redisVersion: "7.2",
+          memoryMb: "", maxConnections: "", haEnabled: false, tlsEnabled: true, persistenceMode: "none",
+          maxMemoryPolicy: "volatile-lru", timeoutSeconds: "", notifyKeyspaceEvents: false, backupEnabled: false,
+          backupIntervalHours: "24", backupRetentionDays: "7", edit: false },
+        binding: { id: "", instanceId: "", name: "", appName: "", description: "", expiresAt: "", edit: false },
+        accessRule: { id: "", instanceId: "", cidr: "", action: "allow", priority: "100", description: "",
+          status: "active", edit: false },
+        backup: { id: "", instanceId: "", description: "", edit: false },
+        cacheEntry: { id: "", instanceId: "", key: "", entryType: "string", value: "", ttlSeconds: "", edit: false },
         // action dialogs
         status: { action: "", id: "", number: "", current: "", status: "", message: "", targets: [] },
-        confirm: { id: "", number: "", productId: "", plannedQuantity: 0, quantity: "", unit: "", destinationBin: "",
-          needsBin: false },
+        checkAccess: { instanceId: "", address: "", result: null },
         // identity and access management
         user: { id: "", displayName: "", email: "", language: "en", password: "", roles: "Viewer", locked: false,
           edit: false },
@@ -122,19 +112,17 @@ sap.ui.define([
         page: "overview",
         pageTitle: "",
         tab: "",
-        foStatus: "",
-        foCarrier: "",
-        shipmentStatus: "",
-        shipmentFreightOrder: "",
-        deliveryStatus: "",
-        deliveryOverdue: false,
-        deliveryShipment: "",
-        itemDelivery: "",
-        woStatus: "",
-        taskStatus: "",
-        taskOrder: "",
-        carrierStatus: "",
-        locationType: "",
+        planStatus: "",
+        instanceStatus: "",
+        instancePlan: "",
+        instanceHyperscaler: "",
+        bindingStatus: "",
+        bindingInstance: "",
+        ruleInstance: "",
+        keyInstance: "",
+        keyType: "",
+        backupStatus: "",
+        backupInstance: "",
         logSeverity: "",
         logCategory: "",
         password: { current: "", next: "", repeat: "" },
@@ -165,7 +153,7 @@ sap.ui.define([
       return isNaN(n) ? t : n;
     },
 
-    /** Path of an entity with a string key: "/Carriers('c')" */
+    /** Path of an entity with a string key: "/ServicePlans('trial')" */
     entityPath: function (set, key) {
       return "/" + set + "('" + String(key).replace(/'/g, "''") + "')";
     }

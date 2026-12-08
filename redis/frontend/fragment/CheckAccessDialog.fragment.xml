@@ -1,0 +1,17 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{i18n>checkAccess}" contentWidth="32rem" draggable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colInstance}" required="true"/>
+      <Select selectedKey="{view>/form/checkAccess/instanceId}" forceSelection="false" width="100%"
+        items="{path: '/ServiceInstances', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>colAddress}" required="true"/>
+      <Input value="{view>/form/checkAccess/address}" placeholder="{i18n>addressHint}" submit=".onSave"/>
+    </form:SimpleForm>
+    <MessageStrip text="{view>/form/checkAccess/result/text}" showIcon="true" class="sapUiSmallMargin"
+      type="{= %{view>/form/checkAccess/result/allowed} ? 'Success' : 'Error' }" visible="{= !!%{view>/form/checkAccess/result} }"/>
+    <beginButton><Button text="{i18n>check}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>close}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

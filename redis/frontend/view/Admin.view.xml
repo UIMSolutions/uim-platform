@@ -102,10 +102,10 @@
                     <core:Item key="" text="{i18n>allCategories}"/>
                     <core:Item key="security" text="{i18n>enum_security}"/>
                     <core:Item key="administration" text="{i18n>enum_administration}"/>
-                    <core:Item key="masterData" text="{i18n>enum_masterData}"/>
-                    <core:Item key="transportation" text="{i18n>enum_transportation}"/>
-                    <core:Item key="delivery" text="{i18n>enum_delivery}"/>
-                    <core:Item key="warehouse" text="{i18n>enum_warehouse}"/>
+                    <core:Item key="catalog" text="{i18n>enum_catalog}"/>
+                    <core:Item key="provisioning" text="{i18n>enum_provisioning}"/>
+                    <core:Item key="connectivity" text="{i18n>enum_connectivity}"/>
+                    <core:Item key="data" text="{i18n>enum_data}"/>
                     <core:Item key="system" text="{i18n>enum_system}"/>
                   </Select>
                   <ToolbarSpacer/>

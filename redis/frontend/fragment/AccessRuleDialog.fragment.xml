@@ -1,0 +1,32 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/accessRule/edit} ? ${i18n>editAccessRule} : ${i18n>createAccessRule} }" contentWidth="34rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/accessRule/id}" enabled="{= !%{view>/form/accessRule/edit} }" placeholder="{i18n>idHint}"/>
+      <Label text="{i18n>colInstance}" required="true"/>
+      <Select selectedKey="{view>/form/accessRule/instanceId}" forceSelection="false" width="100%" enabled="{= !%{view>/form/accessRule/edit} }"
+        items="{path: '/ServiceInstances', parameters: {$orderby: 'name', $select: 'id,name,status'}, templateShareable: false}">
+        <core:Item key="{id}" text="{parts: ['name', 'status'], formatter: '.nameWithStatus'}"/>
+      </Select>
+      <Label text="{i18n>colCidr}" required="true"/>
+      <Input value="{view>/form/accessRule/cidr}" placeholder="{i18n>cidrHint}"/>
+      <Label text="{i18n>colAction}"/>
+      <SegmentedButton selectedKey="{view>/form/accessRule/action}">
+        <items>
+          <SegmentedButtonItem key="allow" text="{i18n>enum_allow}" icon="sap-icon://accept"/>
+          <SegmentedButtonItem key="deny" text="{i18n>enum_deny}" icon="sap-icon://decline"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>colPriority}"/>
+      <Input value="{view>/form/accessRule/priority}" type="Number" placeholder="{i18n>priorityHint}"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/accessRule/status}" items="{path: 'view>/lists/ruleStatuses', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/accessRule/description}" rows="2" width="100%"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

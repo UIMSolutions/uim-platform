@@ -4,46 +4,56 @@ sap.ui.define(["uim/redis/model/dialogs", "uim/redis/model/models"], function (d
 
   QUnit.module("dialogs");
 
-  QUnit.test("master data payloads", function (assert) {
-    var carrier = Object.assign(models.emptyForms().carrier, { name: "Rhein Cargo", code: "RHC",
-      transportModes: "road, inlandWaterway" });
-    var created = dialogs.carrier.payload(carrier);
-    assert.deepEqual(created.transportModes, ["road", "inlandWaterway"]);
-    assert.strictEqual(created.status, "active");
-    assert.notOk("id" in created || "edit" in created || "city" in created, "empty values are left to the backend");
-    var edited = dialogs.carrier.payload(Object.assign({}, carrier, { id: "rhc", edit: true, transportModes: "" }));
+  QUnit.test("catalog and provisioning payloads", function (assert) {
+    var plan = Object.assign(models.emptyForms().plan, { name: "Standard 2 GB", code: "STD-2G", memoryMb: "2048",
+      hyperscalers: "aws, gcp" });
+    var created = dialogs.plan.payload(plan);
+    assert.deepEqual(created.hyperscalers, ["aws", "gcp"]);
+    assert.strictEqual(created.memoryMb, 2048);
+    assert.strictEqual(created.status, "available");
+    assert.notOk("id" in created || "edit" in created || "description" in created, "empty values are left to the backend");
+    var edited = dialogs.plan.payload(Object.assign({}, plan, { id: "std-2g", edit: true, hyperscalers: "" }));
     assert.notOk("id" in edited, "the key is not patched");
-    assert.notOk("status" in edited, "the carrier status changes via SetCarrierStatus only");
-    assert.deepEqual(edited.transportModes, [], "an empty list clears on PATCH");
-    assert.strictEqual(edited.city, "", "an empty text clears on PATCH");
+    assert.notOk("status" in edited, "the plan status changes via SetPlanStatus only");
+    assert.deepEqual(edited.hyperscalers, [], "an empty list clears on PATCH");
+
+    var instance = Object.assign(models.emptyForms().instance, { name: "cache", planId: "trial", region: "eu10" });
+    var create = dialogs.instance.payload(instance);
+    assert.notOk("memoryMb" in create || "maxConnections" in create, "empty: the limits of the plan");
+    assert.strictEqual(create.tlsEnabled, true);
+    var patch = dialogs.instance.payload(Object.assign({}, instance, { id: "cache", edit: true, memoryMb: "64" }));
+    assert.strictEqual(patch.memoryMb, 64);
+    assert.strictEqual(patch.maxConnections, 0, "an empty number is 0 (the plan's) on PATCH");
+    assert.notOk("name" in patch || "region" in patch || "hyperscaler" in patch, "name and location are immutable");
   });
 
-  QUnit.test("document payloads", function (assert) {
-    var fo = Object.assign(models.emptyForms().freightOrder, { originLocationId: "a", destinationLocationId: "b",
-      weightKg: "1200,5" });
-    var created = dialogs.freightOrder.payload(fo);
-    assert.strictEqual(created.weightKg, 1200.5);
-    assert.notOk("volumeM3" in created || "number" in created, "empty number: next of the number range");
-    var edited = dialogs.freightOrder.payload(Object.assign({}, fo, { id: "fo1", number: "FO-000001", edit: true }));
-    assert.strictEqual(edited.volumeM3, 0, "an empty number is 0 on PATCH");
-    assert.notOk("number" in edited, "document numbers are immutable");
-    var item = dialogs.deliveryItem.payload(Object.assign(models.emptyForms().deliveryItem, { deliveryId: "d",
-      productId: "P-1", quantity: "4" }));
-    assert.deepEqual(item, { deliveryId: "d", productId: "P-1", quantity: 4, unit: "PC" });
-    var task = dialogs.warehouseTask.payload(Object.assign(models.emptyForms().warehouseTask, { id: "t",
-      warehouseOrderId: "wo", productId: "P-1", quantity: "2", edit: true }));
-    assert.notOk("warehouseOrderId" in task, "the order of a task is immutable");
+  QUnit.test("connectivity and data payloads", function (assert) {
+    var rule = dialogs.accessRule.payload(Object.assign(models.emptyForms().accessRule, { instanceId: "i",
+      cidr: "10.0.0.0/8" }));
+    assert.deepEqual(rule, { instanceId: "i", cidr: "10.0.0.0/8", action: "allow", priority: 100, status: "active" });
+    var binding = dialogs.binding.payload(Object.assign(models.emptyForms().binding, { id: "b", instanceId: "i",
+      name: "web", edit: true }));
+    assert.notOk("instanceId" in binding || "name" in binding, "the instance and name of a binding are immutable");
+    assert.strictEqual(binding.expiresAt, "", "an empty expiry clears it");
+    var key = dialogs.cacheEntry.payload(Object.assign(models.emptyForms().cacheEntry, { instanceId: "i", key: "k",
+      value: "v", ttlSeconds: "60" }));
+    assert.deepEqual(key, { instanceId: "i", key: "k", entryType: "string", value: "v", ttlSeconds: 60 });
+    var keyPatch = dialogs.cacheEntry.payload(Object.assign(models.emptyForms().cacheEntry, { id: "e", instanceId: "i",
+      key: "k", value: "w", edit: true }));
+    assert.notOk("key" in keyPatch || "instanceId" in keyPatch, "the key itself is immutable");
+    assert.strictEqual(keyPatch.ttlSeconds, 0, "no TTL: persistent");
   });
 
   QUnit.test("action dialogs", function (assert) {
-    var status = Object.assign(models.emptyForms().status, { action: "SetFreightOrderStatus", id: "fo1",
-      status: "planned", message: "late" });
-    assert.strictEqual(dialogs.status.action(status), "SetFreightOrderStatus");
-    assert.deepEqual(dialogs.status.payload(status), { id: "fo1", status: "planned", message: "late" });
-    status.action = "SetDeliveryStatus";
-    assert.deepEqual(dialogs.status.payload(status), { id: "fo1", status: "planned" }, "only freight orders take a note");
-    var confirm = Object.assign(models.emptyForms().confirm, { id: "t1", quantity: "9" });
-    assert.strictEqual(dialogs.confirm.action(confirm), "ConfirmWarehouseTask");
-    assert.deepEqual(dialogs.confirm.payload(confirm), { id: "t1", quantity: 9 });
+    var status = Object.assign(models.emptyForms().status, { action: "SetInstanceStatus", id: "i", status: "stopped",
+      message: "maintenance" });
+    assert.strictEqual(dialogs.status.action(status), "SetInstanceStatus");
+    assert.deepEqual(dialogs.status.payload(status), { id: "i", status: "stopped", message: "maintenance" });
+    status.action = "SetPlanStatus";
+    assert.deepEqual(dialogs.status.payload(status), { id: "i", status: "stopped" }, "plans take no note");
+    var check = Object.assign(models.emptyForms().checkAccess, { instanceId: "i", address: " 10.1.2.3 " });
+    assert.strictEqual(dialogs.checkAccess.action(check), "CheckAccess");
+    assert.deepEqual(dialogs.checkAccess.payload(check), { instanceId: "i", address: "10.1.2.3" });
+    assert.strictEqual(dialogs.checkAccess.result, "showAccessDecision");
   });
 });

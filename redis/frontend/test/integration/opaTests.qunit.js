@@ -9,39 +9,42 @@ sap.ui.require([
 
   /**
    * Journey against the real backend in open mode with demo content
-   * (POST /api/v1/redis/demo-data): overview → delivery items →
-   * transportation → warehouse.
+   * (POST /api/v1/redis/demo-data): overview → keys of an instance →
+   * instances → connectivity.
    */
   Opa5.extendConfig({ autoWait: true, timeout: 45, viewNamespace: "uim.redis.view." });
 
-  QUnit.module("Logistics journey");
+  QUnit.module("Redis journey");
 
-  opaTest("The overview lists the open deliveries", function (Given, When, Then) {
+  opaTest("The overview lists the instances by memory usage", function (Given, When, Then) {
     Given.iStartMyUIComponent({ componentConfig: { name: "uim.redis", async: true } });
     Then.waitFor({
-      id: "openDeliveries", viewName: "Overview",
+      id: "runningInstances", viewName: "Overview",
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "open deliveries are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "instances are listed");
       }
     });
   });
 
-  opaTest("An open delivery leads to its items", function (Given, When, Then) {
+  opaTest("An instance leads to its keys", function (Given, When, Then) {
     When.waitFor({
-      id: "openDeliveries", viewName: "Overview",
+      id: "runningInstances", viewName: "Overview",
       success: function (table) {
-        new Press().executeOn(table.getItems()[0]);
+        var withKeys = table.getItems().filter(function (item) {
+          return item.getBindingContext().getProperty("keyCount") > 0;
+        });
+        new Press().executeOn(withKeys[0] || table.getItems()[0]);
       }
     });
     Then.waitFor({
-      id: "itemsTable", viewName: "Deliveries",
+      id: "keysTable", viewName: "Data",
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "the items of the delivery are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "the keys of the instance are listed");
       }
     });
   });
 
-  opaTest("The transportation page lists the freight orders", function (Given, When, Then) {
+  opaTest("The instances page lists instances and plans", function (Given, When, Then) {
     When.waitFor({
       id: "sideNavigation", viewName: "App",
       success: function (nav) {
@@ -49,24 +52,24 @@ sap.ui.require([
       }
     });
     Then.waitFor({
-      id: "freightOrdersTable", viewName: "Transportation",
+      id: "instancesTable", viewName: "Instances",
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "freight orders are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "instances are listed");
       }
     });
   });
 
-  opaTest("The warehouse page shows the progress of the orders", function (Given, When, Then) {
+  opaTest("The connectivity page lists the bindings", function (Given, When, Then) {
     When.waitFor({
       id: "sideNavigation", viewName: "App",
       success: function (nav) {
-        nav.fireItemSelect({ item: nav.getItem().getItems()[3] });
+        nav.fireItemSelect({ item: nav.getItem().getItems()[2] });
       }
     });
     Then.waitFor({
-      id: "warehouseOrdersTable", viewName: "Warehouse",
+      id: "bindingsTable", viewName: "Connectivity",
       success: function (table) {
-        Opa5.assert.ok(table.getItems().length > 0, "warehouse orders are listed");
+        Opa5.assert.ok(table.getItems().length > 0, "bindings are listed");
       }
     });
     Then.iTeardownMyUIComponent();

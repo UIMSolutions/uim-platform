@@ -16,7 +16,7 @@ sap.ui.define([
   var KEY = "uim.redis.session";
   var LANGUAGE_KEY = "uim.redis.language";
   var LANGUAGES = ["en", "de"];
-  var ALL_SCOPES = ["Read", "Execute", "Plan", "Configure", "Admin"];
+  var ALL_SCOPES = ["Read", "Operate", "Provision", "Configure", "Admin"];
 
   function readStored() {
     try {
@@ -113,7 +113,7 @@ sap.ui.define([
       return new JSONModel({
         mode: "open", loginRequired: false, authenticated: false, user: "", displayName: "", initials: "?", email: "",
         tenant: "", language: currentLanguage(), roles: [], scopes: ALL_SCOPES.slice(), isAdmin: true, canConfigure: true,
-        canPlan: true, canExecute: true, token: "", expiresAt: 0
+        canProvision: true, canOperate: true, token: "", expiresAt: 0
       });
     },
 
@@ -269,8 +269,8 @@ sap.ui.define([
         scopes: scopes,
         isAdmin: has("Admin"),
         canConfigure: has("Configure"),
-        canPlan: has("Plan") || has("Configure"), // Configure implies Plan
-        canExecute: has("Execute") || has("Plan") || has("Configure"), // Plan implies Execute
+        canProvision: has("Provision") || has("Configure"), // Configure implies Provision
+        canOperate: has("Operate") || has("Provision") || has("Configure"), // Provision implies Operate
         token: (session && session.token) || "",
         expiresAt: (session && session.expiresAt) || 0
       });

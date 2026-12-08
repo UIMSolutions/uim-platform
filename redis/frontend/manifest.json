@@ -30,7 +30,7 @@
   "sap.ui": {
     "technology": "UI5",
     "icons": {
-      "icon": "sap-icon://shipping-status"
+      "icon": "sap-icon://database"
     },
     "deviceTypes": {
       "desktop": true,
@@ -95,24 +95,19 @@
           "target": "overview"
         },
         {
-          "name": "transportation",
-          "pattern": "transportation/:tab:",
-          "target": "transportation"
+          "name": "instances",
+          "pattern": "instances/:tab:",
+          "target": "instances"
         },
         {
-          "name": "deliveries",
-          "pattern": "deliveries/:tab:",
-          "target": "deliveries"
+          "name": "connectivity",
+          "pattern": "connectivity/:tab:",
+          "target": "connectivity"
         },
         {
-          "name": "warehouse",
-          "pattern": "warehouse/:tab:",
-          "target": "warehouse"
-        },
-        {
-          "name": "masterdata",
-          "pattern": "masterdata/:tab:",
-          "target": "masterdata"
+          "name": "data",
+          "pattern": "data/:tab:",
+          "target": "data"
         },
         {
           "name": "admin",
@@ -126,24 +121,19 @@
           "name": "Overview",
           "level": 1
         },
-        "transportation": {
-          "id": "transportation",
-          "name": "Transportation",
+        "instances": {
+          "id": "instances",
+          "name": "Instances",
           "level": 2
         },
-        "deliveries": {
-          "id": "deliveries",
-          "name": "Deliveries",
+        "connectivity": {
+          "id": "connectivity",
+          "name": "Connectivity",
           "level": 2
         },
-        "warehouse": {
-          "id": "warehouse",
-          "name": "Warehouse",
-          "level": 2
-        },
-        "masterdata": {
-          "id": "masterdata",
-          "name": "MasterData",
+        "data": {
+          "id": "data",
+          "name": "Data",
           "level": 2
         },
         "admin": {

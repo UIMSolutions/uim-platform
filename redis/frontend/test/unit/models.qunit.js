@@ -9,14 +9,14 @@ sap.ui.define(["uim/redis/model/models", "uim/redis/model/dialogs"], function (m
     Object.keys(dialogs).forEach(function (key) {
       assert.ok(forms[key], "form of dialog " + key);
     });
-    assert.strictEqual(forms.carrier.transportModes, "road");
-    assert.strictEqual(forms.deliveryItem.unit, "PC");
+    assert.strictEqual(forms.instance.maxMemoryPolicy, "volatile-lru");
+    assert.strictEqual(forms.cacheEntry.entryType, "string");
     assert.strictEqual(forms.user.roles, "Viewer");
     var view = models.createViewModel();
-    assert.strictEqual(view.getProperty("/lists/transportModes").length, 5);
-    assert.strictEqual(view.getProperty("/lists/deliveryStatuses")[0].key, "created");
+    assert.strictEqual(view.getProperty("/lists/maxMemoryPolicies").length, 8);
+    assert.strictEqual(view.getProperty("/lists/instanceStatuses")[0].key, "provisioning");
     assert.deepEqual(models.list("a, b\nc"), ["a", "b", "c"]);
-    assert.strictEqual(models.entityPath("Carriers", "it's"), "/Carriers('it''s')");
+    assert.strictEqual(models.entityPath("ServicePlans", "it's"), "/ServicePlans('it''s')");
   });
 
   QUnit.test("numbers", function (assert) {
@@ -28,14 +28,15 @@ sap.ui.define(["uim/redis/model/models", "uim/redis/model/dialogs"], function (m
   });
 
   QUnit.test("status networks", function (assert) {
-    assert.deepEqual(models.targets("SetFreightOrderStatus", "planned"), ["draft", "inTransit", "cancelled"]);
-    assert.deepEqual(models.targets("SetDeliveryStatus", "packed"), ["shipped", "cancelled"]);
-    assert.deepEqual(models.targets("SetWarehouseTaskStatus", "created"), ["queued", "inProgress", "cancelled"]);
-    assert.deepEqual(models.targets("SetShipmentStatus", "delivered"), [], "final");
+    assert.deepEqual(models.targets("SetInstanceStatus", "active"), ["updating", "stopped", "deleting"]);
+    assert.deepEqual(models.targets("SetInstanceStatus", "stopped"), ["active", "deleting"]);
+    assert.deepEqual(models.targets("SetBackupStatus", "running"), ["completed", "failed"]);
+    assert.deepEqual(models.targets("SetPlanStatus", "deprecated"), ["available"]);
+    assert.deepEqual(models.targets("SetInstanceStatus", "deleted"), [], "final");
     assert.deepEqual(models.targets("SetNothing", "x"), []);
-    models.LISTS.freightOrderStatuses.forEach(function (s) {
-      models.targets("SetFreightOrderStatus", s).forEach(function (t) {
-        assert.ok(models.LISTS.freightOrderStatuses.indexOf(t) >= 0, s + " → " + t);
+    models.LISTS.instanceStatuses.forEach(function (s) {
+      models.targets("SetInstanceStatus", s).forEach(function (t) {
+        assert.ok(models.LISTS.instanceStatuses.indexOf(t) >= 0, s + " → " + t);
       });
     });
   });

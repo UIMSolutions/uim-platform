@@ -6,188 +6,143 @@
   <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
   <edmx:DataServices>
     <Schema Namespace="uim.redis" xmlns="http://docs.oasis-open.org/odata/ns/edm">
-      <EntityType Name="Carrier">
+      <EntityType Name="ServicePlan">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
         <Property Name="name" Type="Edm.String" Nullable="false"/>
         <Property Name="description" Type="Edm.String"/>
         <Property Name="code" Type="Edm.String" Nullable="false"/>
+        <Property Name="tier" Type="Edm.String"/>
         <Property Name="status" Type="Edm.String"/>
-        <Property Name="transportModes" Type="Collection(Edm.String)"/>
-        <Property Name="transportModesText" Type="Edm.String"/>
-        <Property Name="contactEmail" Type="Edm.String"/>
-        <Property Name="contactPhone" Type="Edm.String"/>
-        <Property Name="street" Type="Edm.String"/>
-        <Property Name="postalCode" Type="Edm.String"/>
-        <Property Name="city" Type="Edm.String"/>
-        <Property Name="country" Type="Edm.String"/>
-        <Property Name="taxId" Type="Edm.String"/>
-        <Property Name="freightOrderCount" Type="Edm.Int32"/>
-        <Property Name="openFreightOrderCount" Type="Edm.Int32"/>
+        <Property Name="hyperscalers" Type="Collection(Edm.String)"/>
+        <Property Name="hyperscalersText" Type="Edm.String"/>
+        <Property Name="memoryMb" Type="Edm.Int32"/>
+        <Property Name="maxConnections" Type="Edm.Int32"/>
+        <Property Name="maxBindings" Type="Edm.Int32"/>
+        <Property Name="haSupported" Type="Edm.Boolean"/>
+        <Property Name="persistenceSupported" Type="Edm.Boolean"/>
+        <Property Name="backupRetentionDays" Type="Edm.Int32"/>
+        <Property Name="instanceCount" Type="Edm.Int32"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
         <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="updatedBy" Type="Edm.String"/>
       </EntityType>
-      <EntityType Name="Location">
+      <EntityType Name="ServiceInstance">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
         <Property Name="name" Type="Edm.String" Nullable="false"/>
         <Property Name="description" Type="Edm.String"/>
-        <Property Name="code" Type="Edm.String" Nullable="false"/>
-        <Property Name="locationType" Type="Edm.String"/>
-        <Property Name="status" Type="Edm.String"/>
-        <Property Name="street" Type="Edm.String"/>
-        <Property Name="postalCode" Type="Edm.String"/>
-        <Property Name="city" Type="Edm.String"/>
-        <Property Name="country" Type="Edm.String"/>
-        <Property Name="place" Type="Edm.String"/>
-        <Property Name="warehouse" Type="Edm.Boolean"/>
-        <Property Name="usageCount" Type="Edm.Int32"/>
-        <Property Name="tenantId" Type="Edm.String"/>
-        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="createdBy" Type="Edm.String"/>
-        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="updatedBy" Type="Edm.String"/>
-      </EntityType>
-      <EntityType Name="FreightOrder">
-        <Key><PropertyRef Name="id"/></Key>
-        <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="number" Type="Edm.String"/>
-        <Property Name="description" Type="Edm.String"/>
-        <Property Name="originLocationId" Type="Edm.String" Nullable="false"/>
-        <Property Name="originName" Type="Edm.String"/>
-        <Property Name="destinationLocationId" Type="Edm.String" Nullable="false"/>
-        <Property Name="destinationName" Type="Edm.String"/>
-        <Property Name="carrierId" Type="Edm.String"/>
-        <Property Name="carrierName" Type="Edm.String"/>
-        <Property Name="transportMode" Type="Edm.String"/>
+        <Property Name="planId" Type="Edm.String" Nullable="false"/>
+        <Property Name="planName" Type="Edm.String"/>
+        <Property Name="hyperscaler" Type="Edm.String" Nullable="false"/>
+        <Property Name="region" Type="Edm.String" Nullable="false"/>
+        <Property Name="redisVersion" Type="Edm.String"/>
         <Property Name="status" Type="Edm.String"/>
         <Property Name="statusMessage" Type="Edm.String"/>
-        <Property Name="weightKg" Type="Edm.Double"/>
-        <Property Name="volumeM3" Type="Edm.Double"/>
-        <Property Name="plannedDeparture" Type="Edm.String"/>
-        <Property Name="plannedArrival" Type="Edm.String"/>
-        <Property Name="actualDeparture" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="actualArrival" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="shipmentCount" Type="Edm.Int32"/>
+        <Property Name="memoryMb" Type="Edm.Int32"/>
+        <Property Name="maxConnections" Type="Edm.Int32"/>
+        <Property Name="haEnabled" Type="Edm.Boolean"/>
+        <Property Name="tlsEnabled" Type="Edm.Boolean"/>
+        <Property Name="persistenceMode" Type="Edm.String"/>
+        <Property Name="maxMemoryPolicy" Type="Edm.String"/>
+        <Property Name="timeoutSeconds" Type="Edm.Int32"/>
+        <Property Name="notifyKeyspaceEvents" Type="Edm.Boolean"/>
+        <Property Name="backupEnabled" Type="Edm.Boolean"/>
+        <Property Name="backupIntervalHours" Type="Edm.Int32"/>
+        <Property Name="backupRetentionDays" Type="Edm.Int32"/>
+        <Property Name="host" Type="Edm.String"/>
+        <Property Name="port" Type="Edm.Int32"/>
+        <Property Name="provisionedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="lastBackupAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="keyCount" Type="Edm.Int32"/>
+        <Property Name="usedMemoryKb" Type="Edm.Int32"/>
+        <Property Name="memoryUsagePercent" Type="Edm.Int32"/>
+        <Property Name="hits" Type="Edm.Int32"/>
+        <Property Name="misses" Type="Edm.Int32"/>
+        <Property Name="hitRatePercent" Type="Edm.Int32"/>
+        <Property Name="evictedKeys" Type="Edm.Int32"/>
+        <Property Name="expiredKeys" Type="Edm.Int32"/>
+        <Property Name="bindingCount" Type="Edm.Int32"/>
+        <Property Name="accessRuleCount" Type="Edm.Int32"/>
+        <Property Name="backupCount" Type="Edm.Int32"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
         <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="updatedBy" Type="Edm.String"/>
       </EntityType>
-      <EntityType Name="Shipment">
+      <EntityType Name="ServiceBinding">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="number" Type="Edm.String"/>
-        <Property Name="description" Type="Edm.String"/>
-        <Property Name="direction" Type="Edm.String"/>
-        <Property Name="status" Type="Edm.String"/>
-        <Property Name="freightOrderId" Type="Edm.String"/>
-        <Property Name="freightOrderNumber" Type="Edm.String"/>
-        <Property Name="locationId" Type="Edm.String" Nullable="false"/>
-        <Property Name="locationName" Type="Edm.String"/>
-        <Property Name="partnerId" Type="Edm.String"/>
-        <Property Name="partnerName" Type="Edm.String"/>
-        <Property Name="trackingNumber" Type="Edm.String"/>
-        <Property Name="plannedDate" Type="Edm.String"/>
-        <Property Name="actualDate" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="deliveryCount" Type="Edm.Int32"/>
-        <Property Name="tenantId" Type="Edm.String"/>
-        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="createdBy" Type="Edm.String"/>
-        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="updatedBy" Type="Edm.String"/>
-      </EntityType>
-      <EntityType Name="Delivery">
-        <Key><PropertyRef Name="id"/></Key>
-        <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="number" Type="Edm.String"/>
-        <Property Name="description" Type="Edm.String"/>
-        <Property Name="direction" Type="Edm.String"/>
-        <Property Name="status" Type="Edm.String"/>
-        <Property Name="shipmentId" Type="Edm.String"/>
-        <Property Name="shipmentNumber" Type="Edm.String"/>
-        <Property Name="locationId" Type="Edm.String" Nullable="false"/>
-        <Property Name="locationName" Type="Edm.String"/>
-        <Property Name="partnerId" Type="Edm.String"/>
-        <Property Name="partnerName" Type="Edm.String"/>
-        <Property Name="deliveryAddress" Type="Edm.String"/>
-        <Property Name="plannedDate" Type="Edm.String"/>
-        <Property Name="actualDate" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="itemCount" Type="Edm.Int32"/>
-        <Property Name="totalWeightKg" Type="Edm.Double"/>
-        <Property Name="totalVolumeM3" Type="Edm.Double"/>
-        <Property Name="warehouseOrderCount" Type="Edm.Int32"/>
-        <Property Name="overdue" Type="Edm.Boolean"/>
-        <Property Name="tenantId" Type="Edm.String"/>
-        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="createdBy" Type="Edm.String"/>
-        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="updatedBy" Type="Edm.String"/>
-      </EntityType>
-      <EntityType Name="DeliveryItem">
-        <Key><PropertyRef Name="id"/></Key>
-        <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="deliveryId" Type="Edm.String" Nullable="false"/>
-        <Property Name="deliveryNumber" Type="Edm.String"/>
-        <Property Name="deliveryStatus" Type="Edm.String"/>
-        <Property Name="itemNumber" Type="Edm.String"/>
-        <Property Name="productId" Type="Edm.String" Nullable="false"/>
-        <Property Name="productDescription" Type="Edm.String"/>
-        <Property Name="quantity" Type="Edm.Double" Nullable="false"/>
-        <Property Name="unit" Type="Edm.String"/>
-        <Property Name="weightKg" Type="Edm.Double"/>
-        <Property Name="volumeM3" Type="Edm.Double"/>
-        <Property Name="tenantId" Type="Edm.String"/>
-        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="createdBy" Type="Edm.String"/>
-        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="updatedBy" Type="Edm.String"/>
-      </EntityType>
-      <EntityType Name="WarehouseOrder">
-        <Key><PropertyRef Name="id"/></Key>
-        <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="number" Type="Edm.String"/>
+        <Property Name="instanceId" Type="Edm.String" Nullable="false"/>
+        <Property Name="instanceName" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="appName" Type="Edm.String" Nullable="false"/>
         <Property Name="description" Type="Edm.String"/>
         <Property Name="status" Type="Edm.String"/>
-        <Property Name="deliveryId" Type="Edm.String"/>
-        <Property Name="deliveryNumber" Type="Edm.String"/>
-        <Property Name="locationId" Type="Edm.String"/>
-        <Property Name="locationName" Type="Edm.String"/>
-        <Property Name="assignedTo" Type="Edm.String"/>
-        <Property Name="dueAt" Type="Edm.String"/>
-        <Property Name="taskCount" Type="Edm.Int32"/>
-        <Property Name="openTaskCount" Type="Edm.Int32"/>
-        <Property Name="progress" Type="Edm.Int32"/>
+        <Property Name="usable" Type="Edm.Boolean"/>
+        <Property Name="username" Type="Edm.String"/>
+        <Property Name="expiresAt" Type="Edm.String"/>
+        <Property Name="rotatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="revokedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
         <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="updatedBy" Type="Edm.String"/>
       </EntityType>
-      <EntityType Name="WarehouseTask">
+      <EntityType Name="AccessRule">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="number" Type="Edm.String"/>
-        <Property Name="taskType" Type="Edm.String"/>
+        <Property Name="instanceId" Type="Edm.String" Nullable="false"/>
+        <Property Name="instanceName" Type="Edm.String"/>
+        <Property Name="cidr" Type="Edm.String" Nullable="false"/>
+        <Property Name="action" Type="Edm.String"/>
+        <Property Name="priority" Type="Edm.Int32"/>
+        <Property Name="description" Type="Edm.String"/>
         <Property Name="status" Type="Edm.String"/>
-        <Property Name="warehouseOrderId" Type="Edm.String" Nullable="false"/>
-        <Property Name="warehouseOrderNumber" Type="Edm.String"/>
-        <Property Name="locationId" Type="Edm.String"/>
-        <Property Name="locationName" Type="Edm.String"/>
-        <Property Name="sourceBin" Type="Edm.String"/>
-        <Property Name="destinationBin" Type="Edm.String"/>
-        <Property Name="productId" Type="Edm.String" Nullable="false"/>
-        <Property Name="productDescription" Type="Edm.String"/>
-        <Property Name="quantity" Type="Edm.Double" Nullable="false"/>
-        <Property Name="confirmedQuantity" Type="Edm.Double"/>
-        <Property Name="difference" Type="Edm.Double"/>
-        <Property Name="unit" Type="Edm.String"/>
-        <Property Name="assignedTo" Type="Edm.String"/>
-        <Property Name="confirmedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Backup">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="instanceId" Type="Edm.String" Nullable="false"/>
+        <Property Name="instanceName" Type="Edm.String"/>
+        <Property Name="kind" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="sizeKb" Type="Edm.Int32"/>
+        <Property Name="keyCount" Type="Edm.Int32"/>
+        <Property Name="completedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="expiresAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="restoredAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="CacheEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="instanceId" Type="Edm.String" Nullable="false"/>
+        <Property Name="instanceName" Type="Edm.String"/>
+        <Property Name="key" Type="Edm.String" Nullable="false"/>
+        <Property Name="entryType" Type="Edm.String"/>
+        <Property Name="value" Type="Edm.String"/>
+        <Property Name="ttlSeconds" Type="Edm.Int32"/>
+        <Property Name="expiresAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="remainingSeconds" Type="Edm.Int32"/>
+        <Property Name="sizeBytes" Type="Edm.Int32"/>
+        <Property Name="hits" Type="Edm.Int32"/>
+        <Property Name="lastAccessedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
@@ -249,22 +204,26 @@
       <EntityType Name="Statistic">
         <Key><PropertyRef Name="tenantId"/></Key>
         <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
-        <Property Name="carriers" Type="Edm.Int32"/>
-        <Property Name="activeCarriers" Type="Edm.Int32"/>
-        <Property Name="locations" Type="Edm.Int32"/>
-        <Property Name="warehouses" Type="Edm.Int32"/>
-        <Property Name="freightOrders" Type="Edm.Int32"/>
-        <Property Name="openFreightOrders" Type="Edm.Int32"/>
-        <Property Name="freightOrdersInTransit" Type="Edm.Int32"/>
-        <Property Name="shipments" Type="Edm.Int32"/>
-        <Property Name="openShipments" Type="Edm.Int32"/>
-        <Property Name="deliveries" Type="Edm.Int32"/>
-        <Property Name="openDeliveries" Type="Edm.Int32"/>
-        <Property Name="overdueDeliveries" Type="Edm.Int32"/>
-        <Property Name="warehouseOrders" Type="Edm.Int32"/>
-        <Property Name="openWarehouseOrders" Type="Edm.Int32"/>
-        <Property Name="openWarehouseTasks" Type="Edm.Int32"/>
-        <Property Name="confirmedTasksLast24h" Type="Edm.Int32"/>
+        <Property Name="plans" Type="Edm.Int32"/>
+        <Property Name="availablePlans" Type="Edm.Int32"/>
+        <Property Name="instances" Type="Edm.Int32"/>
+        <Property Name="activeInstances" Type="Edm.Int32"/>
+        <Property Name="pendingInstances" Type="Edm.Int32"/>
+        <Property Name="stoppedInstances" Type="Edm.Int32"/>
+        <Property Name="failedInstances" Type="Edm.Int32"/>
+        <Property Name="provisionedMemoryMb" Type="Edm.Int32"/>
+        <Property Name="bindings" Type="Edm.Int32"/>
+        <Property Name="activeBindings" Type="Edm.Int32"/>
+        <Property Name="expiringBindings" Type="Edm.Int32"/>
+        <Property Name="accessRules" Type="Edm.Int32"/>
+        <Property Name="cacheEntries" Type="Edm.Int32"/>
+        <Property Name="usedMemoryKb" Type="Edm.Int32"/>
+        <Property Name="hitRatePercent" Type="Edm.Int32"/>
+        <Property Name="evictedKeys" Type="Edm.Int32"/>
+        <Property Name="expiredKeys" Type="Edm.Int32"/>
+        <Property Name="backups" Type="Edm.Int32"/>
+        <Property Name="completedBackups" Type="Edm.Int32"/>
+        <Property Name="failedBackups" Type="Edm.Int32"/>
         <Property Name="users" Type="Edm.Int32"/>
         <Property Name="lockedUsers" Type="Edm.Int32"/>
         <Property Name="roles" Type="Edm.Int32"/>
@@ -274,56 +233,89 @@
       <ComplexType Name="PurgeResult">
         <Property Name="entries" Type="Edm.Int32"/>
       </ComplexType>
+      <ComplexType Name="FlushResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
       <ComplexType Name="HousekeepingResult">
         <Property Name="logEntries" Type="Edm.Int32"/>
-        <Property Name="cancelledDocuments" Type="Edm.Int32"/>
+        <Property Name="completedOperations" Type="Edm.Int32"/>
+        <Property Name="backupsTaken" Type="Edm.Int32"/>
+        <Property Name="expiredBackups" Type="Edm.Int32"/>
+        <Property Name="expiredKeys" Type="Edm.Int32"/>
+        <Property Name="removedInstances" Type="Edm.Int32"/>
+        <Property Name="removedBindings" Type="Edm.Int32"/>
       </ComplexType>
       <ComplexType Name="SeedResult">
-        <Property Name="carriers" Type="Edm.Int32"/>
-        <Property Name="locations" Type="Edm.Int32"/>
-        <Property Name="freightOrders" Type="Edm.Int32"/>
-        <Property Name="shipments" Type="Edm.Int32"/>
-        <Property Name="deliveries" Type="Edm.Int32"/>
-        <Property Name="deliveryItems" Type="Edm.Int32"/>
-        <Property Name="warehouseOrders" Type="Edm.Int32"/>
-        <Property Name="warehouseTasks" Type="Edm.Int32"/>
+        <Property Name="plans" Type="Edm.Int32"/>
+        <Property Name="instances" Type="Edm.Int32"/>
+        <Property Name="bindings" Type="Edm.Int32"/>
+        <Property Name="accessRules" Type="Edm.Int32"/>
+        <Property Name="backups" Type="Edm.Int32"/>
+        <Property Name="cacheEntries" Type="Edm.Int32"/>
       </ComplexType>
-      <Action Name="SetCarrierStatus" IsBound="false">
+      <ComplexType Name="BindingCredentials">
+        <Property Name="bindingId" Type="Edm.String"/>
+        <Property Name="instanceId" Type="Edm.String"/>
+        <Property Name="host" Type="Edm.String"/>
+        <Property Name="port" Type="Edm.Int32"/>
+        <Property Name="username" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="tls" Type="Edm.Boolean"/>
+        <Property Name="uri" Type="Edm.String"/>
+      </ComplexType>
+      <ComplexType Name="AccessDecision">
+        <Property Name="instanceId" Type="Edm.String"/>
+        <Property Name="address" Type="Edm.String"/>
+        <Property Name="allowed" Type="Edm.Boolean"/>
+        <Property Name="ruleId" Type="Edm.String"/>
+        <Property Name="reason" Type="Edm.String"/>
+      </ComplexType>
+      <Action Name="SetPlanStatus" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
         <Parameter Name="status" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.redis.Carrier"/>
+        <ReturnType Type="uim.redis.ServicePlan"/>
       </Action>
-      <Action Name="SetFreightOrderStatus" IsBound="false">
+      <Action Name="SetInstanceStatus" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
         <Parameter Name="status" Type="Edm.String" Nullable="false"/>
         <Parameter Name="message" Type="Edm.String"/>
-        <ReturnType Type="uim.redis.FreightOrder"/>
+        <ReturnType Type="uim.redis.ServiceInstance"/>
       </Action>
-      <Action Name="SetShipmentStatus" IsBound="false">
+      <Action Name="FlushInstance" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.redis.FlushResult"/>
+      </Action>
+      <Action Name="ShowBindingCredentials" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.redis.BindingCredentials"/>
+      </Action>
+      <Action Name="RotateBindingCredentials" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.redis.BindingCredentials"/>
+      </Action>
+      <Action Name="RevokeBinding" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.redis.ServiceBinding"/>
+      </Action>
+      <Action Name="CheckAccess" IsBound="false">
+        <Parameter Name="instanceId" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="address" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.redis.AccessDecision"/>
+      </Action>
+      <Action Name="SetBackupStatus" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
         <Parameter Name="status" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.redis.Shipment"/>
+        <Parameter Name="message" Type="Edm.String"/>
+        <ReturnType Type="uim.redis.Backup"/>
       </Action>
-      <Action Name="SetDeliveryStatus" IsBound="false">
+      <Action Name="RestoreBackup" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.redis.Delivery"/>
+        <ReturnType Type="uim.redis.Backup"/>
       </Action>
-      <Action Name="SetWarehouseOrderStatus" IsBound="false">
-        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.redis.WarehouseOrder"/>
-      </Action>
-      <Action Name="SetWarehouseTaskStatus" IsBound="false">
-        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.redis.WarehouseTask"/>
-      </Action>
-      <Action Name="ConfirmWarehouseTask" IsBound="false">
-        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="quantity" Type="Edm.Double"/>
-        <Parameter Name="destinationBin" Type="Edm.String"/>
-        <ReturnType Type="uim.redis.WarehouseTask"/>
+      <Action Name="LookupKey" IsBound="false">
+        <Parameter Name="instanceId" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="key" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.redis.CacheEntry"/>
       </Action>
       <Action Name="RunHousekeeping" IsBound="false">
         <ReturnType Type="uim.redis.HousekeepingResult"/>
@@ -339,58 +331,72 @@
         <ReturnType Type="uim.redis.SeedResult"/>
       </Action>
       <EntityContainer Name="RedisService">
-        <EntitySet Name="Carriers" EntityType="uim.redis.Carrier"/>
-        <EntitySet Name="Locations" EntityType="uim.redis.Location"/>
-        <EntitySet Name="FreightOrders" EntityType="uim.redis.FreightOrder"/>
-        <EntitySet Name="Shipments" EntityType="uim.redis.Shipment"/>
-        <EntitySet Name="Deliveries" EntityType="uim.redis.Delivery"/>
-        <EntitySet Name="DeliveryItems" EntityType="uim.redis.DeliveryItem"/>
-        <EntitySet Name="WarehouseOrders" EntityType="uim.redis.WarehouseOrder"/>
-        <EntitySet Name="WarehouseTasks" EntityType="uim.redis.WarehouseTask"/>
+        <EntitySet Name="ServicePlans" EntityType="uim.redis.ServicePlan"/>
+        <EntitySet Name="ServiceInstances" EntityType="uim.redis.ServiceInstance"/>
+        <EntitySet Name="ServiceBindings" EntityType="uim.redis.ServiceBinding"/>
+        <EntitySet Name="AccessRules" EntityType="uim.redis.AccessRule"/>
+        <EntitySet Name="Backups" EntityType="uim.redis.Backup"/>
+        <EntitySet Name="CacheEntries" EntityType="uim.redis.CacheEntry"/>
         <EntitySet Name="Users" EntityType="uim.redis.User"/>
         <EntitySet Name="Roles" EntityType="uim.redis.Role"/>
         <EntitySet Name="LogEntries" EntityType="uim.redis.LogEntry"/>
         <Singleton Name="Statistics" Type="uim.redis.Statistic"/>
-        <ActionImport Name="SetCarrierStatus" Action="uim.redis.SetCarrierStatus"/>
-        <ActionImport Name="SetFreightOrderStatus" Action="uim.redis.SetFreightOrderStatus"/>
-        <ActionImport Name="SetShipmentStatus" Action="uim.redis.SetShipmentStatus"/>
-        <ActionImport Name="SetDeliveryStatus" Action="uim.redis.SetDeliveryStatus"/>
-        <ActionImport Name="SetWarehouseOrderStatus" Action="uim.redis.SetWarehouseOrderStatus"/>
-        <ActionImport Name="SetWarehouseTaskStatus" Action="uim.redis.SetWarehouseTaskStatus"/>
-        <ActionImport Name="ConfirmWarehouseTask" Action="uim.redis.ConfirmWarehouseTask"/>
+        <ActionImport Name="SetPlanStatus" Action="uim.redis.SetPlanStatus"/>
+        <ActionImport Name="SetInstanceStatus" Action="uim.redis.SetInstanceStatus"/>
+        <ActionImport Name="FlushInstance" Action="uim.redis.FlushInstance"/>
+        <ActionImport Name="ShowBindingCredentials" Action="uim.redis.ShowBindingCredentials"/>
+        <ActionImport Name="RotateBindingCredentials" Action="uim.redis.RotateBindingCredentials"/>
+        <ActionImport Name="RevokeBinding" Action="uim.redis.RevokeBinding"/>
+        <ActionImport Name="CheckAccess" Action="uim.redis.CheckAccess"/>
+        <ActionImport Name="SetBackupStatus" Action="uim.redis.SetBackupStatus"/>
+        <ActionImport Name="RestoreBackup" Action="uim.redis.RestoreBackup"/>
+        <ActionImport Name="LookupKey" Action="uim.redis.LookupKey"/>
         <ActionImport Name="RunHousekeeping" Action="uim.redis.RunHousekeeping"/>
         <ActionImport Name="UnlockUser" Action="uim.redis.UnlockUser"/>
         <ActionImport Name="PurgeLogs" Action="uim.redis.PurgeLogs"/>
         <ActionImport Name="SeedDemoData" Action="uim.redis.SeedDemoData"/>
       </EntityContainer>
       <Annotations Target="uim.redis.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/id"><Annotation Term="Common.Label" String="Carrier"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/code"><Annotation Term="Common.Label" String="Code"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/transportModes"><Annotation Term="Common.Label" String="Transport Modes"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/transportModesText"><Annotation Term="Common.Label" String="Transport Modes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/contactEmail"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/contactPhone"><Annotation Term="Common.Label" String="Phone"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/street"><Annotation Term="Common.Label" String="Street"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/postalCode"><Annotation Term="Common.Label" String="Postal Code"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/city"><Annotation Term="Common.Label" String="City"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/country"><Annotation Term="Common.Label" String="Country"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/taxId"><Annotation Term="Common.Label" String="Tax ID"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/freightOrderCount"><Annotation Term="Common.Label" String="Freight Orders"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/openFreightOrderCount"><Annotation Term="Common.Label" String="Open Freight Orders"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Carrier/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Carrier">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Carrier"/><PropertyValue Property="TypeNamePlural" String="Carriers"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="transportModesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="city"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="country"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="openFreightOrderCount"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>code</PropertyPath><PropertyPath>country</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.redis.FlushResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.redis.BindingCredentials/bindingId"><Annotation Term="Common.Label" String="Binding"/></Annotations>
+      <Annotations Target="uim.redis.BindingCredentials/instanceId"><Annotation Term="Common.Label" String="Instance"/></Annotations>
+      <Annotations Target="uim.redis.BindingCredentials/host"><Annotation Term="Common.Label" String="Host"/></Annotations>
+      <Annotations Target="uim.redis.BindingCredentials/port"><Annotation Term="Common.Label" String="Port"/></Annotations>
+      <Annotations Target="uim.redis.BindingCredentials/username"><Annotation Term="Common.Label" String="User Name"/></Annotations>
+      <Annotations Target="uim.redis.BindingCredentials/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.redis.BindingCredentials/tls"><Annotation Term="Common.Label" String="TLS"/></Annotations>
+      <Annotations Target="uim.redis.BindingCredentials/uri"><Annotation Term="Common.Label" String="URI"/></Annotations>
+      <Annotations Target="uim.redis.AccessDecision/instanceId"><Annotation Term="Common.Label" String="Instance"/></Annotations>
+      <Annotations Target="uim.redis.AccessDecision/address"><Annotation Term="Common.Label" String="Address"/></Annotations>
+      <Annotations Target="uim.redis.AccessDecision/allowed"><Annotation Term="Common.Label" String="Allowed"/></Annotations>
+      <Annotations Target="uim.redis.AccessDecision/ruleId"><Annotation Term="Common.Label" String="Rule"/></Annotations>
+      <Annotations Target="uim.redis.AccessDecision/reason"><Annotation Term="Common.Label" String="Reason"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/id"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/code"><Annotation Term="Common.Label" String="Code"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/tier"><Annotation Term="Common.Label" String="Tier"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/hyperscalers"><Annotation Term="Common.Label" String="Hyperscalers"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/hyperscalersText"><Annotation Term="Common.Label" String="Hyperscalers"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/memoryMb"><Annotation Term="Common.Label" String="Memory (MB)"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/maxConnections"><Annotation Term="Common.Label" String="Max. Connections"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/maxBindings"><Annotation Term="Common.Label" String="Max. Bindings"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/haSupported"><Annotation Term="Common.Label" String="High Availability"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/persistenceSupported"><Annotation Term="Common.Label" String="Persistence"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/backupRetentionDays"><Annotation Term="Common.Label" String="Backup Retention (days)"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/instanceCount"><Annotation Term="Common.Label" String="Instances"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServicePlan">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Plan"/><PropertyValue Property="TypeNamePlural" String="Service Plans"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tier"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="memoryMb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="maxConnections"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hyperscalersText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>tier</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>code</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.redis.RedisService/Carriers">
+      <Annotations Target="uim.redis.RedisService/ServicePlans">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
@@ -398,30 +404,53 @@
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
-      <Annotations Target="uim.redis.Location/id"><Annotation Term="Common.Label" String="Location"/></Annotations>
-      <Annotations Target="uim.redis.Location/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
-      <Annotations Target="uim.redis.Location/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.redis.Location/code"><Annotation Term="Common.Label" String="Code"/></Annotations>
-      <Annotations Target="uim.redis.Location/locationType"><Annotation Term="Common.Label" String="Location Type"/></Annotations>
-      <Annotations Target="uim.redis.Location/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
-      <Annotations Target="uim.redis.Location/street"><Annotation Term="Common.Label" String="Street"/></Annotations>
-      <Annotations Target="uim.redis.Location/postalCode"><Annotation Term="Common.Label" String="Postal Code"/></Annotations>
-      <Annotations Target="uim.redis.Location/city"><Annotation Term="Common.Label" String="City"/></Annotations>
-      <Annotations Target="uim.redis.Location/country"><Annotation Term="Common.Label" String="Country"/></Annotations>
-      <Annotations Target="uim.redis.Location/place"><Annotation Term="Common.Label" String="Place"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Location/warehouse"><Annotation Term="Common.Label" String="Warehouse"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Location/usageCount"><Annotation Term="Common.Label" String="Documents"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Location/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Location/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Location/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Location/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Location/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Location">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Location"/><PropertyValue Property="TypeNamePlural" String="Locations"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locationType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="place"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="usageCount"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locationType</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>code</PropertyPath><PropertyPath>country</PropertyPath><PropertyPath>warehouse</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.redis.ServiceInstance/id"><Annotation Term="Common.Label" String="Instance"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/name"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/planId"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/planName"><Annotation Term="Common.Label" String="Plan Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/hyperscaler"><Annotation Term="Common.Label" String="Hyperscaler"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/region"><Annotation Term="Common.Label" String="Region"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/redisVersion"><Annotation Term="Common.Label" String="Redis Version"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/statusMessage"><Annotation Term="Common.Label" String="Status Message"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/memoryMb"><Annotation Term="Common.Label" String="Memory (MB)"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/maxConnections"><Annotation Term="Common.Label" String="Max. Connections"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/haEnabled"><Annotation Term="Common.Label" String="High Availability"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/tlsEnabled"><Annotation Term="Common.Label" String="TLS"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/persistenceMode"><Annotation Term="Common.Label" String="Persistence"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/maxMemoryPolicy"><Annotation Term="Common.Label" String="Eviction Policy"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/timeoutSeconds"><Annotation Term="Common.Label" String="Idle Timeout (s)"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/notifyKeyspaceEvents"><Annotation Term="Common.Label" String="Keyspace Events"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/backupEnabled"><Annotation Term="Common.Label" String="Scheduled Backups"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/backupIntervalHours"><Annotation Term="Common.Label" String="Backup Interval (h)"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/backupRetentionDays"><Annotation Term="Common.Label" String="Backup Retention (days)"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/host"><Annotation Term="Common.Label" String="Host"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/port"><Annotation Term="Common.Label" String="Port"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/provisionedAt"><Annotation Term="Common.Label" String="Provisioned At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/lastBackupAt"><Annotation Term="Common.Label" String="Last Backup"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/keyCount"><Annotation Term="Common.Label" String="Keys"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/usedMemoryKb"><Annotation Term="Common.Label" String="Used Memory (KB)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/memoryUsagePercent"><Annotation Term="Common.Label" String="Memory Usage (%)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/hits"><Annotation Term="Common.Label" String="Hits"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/misses"><Annotation Term="Common.Label" String="Misses"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/hitRatePercent"><Annotation Term="Common.Label" String="Hit Rate (%)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/evictedKeys"><Annotation Term="Common.Label" String="Evicted Keys"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/expiredKeys"><Annotation Term="Common.Label" String="Expired Keys"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/bindingCount"><Annotation Term="Common.Label" String="Active Bindings"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/accessRuleCount"><Annotation Term="Common.Label" String="Access Rules"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/backupCount"><Annotation Term="Common.Label" String="Backups"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceInstance">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Instance"/><PropertyValue Property="TypeNamePlural" String="Service Instances"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="planName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hyperscaler"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="redisVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="memoryMb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="memoryUsagePercent"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="bindingCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>planId</PropertyPath><PropertyPath>hyperscaler</PropertyPath><PropertyPath>region</PropertyPath><PropertyPath>redisVersion</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.redis.RedisService/Locations">
+      <Annotations Target="uim.redis.RedisService/ServiceInstances">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
@@ -429,36 +458,29 @@
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
-      <Annotations Target="uim.redis.FreightOrder/id"><Annotation Term="Common.Label" String="Freight Order"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/number"><Annotation Term="Common.Label" String="Number"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/originLocationId"><Annotation Term="Common.Label" String="Origin"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/originName"><Annotation Term="Common.Label" String="Origin Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/destinationLocationId"><Annotation Term="Common.Label" String="Destination"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/destinationName"><Annotation Term="Common.Label" String="Destination Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/carrierId"><Annotation Term="Common.Label" String="Carrier"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/carrierName"><Annotation Term="Common.Label" String="Carrier Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/transportMode"><Annotation Term="Common.Label" String="Transport Mode"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/statusMessage"><Annotation Term="Common.Label" String="Status Message"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/weightKg"><Annotation Term="Common.Label" String="Weight (kg)"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/volumeM3"><Annotation Term="Common.Label" String="Volume (m³)"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/plannedDeparture"><Annotation Term="Common.Label" String="Planned Departure"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/plannedArrival"><Annotation Term="Common.Label" String="Planned Arrival"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/actualDeparture"><Annotation Term="Common.Label" String="Actual Departure"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/actualArrival"><Annotation Term="Common.Label" String="Actual Arrival"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/shipmentCount"><Annotation Term="Common.Label" String="Shipments"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.FreightOrder">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Freight Order"/><PropertyValue Property="TypeNamePlural" String="Freight Orders"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="originName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="destinationName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="carrierName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="transportMode"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plannedDeparture"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>carrierId</PropertyPath><PropertyPath>transportMode</PropertyPath><PropertyPath>originLocationId</PropertyPath><PropertyPath>destinationLocationId</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.redis.ServiceBinding/id"><Annotation Term="Common.Label" String="Binding"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/instanceId"><Annotation Term="Common.Label" String="Instance"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/name"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/appName"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/usable"><Annotation Term="Common.Label" String="Usable"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/username"><Annotation Term="Common.Label" String="User Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/expiresAt"><Annotation Term="Common.Label" String="Expires"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/rotatedAt"><Annotation Term="Common.Label" String="Rotated At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/revokedAt"><Annotation Term="Common.Label" String="Revoked At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.ServiceBinding">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Binding"/><PropertyValue Property="TypeNamePlural" String="Service Bindings"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="appName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="appName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="usable"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expiresAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rotatedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>usable</PropertyPath><PropertyPath>appName</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.redis.RedisService/FreightOrders">
+      <Annotations Target="uim.redis.RedisService/ServiceBindings">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
@@ -466,32 +488,25 @@
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
-      <Annotations Target="uim.redis.Shipment/id"><Annotation Term="Common.Label" String="Shipment"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/number"><Annotation Term="Common.Label" String="Number"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/direction"><Annotation Term="Common.Label" String="Direction"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/freightOrderId"><Annotation Term="Common.Label" String="Freight Order"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/freightOrderNumber"><Annotation Term="Common.Label" String="Freight Order Number"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/locationId"><Annotation Term="Common.Label" String="Location"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/locationName"><Annotation Term="Common.Label" String="Location Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/partnerId"><Annotation Term="Common.Label" String="Partner"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/partnerName"><Annotation Term="Common.Label" String="Partner Name"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/trackingNumber"><Annotation Term="Common.Label" String="Tracking Number"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/plannedDate"><Annotation Term="Common.Label" String="Planned Date"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/actualDate"><Annotation Term="Common.Label" String="Actual Date"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/deliveryCount"><Annotation Term="Common.Label" String="Deliveries"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Shipment/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Shipment">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Shipment"/><PropertyValue Property="TypeNamePlural" String="Shipments"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="partnerName"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="direction"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="partnerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="freightOrderNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="trackingNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plannedDate"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>direction</PropertyPath><PropertyPath>freightOrderId</PropertyPath><PropertyPath>locationId</PropertyPath><PropertyPath>partnerId</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.redis.AccessRule/id"><Annotation Term="Common.Label" String="Rule"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule/instanceId"><Annotation Term="Common.Label" String="Instance"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule/cidr"><Annotation Term="Common.Label" String="CIDR Block"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule/action"><Annotation Term="Common.Label" String="Action"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule/priority"><Annotation Term="Common.Label" String="Priority"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.AccessRule">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Access Rule"/><PropertyValue Property="TypeNamePlural" String="Access Rules"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="cidr"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="priority"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="cidr"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="action"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>action</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.redis.RedisService/Shipments">
+      <Annotations Target="uim.redis.RedisService/AccessRules">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
@@ -499,36 +514,29 @@
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
-      <Annotations Target="uim.redis.Delivery/id"><Annotation Term="Common.Label" String="Delivery"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/number"><Annotation Term="Common.Label" String="Number"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/direction"><Annotation Term="Common.Label" String="Direction"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/shipmentId"><Annotation Term="Common.Label" String="Shipment"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/shipmentNumber"><Annotation Term="Common.Label" String="Shipment Number"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/locationId"><Annotation Term="Common.Label" String="Location"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/locationName"><Annotation Term="Common.Label" String="Location Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/partnerId"><Annotation Term="Common.Label" String="Partner"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/partnerName"><Annotation Term="Common.Label" String="Partner Name"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/deliveryAddress"><Annotation Term="Common.Label" String="Delivery Address"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/plannedDate"><Annotation Term="Common.Label" String="Planned Date"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/actualDate"><Annotation Term="Common.Label" String="Actual Date"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/itemCount"><Annotation Term="Common.Label" String="Items"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/totalWeightKg"><Annotation Term="Common.Label" String="Total Weight (kg)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/totalVolumeM3"><Annotation Term="Common.Label" String="Total Volume (m³)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/warehouseOrderCount"><Annotation Term="Common.Label" String="Warehouse Orders"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/overdue"><Annotation Term="Common.Label" String="Overdue"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.Delivery">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Delivery"/><PropertyValue Property="TypeNamePlural" String="Deliveries"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="partnerName"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="direction"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="partnerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="shipmentNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plannedDate"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="itemCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="overdue"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>direction</PropertyPath><PropertyPath>shipmentId</PropertyPath><PropertyPath>locationId</PropertyPath><PropertyPath>partnerId</PropertyPath><PropertyPath>overdue</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.redis.Backup/id"><Annotation Term="Common.Label" String="Backup"/></Annotations>
+      <Annotations Target="uim.redis.Backup/instanceId"><Annotation Term="Common.Label" String="Instance"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/kind"><Annotation Term="Common.Label" String="Kind"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.redis.Backup/message"><Annotation Term="Common.Label" String="Message"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/sizeKb"><Annotation Term="Common.Label" String="Size (KB)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/keyCount"><Annotation Term="Common.Label" String="Keys"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/completedAt"><Annotation Term="Common.Label" String="Completed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/expiresAt"><Annotation Term="Common.Label" String="Expires At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/restoredAt"><Annotation Term="Common.Label" String="Restored At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.Backup">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Backup"/><PropertyValue Property="TypeNamePlural" String="Backups"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="kind"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="keyCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sizeKb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expiresAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>kind</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.redis.RedisService/Deliveries">
+      <Annotations Target="uim.redis.RedisService/Backups">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
@@ -536,95 +544,29 @@
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/id"><Annotation Term="Common.Label" String="Item"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/deliveryId"><Annotation Term="Common.Label" String="Delivery"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/deliveryNumber"><Annotation Term="Common.Label" String="Delivery Number"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/deliveryStatus"><Annotation Term="Common.Label" String="Delivery Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/itemNumber"><Annotation Term="Common.Label" String="Item Number"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/productId"><Annotation Term="Common.Label" String="Product"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/productDescription"><Annotation Term="Common.Label" String="Product Description"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/quantity"><Annotation Term="Common.Label" String="Quantity"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/unit"><Annotation Term="Common.Label" String="Unit"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/weightKg"><Annotation Term="Common.Label" String="Weight (kg)"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/volumeM3"><Annotation Term="Common.Label" String="Volume (m³)"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.DeliveryItem">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Delivery Item"/><PropertyValue Property="TypeNamePlural" String="Delivery Items"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="productDescription"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="itemNumber"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deliveryNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="itemNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="productId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="productDescription"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="quantity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="unit"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="weightKg"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>deliveryId</PropertyPath><PropertyPath>productId</PropertyPath><PropertyPath>unit</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.redis.CacheEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/instanceId"><Annotation Term="Common.Label" String="Instance"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/key"><Annotation Term="Common.Label" String="Key"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/entryType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/value"><Annotation Term="Common.Label" String="Value"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/ttlSeconds"><Annotation Term="Common.Label" String="TTL (s)"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/expiresAt"><Annotation Term="Common.Label" String="Expires At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/remainingSeconds"><Annotation Term="Common.Label" String="Remaining (s)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/sizeBytes"><Annotation Term="Common.Label" String="Size (bytes)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/hits"><Annotation Term="Common.Label" String="Hits"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/lastAccessedAt"><Annotation Term="Common.Label" String="Last Access"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.redis.CacheEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Cache Entry"/><PropertyValue Property="TypeNamePlural" String="Cache Entries"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="key"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="entryType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="key"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="entryType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="remainingSeconds"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sizeBytes"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hits"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>entryType</PropertyPath><PropertyPath>key</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.redis.RedisService/DeliveryItems">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
-      </Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/id"><Annotation Term="Common.Label" String="Warehouse Order"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/number"><Annotation Term="Common.Label" String="Number"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/deliveryId"><Annotation Term="Common.Label" String="Delivery"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/deliveryNumber"><Annotation Term="Common.Label" String="Delivery Number"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/locationId"><Annotation Term="Common.Label" String="Warehouse"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/locationName"><Annotation Term="Common.Label" String="Warehouse Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/assignedTo"><Annotation Term="Common.Label" String="Assigned To"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/dueAt"><Annotation Term="Common.Label" String="Due"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/taskCount"><Annotation Term="Common.Label" String="Tasks"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/openTaskCount"><Annotation Term="Common.Label" String="Open Tasks"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/progress"><Annotation Term="Common.Label" String="Progress (%)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseOrder">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Warehouse Order"/><PropertyValue Property="TypeNamePlural" String="Warehouse Orders"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locationName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deliveryNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="assignedTo"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dueAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="progress"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>deliveryId</PropertyPath><PropertyPath>locationId</PropertyPath><PropertyPath>assignedTo</PropertyPath></Collection></Annotation>
-      </Annotations>
-      <Annotations Target="uim.redis.RedisService/WarehouseOrders">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
-      </Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/id"><Annotation Term="Common.Label" String="Warehouse Task"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/number"><Annotation Term="Common.Label" String="Number"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/taskType"><Annotation Term="Common.Label" String="Task Type"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/warehouseOrderId"><Annotation Term="Common.Label" String="Warehouse Order"/><Annotation Term="Core.Immutable" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/warehouseOrderNumber"><Annotation Term="Common.Label" String="Warehouse Order Number"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/locationId"><Annotation Term="Common.Label" String="Warehouse"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/locationName"><Annotation Term="Common.Label" String="Warehouse Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/sourceBin"><Annotation Term="Common.Label" String="Source Bin"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/destinationBin"><Annotation Term="Common.Label" String="Destination Bin"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/productId"><Annotation Term="Common.Label" String="Product"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/productDescription"><Annotation Term="Common.Label" String="Product Description"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/quantity"><Annotation Term="Common.Label" String="Quantity"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/confirmedQuantity"><Annotation Term="Common.Label" String="Confirmed Quantity"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/difference"><Annotation Term="Common.Label" String="Difference"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/unit"><Annotation Term="Common.Label" String="Unit"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/assignedTo"><Annotation Term="Common.Label" String="Assigned To"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/confirmedAt"><Annotation Term="Common.Label" String="Confirmed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.redis.WarehouseTask">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Warehouse Task"/><PropertyValue Property="TypeNamePlural" String="Warehouse Tasks"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="productDescription"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="number"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="taskType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="warehouseOrderNumber"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="productId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="quantity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sourceBin"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="destinationBin"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="assignedTo"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>taskType</PropertyPath><PropertyPath>warehouseOrderId</PropertyPath><PropertyPath>locationId</PropertyPath><PropertyPath>productId</PropertyPath><PropertyPath>assignedTo</PropertyPath></Collection></Annotation>
-      </Annotations>
-      <Annotations Target="uim.redis.RedisService/WarehouseTasks">
+      <Annotations Target="uim.redis.RedisService/CacheEntries">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
@@ -715,22 +657,26 @@
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
       <Annotations Target="uim.redis.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/carriers"><Annotation Term="Common.Label" String="Carriers"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/activeCarriers"><Annotation Term="Common.Label" String="Active Carriers"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/locations"><Annotation Term="Common.Label" String="Locations"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/warehouses"><Annotation Term="Common.Label" String="Warehouses"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/freightOrders"><Annotation Term="Common.Label" String="Freight Orders"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/openFreightOrders"><Annotation Term="Common.Label" String="Open Freight Orders"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/freightOrdersInTransit"><Annotation Term="Common.Label" String="Freight Orders In Transit"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/shipments"><Annotation Term="Common.Label" String="Shipments"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/openShipments"><Annotation Term="Common.Label" String="Open Shipments"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/deliveries"><Annotation Term="Common.Label" String="Deliveries"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/openDeliveries"><Annotation Term="Common.Label" String="Open Deliveries"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/overdueDeliveries"><Annotation Term="Common.Label" String="Overdue Deliveries"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/warehouseOrders"><Annotation Term="Common.Label" String="Warehouse Orders"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/openWarehouseOrders"><Annotation Term="Common.Label" String="Open Warehouse Orders"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/openWarehouseTasks"><Annotation Term="Common.Label" String="Open Warehouse Tasks"/></Annotations>
-      <Annotations Target="uim.redis.Statistic/confirmedTasksLast24h"><Annotation Term="Common.Label" String="Confirmed Tasks (24 h)"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/plans"><Annotation Term="Common.Label" String="Plans"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/availablePlans"><Annotation Term="Common.Label" String="Available Plans"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/instances"><Annotation Term="Common.Label" String="Instances"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/activeInstances"><Annotation Term="Common.Label" String="Active Instances"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/pendingInstances"><Annotation Term="Common.Label" String="Pending Instances"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/stoppedInstances"><Annotation Term="Common.Label" String="Stopped Instances"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/failedInstances"><Annotation Term="Common.Label" String="Failed Instances"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/provisionedMemoryMb"><Annotation Term="Common.Label" String="Provisioned Memory (MB)"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/bindings"><Annotation Term="Common.Label" String="Bindings"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/activeBindings"><Annotation Term="Common.Label" String="Active Bindings"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/expiringBindings"><Annotation Term="Common.Label" String="Expiring Bindings"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/accessRules"><Annotation Term="Common.Label" String="Access Rules"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/cacheEntries"><Annotation Term="Common.Label" String="Cache Entries"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/usedMemoryKb"><Annotation Term="Common.Label" String="Used Memory (KB)"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/hitRatePercent"><Annotation Term="Common.Label" String="Hit Rate (%)"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/evictedKeys"><Annotation Term="Common.Label" String="Evicted Keys"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/expiredKeys"><Annotation Term="Common.Label" String="Expired Keys"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/backups"><Annotation Term="Common.Label" String="Backups"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/completedBackups"><Annotation Term="Common.Label" String="Completed Backups"/></Annotations>
+      <Annotations Target="uim.redis.Statistic/failedBackups"><Annotation Term="Common.Label" String="Failed Backups"/></Annotations>
       <Annotations Target="uim.redis.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
       <Annotations Target="uim.redis.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
       <Annotations Target="uim.redis.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
@@ -738,9 +684,9 @@
       <Annotations Target="uim.redis.Statistic/warningsLast24h"><Annotation Term="Common.Label" String="Warnings (24 h)"/></Annotations>
       <Annotations Target="uim.redis.Statistic">
         <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="carriers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeCarriers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locations"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="warehouses"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="freightOrders"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="openFreightOrders"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="freightOrdersInTransit"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="shipments"/></Record></Collection></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plans"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="availablePlans"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="pendingInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="stoppedInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="provisionedMemoryMb"/></Record></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.redis.RedisService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Logistics Management Service"/></Annotations>
+      <Annotations Target="uim.redis.RedisService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Redis on SAP BTP, Hyperscaler Option"/></Annotations>
     </Schema>
   </edmx:DataServices>
 </edmx:Edmx>

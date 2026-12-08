@@ -1,7 +1,7 @@
 {
   "name": "uim-redis-ui",
   "version": "2.0.0",
-  "description": "SAP Fiori 3 / OpenUI5 app of the UIM Logistics Management Service (English and German)",
+  "description": "SAP Fiori 3 / OpenUI5 app of the UIM Redis Service (English and German)",
   "private": true,
   "scripts": {
     "build": "ui5 build --clean-dest --dest dist",

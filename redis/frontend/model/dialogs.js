@@ -3,7 +3,7 @@ sap.ui.define([
 ], function (models) {
   "use strict";
 
-  /** Strip empty optional values so the backend applies its defaults (number ranges, default unit …). */
+  /** Strip empty optional values so the backend applies its defaults (plan limits, policies …). */
   function compact(object) {
     var result = {};
     Object.keys(object).forEach(function (key) {
@@ -22,21 +22,21 @@ sap.ui.define([
   }
 
   /** Number inputs → numbers; an empty input is left out on create and is 0 on PATCH. */
-  function numbers(names) {
+  function numbers(names, then) {
     return function (p, edit) {
       names.forEach(function (n) {
         var v = models.number(p[n]);
         p[n] = v === undefined ? (edit ? 0 : undefined) : v;
       });
-      return p;
+      return then ? then(p, edit) : p;
     };
   }
 
   /**
    * A maintained resource: create with a compact payload (POST), change
    * with every editable member (PATCH) — empty texts clear optional values.
-   * immutable: members that are sent on create only (document numbers,
-   * the delivery of an item, the order of a task, the carrier status).
+   * immutable: members that are sent on create only (the instance of a
+   * binding, rule or key, the region of an instance, the plan status).
    */
   function resource(fragment, set, required, transform, immutable) {
     return {
@@ -58,40 +58,42 @@ sap.ui.define([
   /**
    * Dialog key → fragment, target (set = create via POST, patch = PATCH of
    * the entity with that key, action = unbound OData action), required form
-   * fields and payload builder.
+   * fields and payload builder. result: controller method that shows the
+   * result of an action instead of the generic toast.
    */
   return {
-    // master data (Configure)
-    carrier: resource("CarrierDialog", "Carriers", ["name", "code"], function (p) {
-      p.transportModes = models.list(p.transportModes);
-      return p;
-    }, ["status"]),
-    location: resource("LocationDialog", "Locations", ["name", "code", "locationType"]),
-    // documents (Plan)
-    freightOrder: resource("FreightOrderDialog", "FreightOrders", ["originLocationId", "destinationLocationId"],
-      numbers(["weightKg", "volumeM3"]), ["number"]),
-    shipment: resource("ShipmentDialog", "Shipments", ["locationId"], null, ["number"]),
-    delivery: resource("DeliveryDialog", "Deliveries", ["locationId"], null, ["number"]),
-    deliveryItem: resource("DeliveryItemDialog", "DeliveryItems", ["deliveryId", "productId", "quantity"],
-      numbers(["quantity", "weightKg", "volumeM3"]), ["deliveryId"]),
-    warehouseOrder: resource("WarehouseOrderDialog", "WarehouseOrders", [], null, ["number"]),
-    warehouseTask: resource("WarehouseTaskDialog", "WarehouseTasks", ["warehouseOrderId", "productId", "quantity"],
-      numbers(["quantity"]), ["number", "warehouseOrderId"]),
-    // status changes (Execute; cancelling Plan; carriers Configure) and task confirmation (Execute)
+    // catalog (Configure)
+    plan: resource("PlanDialog", "ServicePlans", ["name", "code", "tier"],
+      numbers(["memoryMb", "maxConnections", "maxBindings", "backupRetentionDays"], function (p) {
+        p.hyperscalers = models.list(p.hyperscalers);
+        return p;
+      }), ["status"]),
+    // provisioning (Provision)
+    instance: resource("InstanceDialog", "ServiceInstances", ["name", "planId", "region"],
+      numbers(["memoryMb", "maxConnections", "timeoutSeconds", "backupIntervalHours", "backupRetentionDays"]),
+      ["name", "hyperscaler", "region"]),
+    accessRule: resource("AccessRuleDialog", "AccessRules", ["instanceId", "cidr"], numbers(["priority"]),
+      ["instanceId"]),
+    // connectivity and data (Operate)
+    binding: resource("BindingDialog", "ServiceBindings", ["instanceId", "name"], null, ["instanceId", "name"]),
+    backup: resource("BackupDialog", "Backups", ["instanceId"], null, ["instanceId"]),
+    cacheEntry: resource("CacheEntryDialog", "CacheEntries", ["instanceId", "key", "value"], numbers(["ttlSeconds"]),
+      ["instanceId", "key"]),
+    // status changes (plans Configure; instances Operate, deleting Provision; backups Operate)
     status: { fragment: "StatusDialog", required: ["id", "status"], doneText: "statusChanged",
       action: function (f) { return f.action; },
       payload: function (f) {
         var p = { id: f.id, status: f.status };
-        if (f.action === "SetFreightOrderStatus" && f.message) {
+        if (models.WITH_MESSAGE.indexOf(f.action) >= 0 && f.message) {
           p.message = f.message;
         }
         return p;
       } },
-    confirm: { fragment: "ConfirmTaskDialog", required: ["id"], doneText: "taskConfirmed",
-      action: function () { return "ConfirmWarehouseTask"; },
-      payload: function (f) {
-        return compact({ id: f.id, quantity: models.number(f.quantity), destinationBin: f.destinationBin });
-      } },
+    // would a client from the address reach the instance? (Read)
+    checkAccess: { fragment: "CheckAccessDialog", required: ["instanceId", "address"], result: "showAccessDecision",
+      keepOpen: true,
+      action: function () { return "CheckAccess"; },
+      payload: function (f) { return { instanceId: f.instanceId, address: String(f.address).trim() }; } },
     // identity and access management (Admin)
     role: resource("RoleDialog", "Roles", ["id", "name", "scopes"], function (p) {
       p.scopes = models.list(p.scopes);

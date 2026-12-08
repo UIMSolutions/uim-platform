@@ -13,12 +13,16 @@
             icon="{path: 'view>key', formatter: '.formatter.icon'}"/>
         </items>
       </SegmentedButton>
-      <Label text="{i18n>colStatusMessage}" visible="{= %{view>/form/status/action} === 'SetFreightOrderStatus' }"/>
-      <Input value="{view>/form/status/message}" visible="{= %{view>/form/status/action} === 'SetFreightOrderStatus' }"
+      <Label text="{i18n>colStatusMessage}" visible="{= %{view>/form/status/action} !== 'SetPlanStatus' }"/>
+      <Input value="{view>/form/status/message}" visible="{= %{view>/form/status/action} !== 'SetPlanStatus' }"
         placeholder="{i18n>statusMessageHint}"/>
       <Label text=""/>
-      <MessageStrip text="{i18n>cancelHint}" type="Warning" showIcon="true"
-        visible="{= %{view>/form/status/status} === 'cancelled' }"/>
+      <MessageStrip text="{i18n>deleteHint}" type="Warning" showIcon="true"
+        visible="{= %{view>/form/status/status} === 'deleting' }"/>
+      <MessageStrip text="{i18n>stopHint}" type="Information" showIcon="true"
+        visible="{= %{view>/form/status/status} === 'stopped' }"/>
+      <MessageStrip text="{i18n>deprecateHint}" type="Information" showIcon="true"
+        visible="{= %{view>/form/status/status} === 'deprecated' }"/>
     </form:SimpleForm>
     <beginButton><Button text="{i18n>apply}" type="Emphasized" press=".onSave"/></beginButton>
     <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>

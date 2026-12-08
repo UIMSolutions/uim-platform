@@ -10,9 +10,10 @@ sap.ui.define([
   "uim/redis/model/formatter",
   "uim/redis/model/models",
   "uim/redis/model/session",
-  "uim/redis/model/dialogs"
+  "uim/redis/model/dialogs",
+  "sap/base/strings/formatMessage"
 ], function (Controller, UIComponent, History, Filter, FilterOperator, MessageBox, MessageToast, Fragment, formatter, models,
-  session, DIALOGS) {
+  session, DIALOGS, formatMessage) {
   "use strict";
 
   /**
@@ -33,6 +34,19 @@ sap.ui.define([
 
     text: function (key, args) {
       return this.getOwnerComponent().getModel("i18n").getResourceBundle().getText(key, args);
+    },
+
+    /** Binding formatter: an i18n pattern with the other parts as {0}, {1} … ("{0} connections"). */
+    formatText: function (pattern) {
+      var args = Array.prototype.slice.call(arguments, 1).map(function (v) {
+        return v === undefined || v === null ? "" : v;
+      });
+      return pattern ? formatMessage(pattern, args) : "";
+    },
+
+    /** Instance selects: "session-store (Active)" */
+    nameWithStatus: function (name, status) {
+      return status ? name + " (" + formatter.enumText.call(this, status) + ")" : name;
     },
 
     toast: function (key, args) {
@@ -336,7 +350,7 @@ sap.ui.define([
       }
     },
 
-    /** Lists become comma separated text (transport modes, roles, scopes); numbers the text of their input. */
+    /** Lists become comma separated text (hyperscalers, roles, scopes); numbers the text of their input. */
     editRow: function (dialog, row) {
       var form = models.emptyForms()[dialog];
       Object.keys(form).forEach(function (name) {
@@ -355,12 +369,12 @@ sap.ui.define([
       this.getModel("view").setProperty(source.data("target"), source.getSelectedKeys().join(", "));
     },
 
-    /** MultiComboBox of the user dialog → form text "Viewer, WarehouseOperator". */
+    /** MultiComboBox of the user dialog → form text "Viewer, Developer". */
     onUserRoles: function (event) {
       this.getModel("view").setProperty("/form/user/roles", event.getSource().getSelectedKeys().join(", "));
     },
 
-    /** MultiComboBox of the role dialog → form text "Read, Maintain". */
+    /** MultiComboBox of the role dialog → form text "Read, Operate". */
     onRoleScopes: function (event) {
       this.getModel("view").setProperty("/form/role/scopes", event.getSource().getSelectedKeys().join(", "));
     },
@@ -391,6 +405,13 @@ sap.ui.define([
       }
       var def = DIALOGS[this._current];
       var done = function (result) {
+        if (def.result) {
+          if (!def.keepOpen) {
+            this.onCloseDialog();
+          }
+          this[def.result](result || {}, form);
+          return;
+        }
         this.onCloseDialog();
         if (def.action) {
           this.toast(def.doneText, [this.rowName(result || {}), this.formatter.enumText.call(this, (result || {}).status)]);
@@ -469,14 +490,15 @@ sap.ui.define([
       return { id: row.id, number: this.rowName(row) };
     },
 
-    /** The name of a row in messages: document number, name, display name or id. */
+    /** The name of a row in messages: key, name, display name or id. */
     rowName: function (row) {
-      return row.number || row.name || row.displayName || row.id || "";
+      return row.key || row.name || row.displayName || row.id || "";
     },
 
     /**
      * Status dialog of the selected row (customData: table, action): offers
      * the next statuses of the status network; final statuses get a toast.
+     * Deleting an instance or failing a backup asks in the dialog itself.
      */
     onStatusDialog: function (event) {
       var source = event.getSource();
@@ -492,7 +514,7 @@ sap.ui.define([
       }
       this.openDialog("status", {
         action: action, id: row.id, number: this.rowName(row), current: row.status, status: targets[0],
-        message: row.statusMessage || "", targets: targets.map(function (t) { return { key: t }; })
+        message: "", targets: targets.map(function (t) { return { key: t }; })
       });
     }
   });

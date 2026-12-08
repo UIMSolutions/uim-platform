@@ -1,0 +1,119 @@
+<mvc:View controllerName="uim.redis.controller.Instances"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="instancesPage" showHeader="false">
+    <content>
+      <IconTabBar selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- service instances -->
+          <IconTabFilter key="instances" icon="sap-icon://database" text="{i18n>tabInstances}">
+            <Table id="instancesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noInstances}"
+              items="{path: '/ServiceInstances', parameters: {$orderby: 'name'}, suspended: true}" itemPress=".onShowKeys">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="instancesTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/instanceStatus}" selectionChange=".onInstanceFilter" change=".onInstanceFilter" width="10rem"
+                    placeholder="{i18n>allStatuses}" showClearIcon="true" items="{path: 'view>/lists/instanceStatuses', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <ComboBox selectedKey="{view>/instancePlan}" selectionChange=".onInstanceFilter" change=".onInstanceFilter" width="11rem"
+                    placeholder="{i18n>allPlans}" showClearIcon="true"
+                    items="{path: '/ServicePlans', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <ComboBox selectedKey="{view>/instanceHyperscaler}" selectionChange=".onInstanceFilter" change=".onInstanceFilter" width="9rem"
+                    placeholder="{i18n>allHyperscalers}" showClearIcon="true" items="{path: 'view>/lists/hyperscalers', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <Button tooltip="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearInstanceFilters"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canProvision}" type="Emphasized"><customData><core:CustomData key="dialog" value="instance"/></customData></Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canProvision}"><customData><core:CustomData key="table" value="instancesTable"/><core:CustomData key="dialog" value="instance"/></customData></Button>
+                  <Button text="{i18n>setStatus}" icon="sap-icon://workflow-tasks" press=".onStatusDialog" visible="{session>/canOperate}"><customData><core:CustomData key="table" value="instancesTable"/><core:CustomData key="action" value="SetInstanceStatus"/></customData></Button>
+                  <Button text="{i18n>details}" icon="sap-icon://detail-view" press=".onInstanceDetails"/>
+                  <Button text="{i18n>flush}" icon="sap-icon://eraser" press=".onFlush" visible="{session>/canOperate}"/>
+                  <Button text="{i18n>showKeys}" icon="sap-icon://key" press=".onShowKeys"><customData><core:CustomData key="table" value="instancesTable"/></customData></Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canProvision}"><customData><core:CustomData key="table" value="instancesTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="11rem"><Text text="{i18n>colInstance}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colPlan}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colRegion}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colConfiguration}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="13rem"><Text text="{i18n>colMemory}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colKeys}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colHitRate}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colBindings}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{name}" text="{description}"/>
+                  <VBox><ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                    <Text text="{statusMessage}" visible="{= !!%{statusMessage} }" wrapping="true"/></VBox>
+                  <Text text="{planName}"/>
+                  <Text text="{parts: ['region', 'hyperscaler'], formatter: '.formatter.location'}"/>
+                  <Text text="{parts: ['redisVersion', {path: 'tlsEnabled', targetType: 'any'}, {path: 'haEnabled', targetType: 'any'}, 'persistenceMode'], formatter: '.formatter.instanceFeatures'}"/>
+                  <ProgressIndicator percentValue="{path: 'memoryUsagePercent', formatter: '.formatter.percent'}"
+                    displayValue="{parts: ['usedMemoryKb', 'memoryMb'], formatter: '.formatter.memoryUsage'}"
+                    state="{path: 'memoryUsagePercent', formatter: '.formatter.usageState'}" showValue="true"/>
+                  <Text text="{path: 'keyCount', formatter: '.formatter.count'}"/>
+                  <Text text="{path: 'hitRatePercent', formatter: '.formatter.percentText'}"/>
+                  <Text text="{path: 'bindingCount', formatter: '.formatter.count'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- service plans -->
+          <IconTabFilter key="plans" icon="sap-icon://product" text="{i18n>tabPlans}">
+            <Table id="plansTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noPlans}"
+              items="{path: '/ServicePlans', parameters: {$orderby: 'memoryMb'}, suspended: true}" itemPress=".onShowPlanInstances">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ComboBox selectedKey="{view>/planStatus}" selectionChange=".onPlanFilter" change=".onPlanFilter" width="10rem"
+                    placeholder="{i18n>allStatuses}" showClearIcon="true" items="{path: 'view>/lists/planStatuses', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canConfigure}" type="Emphasized"><customData><core:CustomData key="dialog" value="plan"/></customData></Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canConfigure}"><customData><core:CustomData key="table" value="plansTable"/><core:CustomData key="dialog" value="plan"/></customData></Button>
+                  <Button text="{i18n>setStatus}" icon="sap-icon://workflow-tasks" press=".onStatusDialog" visible="{session>/canConfigure}"><customData><core:CustomData key="table" value="plansTable"/><core:CustomData key="action" value="SetPlanStatus"/></customData></Button>
+                  <Button text="{i18n>showInstances}" icon="sap-icon://database" press=".onShowPlanInstances"><customData><core:CustomData key="table" value="plansTable"/></customData></Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}"><customData><core:CustomData key="table" value="plansTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colPlan}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colTier}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colMemory}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLimits}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colFeatures}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colHyperscalers}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colInstances}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{name}" text="{= %{code} + (%{description} ? ' · ' + %{description} : '') }"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <ObjectStatus text="{path: 'tier', formatter: '.formatter.enumText'}" icon="{path: 'tier', formatter: '.formatter.icon'}"/>
+                  <Text text="{path: 'memoryMb', formatter: '.formatter.memory'}"/>
+                  <Text text="{parts: ['i18n>planLimits', 'maxConnections', 'maxBindings'], formatter: '.formatText'}"/>
+                  <Text text="{parts: [{path: 'haSupported', targetType: 'any'}, {path: 'persistenceSupported', targetType: 'any'}, 'backupRetentionDays', 'i18n>backupDays'], formatter: '.formatter.planFeatures'}"/>
+                  <Text text="{hyperscalersText}" wrapping="true"/>
+                  <Text text="{path: 'instanceCount', formatter: '.formatter.count'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

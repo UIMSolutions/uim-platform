@@ -1,0 +1,118 @@
+<mvc:View controllerName="uim.redis.controller.Data"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="dataPage" showHeader="false">
+    <content>
+      <IconTabBar selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- keys -->
+          <IconTabFilter key="keys" icon="sap-icon://key" text="{i18n>tabKeys}">
+            <MessageStrip text="{i18n>keysOperateOnly}" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"
+              visible="{= !${session>/canOperate} }"/>
+            <Table id="keysTable" mode="SingleSelectLeft" growing="true" growingThreshold="100" noDataText="{i18n>noKeys}"
+              items="{path: '/CacheEntries', parameters: {$orderby: 'instanceId,key'}, suspended: true}" visible="{session>/canOperate}"
+              itemPress=".onLookup">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onSearch" placeholder="{i18n>searchKeys}">
+                    <customData><core:CustomData key="table" value="keysTable"/></customData>
+                  </SearchField>
+                  <ComboBox selectedKey="{view>/keyInstance}" selectionChange=".onKeyFilter" change=".onKeyFilter" width="12rem"
+                    placeholder="{i18n>allInstances}" showClearIcon="true"
+                    items="{path: '/ServiceInstances', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <ComboBox selectedKey="{view>/keyType}" selectionChange=".onKeyFilter" change=".onKeyFilter" width="9rem"
+                    placeholder="{i18n>allTypes}" showClearIcon="true" items="{path: 'view>/lists/entryTypes', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <Button tooltip="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearKeyFilters"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>setKey}" icon="sap-icon://add" press=".onOpenDialog" type="Emphasized"><customData><core:CustomData key="dialog" value="cacheEntry"/></customData></Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit"><customData><core:CustomData key="table" value="keysTable"/><core:CustomData key="dialog" value="cacheEntry"/></customData></Button>
+                  <Button text="{i18n>getKey}" icon="sap-icon://show" press=".onLookup"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete"><customData><core:CustomData key="table" value="keysTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colKey}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colType}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colValue}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colInstance}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colTtl}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colSize}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colHits}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLastAccess}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Active">
+                  <Text text="{key}" class="rdsMono"/>
+                  <ObjectStatus text="{path: 'entryType', formatter: '.formatter.enumText'}" icon="{path: 'entryType', formatter: '.formatter.icon'}"/>
+                  <Text text="{path: 'value', formatter: '.formatter.shortValue'}" class="rdsMono" wrapping="false"/>
+                  <Text text="{instanceName}"/>
+                  <ObjectStatus text="{path: 'remainingSeconds', formatter: '.formatter.ttl'}"
+                    state="{= %{remainingSeconds} >= 0 &amp;&amp; %{remainingSeconds} &lt; 300 ? 'Warning' : 'None' }"/>
+                  <Text text="{path: 'sizeBytes', formatter: '.formatter.bytes'}"/>
+                  <Text text="{path: 'hits', formatter: '.formatter.count'}"/>
+                  <Text text="{path: 'lastAccessedAt', formatter: '.formatter.relativeTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- backups -->
+          <IconTabFilter key="backups" icon="sap-icon://save" text="{i18n>tabBackups}">
+            <Table id="backupsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noBackups}"
+              items="{path: '/Backups', parameters: {$orderby: 'createdAt desc'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ComboBox selectedKey="{view>/backupStatus}" selectionChange=".onBackupFilter" change=".onBackupFilter" width="10rem"
+                    placeholder="{i18n>allStatuses}" showClearIcon="true" items="{path: 'view>/lists/backupStatuses', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.formatter.enumText'}"/>
+                  </ComboBox>
+                  <ComboBox selectedKey="{view>/backupInstance}" selectionChange=".onBackupFilter" change=".onBackupFilter" width="12rem"
+                    placeholder="{i18n>allInstances}" showClearIcon="true"
+                    items="{path: '/ServiceInstances', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <Button tooltip="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearBackupFilters"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>requestBackup}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canOperate}" type="Emphasized"><customData><core:CustomData key="dialog" value="backup"/></customData></Button>
+                  <Button text="{i18n>setStatus}" icon="sap-icon://workflow-tasks" press=".onStatusDialog" visible="{session>/canOperate}"><customData><core:CustomData key="table" value="backupsTable"/><core:CustomData key="action" value="SetBackupStatus"/></customData></Button>
+                  <Button text="{i18n>restore}" icon="sap-icon://undo" press=".onRestore" visible="{session>/canOperate}"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canOperate}"><customData><core:CustomData key="table" value="backupsTable"/></customData></Button>
+                  <Button tooltip="{i18n>refresh}" icon="sap-icon://refresh" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colBackup}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colInstance}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colKind}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colKeys}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colSize}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colCompleted}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colExpires}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{= %{description} || %{id} }" text="{= %{description} ? %{id} : '' }"/>
+                  <VBox><ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                    <Text text="{message}" visible="{= !!%{message} }" wrapping="true"/></VBox>
+                  <Text text="{instanceName}"/>
+                  <ObjectStatus text="{path: 'kind', formatter: '.formatter.enumText'}" icon="{path: 'kind', formatter: '.formatter.icon'}"/>
+                  <Text text="{path: 'keyCount', formatter: '.formatter.count'}"/>
+                  <Text text="{path: 'sizeKb', formatter: '.formatter.kilobytes'}"/>
+                  <VBox><Text text="{path: 'completedAt', formatter: '.formatter.dateTime'}"/>
+                    <Text text="{parts: ['i18n>restoredOn', {path: 'restoredAt', formatter: '.formatter.relativeTime'}], formatter: '.formatText'}"
+                      visible="{= !!%{restoredAt} }"/></VBox>
+                  <Text text="{path: 'expiresAt', formatter: '.formatter.dateTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>
