@@ -27,6 +27,7 @@ sap.ui.define(["uim/featureflags/model/settings", "uim/featureflags/model/notifi
     ], notifications.readIds(user));
     assert.deepEqual(items.map(function (n) { return n.id; }), ["c", "b", "a"], "unread first, then by priority");
     assert.strictEqual(items[0].uiPriority, "High");
+    assert.strictEqual(items[1].uiPriority, "None", "low: no icon");
     assert.strictEqual(notifications.unread(items), 2);
     notifications.prune(user, ["b"]);
     assert.deepEqual(notifications.readIds(user), [], "ids no longer delivered are forgotten");

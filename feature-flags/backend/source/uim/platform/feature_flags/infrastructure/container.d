@@ -74,6 +74,13 @@ class FflContainer {
     engine = featureFlagsEngine(ports, this.clock, config.maxPageSize);
   }
 
+  /// Write the evaluations counted in memory of every tenant (end of a CLI
+  /// command, shutdown of the server).
+  void flushEvaluations() {
+    foreach (t; counter.tenants)
+      ports.housekeeping.run(TenantId(t), UserId(systemActor));
+  }
+
   /// Built-in roles of a tenant (idempotent).
   void bootstrapTenant(string tenant) {
     ports.roles.ensureBuiltInRoles(TenantId(tenant));

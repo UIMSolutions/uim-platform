@@ -18,29 +18,25 @@ sap.ui.define([
   return BaseController.extend("uim.featureflags.controller.Evaluate", {
     onInit: function () {
       this.attachPage("evaluate", "navEvaluate", "", function () {
-        var view = this.getModel("view");
-        if (!view.getProperty("/evaluation/instanceId")) {
-          // the first instance once the select has its items
-          var select = this.byId("evalInstance");
-          var first = select.getItems()[0];
-          if (first) {
-            view.setProperty("/evaluation/instanceId", first.getKey());
-          } else {
-            select.getBinding("items").attachEventOnce("dataReceived", function () {
-              var item = select.getItems()[0];
-              if (item && !view.getProperty("/evaluation/instanceId")) {
-                view.setProperty("/evaluation/instanceId", item.getKey());
-                this.onInstanceChange();
-              }
-            }, this);
-          }
-        }
-        this.onInstanceChange();
+        this.preselectInstance();
+        this.onInstanceChange(true);
       });
+      // the instances may arrive before or after the page shows
+      this.byId("evalInstance").getBinding("items").attachChange(this.preselectInstance, this);
+    },
+
+    /** Without a choice the first instance is taken. */
+    preselectInstance: function () {
+      var view = this.getModel("view");
+      var first = this.byId("evalInstance").getItems()[0];
+      if (!view.getProperty("/evaluation/instanceId") && first) {
+        view.setProperty("/evaluation/instanceId", first.getKey());
+        this.onInstanceChange();
+      }
     },
 
     /** The flags of the chosen instance in the combo box. */
-    onInstanceChange: function () {
+    onInstanceChange: function (keepFlag) {
       var view = this.getModel("view");
       var instance = view.getProperty("/evaluation/instanceId");
       var binding = this.byId("evalFlag").getBinding("items");
@@ -48,7 +44,9 @@ sap.ui.define([
       if (binding.isSuspended()) {
         binding.resume();
       }
-      view.setProperty("/evaluation/flagName", "");
+      if (keepFlag !== true) {
+        view.setProperty("/evaluation/flagName", "");
+      }
       this.updateCurl();
     },
 
@@ -68,8 +66,8 @@ sap.ui.define([
     },
 
     url: function () {
-      var instance = this.getModel("view").getProperty("/evaluation/instanceId") || "{instance}";
-      return this.apiRoot() + "/evaluate/" + encodeURIComponent(instance);
+      var instance = this.getModel("view").getProperty("/evaluation/instanceId");
+      return this.apiRoot() + "/evaluate/" + (instance ? encodeURIComponent(instance) : "{instance}");
     },
 
     /** The call as curl (the token is left out). */
@@ -78,6 +76,10 @@ sap.ui.define([
       var auth = this.getModel("session").getProperty("/loginRequired") ? " \\\n  -H 'Authorization: Bearer <token>'" : "";
       view.setProperty("/evaluation/curl", "curl -X POST '" + window.location.origin + this.url() + "'" + auth
         + " \\\n  -H 'Content-Type: application/json' \\\n  -d '" + JSON.stringify(this.body()) + "'");
+    },
+
+    onInputChange: function () {
+      this.updateCurl();
     },
 
     onEvaluate: function () {

@@ -53,7 +53,7 @@ sap.ui.define([], function () {
       return rows.map(function (n) {
         return Object.assign({}, n, {
           read: readIds.indexOf(n.id) >= 0,
-          uiPriority: n.priority === "high" ? "High" : n.priority === "medium" ? "Medium" : "Low",
+          uiPriority: n.priority === "high" ? "High" : n.priority === "medium" ? "Medium" : "None",
           icon: formatter && formatter.icon ? formatter.icon(n.kind) : ""
         });
       }).sort(function (a, b) {

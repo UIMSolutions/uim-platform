@@ -13,14 +13,15 @@
               <core:Item key="{id}" text="{parts: ['name', 'environment'], formatter: '.nameWithStatus'}"/>
             </Select>
             <Label text="{i18n>colFlag}"/>
-            <ComboBox id="evalFlag" selectedKey="{view>/evaluation/flagName}" width="100%" placeholder="{i18n>allFlagsOfInstance}"
+            <ComboBox id="evalFlag" selectedKey="{view>/evaluation/flagName}" width="100%" placeholder="{i18n>allFlagsOfInstance}" change=".onInputChange"
               items="{path: '/Flags', parameters: {$orderby: 'name', $select: 'id,name,state,instanceId'}, suspended: true, templateShareable: false}">
               <core:Item key="{name}" text="{parts: ['name', 'state'], formatter: '.nameWithStatus'}"/>
             </ComboBox>
             <Label text="{i18n>colIdentifier}"/>
-            <Input id="evalIdentifier" value="{view>/evaluation/identifier}" placeholder="{i18n>identifierHint}" submit=".onEvaluate"/>
+            <Input id="evalIdentifier" value="{view>/evaluation/identifier}" placeholder="{i18n>identifierHint}" submit=".onEvaluate"
+              liveChange=".onInputChange" valueLiveUpdate="true"/>
             <Label text="{i18n>colAttributes}"/>
-            <TextArea id="evalAttributes" value="{view>/evaluation/attributes}" rows="3" placeholder="{i18n>attributesHint}"
+            <TextArea id="evalAttributes" value="{view>/evaluation/attributes}" rows="3" valueLiveUpdate="true" liveChange=".onInputChange" placeholder="{i18n>attributesHint}"
               class="fflMono"/>
             <Label text=""/>
             <HBox>

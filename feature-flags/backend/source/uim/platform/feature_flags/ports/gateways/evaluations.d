@@ -33,4 +33,6 @@ interface IEvaluationCounter {
   EvaluationTally[] drain(TenantId t);
   /// Evaluations counted since the start of the process (KPI).
   long total(TenantId t);
+  /// The tenants with evaluations not yet written.
+  string[] tenants();
 }

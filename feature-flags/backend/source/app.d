@@ -45,7 +45,7 @@ version (unittest) {
     auto frontend = new FrontendController(config.frontendDir);
     frontend.registerRoutes(router);
 
-    auto worker = new HousekeepingWorker(container.ports, config.workerTenants, container.metrics);
+    auto worker = new HousekeepingWorker(container.ports, config.workerTenants, container.metrics, container.counter);
     worker.start(config.housekeepingIntervalSeconds);
 
     auto settings = new HTTPServerSettings;
@@ -66,7 +66,9 @@ version (unittest) {
         "fiori": Json(frontend.available ? "/app/index.html" : ""), "language": Json(config.defaultLanguage),
         "sources": Json(config.sources.map!(s => Json(s)).array)
       ]));
-    return runApplication();
+    auto exitCode = runApplication();
+    container.flushEvaluations(); // counted evaluations survive a regular shutdown
+    return exitCode;
   }
 
   /// The default tenant and the worker tenants get the built-in roles.

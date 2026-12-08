@@ -63,6 +63,10 @@ class MemoryEvaluationCounter : IEvaluationCounter {
   long total(TenantId t) {
     return totals.get(t.value, 0);
   }
+
+  string[] tenants() {
+    return tallies.keys.sort.array;
+  }
 }
 
 ///
@@ -76,7 +80,8 @@ unittest {
   auto p = c.pending(t, "f1");
   assert(p.count == 2 && p.lastAt == 20 && p.ruleMatches["r1"] == 1 && p.ruleLastAt["r1"] == 10);
   assert(c.pending(t, "nope").count == 0);
+  assert(c.tenants == ["other", "t"]);
   auto drained = c.drain(t);
   assert(drained.length == 2 && c.drain(t).length == 0 && c.pending(t, "f1").count == 0);
-  assert(c.total(t) == 3 && c.pending(TenantId("other"), "f1").count == 1);
+  assert(c.total(t) == 3 && c.pending(TenantId("other"), "f1").count == 1 && c.tenants == ["other"]);
 }

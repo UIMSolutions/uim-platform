@@ -39,6 +39,11 @@ version (unittest) {
       stderr.writeln("error: ", e.msg);
       return 1;
     }
-    return buildFflCli(container).run(argv[1 .. $]);
+    auto exitCode = buildFflCli(container).run(argv[1 .. $]);
+    try
+      container.flushEvaluations(); // evaluations of this command (seed, evaluate) are kept
+    catch (Exception e)
+      stderr.writeln("warning: evaluation counters not written: ", e.msg);
+    return exitCode;
   }
 }
