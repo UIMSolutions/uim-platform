@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: redis-service
+  name: redis
   namespace: uim-platform
   labels:
-    app: redis-service
+    app: redis
 spec:
-  type: ClusterIP
   selector:
-    app: redis-service
+    app: redis
+  type: ClusterIP
   ports:
   - name: http
     port: 8130

@@ -3,18 +3,18 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// End-to-end flows through the composition root: master data (carriers,
-/// locations), transportation (freight orders, shipments), deliveries with
-/// items, the warehouse (orders, tasks) with their status networks, the
-/// scopes (Read / Execute / Plan / Configure / Admin), the built-in login, the
-/// OData engine with scope enforcement, German messages, housekeeping, demo
-/// content and every storage backend (MongoDB only with
-/// REDIS_TEST_MONGO_URI).
-module logistics_flows;
+/// End-to-end flows through the composition root: the plan catalog, the
+/// instance lifecycle (provisioning by the housekeeping, updates, stop,
+/// deprovisioning), bindings with credentials, access rules, cache entries
+/// with TTL and eviction, backups with restore, the scopes (Read / Operate /
+/// Provision / Configure / Admin), the built-in login, the OData engine with
+/// scope enforcement, German messages, housekeeping, demo content and every
+/// storage backend (MongoDB only with REDIS_TEST_MONGO_URI).
+module redis_flows;
 
-import std.algorithm : all, canFind, count, filter, map, sort;
+import std.algorithm : all, any, canFind, count, filter, map, sort;
 import std.conv : to;
-import std.array : array;
+import std.array : array, replicate;
 import std.file : exists, rmdirRecurse, tempDir;
 import std.path : buildPath;
 import std.process : environment;
@@ -52,343 +52,294 @@ private auto system() {
   return Caller.system;
 }
 
-/// Master data: warehouse "wdf", distribution center "hh", customer "muc";
-/// carriers "dhl" (road, rail) and "ocean" (sea).
-private void setUpMasterData(RdsContainer c, Caller caller) {
-  c.ports.locations.create(createCommand(t, caller, "wdf", LocationInput("Warehouse Walldorf", "", "wh-wdf",
-      "warehouse", "active", "", "69190", "Walldorf", "de")));
-  c.ports.locations.create(createCommand(t, caller, "hh", LocationInput("DC Hamburg", "", "DC-HH",
-      "distributionCenter", "active", "", "", "Hamburg", "DE")));
-  c.ports.locations.create(createCommand(t, caller, "muc", LocationInput("Customer Munich", "", "CUST-MUC", "customer",
-      "active", "", "", "München", "DE")));
-  CarrierInput dhl;
-  dhl.name = "DHL Freight";
-  dhl.code = "dhl";
-  dhl.transportModes = ["road", "RAIL", "road"];
-  c.ports.carriers.create(createCommand(t, caller, "dhl", dhl));
-  CarrierInput ocean;
-  ocean.name = "Ocean Lines";
-  ocean.code = "OCEAN";
-  ocean.transportModes = ["sea"];
-  c.ports.carriers.create(createCommand(t, caller, "ocean", ocean));
+/// Catalog: "small" (1 MB, aws/azure, backups, 2 bindings), "ha" (64 MB, HA, persistence).
+private void setUpCatalog(RdsContainer c, Caller caller) {
+  c.ports.plans.create(createCommand(t, caller, "small", PlanInput("Small", "", "small-1m", "basic", "available",
+      ["aws", "AZURE", "aws"], 1, 100, 2, false, false, 7)));
+  c.ports.plans.create(createCommand(t, caller, "ha", PlanInput("HA 64 MB", "", "HA-64M", "premium", "available",
+      ["aws", "gcp"], 64, 1000, 10, true, true, 35)));
 }
 
-private FreightOrder addFreightOrder(RdsContainer c, Caller caller, string id, string carrier = "dhl",
-  string mode = "road", string departure = "2026-12-10", string arrival = "2026-12-11") {
-  FreightOrderInput i;
-  i.originLocationId = "wdf";
-  i.destinationLocationId = "muc";
-  i.carrierId = carrier;
-  i.transportMode = mode;
-  i.weightKg = 1200;
-  i.plannedDeparture = departure;
-  i.plannedArrival = arrival;
-  return c.ports.freightOrders.create(createCommand(t, caller, id, i));
+private ServiceInstance addInstance(RdsContainer c, Caller caller, string id, string plan = "small",
+  string policy = "allkeys-lru", string hyperscaler = "aws") {
+  InstanceInput i;
+  i.name = id;
+  i.planId = plan;
+  i.hyperscaler = hyperscaler;
+  i.region = "eu10";
+  i.maxMemoryPolicy = policy;
+  return c.ports.instances.create(createCommand(t, caller, id, i));
 }
 
-private Delivery addDelivery(RdsContainer c, Caller caller, string id, string shipment = "", string planned = "",
-  int items = 1) {
-  DeliveryInput i;
-  i.shipmentId = shipment;
-  i.locationId = "wdf";
-  i.partnerName = "Bavaria Retail";
-  i.plannedDate = planned;
-  auto d = c.ports.deliveries.create(createCommand(t, caller, id, i));
-  foreach (n; 0 .. items)
-    c.ports.deliveryItems.create(createCommand(t, caller, "", DeliveryItemInput(id, "", "MAT-" ~ (100 + n).to!string,
-        "Product", 2, "pc", 50, 0.5)));
-  return d;
+private CacheEntry setKey(RdsContainer c, Caller caller, string instance, string key, string value, long ttl = 0,
+  string type = "string") {
+  return c.ports.cacheEntries.create(createCommand(t, caller, "", CacheEntryInput(instance, key, type, value, ttl)));
 }
 
-private WarehouseTask addTask(RdsContainer c, Caller caller, string id, string order, string type = "picking",
-  string source = "a-01-01", string destination = "", double quantity = 10) {
-  return c.ports.warehouseTasks.create(createCommand(t, caller, id, WarehouseTaskInput("", type, order, source,
-      destination, "MAT-100", "Pallet rack", quantity, "", "")));
-}
+/// Provision → bind → keys → backup → restore → deprovision, on any storage.
+private void redisFlow(RdsContainer c) {
+  auto operator = as("otto", "Provision");
+  auto developer = as("dev", "Operate");
+  setUpCatalog(c, as("mia", "Configure"));
+  auto plan = c.ports.plans.get(t, PlanId("small"), system);
+  assert(plan.code == "SMALL-1M" && plan.hyperscalers == ["aws", "azure"], "normalized plan");
 
-/// Delivery → shipment → freight order → arrival, and a warehouse order on any storage.
-private void logisticsFlow(RdsContainer c) {
-  auto planner = as("pia", "Plan");
-  auto operator = as("otto", "Execute");
-  setUpMasterData(c, as("mia", "Configure"));
-  auto loc = c.ports.locations.get(t, LocationId("wdf"), system);
-  assert(loc.code == "WH-WDF" && loc.country == "DE" && loc.isWarehouse);
-  assert(c.ports.carriers.get(t, CarrierId("dhl"), system).transportModes == ["road", "rail"], "normalized modes");
+  auto i = addInstance(c, operator, "cache");
+  assert(i.status == InstanceStatus.provisioning && i.memoryMb == 1 && i.maxConnections == 100, "plan defaults");
+  assert(i.host.startsWith("cache.") && i.host.canFind(".eu10.redis.aws.") && i.port == 6380);
+  assert(failsWith(RdsErrorKind.ruleViolation, () { setKey(c, developer, "cache", "k", "v"); }), "not running yet");
+  auto hk = c.ports.housekeeping.run(t, UserId("system"));
+  assert(hk.completedOperations == 1);
+  i = c.ports.instances.get(t, InstanceId("cache"), system);
+  assert(i.status == InstanceStatus.active && i.provisionedAt > 0);
 
-  auto fo = addFreightOrder(c, planner, "fo1");
-  assert(fo.number == "FO-000001" && fo.status == FreightOrderStatus.draft);
-  auto sh = c.ports.shipments.create(createCommand(t, planner, "sh1", ShipmentInput("", "", "outbound", "fo1", "wdf",
-      "C-1", "Bavaria Retail", "JJD1", "2026-12-10")));
-  assert(sh.number == "SH-000001");
-  auto d = addDelivery(c, planner, "d1", "sh1", "", 2);
-  assert(d.number == "DL-000001");
-  auto items = c.ports.deliveryItems.list(t, system);
-  assert(items.length == 2 && items[0].itemNumber == "000010" && items[1].itemNumber == "000020" && items[0].unit == "PC");
+  // bindings with generated credentials
+  auto b = c.ports.bindings.create(createCommand(t, developer, "web", BindingInput("cache", "web", "Shop", "", "")));
+  assert(b.username == "web" && b.password.length >= 32);
+  auto creds = c.ports.bindings.credentials(t, BindingId("web"), developer);
+  assert(creds.password == b.password && creds.uri == "rediss://web:" ~ b.password ~ "@" ~ i.host ~ ":6380");
+  auto rotated = c.ports.bindings.rotate(t, BindingId("web"), developer);
+  assert(rotated.password != b.password);
 
-  // warehouse: pick the delivery
-  c.ports.warehouseOrders.create(createCommand(t, planner, "wo1", WarehouseOrderInput("", "pick d1", "d1", "",
-      "anna", "2026-12-09")));
-  auto wo = c.ports.warehouseOrders.get(t, WarehouseOrderId("wo1"), system);
-  assert(wo.locationId == LocationId("wdf"), "the warehouse of the delivery");
-  addTask(c, planner, "t1", "wo1");
-  addTask(c, planner, "t2", "wo1", "picking", "B-02-02", "", 4);
-  assert(c.ports.warehouseTasks.get(t, WarehouseTaskId("t1"), system).assignedTo == "anna", "assigned like the order");
-  c.ports.warehouseOrders.setStatus(t, WarehouseOrderId("wo1"), "released", planner);
-  assert(c.ports.warehouseTasks.get(t, WarehouseTaskId("t2"), system).status == WarehouseTaskStatus.queued);
-  c.ports.deliveries.setStatus(t, DeliveryId("d1"), "picking", operator);
-  c.ports.warehouseTasks.setStatus(t, WarehouseTaskId("t1"), "inProgress", operator);
-  assert(c.ports.warehouseOrders.get(t, WarehouseOrderId("wo1"), system).status == WarehouseOrderStatus.inProgress);
-  ConfirmTaskRequest confirm;
-  confirm.tenantId = t;
-  confirm.caller = operator;
-  confirm.id = "t1";
-  confirm.quantity = 9;
-  auto t1 = c.ports.warehouseTasks.confirm(confirm);
-  assert(t1.status == WarehouseTaskStatus.confirmed && t1.confirmedQuantity == 9 && t1.confirmedAt > 0);
-  confirm.id = "t2";
-  confirm.quantity = double.nan; // the planned quantity
-  auto t2 = c.ports.warehouseTasks.confirm(confirm);
-  assert(t2.status == WarehouseTaskStatus.confirmed && t2.confirmedQuantity == 4, "a queued task is confirmed in one step");
-  assert(c.ports.warehouseOrders.get(t, WarehouseOrderId("wo1"), system).status == WarehouseOrderStatus.completed,
-    "completed with its last task");
-  c.ports.deliveries.setStatus(t, DeliveryId("d1"), "packed", operator);
+  // keys, lookups, a JSON hash
+  setKey(c, developer, "cache", "session:1", `{"user":"ada"}`, 0, "hash");
+  setKey(c, developer, "cache", "counter", "42");
+  assert(c.ports.cacheEntries.lookup(t, InstanceId("cache"), "counter", developer).value == "42");
+  assert(failsWith(RdsErrorKind.notFound, () { c.ports.cacheEntries.lookup(t, InstanceId("cache"), "nope", developer); }));
+  i = c.ports.instances.get(t, InstanceId("cache"), system);
+  assert(i.hits == 1 && i.misses == 1 && i.hitRatePercent == 50);
 
-  // transportation
-  c.ports.freightOrders.setStatus(t, FreightOrderId("fo1"), "planned", "Carrier confirmed", planner);
-  c.ports.shipments.setStatus(t, ShipmentId("sh1"), "inProgress", operator);
-  c.ports.shipments.setStatus(t, ShipmentId("sh1"), "shipped", operator);
-  assert(c.ports.deliveries.get(t, DeliveryId("d1"), system).status == DeliveryStatus.shipped, "ships with its shipment");
-  c.ports.freightOrders.setStatus(t, FreightOrderId("fo1"), "inTransit", "", operator);
-  auto arrived = c.ports.freightOrders.setStatus(t, FreightOrderId("fo1"), "delivered", "Arrived", operator);
-  assert(arrived.actualDeparture > 0 && arrived.actualArrival >= arrived.actualDeparture);
-  assert(arrived.statusMessage == "Arrived");
-  assert(c.ports.shipments.get(t, ShipmentId("sh1"), system).status == ShipmentStatus.delivered);
-  auto delivered = c.ports.deliveries.get(t, DeliveryId("d1"), system);
-  assert(delivered.status == DeliveryStatus.delivered && delivered.actualDate > 0);
+  // backup, change the data, restore
+  c.ports.backups.create(createCommand(t, developer, "b1", BackupInput("cache", "before")));
+  assert(c.ports.housekeeping.run(t, UserId("system")).backupsTaken == 1);
+  auto backup = c.ports.backups.get(t, BackupId("b1"), system);
+  assert(backup.isCompleted && backup.keyCount == 2 && backup.expiresAt > backup.completedAt);
+  c.ports.instances.flush(t, InstanceId("cache"), operator);
+  setKey(c, developer, "cache", "other", "x");
+  c.ports.backups.restore(t, BackupId("b1"), developer);
+  auto keys = c.ports.cacheEntries.list(t, developer).map!(e => e.key).array.sort.array;
+  assert(keys == ["counter", "session:1"], keys.to!string);
 
-  auto s = c.ports.statistics.compute(t);
-  assert(s.carriers == 2 && s.locations == 3 && s.warehouses == 2 && s.freightOrders == 1, statisticsRow(s).toString);
-  assert(s.openFreightOrders == 0 && s.openDeliveries == 0 && s.openWarehouseTasks == 0, statisticsRow(s).toString);
-  assert(s.confirmedTasksLast24h == 2 && s.logEntriesLast24h > 0 && s.warningsLast24h > 0, statisticsRow(s).toString);
+  // deprovision: bindings first
+  c.ports.instances.setStatus(t, InstanceId("cache"), "stopped", "maintenance", developer);
+  assert(failsWith(RdsErrorKind.ruleViolation, () {
+      c.ports.instances.setStatus(t, InstanceId("cache"), "deleting", "", operator);
+    }), "active binding");
+  c.ports.bindings.revoke(t, BindingId("web"), developer);
+  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.bindings.credentials(t, BindingId("web"), developer); }));
+  c.ports.instances.setStatus(t, InstanceId("cache"), "deleting", "", operator);
+  c.ports.housekeeping.run(t, UserId("system"));
+  assert(c.ports.instances.get(t, InstanceId("cache"), system).isDeleted);
+  // the name is free again once deleted
+  InstanceInput again;
+  again.name = "cache";
+  again.planId = "small";
+  again.region = "eu10";
+  assert(c.ports.instances.create(createCommand(t, operator, "cache-again", again)).name == "cache");
 }
 
 unittest {
-  logisticsFlow(newContainer());
+  redisFlow(newContainer());
 }
 
 /// Storage backends: the same flow on the JSON file and on SQLite (and MongoDB if configured).
 unittest {
-  auto dir = buildPath(tempDir, "uim-lgm-flows-" ~ randomUUID.toString);
+  auto dir = buildPath(tempDir, "uim-rds-flows-" ~ randomUUID.toString);
   scope (exit)
     if (exists(dir))
       () @trusted { rmdirRecurse(dir); }();
-  logisticsFlow(newContainer(createStorage(StorageOptions("file", buildPath(dir, "data.json")))));
-  logisticsFlow(newContainer(createStorage(StorageOptions("sqlite", "", buildPath(dir, "data.db")))));
+  redisFlow(newContainer(createStorage(StorageOptions("file", buildPath(dir, "data.json")))));
+  redisFlow(newContainer(createStorage(StorageOptions("sqlite", "", buildPath(dir, "data.db")))));
   // a second process (CLI next to the server) sees the data
   auto other = newContainer(createStorage(StorageOptions("database", "", buildPath(dir, "data.db"))));
-  auto task = other.ports.warehouseTasks.get(t, WarehouseTaskId("t1"), system);
-  assert(task.confirmedQuantity == 9 && task.sourceBin == "A-01-01" && task.status == WarehouseTaskStatus.confirmed);
-  assert(other.ports.freightOrders.get(t, FreightOrderId("fo1"), system).weightKg == 1200);
+  auto backup = other.ports.backups.get(t, BackupId("b1"), system);
+  assert(backup.keyCount == 2 && backup.restoredAt > 0 && snapshotKeys(backup.snapshot).length == 2);
+  assert(other.ports.instances.get(t, InstanceId("cache"), system).maxMemoryPolicy == MaxMemoryPolicy.allkeysLru);
 
   auto mongoUri = () @trusted { return environment.get("REDIS_TEST_MONGO_URI", ""); }();
   if (mongoUri.length) {
     auto db = "uim_redis_test_" ~ randomUUID.toString[0 .. 8];
-    logisticsFlow(newContainer(createStorage(StorageOptions("mongodb", "", "", mongoUri, db))));
+    redisFlow(newContainer(createStorage(StorageOptions("mongodb", "", "", mongoUri, db))));
   }
 }
 
-/// Master data rules: codes, transport modes, carrier status and references.
+/// Catalog and instance rules: codes, plan limits, deprecation, updates, downgrade, removal.
 unittest {
   auto c = newContainer();
-  setUpMasterData(c, system);
-  CarrierInput dup;
-  dup.name = "Other";
-  dup.code = "DHL";
-  dup.transportModes = ["air"];
-  assert(failsWith(RdsErrorKind.conflict, () { c.ports.carriers.create(createCommand(t, system, "", dup)); }));
-  dup.code = "AIR";
-  dup.transportModes = [];
-  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.carriers.create(createCommand(t, system, "", dup)); }));
-  dup.transportModes = ["hyperloop"];
-  assert(failsWith(RdsErrorKind.invalid, () { c.ports.carriers.create(createCommand(t, system, "", dup)); }));
-  assert(failsWith(RdsErrorKind.invalid, () {
-      c.ports.locations.create(createCommand(t, system, "x", LocationInput("X", "", "X1", "moon")));
-    }));
+  setUpCatalog(c, system);
+  auto operator = as("otto", "Provision");
+  assert(failsWith(RdsErrorKind.conflict, () {
+      c.ports.plans.create(createCommand(t, system, "dup", PlanInput("Dup", "", "small-1m", "basic", "available",
+        ["aws"], 1, 10, 1, false, false, 0)));
+    }), "codes are unique");
+  assert(failsWith(RdsErrorKind.ruleViolation, () { addInstance(c, operator, "x", "small", "allkeys-lru", "gcp"); }),
+    "hyperscaler of the plan");
+  InstanceInput big;
+  big.name = "big";
+  big.planId = "small";
+  big.region = "eu10";
+  big.memoryMb = 2;
+  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.instances.create(createCommand(t, operator, "big", big)); }));
+  big.memoryMb = 0;
+  big.haEnabled = true;
+  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.instances.create(createCommand(t, operator, "big", big)); }));
+  big.region = "EU 10";
+  big.haEnabled = false;
+  assert(failsWith(RdsErrorKind.invalid, () { c.ports.instances.create(createCommand(t, operator, "big", big)); }));
 
-  // a suspended carrier takes no freight orders; a sea carrier no road orders
-  c.ports.carriers.setStatus(t, CarrierId("ocean"), "suspended", system);
-  assert(failsWith(RdsErrorKind.ruleViolation, () { addFreightOrder(c, system, "f-sea", "ocean", "sea"); }));
-  c.ports.carriers.setStatus(t, CarrierId("ocean"), "active", system);
-  addFreightOrder(c, system, "f-sea", "ocean", "road");
+  addInstance(c, operator, "ha", "ha", "noeviction");
+  InstanceInput same;
+  same.name = "ha";
+  same.planId = "ha";
+  same.region = "eu10";
+  assert(failsWith(RdsErrorKind.conflict, () { c.ports.instances.create(createCommand(t, operator, "ha3", same)); }),
+    "names are unique");
+  // busy while provisioning
+  InstanceInput change;
+  change.memoryMb = 32;
   assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.freightOrders.setStatus(t, FreightOrderId("f-sea"), "planned", "", system);
-    }), "ocean does not offer road");
-
-  // a planned order keeps its carrier's mode
-  addFreightOrder(c, system, "f1");
-  c.ports.freightOrders.setStatus(t, FreightOrderId("f1"), "planned", "", system);
-  CarrierInput modes;
-  modes.transportModes = ["rail"];
+      c.ports.instances.update(updateCommand(t, operator, "ha", change, "memoryMb"));
+    }));
+  c.ports.housekeeping.run(t, UserId("system"));
+  // an active instance updates (broker), name / region are fixed, no downgrade
+  auto updated = c.ports.instances.update(updateCommand(t, operator, "ha", change, "memoryMb"));
+  assert(updated.status == InstanceStatus.updating && updated.memoryMb == 32 && updated.statusMessage.canFind("memoryMb"));
+  c.ports.housekeeping.run(t, UserId("system"));
+  change.maxMemoryPolicy = "volatile-ttl";
+  assert(c.ports.instances.update(updateCommand(t, operator, "ha", change, "maxMemoryPolicy")).status
+      == InstanceStatus.active, "a policy change needs no broker");
+  change.region = "us10";
+  assert(failsWith(RdsErrorKind.invalid, () { c.ports.instances.update(updateCommand(t, operator, "ha", change, "region")); }));
+  change.redisVersion = "6.2";
   assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.carriers.update(updateCommand(t, system, "dhl", modes, "transportModes"));
+      c.ports.instances.update(updateCommand(t, operator, "ha", change, "redisVersion"));
     }));
-  // references block deletion
-  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.carriers.remove(t, CarrierId("dhl"), system); }));
-  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.locations.remove(t, LocationId("wdf"), system); }));
-  c.ports.locations.remove(t, LocationId("hh"), system);
-  // an inactive location takes no new documents
-  LocationInput inactive;
-  inactive.status = "inactive";
-  c.ports.locations.update(updateCommand(t, system, "muc", inactive, "status"));
-  assert(failsWith(RdsErrorKind.ruleViolation, () { addFreightOrder(c, system, "f2"); }));
-  // status of a carrier only by its action (immutable on update)
-  CarrierInput status;
-  status.status = "inactive";
-  assert(failsWith(RdsErrorKind.invalid, () {
-      c.ports.carriers.update(updateCommand(t, system, "dhl", status, "status"));
+  // the plan cannot shrink below its instances, nor be deleted while used
+  PlanInput shrink;
+  shrink.memoryMb = 16;
+  assert(failsWith(RdsErrorKind.ruleViolation, () {
+      c.ports.plans.update(updateCommand(t, system, "ha", shrink, "memoryMb"));
     }));
+  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.plans.remove(t, PlanId("ha"), system); }));
+  // deprecated plans keep their instances but take no new ones
+  c.ports.plans.setStatus(t, PlanId("ha"), "deprecated", system);
+  assert(failsWith(RdsErrorKind.ruleViolation, () { addInstance(c, operator, "ha4", "ha"); }));
+  change.maxMemoryPolicy = "allkeys-lfu";
+  c.ports.instances.update(updateCommand(t, operator, "ha", change, "maxMemoryPolicy"));
+  // removal needs a stopped, failed or deleted instance
+  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.instances.remove(t, InstanceId("ha"), operator); }));
+  c.ports.instances.setStatus(t, InstanceId("ha"), "stopped", "", operator);
+  c.ports.instances.remove(t, InstanceId("ha"), operator);
+  addInstance(c, operator, "fresh");
+  assert(failsWith(RdsErrorKind.ruleViolation, () {
+      c.ports.instances.setStatus(t, InstanceId("fresh"), "stopped", "", operator);
+    }), "provisioning cannot stop");
 }
 
-/// Document rules: numbers, status networks, changeability, deletion and the follow-ups.
+/// Cache entries: TTL, unique keys, value shapes, eviction by policy, binding limits, access rules.
 unittest {
-  auto c = newContainer();
-  setUpMasterData(c, system);
+  auto clock = new ManualClock(nowStdTime());
+  auto c = newContainer(StorageSetup.init, clock);
+  setUpCatalog(c, system);
+  addInstance(c, system, "lru", "small", "allkeys-lru");
+  addInstance(c, system, "strict", "small", "noeviction");
+  addInstance(c, system, "ttl", "small", "volatile-ttl");
+  c.ports.housekeeping.run(t, UserId("system"));
+  auto dev = as("dev", "Operate");
+  auto big = "x".replicate(400 * 1024); // three of them fill 1 MB
 
-  // numbers: given (upper case) or the next of the range; unique
-  FreightOrderInput i;
-  i.number = "fo-777";
-  i.originLocationId = "wdf";
-  i.destinationLocationId = "muc";
-  assert(c.ports.freightOrders.create(createCommand(t, system, "f0", i)).number == "FO-777");
-  assert(failsWith(RdsErrorKind.conflict, () { c.ports.freightOrders.create(createCommand(t, system, "f00", i)); }));
-  i.number = "";
-  i.destinationLocationId = "wdf";
-  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.freightOrders.create(createCommand(t, system, "", i)); }));
-  i.destinationLocationId = "muc";
-  i.plannedDeparture = "2026-12-10";
-  i.plannedArrival = "2026-12-09";
-  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.freightOrders.create(createCommand(t, system, "", i)); }));
+  setKey(c, dev, "lru", "a", big);
+  setKey(c, dev, "lru", "b", big);
+  clock.advance(1);
+  c.ports.cacheEntries.lookup(t, InstanceId("lru"), "a", dev); // a is recently used
+  clock.advance(1);
+  setKey(c, dev, "lru", "c", big);
+  auto lruKeys = c.ports.cacheEntries.list(t, dev).filter!(e => e.instanceId == InstanceId("lru")).map!(e => e.key).array;
+  assert(lruKeys.sort.array == ["a", "c"], lruKeys.to!string);
+  assert(c.ports.instances.get(t, InstanceId("lru"), system).evictedKeys == 1);
+  assert(c.audit.types.canFind("cacheEntry.evicted"));
+
+  setKey(c, dev, "strict", "a", big);
+  setKey(c, dev, "strict", "b", big);
+  assert(failsWith(RdsErrorKind.ruleViolation, () { setKey(c, dev, "strict", "c", big); }), "noeviction: OOM");
+
+  setKey(c, dev, "ttl", "persistent", big);
+  setKey(c, dev, "ttl", "long", big, 600);
+  assert(failsWith(RdsErrorKind.ruleViolation, () { setKey(c, dev, "ttl", "c", big.replicate(2)); }),
+    "only volatile keys are candidates");
+  setKey(c, dev, "ttl", "short", "v", 5);
+  assert(failsWith(RdsErrorKind.conflict, () { setKey(c, dev, "ttl", "short", "w"); }), "keys are unique");
+  clock.advance(6);
+  assert(failsWith(RdsErrorKind.notFound, () { c.ports.cacheEntries.lookup(t, InstanceId("ttl"), "short", dev); }),
+    "expired");
+  setKey(c, dev, "ttl", "short", "again"); // an expired key is gone
+  clock.advance(600);
+  auto hk = c.ports.housekeeping.run(t, UserId("system"));
+  assert(hk.expiredKeys == 1, resultJson(hk).toString);
+  assert(c.ports.instances.get(t, InstanceId("ttl"), system).expiredKeys == 2);
+
+  assert(failsWith(RdsErrorKind.invalid, () { setKey(c, dev, "lru", "h", "not json", 0, "hash"); }));
+  assert(failsWith(RdsErrorKind.invalid, () { setKey(c, dev, "lru", "bad key", "v"); }));
+  // Read does not see data
+  assert(c.ports.cacheEntries.list(t, as("vic", "Read")).length == 0);
+  assert(failsWith(RdsErrorKind.forbidden, () { setKey(c, as("vic", "Read"), "lru", "k", "v"); }));
+
+  // binding limit of the plan (2)
+  foreach (n; ["one", "two"])
+    c.ports.bindings.create(createCommand(t, dev, n, BindingInput("lru", n, "App", "", "")));
+  assert(failsWith(RdsErrorKind.ruleViolation, () {
+      c.ports.bindings.create(createCommand(t, dev, "three", BindingInput("lru", "three", "App", "", "")));
+    }));
+  c.ports.bindings.revoke(t, BindingId("one"), dev);
+  c.ports.bindings.create(createCommand(t, dev, "three", BindingInput("lru", "three", "App", "", "")));
+  assert(failsWith(RdsErrorKind.ruleViolation, () {
+      c.ports.bindings.create(createCommand(t, dev, "past", BindingInput("strict", "past", "App", "", "2020-01-01")));
+    }));
+
+  // access rules: canonical CIDR, unique per instance, the decision
+  auto op = as("otto", "Provision");
+  c.ports.accessRules.create(createCommand(t, op, "corp", AccessRuleInput("lru", " 10.0.0.0/8", "allow", 100, "", "")));
+  c.ports.accessRules.create(createCommand(t, op, "lab", AccessRuleInput("lru", "10.66.0.0/16", "deny", 50, "", "")));
+  assert(failsWith(RdsErrorKind.conflict, () {
+      c.ports.accessRules.create(createCommand(t, op, "dup", AccessRuleInput("lru", "10.0.0.0/8", "deny", 1, "", "")));
+    }));
   assert(failsWith(RdsErrorKind.invalid, () {
-      FreightOrderInput n;
-      n.number = "FO-1";
-      c.ports.freightOrders.update(updateCommand(t, system, "f0", n, "number"));
-    }), "numbers are immutable");
-
-  // planning needs a carrier and the dates
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.freightOrders.setStatus(t, FreightOrderId("f0"), "planned", "", system);
+      c.ports.accessRules.create(createCommand(t, op, "bad", AccessRuleInput("lru", "10.0.0.1/8", "allow", 1, "", "")));
     }));
-  addFreightOrder(c, system, "f1", "dhl", "road", "", "");
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.freightOrders.setStatus(t, FreightOrderId("f1"), "planned", "", system);
-    }));
-  addFreightOrder(c, system, "f2");
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.freightOrders.setStatus(t, FreightOrderId("f2"), "delivered", "", system);
-    }), "not along the network");
-  c.ports.freightOrders.setStatus(t, FreightOrderId("f2"), "planned", "", system);
-  c.ports.freightOrders.setStatus(t, FreightOrderId("f2"), "inTransit", "", system);
-  FreightOrderInput desc;
-  desc.description = "late change";
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.freightOrders.update(updateCommand(t, system, "f2", desc, "description"));
-    }), "in transit");
-  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.freightOrders.remove(t, FreightOrderId("f2"), system); }));
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.shipments.create(createCommand(t, system, "", ShipmentInput("", "", "outbound", "f2", "wdf")));
-    }), "a freight order in transit takes no shipments");
-
-  // shipments ship packed deliveries only; cancelling releases them
-  c.ports.shipments.create(createCommand(t, system, "s1", ShipmentInput("", "", "outbound", "f1", "wdf")));
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.shipments.setStatus(t, ShipmentId("s1"), "inProgress", system);
-      c.ports.shipments.setStatus(t, ShipmentId("s1"), "shipped", system);
-    }), "no deliveries");
-  addDelivery(c, system, "d1", "s1");
-  addDelivery(c, system, "d2", "s1", "", 0);
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.deliveries.setStatus(t, DeliveryId("d2"), "picking", system);
-    }), "no items");
-  c.ports.deliveries.setStatus(t, DeliveryId("d1"), "picking", system);
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.deliveryItems.create(createCommand(t, system, "", DeliveryItemInput("d1", "", "MAT-9", "", 1)));
-    }), "items are locked after picking started");
-  assert(failsWith(RdsErrorKind.invalid, () {
-      c.ports.deliveryItems.create(createCommand(t, system, "", DeliveryItemInput("d2", "", "MAT-9", "", 0)));
-    }), "quantity must be positive");
-  c.ports.deliveries.setStatus(t, DeliveryId("d1"), "packed", system);
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.shipments.setStatus(t, ShipmentId("s1"), "shipped", system);
-    }), "d2 is not packed");
-  c.ports.freightOrders.setStatus(t, FreightOrderId("f1"), "cancelled", "", system);
-  assert(c.ports.shipments.get(t, ShipmentId("s1"), system).freightOrderId.isNull, "released by the cancellation");
-  c.ports.shipments.setStatus(t, ShipmentId("s1"), "cancelled", system);
-  assert(c.ports.deliveries.get(t, DeliveryId("d1"), system).shipmentId.isNull);
-  c.ports.freightOrders.remove(t, FreightOrderId("f1"), system);
-  c.ports.deliveries.remove(t, DeliveryId("d2"), system);
-
-  // the warehouse: release needs tasks; tasks need bins; created orders cannot start
-  c.ports.warehouseOrders.create(createCommand(t, system, "w1", WarehouseOrderInput("", "", "", "wdf")));
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.warehouseOrders.setStatus(t, WarehouseOrderId("w1"), "released", system);
-    }));
-  assert(failsWith(RdsErrorKind.ruleViolation, () { addTask(c, system, "x", "w1", "picking", ""); }));
-  assert(failsWith(RdsErrorKind.ruleViolation, () { addTask(c, system, "x", "w1", "transfer", "A-1", "A-1"); }));
-  assert(failsWith(RdsErrorKind.invalid, () { addTask(c, system, "x", "w1", "picking", "a 1"); }));
-  addTask(c, system, "k1", "w1", "putaway", "", "C-03-01", 3);
-  addTask(c, system, "k2", "w1", "counting", "D-01");
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.warehouseTasks.setStatus(t, WarehouseTaskId("k1"), "inProgress", system);
-    }), "order not released");
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.warehouseOrders.create(createCommand(t, system, "", WarehouseOrderInput("", "", "", "muc")));
-    }), "a customer is no warehouse");
-  c.ports.warehouseOrders.setStatus(t, WarehouseOrderId("w1"), "released", system);
-  c.ports.warehouseTasks.setStatus(t, WarehouseTaskId("k1"), "inProgress", system);
-  WarehouseTaskInput qty;
-  qty.quantity = 5;
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.warehouseTasks.update(updateCommand(t, system, "k1", qty, "quantity"));
-    }), "started tasks are locked");
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.warehouseOrders.setStatus(t, WarehouseOrderId("w1"), "completed", system);
-    }), "open tasks");
-  c.ports.warehouseOrders.setStatus(t, WarehouseOrderId("w1"), "cancelled", system);
-  assert(c.ports.warehouseTasks.list(t, system).all!(x => x.status == WarehouseTaskStatus.cancelled));
-  assert(failsWith(RdsErrorKind.ruleViolation, () { addTask(c, system, "k3", "w1", "counting", "D-01"); }));
-  c.ports.warehouseOrders.remove(t, WarehouseOrderId("w1"), system);
-  assert(c.ports.warehouseTasks.list(t, system).length == 0, "deleted with their order");
-
-  // a delivery with an open warehouse order cannot be cancelled
-  c.ports.warehouseOrders.create(createCommand(t, system, "w2", WarehouseOrderInput("", "", "d1")));
-  assert(failsWith(RdsErrorKind.ruleViolation, () {
-      c.ports.deliveries.setStatus(t, DeliveryId("d1"), "cancelled", system);
-    }));
-  assert(failsWith(RdsErrorKind.notFound, () { c.ports.deliveries.get(t, DeliveryId("nope"), system); }));
-}
-
-/// Scopes: Read reads, Execute changes statuses, Plan plans documents, Configure master data, Admin users and logs.
-unittest {
-  auto c = newContainer();
-  setUpMasterData(c, system);
   auto viewer = as("vic", "Read");
-  auto operator = as("otto", "Execute");
-  auto planner = as("pia", "Plan");
-  assert(c.ports.carriers.list(t, viewer).length == 2);
-  assert(failsWith(RdsErrorKind.forbidden, () { addFreightOrder(c, viewer, "f0"); }));
-  assert(failsWith(RdsErrorKind.forbidden, () { addFreightOrder(c, operator, "f0"); }));
-  addFreightOrder(c, planner, "f1");
+  assert(c.ports.accessRules.check(t, InstanceId("lru"), "10.1.1.1", viewer).allowed);
+  assert(!c.ports.accessRules.check(t, InstanceId("lru"), "10.66.1.1", viewer).allowed);
+  assert(c.ports.accessRules.check(t, InstanceId("lru"), "8.8.8.8", viewer).reason == "allowList");
+  assert(c.ports.accessRules.check(t, InstanceId("strict"), "8.8.8.8", viewer).reason == "open");
+}
+
+/// Scopes: Read reads, Operate works with data and bindings, Provision instances, Configure the catalog.
+unittest {
+  auto c = newContainer();
+  setUpCatalog(c, system);
+  auto viewer = as("vic", "Read");
+  auto dev = as("dev", "Operate");
+  auto op = as("otto", "Provision");
+  assert(c.ports.plans.list(t, viewer).length == 2);
+  assert(failsWith(RdsErrorKind.forbidden, () { addInstance(c, dev, "i0"); }), "provisioning needs Provision");
+  addInstance(c, op, "i1");
+  c.ports.housekeeping.run(t, UserId("system"));
   assert(failsWith(RdsErrorKind.forbidden, () {
-      c.ports.carriers.setStatus(t, CarrierId("dhl"), "inactive", planner);
-    }), "master data needs Configure");
-  c.ports.freightOrders.setStatus(t, FreightOrderId("f1"), "planned", "", operator);
+      c.ports.plans.setStatus(t, PlanId("small"), "deprecated", op);
+    }), "the catalog needs Configure");
+  c.ports.instances.setStatus(t, InstanceId("i1"), "stopped", "", dev);
   assert(failsWith(RdsErrorKind.forbidden, () {
-      c.ports.freightOrders.setStatus(t, FreightOrderId("f1"), "cancelled", "", operator);
-    }), "cancelling is planning");
+      c.ports.instances.setStatus(t, InstanceId("i1"), "deleting", "", dev);
+    }), "deprovisioning needs Provision");
   assert(failsWith(RdsErrorKind.forbidden, () {
-      c.ports.freightOrders.setStatus(t, FreightOrderId("f1"), "inTransit", "", viewer);
+      c.ports.instances.setStatus(t, InstanceId("i1"), "active", "", viewer);
     }));
-  c.ports.freightOrders.setStatus(t, FreightOrderId("f1"), "inTransit", "", as("mia", "Configure"));
+  c.ports.instances.setStatus(t, InstanceId("i1"), "active", "", dev);
+  assert(failsWith(RdsErrorKind.forbidden, () { c.ports.instances.flush(t, InstanceId("i1"), dev); }));
+  c.ports.bindings.create(createCommand(t, dev, "b", BindingInput("i1", "b", "App", "", "")));
+  assert(failsWith(RdsErrorKind.forbidden, () { c.ports.bindings.credentials(t, BindingId("b"), viewer); }));
+  assert(c.ports.bindings.list(t, viewer).length == 1, "bindings are visible without credentials");
+  assert(c.audit.types.canFind("instance.stopped"));
 }
 
 /// The built-in login: users, roles, tokens, locks and the last administrator.
@@ -400,8 +351,8 @@ unittest {
   r.tenantId = t;
   r.actor = UserId("admin");
   r.id = "pia";
-  r.password = "planner password";
-  r.roles = ["TransportPlanner"];
+  r.password = "operator password";
+  r.roles = ["PlatformOperator"];
   c.ports.users.createUser(r);
   r.id = "vic";
   r.password = "viewer password";
@@ -414,18 +365,18 @@ unittest {
   LoginRequest login;
   login.tenantId = t;
   login.username = "pia";
-  login.password = "planner password";
+  login.password = "operator password";
   auto ok = c.ports.authentication.login(login);
-  assert(ok.scopes == ["Read", "Execute", "Plan"], ok.scopes.to!string);
+  assert(ok.scopes == ["Read", "Operate", "Provision"], ok.scopes.to!string);
   Json claims;
   assert((cast(Hs256TokenVerifier) c.security.verifier).verify(ok.token.accessToken, claims));
   auto ctx = resolveRequestContext("Bearer " ~ ok.token.accessToken, "", "", "default", c.security.verifier);
-  assert(ctx.authenticated && ctx.tenantId == "t" && ctx.userId == "pia" && ctx.hasScope("Plan"));
+  assert(ctx.authenticated && ctx.tenantId == "t" && ctx.userId == "pia" && ctx.hasScope("Provision"));
 
   login.password = "wrong";
   foreach (_; 0 .. 5)
     assert(failsWith(RdsErrorKind.unauthorized, () { c.ports.authentication.login(login); }));
-  login.password = "planner password";
+  login.password = "operator password";
   assert(failsWith(RdsErrorKind.unauthorized, () { c.ports.authentication.login(login); }), "temporarily locked");
   c.ports.users.unlockUser(t, UserAccountId("pia"), UserId("admin"));
   c.ports.authentication.login(login);
@@ -436,7 +387,7 @@ unittest {
   u.id = "admin";
   u.roles = ["Viewer"];
   assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.users.updateUser(u); }), "last administrator");
-  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.roles.remove(t, RoleId("WarehouseOperator"), Caller.system); }));
+  assert(failsWith(RdsErrorKind.ruleViolation, () { c.ports.roles.remove(t, RoleId("Developer"), Caller.system); }));
   assert(c.audit.types.canFind("login.locked") && c.audit.types.canFind("user.unlocked"));
 }
 
@@ -444,7 +395,7 @@ unittest {
 unittest {
   auto c = newContainer();
   c.engine.enforceScopes = true;
-  setUpMasterData(c, Caller.system);
+  setUpCatalog(c, Caller.system);
   RequestContext viewer;
   viewer.tenantId = "t";
   viewer.userId = "vic";
@@ -459,111 +410,126 @@ unittest {
     return 0;
   }
 
-  auto order = Json(["originLocationId": Json("wdf"), "destinationLocationId": Json("muc"), "carrierId": Json("dhl"),
-      "weightKg": Json("1250.5"), "plannedDeparture": Json("2026-12-10"), "plannedArrival": Json("2026-12-11T08:00:00Z"),
-      "status": Json("delivered")]);
-  assert(status(() { c.engine.create(viewer, "FreightOrders", order); }) == 403);
-  RequestContext planner = viewer;
-  planner.userId = "pia";
-  planner.scopes = ["Read", "Execute", "Plan"];
-  auto row = c.engine.create(planner, "FreightOrders", order);
-  assert(row["status"].get!string == "draft", "status is computed");
-  assert(row["number"].get!string == "FO-000001" && row["carrierName"].get!string == "DHL Freight");
-  assert(row["originName"].get!string == "Warehouse Walldorf" && row["weightKg"].get!double == 1250.5);
-  assert(row["plannedArrival"].get!string == "2026-12-11T08:00:00Z" && row["plannedDeparture"].get!string == "2026-12-10");
+  auto instance = Json(["name": Json("cache"), "planId": Json("small"), "hyperscaler": Json("azure"),
+      "region": Json("westeurope"), "maxMemoryPolicy": Json("allkeysLru"), "status": Json("active"),
+      "timeoutSeconds": Json("300")]);
+  assert(status(() { c.engine.create(viewer, "ServiceInstances", instance); }) == 403);
+  RequestContext operator = viewer;
+  operator.userId = "otto";
+  operator.scopes = ["Read", "Operate", "Provision"];
+  auto row = c.engine.create(operator, "ServiceInstances", instance);
+  assert(row["status"].get!string == "provisioning", "status is computed");
+  assert(row["planName"].get!string == "Small" && row["maxMemoryPolicy"].get!string == "allkeys-lru");
+  assert(row["timeoutSeconds"].get!long == 300 && row["port"].get!long == 6380 && row["memoryUsagePercent"].get!long == 0);
   auto id = row["id"].get!string;
-  assert(status(() { c.engine.create(planner, "Carriers", Json(["name": Json("X"), "code": Json("X"),
-        "transportModes": Json([Json("road")])])); }) == 403);
-  assert(status(() { c.engine.query(planner, "Users", null); }) == 403);
+  assert(status(() { c.engine.create(operator, "ServicePlans", Json(["name": Json("X"), "code": Json("X"),
+        "hyperscalers": Json([Json("aws")])])); }) == 403);
+  assert(status(() { c.engine.query(operator, "Users", null); }) == 403);
+  assert(status(() { c.engine.create(operator, "ServiceInstances", Json(["name": Json("x"), "planId": Json("small"),
+        "region": Json("eu10"), "memoryMb": Json("lots")])); }) == 400);
   // immutable properties are ignored on PATCH (OData engine), the rest applies
-  auto patched = c.engine.update(planner, "FreightOrders", id, Json(["number": Json("X-1"), "volumeM3": Json(7)]));
-  assert(patched["number"].get!string == "FO-000001" && patched["volumeM3"].get!double == 7);
+  c.engine.invoke(operator, "SetInstanceStatus", Json(["id": Json(id), "status": Json("active")]));
+  auto patched = c.engine.update(operator, "ServiceInstances", id, Json(["region": Json("us10"),
+      "notifyKeyspaceEvents": Json(true)]));
+  assert(patched["region"].get!string == "westeurope" && patched["notifyKeyspaceEvents"].get!bool);
 
-  // status actions: Execute moves, Read does not
-  auto params = Json(["id": Json(id), "status": Json("planned"), "message": Json("Booked")]);
-  assert(status(() { c.engine.invoke(viewer, "SetFreightOrderStatus", params); }) == 403);
-  auto planned = c.engine.invoke(planner, "SetFreightOrderStatus", params);
-  assert(planned["status"].get!string == "planned" && planned["statusMessage"].get!string == "Booked");
-  auto dl = c.engine.create(planner, "Deliveries", Json(["locationId": Json("wdf"), "plannedDate": Json("2020-01-01")]));
-  c.engine.create(planner, "DeliveryItems", Json(["deliveryId": dl["id"], "productId": Json("MAT-1"),
-      "quantity": Json(3), "weightKg": Json(1.5)]));
-  c.engine.create(planner, "DeliveryItems", Json(["deliveryId": dl["id"], "productId": Json("MAT-2"),
-      "quantity": Json(1), "weightKg": Json(2)]));
-  auto dlRow = c.engine.read(viewer, "Deliveries", dl["id"].get!string);
-  assert(dlRow["itemCount"].get!long == 2 && dlRow["totalWeightKg"].get!double == 3.5 && dlRow["overdue"].get!bool);
-  assert(c.engine.query(viewer, "Deliveries", ["$filter": "overdue eq true"]).total == 1);
-  auto wo = c.engine.create(planner, "WarehouseOrders", Json(["deliveryId": dl["id"]]));
-  auto task = c.engine.create(planner, "WarehouseTasks", Json(["warehouseOrderId": wo["id"], "taskType": Json("picking"),
-      "sourceBin": Json("A-1"), "productId": Json("MAT-1"), "quantity": Json(3)]));
-  c.engine.invoke(planner, "SetWarehouseOrderStatus", Json(["id": wo["id"], "status": Json("released")]));
-  c.engine.invoke(planner, "SetWarehouseTaskStatus", Json(["id": task["id"], "status": Json("inProgress")]));
-  auto confirmed = c.engine.invoke(planner, "ConfirmWarehouseTask", Json(["id": task["id"], "quantity": Json(2)]));
-  assert(confirmed["status"].get!string == "confirmed" && confirmed["difference"].get!double == -1);
-  auto woRow = c.engine.read(viewer, "WarehouseOrders", wo["id"].get!string);
-  assert(woRow["status"].get!string == "completed" && woRow["progress"].get!long == 100);
+  // bindings: no password in rows; credentials by action only
+  auto binding = c.engine.create(operator, "ServiceBindings", Json(["instanceId": Json(id), "name": Json("api"),
+      "appName": Json("API")]));
+  assert("password" !in binding.get!(Json[string]) && binding["usable"].get!bool);
+  assert(status(() { c.engine.invoke(viewer, "ShowBindingCredentials", Json(["id": binding["id"]])); }) == 403);
+  auto creds = c.engine.invoke(operator, "ShowBindingCredentials", Json(["id": binding["id"]]));
+  assert(creds["uri"].get!string.startsWith("rediss://api:") && creds["port"].get!long == 6380);
+  assert(c.audit.types.canFind("binding.credentialsRead"));
+
+  // keys: Operate only
+  c.engine.create(operator, "CacheEntries", Json(["instanceId": Json(id), "key": Json("user:1"),
+      "entryType": Json("hash"), "value": Json(`{"name":"Ada"}`), "ttlSeconds": Json(60)]));
+  assert(status(() { c.engine.query(viewer, "CacheEntries", null); }) == 403);
+  auto hit = c.engine.invoke(operator, "LookupKey", Json(["instanceId": Json(id), "key": Json("user:1")]));
+  assert(hit["hits"].get!long == 1 && hit["remainingSeconds"].get!long == 60 && hit["value"].get!string == `{"name":"Ada"}`);
+  auto read = c.engine.read(viewer, "ServiceInstances", id);
+  assert(read["keyCount"].get!long == 1 && read["hitRatePercent"].get!long == 100 && read["bindingCount"].get!long == 1);
+  auto decision = c.engine.invoke(viewer, "CheckAccess", Json(["instanceId": Json(id), "address": Json("1.2.3.4")]));
+  assert(decision["allowed"].get!bool && decision["reason"].get!string == "open");
   auto stats = c.engine.read(viewer, "Statistics", "");
-  assert(stats["openFreightOrders"].get!long == 1 && stats["confirmedTasksLast24h"].get!long == 1);
-  assert(c.audit.types.canFind("warehouseTask.difference") && c.audit.types.canFind("warehouseOrder.completed"));
+  assert(stats["activeInstances"].get!long == 1 && stats["cacheEntries"].get!long == 1 && stats["hitRatePercent"].get!long == 100);
 
   setDefaultLanguage("de");
   scope (exit)
     setDefaultLanguage("en");
   try {
-    c.engine.create(viewer, "FreightOrders", order);
+    c.engine.create(viewer, "ServiceInstances", instance);
     assert(false);
   } catch (EntitySetException e)
-    assert(e.msg == "Fehlende Berechtigung (Scope) 'Plan'", e.msg);
+    assert(e.msg == "Fehlende Berechtigung (Scope) 'Provision'", e.msg);
   try {
-    c.engine.read(viewer, "Shipments", "nope");
+    c.engine.read(viewer, "Backups", "nope");
     assert(false);
   } catch (EntitySetException e)
-    assert(e.status == 404 && e.msg == "Sendung 'nope' wurde nicht gefunden", e.msg);
+    assert(e.status == 404 && e.msg == "Sicherung 'nope' wurde nicht gefunden", e.msg);
   try {
-    c.engine.invoke(planner, "SetFreightOrderStatus", Json(["id": Json(id), "status": Json("delivered")]));
+    c.engine.invoke(operator, "SetInstanceStatus", Json(["id": Json(id), "status": Json("provisioning")]));
     assert(false);
   } catch (EntitySetException e)
-    assert(e.status == 422 && e.msg.startsWith("Frachtauftrag '" ~ id ~ "' kann nicht von 'planned'"), e.msg);
+    assert(e.status == 422 && e.msg.startsWith("Service-Instanz 'cache' kann nicht von 'active'"), e.msg);
 }
 
-/// Housekeeping: log retention and documents cancelled long ago.
+/// Housekeeping: scheduled backups, backup expiry, removal of deleted instances and revoked bindings, log retention.
 unittest {
   auto clock = new ManualClock(nowStdTime());
   auto c = newContainer(StorageSetup.init, clock);
-  setUpMasterData(c, system);
-  addFreightOrder(c, system, "f1");
-  c.ports.freightOrders.setStatus(t, FreightOrderId("f1"), "cancelled", "", system);
-  addDelivery(c, system, "d1");
-  c.ports.deliveries.setStatus(t, DeliveryId("d1"), "cancelled", system);
-  addDelivery(c, system, "d2");
-
+  setUpCatalog(c, system);
+  InstanceInput i;
+  i.name = "nightly";
+  i.planId = "small";
+  i.region = "eu10";
+  i.backupEnabled = true;
+  i.backupIntervalHours = 24;
+  i.backupRetentionDays = 2;
+  c.ports.instances.create(createCommand(t, system, "nightly", i));
+  addInstance(c, system, "old");
   auto r = c.ports.housekeeping.run(t, UserId("system"));
-  assert(r.cancelledDocuments == 0 && r.logEntries == 0, resultRow(r).toString);
-  clock.advance(100 * 86_400);
+  assert(r.completedOperations == 2 && r.backupsTaken == 0, resultJson(r).toString);
+  c.ports.bindings.create(createCommand(t, system, "gone", BindingInput("nightly", "gone", "App", "", "")));
+  c.ports.bindings.revoke(t, BindingId("gone"), system);
+  c.ports.instances.setStatus(t, InstanceId("old"), "deleting", "", system);
+
+  clock.advance(25 * 3600);
   r = c.ports.housekeeping.run(t, UserId("system"));
-  assert(r.cancelledDocuments == 2 && r.logEntries > 0, resultRow(r).toString);
-  assert(c.ports.deliveries.list(t, system).length == 1 && c.ports.deliveryItems.list(t, system).length == 1);
-  assert(c.ports.freightOrders.list(t, system).length == 0);
+  assert(r.backupsTaken == 1 && r.completedOperations == 1, resultJson(r).toString);
+  auto scheduled = c.ports.backups.list(t, system);
+  assert(scheduled.length == 1 && scheduled[0].kind == BackupKind.scheduled);
+  assert(c.ports.housekeeping.run(t, UserId("system")).backupsTaken == 0, "not before the next interval");
+
+  clock.advance(40 * 86_400);
+  r = c.ports.housekeeping.run(t, UserId("system"));
+  assert(r.expiredBackups >= 1 && r.removedInstances == 1 && r.removedBindings == 1 && r.logEntries > 0,
+    resultJson(r).toString);
+  assert(c.ports.instances.list(t, system).length == 1 && c.ports.bindings.list(t, system).length == 0);
+  assert(c.audit.types.canFind("instance.removed") && c.audit.types.canFind("housekeeping.done"));
 }
 
 /// Demo content and the capabilities.
 unittest {
   auto c = newContainer();
   auto r = seedDemoData(c.ports, t, UserId("admin"));
-  assert(r.carriers == 4 && r.locations == 5 && r.freightOrders == 3 && r.shipments == 2, resultRow(r).toString);
-  assert(r.deliveries == 4 && r.deliveryItems == 6 && r.warehouseOrders == 2 && r.warehouseTasks == 3);
+  assert(r.plans == 4 && r.instances == 4 && r.bindings == 4 && r.accessRules == 4, resultJson(r).toString);
+  assert(r.cacheEntries == 9 && r.backups == 1);
   assert(failsWith(RdsErrorKind.ruleViolation, () { seedDemoData(c.ports, t, UserId("admin")); }));
   with (c.ports) {
-    assert(freightOrders.get(t, FreightOrderId("fo-muc"), system).status == FreightOrderStatus.inTransit);
-    assert(freightOrders.get(t, FreightOrderId("fo-lyon"), system).status == FreightOrderStatus.planned);
-    assert(shipments.get(t, ShipmentId("sh-muc"), system).status == ShipmentStatus.shipped);
-    assert(deliveries.get(t, DeliveryId("dl-muc-2"), system).status == DeliveryStatus.shipped);
-    assert(deliveries.get(t, DeliveryId("dl-rhein"), system).status == DeliveryStatus.picking);
-    assert(warehouseOrders.get(t, WarehouseOrderId("wo-rhein"), system).status == WarehouseOrderStatus.inProgress);
-    assert(warehouseTasks.get(t, WarehouseTaskId("wt-rhein-2"), system).status == WarehouseTaskStatus.queued);
+    assert(instances.get(t, InstanceId("session-store"), system).status == InstanceStatus.active);
+    assert(instances.get(t, InstanceId("analytics"), system).status == InstanceStatus.stopped);
+    assert(instances.get(t, InstanceId("edge-cache"), system).status == InstanceStatus.provisioning);
+    assert(bindings.get(t, BindingId("old-importer"), system).status == BindingStatus.revoked);
+    assert(backups.get(t, BackupId("session-nightly"), system).keyCount == 3);
+    assert(!accessRules.check(t, InstanceId("session-store"), "10.66.0.9", system).allowed);
   }
   auto s = c.ports.statistics.compute(t);
-  assert(s.activeCarriers == 3 && s.warehouses == 2 && s.freightOrdersInTransit == 1, statisticsRow(s).toString);
-  assert(s.overdueDeliveries == 1 && s.openWarehouseTasks == 2 && s.confirmedTasksLast24h == 1, statisticsRow(s).toString);
+  assert(s.availablePlans == 3 && s.activeInstances == 2 && s.pendingInstances == 1 && s.stoppedInstances == 1,
+    statisticsRow(s).toString);
+  assert(s.activeBindings == 3 && s.expiringBindings == 1 && s.cacheEntries == 9 && s.hitRatePercent == 80,
+    statisticsRow(s).toString);
   auto caps = capabilitiesJson("memory", "jwt", RdsPolicy.init);
-  assert(caps["transportModes"].length == 5 && caps["builtInRoles"].length == 5);
+  assert(caps["hyperscalers"].length == 4 && caps["builtInRoles"].length == 5);
 }

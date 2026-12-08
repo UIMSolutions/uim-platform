@@ -1,7 +1,7 @@
 _schema-version: "3.3"
 ID: uim-redis
 version: 2.0.0
-description: UIM Logistics Management Service — D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+description: UIM Redis Service — D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
 
 parameters:
   enable-parallel-deployments: true
@@ -47,7 +47,7 @@ modules:
       - name: redis-config
 
   # ── Approuter (serves the Fiori app from resources/) ──────────────────────
-  - name: logistics-approuter
+  - name: redis-approuter
     type: approuter.nodejs
     path: approuter
     build-parameters:

@@ -24,7 +24,7 @@
   "lockSeconds": 900,
   "minPasswordLength": 10,
   "logRetentionDays": 30,
-  "cancelledRetentionDays": 90,
+  "deletedRetentionDays": 30,
   "persistAuditLog": true,
   "frontendDir": "../frontend",
   "housekeepingIntervalSeconds": 300,

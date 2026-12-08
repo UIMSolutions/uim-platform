@@ -1,5 +1,5 @@
 name "redis"
-description "Logistics Management Service (SAP BTP Logistics Management style) — carriers, locations, freight orders, shipments, deliveries with items, warehouse orders and tasks with their status networks. D/vibe.d backend with REST, OData v4 (SAP Fiori), built-in JWT login with users and roles, CLI and GtkD GUI; storage in memory, a JSON file, SQLite or MongoDB"
+description "Redis on SAP BTP, Hyperscaler Option style service — service plans, instances with their status network, bindings with credentials, IP access rules, backups and the keys of an instance with TTL and eviction. D/vibe.d backend with REST, OData v4 (SAP Fiori), built-in JWT login with users and roles, CLI and GtkD GUI; storage in memory, a JSON file, SQLite or MongoDB"
 homepage "https://github.com/UIMSolutions/uim-platform"
 authors "Ozan Nurettin Süel" "UI Manufaktur (R.I.P)"
 copyright "Copyright © 2018-2026, Ozan Nurettin Süel"

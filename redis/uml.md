@@ -1,426 +1,451 @@
-# UML — Redis on SAP BTP, Hyperscaler Option
+# UML — UIM Redis Service
 
-## Documentation update
+These diagrams use Mermaid. They cover:
 
-This document is maintained alongside the implementation, deployment manifests, and tests for the same package so the service documentation stays aligned with the codebase.
+* the domain model and the hexagonal components;
+* the life cycles of plans, instances, backups and bindings;
+* sequences for provisioning an instance, a write with eviction, the credentials of a binding and an access check;
+* authorization, the login, housekeeping and the language of a request;
+* the deployment.
 
-All diagrams use **PlantUML** notation.
+See [README.md](README.md) for the concepts and [nafv4.md](nafv4.md) for the architecture description.
 
----
+## 1. Domain model
 
-## 1. Package Overview (Component Diagram)
-
-```plantuml
-@startuml PackageOverview
-skinparam packageStyle rectangle
-
-package "redis" {
-    package "domain" {
-        [entities]
-        [repositories <<interface>>]
-        [services]
-        [types]
-        [enumerations]
-    }
-    package "application" {
-        [dto]
-        [usecases/manage]
-    }
-    package "presentation" {
-        package "http" {
-            [controllers]
-        }
-        package "cli" {
-            [cli/models]
-            [cli/views]
-            [cli/controllers]
-        }
-        package "web" {
-            [web/models]
-            [web/views]
-            [web/controllers]
-        }
-        package "gui" {
-            [gui/models]
-            [gui/views]
-            [gui/controllers]
-        }
-    }
-    package "infrastructure" {
-        [config]
-        [container]
-        package "persistence" {
-            [memory]
-            [file]
-            [mongodb]
-        }
-    }
-}
-
-[usecases/manage] --> [repositories <<interface>>]
-[usecases/manage] --> [entities]
-[usecases/manage] --> [dto]
-[controllers] --> [usecases/manage]
-[cli/controllers] --> [usecases/manage]
-[web/controllers] --> [usecases/manage]
-[gui/controllers] --> [usecases/manage]
-[memory] ..|> [repositories <<interface>>]
-[file] ..|> [repositories <<interface>>]
-[mongodb] ..|> [repositories <<interface>>]
-[container] --> [memory]
-[container] --> [file]
-[container] --> [mongodb]
-[container] --> [usecases/manage]
-[container] --> [controllers]
-@enduml
+```mermaid
+classDiagram
+  direction LR
+  class ServicePlan {
+    PlanId id
+    TenantId tenantId
+    string name
+    string code
+    PlanTier tier
+    PlanStatus status
+    string[] hyperscalers
+    long memoryMb
+    long maxConnections
+    long maxBindings
+    bool haSupported
+    bool persistenceSupported
+    long backupRetentionDays
+    isAvailable() bool
+    offers(Hyperscaler) bool
+  }
+  class ServiceInstance {
+    InstanceId id
+    string name
+    PlanId planId
+    Hyperscaler hyperscaler
+    string region
+    RedisVersion redisVersion
+    InstanceStatus status
+    string statusMessage
+    long memoryMb
+    long maxConnections
+    bool haEnabled, tlsEnabled
+    PersistenceMode persistenceMode
+    MaxMemoryPolicy maxMemoryPolicy
+    long timeoutSeconds
+    bool notifyKeyspaceEvents
+    bool backupEnabled
+    long backupIntervalHours, backupRetentionDays
+    string host
+    long provisionedAt, lastBackupAt
+    long hits, misses, evictedKeys, expiredKeys
+    isRunning() bool
+    isChangeable() bool
+    isPending() bool
+    moveTo(status, now, message)
+    requireWithin(ServicePlan)
+  }
+  class ServiceBinding {
+    BindingId id
+    InstanceId instanceId
+    string name
+    string appName
+    BindingStatus status
+    string username
+    string password
+    long expiresAt, rotatedAt, revokedAt
+    isUsableAt(now) bool
+  }
+  class AccessRule {
+    AccessRuleId id
+    InstanceId instanceId
+    string cidr
+    AccessAction action
+    long priority
+    RuleStatus status
+    isActive() bool
+  }
+  class CacheEntry {
+    CacheEntryId id
+    InstanceId instanceId
+    string key
+    CacheEntryType entryType
+    string value
+    long ttlSeconds, expiresAt
+    long hits, lastAccessedAt
+    sizeBytes() long
+    isVolatile() bool
+    isExpiredAt(now) bool
+  }
+  class Backup {
+    BackupId id
+    InstanceId instanceId
+    BackupKind kind
+    BackupStatus status
+    string message
+    string snapshot
+    long sizeBytes, keyCount
+    long completedAt, expiresAt, restoredAt
+    isOpen() bool
+    isExpiredAt(now) bool
+  }
+  class UserAccount {
+    UserAccountId id
+    string displayName
+    string email
+    string language
+    string passwordHash
+    string[] roles
+    bool locked
+    long lockedUntil
+  }
+  class Role {
+    RoleId id
+    string name
+    string[] scopes
+    bool builtIn
+    grants(scope) bool
+  }
+  class LogEntry {
+    LogEntryId id
+    LogCategory category
+    LogSeverity severity
+    string eventType
+    string subject
+    string message
+    string details
+  }
+  ServicePlan "1" <-- "*" ServiceInstance : planId
+  ServiceInstance "1" <-- "*" ServiceBinding : instanceId
+  ServiceInstance "1" <-- "*" AccessRule : instanceId
+  ServiceInstance "1" <-- "*" CacheEntry : instanceId
+  ServiceInstance "1" <-- "*" Backup : instanceId
+  UserAccount "*" --> "*" Role : roles
 ```
 
----
+Every entity mixes in `TenantEntity` (tenant id, created and updated at / by). Ids are typed (`PlanId`,
+`InstanceId`, `BindingId`, …); `uim.service` already defines `ServiceInstanceId` and `ServiceBindingId`, so the
+shorter names avoid the clash.
 
-## 2. Domain Class Diagram
+### Domain services
 
-```plantuml
-@startuml DomainClasses
-skinparam classAttributeIconSize 0
+| Module | Content |
+|---|---|
+| `domain/services/transitions.d` | `successors(status)` of instances and backups, `canTransition`, `requireTransition`, `isFinal`, `statusChangeScope` (deleting needs Provision), `completedStatus` (what the housekeeping finishes) |
+| `domain/services/eviction.d` | `selectEvictions(entries, needed, limit, policy, writtenKey, instance)`: LRU, LFU, random and TTL policies over all keys or only volatile ones; `noeviction` refuses |
+| `domain/services/access.d` | `decideAccess(rules, address)` → `AccessDecision {allowed, ruleId, reason}` (`open`, `rule`, `allowList`, `noMatch`) |
+| `domain/services/roles.d` | Built-in roles (Viewer, Developer, PlatformOperator, RedisManager, Administrator), `effectiveScopes` |
+| `domain/types/network.d` | `IpAddress` (IPv4-mapped IPv6), `CidrBlock.contains`, `parseIpAddress`, `parseCidr` (host bits zero), canonical text (RFC 5952) |
+| `domain/types/names.d` | Codes, DNS labels, regions, cache keys (≤ 512 bytes), e-mail addresses |
+| `domain/types/scopes.d` | Read, Operate, Provision, Configure, Admin with implications; `Caller` |
+| `domain/entities/cache_entry.d` | `requireValueShape`: JSON objects for hashes, arrays for lists, sets (no duplicates) and streams, numeric scores for sorted sets |
+| `domain/exceptions/messages.d` | English and German message catalog |
 
-class ServiceInstance {
-    +ServiceInstanceId id
-    +TenantId tenantId
-    +string name
-    +string description
-    +ServicePlanId planId
-    +InstanceStatus status
-    +Hyperscaler hyperscaler
-    +string region
-    +RedisVersion redisVersion
-    +long memoryMb
-    +long maxConnections
-    +string host
-    +ushort port
-    +bool tlsEnabled
-    +bool haEnabled
-    +PersistenceMode persistenceMode
-    +long provisionedAt
-    +toJson() : Json
-}
+## 2. Hexagonal components
 
-class ServiceBinding {
-    +ServiceBindingId id
-    +TenantId tenantId
-    +ServiceInstanceId instanceId
-    +string appId
-    +string name
-    +BindingStatus status
-    +string host
-    +ushort port
-    +string password
-    +bool tls
-    +long expiresAt
-    +toJson() : Json
-}
-
-class ServicePlan {
-    +ServicePlanId id
-    +TenantId tenantId
-    +string name
-    +string description
-    +PlanTier tier
-    +long memoryMb
-    +long maxConnections
-    +bool haEnabled
-    +bool persistenceEnabled
-    +bool tlsEnabled
-    +string pricingUnit
-    +bool available
-    +toJson() : Json
-}
-
-class Configuration {
-    +ConfigurationId id
-    +TenantId tenantId
-    +ServiceInstanceId instanceId
-    +MaxMemoryPolicy maxMemoryPolicy
-    +long timeout
-    +long maxConnections
-    +bool tlsEnabled
-    +PersistenceMode persistenceMode
-    +long maxMemoryMb
-    +bool notifyKeyspaceEvents
-    +toJson() : Json
-}
-
-class CacheEntry {
-    +CacheEntryId id
-    +TenantId tenantId
-    +ServiceInstanceId instanceId
-    +string key
-    +string value
-    +CacheEntryType entryType
-    +long ttl
-    +toJson() : Json
-}
-
-class Metric {
-    +MetricId id
-    +TenantId tenantId
-    +ServiceInstanceId instanceId
-    +long timestamp
-    +long memoryUsedMb
-    +long memoryTotalMb
-    +long connectedClients
-    +long commandsPerSecond
-    +double hitRate
-    +long evictedKeys
-    +toJson() : Json
-}
-
-class BackupPolicy {
-    +BackupPolicyId id
-    +TenantId tenantId
-    +ServiceInstanceId instanceId
-    +string schedule
-    +int retentionDays
-    +string storageLocation
-    +BackupStatus status
-    +toJson() : Json
-}
-
-class AccessControl {
-    +AccessControlId id
-    +TenantId tenantId
-    +ServiceInstanceId instanceId
-    +string cidrBlock
-    +string direction
-    +string action
-    +int priority
-    +toJson() : Json
-}
-
-ServiceInstance "1" --> "0..*" ServiceBinding : bound by
-ServiceInstance "1" --> "0..1" Configuration : configured by
-ServiceInstance "1" --> "0..*" CacheEntry : contains
-ServiceInstance "1" --> "0..*" Metric : measured by
-ServiceInstance "1" --> "0..1" BackupPolicy : backed up by
-ServiceInstance "1" --> "0..*" AccessControl : protected by
-ServicePlan "1" --> "0..*" ServiceInstance : used by
-@enduml
+```mermaid
+flowchart LR
+  subgraph Presentation["presentation (driving adapters)"]
+    ODATA[OData v4 controller<br/>RdsODataEngine + EDM model]
+    REST[RdsApiController<br/>/api/v1/redis]
+    AUTH[AuthController<br/>/auth]
+    HEALTH[RdsHealthController<br/>/health]
+    WEB[FrontendController<br/>/app]
+    CLI[uim-redis-cli]
+    GUI[GtkD entity browser]
+  end
+  subgraph Ports["ports"]
+    UC[[IManagePlans · IManageInstances<br/>IManageBindings · IManageAccessRules<br/>IManageBackups · IManageCacheEntries<br/>IHousekeeping · IAuthenticate · IManageUsers · IManageRoles · IAuditLog]]
+    REPO[[IRdsRepository&lt;E,Id&gt; · ILogEntryRepository]]
+    GW[[IClock · IPasswordHasher · ITokenIssuer · ISecretGenerator]]
+    MSG[[IAuditTrail]]
+    UOW[[IRdsUnitOfWork]]
+  end
+  subgraph Application["application"]
+    IA[ResourceInteractor · Manage*UseCase<br/>HousekeepingUseCase · AccessUseCase · AuditLogUseCase]
+    SVC[RdsStatisticsService · Capabilities · Demo data]
+  end
+  subgraph Domain["domain"]
+    ENT[Entities · transitions · eviction · access · network · roles · names · scopes · EN/DE messages]
+  end
+  subgraph Persistence["persistence (driven adapters)"]
+    DOCREPO[DocumentRepository&lt;E,Id&gt;<br/>entity ↔ record mapping]
+    STORE[(Memory · JSON file · SQLite · MongoDB)]
+  end
+  subgraph Infrastructure["infrastructure"]
+    SEC[SecuritySetup · Hs256TokenIssuer · Pbkdf2PasswordHasher · RandomSecretGenerator]
+    CFG[RdsConfig loader]
+    I18N[withLanguage · localizedMessage]
+    LOG[LoggingAuditTrail]
+    WRK[HousekeepingWorker]
+    CONT[RdsContainer composition root]
+  end
+  ODATA & REST & CLI & GUI --> UC
+  AUTH --> UC
+  UC -.implemented by.-> IA
+  IA --> ENT
+  IA --> REPO & GW & MSG & UOW
+  REPO -.implemented by.-> DOCREPO --> STORE
+  GW -.implemented by.-> SEC
+  MSG -.implemented by.-> LOG
+  WRK --> UC
+  CONT --> IA & DOCREPO & SEC & LOG
 ```
 
----
+REST, CLI and GUI all call the same `RdsODataEngine`. Validation, authorization, derived facts and error messages
+are therefore identical on every channel. The derived facts are plan and instance names, counts, memory usage, hit
+rate, remaining TTL and binding usability.
 
-## 3. Hexagonal Architecture (Port & Adapter)
+## 3. Life cycles
 
-```plantuml
-@startuml HexagonalArchitecture
-skinparam rectangle {
-    BackgroundColor<<domain>> LightYellow
-    BackgroundColor<<port>> LightBlue
-    BackgroundColor<<adapter>> LightGreen
-    BackgroundColor<<driving>> LightCoral
-}
-
-rectangle "Driving Adapters" <<driving>> {
-    rectangle "HTTP REST\n(vibe.d URLRouter)" as http
-    rectangle "CLI\n(string[] args)" as cli
-    rectangle "Web UI\n(vibe.d Web)" as web
-    rectangle "GUI\n(widget toolkit)" as gui
-}
-
-rectangle "Application Core" <<domain>> {
-    rectangle "Use Cases\n(Manage*UseCase)" as uc
-    rectangle "Domain\n(Entities, Services)" as dom
-    rectangle "Repository Ports\n(interfaces)" <<port>> as ports
-}
-
-rectangle "Driven Adapters" <<adapter>> {
-    rectangle "MemoryRepository" as mem
-    rectangle "FileRepository" as file
-    rectangle "MongoRepository" as mongo
-}
-
-http --> uc
-cli --> uc
-web --> uc
-gui --> uc
-uc --> dom
-uc --> ports
-ports <|.. mem
-ports <|.. file
-ports <|.. mongo
-@enduml
+```mermaid
+stateDiagram-v2
+  direction LR
+  state ServiceInstance {
+    [*] --> provisioning
+    provisioning --> active : housekeeping
+    provisioning --> failed
+    active --> updating : sizing / version / policy / features changed
+    updating --> active : housekeeping
+    updating --> failed
+    active --> stopped
+    stopped --> active
+    failed --> provisioning : retry
+    active --> deleting : Provision
+    stopped --> deleting : Provision
+    failed --> deleting : Provision
+    deleting --> deleted : housekeeping
+    deleted --> [*] : removed after deletedRetentionDays
+  }
 ```
 
----
-
-## 4. Use Case Sequence: Provision Service Instance
-
-```plantuml
-@startuml ProvisionInstance
-actor "App Developer" as dev
-participant "HTTP Controller\n(ServiceInstanceController)" as ctrl
-participant "ManageServiceInstances\nUseCase" as uc
-participant "ServiceInstance\nRepository" as repo
-participant "RedisValidator" as val
-
-dev -> ctrl : POST /api/v1/redis/instances\n{name, planId, region, ...}
-ctrl -> ctrl : parse JSON body -> ServiceInstanceDTO
-ctrl -> uc : createServiceInstance(dto)
-uc -> repo : nameExists(tenantId, name)
-repo --> uc : false
-uc -> val : isValidServiceInstance(entity)
-val --> uc : true
-uc -> repo : save(entity)
-repo --> uc : ok
-uc --> ctrl : UsecaseResult(success=true, id=...)
-ctrl --> dev : 201 Created\n{id, name, status="provisioning", ...}
-@enduml
+```mermaid
+stateDiagram-v2
+  direction LR
+  state ServicePlan {
+    [*] --> available
+    available --> deprecated
+    deprecated --> available
+  }
+  state Backup {
+    [*] --> requested
+    requested --> running
+    requested --> failed
+    running --> completed : snapshot of the keys
+    running --> failed
+    requested --> completed : housekeeping takes it
+    completed --> [*] : removed after expiresAt
+  }
+  state ServiceBinding {
+    [*] --> active
+    active --> active : RotateBindingCredentials
+    active --> revoked : RevokeBinding
+    active --> expired_ : expiresAt passed (computed, not usable)
+  }
 ```
 
----
+## 4. Sequence: provisioning an instance
 
-## 5. Repository Interface Hierarchy
-
-```plantuml
-@startuml RepositoryHierarchy
-interface ITenantRepository<E,ID> {
-    +findById(TenantId, ID) : E
-    +findByTenant(TenantId) : E[]
-    +save(E) : void
-    +update(E) : void
-    +remove(TenantId, ID) : void
-    +countByTenant(TenantId) : long
-}
-
-interface ServiceInstanceRepository {
-    +findByStatus(TenantId, InstanceStatus) : ServiceInstance[]
-    +findByPlan(TenantId, ServicePlanId) : ServiceInstance[]
-    +findByHyperscaler(TenantId, Hyperscaler) : ServiceInstance[]
-    +nameExists(TenantId, string) : bool
-}
-
-interface ServiceBindingRepository {
-    +findByInstance(TenantId, ServiceInstanceId) : ServiceBinding[]
-    +findByApp(TenantId, string) : ServiceBinding[]
-}
-
-interface ConfigurationRepository {
-    +findByInstance(TenantId, ServiceInstanceId) : Configuration[]
-}
-
-interface CacheEntryRepository {
-    +findByInstance(TenantId, ServiceInstanceId) : CacheEntry[]
-    +findByKey(TenantId, ServiceInstanceId, string) : CacheEntry
-}
-
-ITenantRepository <|-- ServiceInstanceRepository
-ITenantRepository <|-- ServiceBindingRepository
-ITenantRepository <|-- ServicePlanRepository
-ITenantRepository <|-- ConfigurationRepository
-ITenantRepository <|-- CacheEntryRepository
-ITenantRepository <|-- MetricRepository
-ITenantRepository <|-- BackupPolicyRepository
-ITenantRepository <|-- AccessControlRepository
-
-class ServiceInstanceRepository implements ServiceInstanceRepository
-class FileServiceInstanceRepository implements ServiceInstanceRepository
-class MongoServiceInstanceRepository implements ServiceInstanceRepository
-@enduml
+```mermaid
+sequenceDiagram
+  actor P as Platform operator
+  participant UI as Fiori app (Instances page)
+  participant E as RdsODataEngine
+  participant UC as ManageInstancesUseCase
+  participant D as ServiceInstance / ServicePlan
+  participant R as Repositories (unit of work)
+  participant W as HousekeepingWorker
+  participant L as LoggingAuditTrail
+  P->>UI: Create instance "orders-cache", plan STD-1G, AWS eu10
+  UI->>E: POST ServiceInstances {name, planId, hyperscaler, region}
+  E->>E: enforce scope Provision
+  E->>UC: create(CreateCommand)
+  UC->>R: plan, unique name
+  UC->>D: requireWithin(plan), requireDnsLabel, instanceHost
+  D-->>UC: host orders-cache.eu10.redis.aws.example, status provisioning
+  UC->>R: save
+  UC->>L: instance.created
+  E-->>UI: 201 (status Provisioning)
+  W->>UC: run housekeeping (timer)
+  UC->>D: moveTo(active, now, "Ready")
+  UC->>L: instance.active
 ```
 
----
+## 5. Sequence: a write that evicts
 
-## 6. CLI MVC Pattern
-
-```plantuml
-@startuml CliMVC
-class CliServiceInstanceModel {
-    +instances : ServiceInstance[]
-    +selectedInstance : ServiceInstance
-    +errorMessage : string
-    +load(tenantId : TenantId) : void
-}
-
-class CliServiceInstanceView {
-    +renderList(model : CliServiceInstanceModel) : void
-    +renderDetail(instance : ServiceInstance) : void
-    +renderError(msg : string) : void
-}
-
-class CliServiceInstanceController {
-    -model : CliServiceInstanceModel
-    -view : CliServiceInstanceView
-    -useCase : ManageServiceInstancesUseCase
-    +handleList(args : string[]) : void
-    +handleCreate(args : string[]) : void
-    +handleGet(args : string[]) : void
-    +handleDelete(args : string[]) : void
-}
-
-CliServiceInstanceController --> CliServiceInstanceModel
-CliServiceInstanceController --> CliServiceInstanceView
-CliServiceInstanceController --> ManageServiceInstancesUseCase
-CliServiceInstanceView ..> CliServiceInstanceModel : reads
-@enduml
+```mermaid
+sequenceDiagram
+  actor Dv as Developer
+  participant E as RdsODataEngine
+  participant UC as ManageCacheEntriesUseCase
+  participant EV as eviction.d
+  participant R as Repositories (unit of work)
+  participant L as LoggingAuditTrail
+  Dv->>E: POST CacheEntries {instanceId, key, entryType, value, ttlSeconds}
+  E->>E: enforce scope Operate
+  E->>UC: create
+  UC->>UC: running instance? requireValueShape(type, value)
+  UC->>R: other keys of the instance (expired ones are dropped)
+  UC->>EV: selectEvictions(others, sizeBytes, memoryBytes, policy, key)
+  alt noeviction and full
+    EV-->>UC: refuse
+    UC-->>E: 422 rule.outOfMemory
+  else policy allows
+    EV-->>UC: keys to evict (e.g. least recently used)
+    UC->>R: batch: remove evicted, save key, instance.evictedKeys += n
+    UC->>L: cacheEntry.evicted (warning, keys)
+    E-->>Dv: 201
+  end
 ```
 
----
+## 6. Sequence: credentials and access check
 
-## 7. Web MVC Pattern
-
-```plantuml
-@startuml WebMVC
-class WebServiceInstanceModel {
-    +instances : ServiceInstance[]
-    +selectedInstance : ServiceInstance
-    +errorMessage : string
-    +pageTitle : string
-}
-
-class WebServiceInstanceView {
-    +renderList(res : HTTPServerResponse, model : WebServiceInstanceModel) : void
-    +renderDetail(res : HTTPServerResponse, instance : ServiceInstance) : void
-    +renderError(res : HTTPServerResponse, code : int, msg : string) : void
-}
-
-class WebServiceInstanceController {
-    -model : WebServiceInstanceModel
-    -view : WebServiceInstanceView
-    -useCase : ManageServiceInstancesUseCase
-    +registerRoutes(router : URLRouter) : void
-    +handleList(req, res) : void
-    +handleDetail(req, res) : void
-    +handleCreate(req, res) : void
-    +handleDelete(req, res) : void
-}
-
-WebServiceInstanceController --> WebServiceInstanceModel
-WebServiceInstanceController --> WebServiceInstanceView
-WebServiceInstanceController --> ManageServiceInstancesUseCase
-WebServiceInstanceView ..> WebServiceInstanceModel : renders
-@enduml
+```mermaid
+sequenceDiagram
+  actor Dv as Developer
+  participant UI as Fiori app (Connectivity page)
+  participant E as RdsODataEngine
+  participant B as ManageBindingsUseCase
+  participant G as RandomSecretGenerator
+  participant A as ManageAccessRulesUseCase
+  participant AC as access.d
+  Dv->>UI: Create binding "orders-app"
+  UI->>E: POST ServiceBindings
+  E->>B: create (scope Operate, running instance, maxBindings of the plan)
+  B->>G: secret() — 32 random bytes, base64url
+  B-->>UI: 201 (the row has no password)
+  Dv->>UI: Credentials
+  UI->>E: ShowBindingCredentials {id}
+  E->>B: credentials (usable? audit binding.credentialsRead)
+  B-->>UI: {host, port, username, password, tls, uri}
+  Dv->>UI: Check access 10.66.1.2
+  UI->>E: CheckAccess {instanceId, address}
+  E->>A: check (scope Read)
+  A->>AC: decideAccess(active rules by priority, address)
+  AC-->>UI: {allowed: false, ruleId: lab-network, reason: rule}
 ```
 
----
+## 7. Authorization of a call
 
-## 8. Deployment Diagram
+```mermaid
+flowchart TD
+  A[HTTP request] --> B{authentication mode}
+  B -- open --> T[Caller.system: every scope]
+  B -- jwt / xsuaa --> C{valid bearer token?}
+  C -- no --> R401[401]
+  C -- yes --> D[RequestContext: tenant zid, user, scopes]
+  D --> E{entity set / action scope<br/>RdsODataEngine.enforceScopes}
+  E -- missing --> R403[403 Missing scope]
+  E -- ok --> F[use case with the caller's scopes]
+  T --> F
+  F --> G{"use case scope check<br/>Read · Operate · Provision (⊇ Operate) · Configure (⊇ Provision) · Admin<br/>deleting an instance needs Provision"}
+  G -- missing --> R403b[403]
+  G -- ok --> H[business rules: status network, plan limits, running instance, value shape, memory]
+  H -- violated --> R422[409 conflict / 422 rule violation]
+  H -- ok --> OK[200 / 201 / 204 + audit entry]
+```
 
-```plantuml
-@startuml Deployment
-node "Kubernetes Cluster" {
-    node "Pod: uim-redis-platform-service" {
-        artifact "uim-redis-platform-service\n(D binary)" as svc
-    }
-    node "Pod: MongoDB" {
-        database "MongoDB\nredis_platform" as mongo
-    }
-    node "ConfigMap" as cfg
-}
-node "Client" {
-    actor "App Developer" as dev
-}
+## 8. Sequence: login with the built-in JWT
 
-dev --> svc : HTTPS :8130
-svc --> mongo : mongodb://mongo:27017
-svc <-- cfg : REDIS_HOST, REDIS_PORT\nREDIS_PERSISTENCE=mongodb
-@enduml
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant UI as Fiori app (Component.js)
+  participant A as AuthController
+  participant UC as AccessUseCase
+  participant H as Pbkdf2PasswordHasher
+  participant I as Hs256TokenIssuer
+  participant L as LoggingAuditTrail
+  UI->>A: GET /auth/config
+  A-->>UI: {mode: jwt, loginRequired: true}
+  U->>UI: user, password (language EN/DE)
+  UI->>A: POST /auth/login
+  A->>UC: login(LoginRequest)
+  UC->>H: verify(password, passwordHash)
+  alt wrong password or locked
+    UC->>L: login.failed (or login.locked)
+    UC-->>A: unauthorized
+    A-->>UI: 401 (localized message)
+  else ok
+    UC->>UC: scopes = union(roles.scopes)
+    UC->>I: issue(tenant, user, scopes)
+    UC->>L: login.succeeded
+    A-->>UI: {access_token, expires_in, scope, user}
+    UI->>UI: ODataModel with Authorization: Bearer …
+  end
+```
+
+## 9. Housekeeping
+
+```mermaid
+sequenceDiagram
+  participant W as HousekeepingWorker (timer)
+  participant H as HousekeepingUseCase
+  participant R as Repositories
+  W->>H: run(tenant, system)
+  activate H
+  H->>R: finish pending operations (provisioning / updating → active, deleting → deleted)
+  H->>R: take requested backups and scheduled backups that are due (snapshot of the keys)
+  H->>R: remove expired keys (instance.expiredKeys += n) and expired backups
+  H->>R: remove instances deleted before deletedRetentionDays, with keys, bindings, rules and backups
+  H->>R: remove audit log entries older than logRetentionDays
+  deactivate H
+  H-->>W: HousekeepingResult {completedOperations, backupsTaken, expiredKeys, expiredBackups, removedInstances, removedBindings, logEntries} → metrics (/health)
+```
+
+## 10. Language of a request
+
+```mermaid
+sequenceDiagram
+  participant B as Browser (sap-language / Accept-Language: de)
+  participant M as withLanguage middleware
+  participant E as RdsODataEngine
+  participant C as Message catalog (EN/DE)
+  B->>M: request
+  M->>M: normalizeLanguage → task-local "de"
+  M->>E: handler
+  E->>E: RedisException(key, args)
+  E->>C: renderMessage("de", key, args)
+  C-->>E: "Service-Instanz 'analytics' ist stopped und läuft nicht"
+  E-->>B: error + Content-Language: de
+```
+
+## 11. Deployment
+
+```mermaid
+flowchart LR
+  subgraph BTP["SAP BTP Cloud Foundry (mta.yaml)"]
+    AR[redis-approuter<br/>Fiori app]
+    SRV[redis-srv<br/>uim-redis-platform-service]
+    XS[(XSUAA)]
+    MDB[(MongoDB)]
+    CFGS[(redis-config<br/>user-provided)]
+    AR -- forwardAuthToken --> SRV
+    AR --- XS
+    SRV --- XS
+    SRV --- MDB
+    SRV --- CFGS
+  end
+  subgraph K8S["Kubernetes (k8s/)"]
+    POD[Deployment redis<br/>container :8130]
+    CM[(ConfigMap<br/>REDIS_*)] --- POD
+    SEC[(Secret: JWT secret,<br/>admin password, Mongo URI)] --- POD
+  end
+  USER((Browser)) --> AR
+  USER --> POD
+  APP((Applications / CI)) -- "POST /bindings/{id}/credentials<br/>(scope Operate)" --> AR
 ```

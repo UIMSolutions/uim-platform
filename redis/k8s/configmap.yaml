@@ -3,6 +3,12 @@ kind: ConfigMap
 metadata:
   name: redis-config
   namespace: uim-platform
+  labels:
+    app: redis
 data:
   REDIS_HOST: "0.0.0.0"
   REDIS_PORT: "8130"
+  # memory | file | sqlite | mongodb (secrets such as REDIS_MONGO_URI: k8s/secret.example.yaml)
+  REDIS_STORAGE: "mongodb"
+  # open | jwt | xsuaa
+  REDIS_AUTH_MODE: "jwt"

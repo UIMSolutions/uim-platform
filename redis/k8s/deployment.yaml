@@ -1,39 +1,46 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: redis-service
+  name: redis
   namespace: uim-platform
   labels:
-    app: redis-service
+    app: redis
+    tier: backend
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: redis-service
+      app: redis
   template:
     metadata:
       labels:
-        app: redis-service
+        app: redis
+        tier: backend
     spec:
       containers:
-      - name: redis-service
-        image: uim-redis-platform-service:latest
+      - name: redis
+        image: uim-platform/redis:latest
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8130
         envFrom:
         - configMapRef:
             name: redis-config
+        # JWT secret, admin password, MongoDB URI (see secret.example.yaml)
+        - secretRef:
+            name: redis-secret
+            optional: true
         livenessProbe:
           httpGet:
             path: /health
             port: 8130
-          initialDelaySeconds: 10
-          periodSeconds: 30
+          initialDelaySeconds: 5
+          periodSeconds: 15
         readinessProbe:
           httpGet:
             path: /health
             port: 8130
-          initialDelaySeconds: 5
+          initialDelaySeconds: 3
           periodSeconds: 10
         resources:
           requests:
@@ -41,4 +48,4 @@ spec:
             cpu: "50m"
           limits:
             memory: "256Mi"
-            cpu: "200m"
+            cpu: "500m"
