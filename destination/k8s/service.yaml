@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: uim-destination
+  namespace: uim-platform
+  labels:
+    app: uim-destination
+spec:
+  selector:
+    app: uim-destination
+  ports:
+  - name: http
+    protocol: TCP
+    port: 8094
+    targetPort: 8094
+  type: ClusterIP

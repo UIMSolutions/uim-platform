@@ -5,8 +5,8 @@
 *****************************************************************************************************************/
 /// Business enumerations. String valued: the value is the API and storage
 /// representation (parse with parseDomainEnum, case and "-"/"_" insensitive,
-/// so "CAP_JAVA", "cap-java" and "capJava" name the same tech stack).
-module uim.platform.automation_pilot.domain.enumerations.automation_pilot;
+/// so "TIMED_OUT", "timed-out" and "timedOut" name the same status).
+module uim.platform.automation_pilot.domain.enumerations.automation;
 
 import uim.platform.automation_pilot;
 
@@ -14,147 +14,92 @@ mixin(ShowModule!());
 
 @safe:
 
-/// Kind of a project (and of a template).
-enum ProjectType : string {
-  cap = "cap", /// SAP Cloud Application Programming Model
-  fiori = "fiori",
-  sapui5 = "sapui5",
-  mobile = "mobile",
-  java = "java",
-  nodejs = "nodejs",
-  other = "other"
+/// What a step of a command does (its executor).
+enum StepKind : string {
+  echo = "echo", /// outputs are the evaluated templates of its configuration
+  http = "http", /// an HTTP request (simulated unless outbound HTTP is allowed)
+  condition = "condition", /// fails (or stops the command) if the expression is false
+  command = "command", /// runs another command with the configured inputs
+  approval = "approval", /// waits until someone else approves or rejects (four eyes)
+  fail = "fail" /// fails the execution with a message
 }
 
-/// Runtime framework of a project.
-enum TechStack : string {
-  capNodejs = "cap-nodejs",
-  capJava = "cap-java",
-  fioriElements = "fiori-elements",
-  sapui5 = "sapui5",
-  mobileServices = "mobile-services",
-  springBoot = "spring-boot",
-  nodejs = "nodejs",
-  other = "other"
+/// What happens when a step fails.
+enum ErrorPolicy : string {
+  fail = "fail", /// the execution fails
+  continue_ = "continue" /// the next step runs; the step is marked failed
 }
 
-enum ProjectStatus : string {
-  active = "active",
-  archived = "archived"
+/// Type of a command parameter (an input value).
+enum ParameterType : string {
+  string_ = "string",
+  number = "number",
+  boolean_ = "boolean",
+  secret = "secret", /// masked in every response and never stored with finished executions
+  json = "json"
 }
 
-/// Kind of a dev space (the extensions it comes with).
-enum DevSpaceKind : string {
-  fullStack = "fullStack", /// full-stack cloud application (CAP, Fiori)
-  fiori = "fiori", /// SAP Fiori
-  mobile = "mobile", /// SAP Mobile application
-  java = "java", /// Java / Spring
-  basic = "basic" /// basic tools only
-}
-
-/// Size of a dev space (memory and CPU).
-enum DevSpaceSize : string {
-  small = "small",
-  medium = "medium",
-  large = "large"
-}
-
-/// Lifecycle of a dev space: stopped ⇄ running; error after a failed start.
-enum DevSpaceStatus : string {
-  stopped = "stopped",
+/// Lifecycle of an execution:
+///   running → succeeded | failed | waiting (approval step)
+///   waiting → running (approved) | failed (rejected) | cancelled | timedOut
+enum ExecutionStatus : string {
   running = "running",
-  error_ = "error"
-}
-
-/// How a pipeline starts.
-enum PipelineTrigger : string {
-  manual = "manual",
-  push = "push", /// a commit to the branch (webhook of the repository)
-  scheduled = "scheduled" /// every intervalHours (housekeeping worker)
-}
-
-/// Stages of a pipeline, in their execution order.
-enum PipelineStage : string {
-  build = "build",
-  test = "test",
-  deploy = "deploy"
-}
-
-/// Lifecycle of a build job:
-///   running → succeeded (last stage passed) | failed (a stage failed, timeout) | cancelled
-enum JobStatus : string {
-  running = "running",
+  waiting = "waiting",
   succeeded = "succeeded",
   failed = "failed",
-  cancelled = "cancelled"
+  cancelled = "cancelled",
+  timedOut = "timedOut"
 }
 
-/// Runtime of a deployment target.
-enum Platform : string {
-  cloudFoundry = "cloud-foundry",
-  kyma = "kyma",
-  abapCloud = "abap-cloud",
-  neo = "neo"
+/// Outcome of one step of an execution.
+enum StepStatus : string {
+  succeeded = "succeeded",
+  failed = "failed",
+  skipped = "skipped",
+  waiting = "waiting",
+  approved = "approved",
+  rejected = "rejected"
 }
 
-/// Landscape of a deployment; production releases need the Release scope
-/// of a second person.
-enum Landscape : string {
-  development = "development",
-  test = "test",
-  production = "production"
+/// How an execution started.
+enum ExecutionTrigger : string {
+  manual = "manual", /// a user (UI, REST, OData, CLI)
+  schedule = "schedule", /// a due schedule (housekeeping worker)
+  event = "event", /// a published event matched a trigger
+  retry = "retry" /// a retry of a failed execution
 }
 
-/// Lifecycle of a deployment:
-///   pending (production, awaiting the decision) → active | rejected
-///   active → superseded (a newer one became active) | rolledBack
-///   failed: the target refused it
-/// A rollback re-activates the newest superseded deployment of the same
-/// project and landscape.
-enum DeploymentStatus : string {
-  pending = "pending",
+/// Decision on a waiting approval step.
+enum ApprovalDecision : string {
+  approve = "approve",
+  reject = "reject"
+}
+
+/// A schedule runs once at a time or recurring by a cron expression.
+enum ScheduleKind : string {
+  once = "once",
+  recurring = "recurring"
+}
+
+/// active → paused ⇄ active; once schedules are completed after their run.
+enum ScheduleStatus : string {
   active = "active",
-  superseded = "superseded",
-  rolledBack = "rolledBack",
-  rejected = "rejected",
-  failed = "failed"
+  paused = "paused",
+  completed = "completed"
 }
 
-/// BTP services a project binds.
-enum ServiceKind : string {
-  hana = "hana",
-  xsuaa = "xsuaa",
-  destination = "destination",
-  connectivity = "connectivity",
-  html5Repo = "html5-apps-repo",
-  jobScheduler = "job-scheduler",
-  eventMesh = "event-mesh",
-  objectStore = "objectstore",
+enum AccountStatus : string {
+  active = "active",
+  revoked = "revoked"
+}
+
+/// Git hosting of a content connector.
+enum ConnectorKind : string {
+  github = "github",
+  gitlab = "gitlab",
+  bitbucket = "bitbucket",
+  azureRepos = "azure-repos",
   other = "other"
-}
-
-enum BindingStatus : string {
-  active = "active",
-  inactive = "inactive",
-  error_ = "error"
-}
-
-/// What Joule generates.
-enum GenerationType : string {
-  dataModel = "dataModel", /// CDS entities
-  service = "service", /// CDS service exposing the entities
-  sampleData = "sampleData", /// CSV test data
-  uiPage = "uiPage", /// Fiori elements annotations
-  codeFragment = "codeFragment", /// event handler
-  fullApp = "fullApp" /// all of the above
-}
-
-/// Lifecycle of a generation: completed → applied | discarded; failed (no
-/// usable result).
-enum GenerationStatus : string {
-  completed = "completed",
-  applied = "applied",
-  discarded = "discarded",
-  failed = "failed"
 }
 
 /// Subscription plan of a tenant (default quotas).
@@ -168,6 +113,14 @@ enum TenantPlan : string {
 enum TenantStatus : string {
   active = "active",
   suspended = "suspended"
+}
+
+/// How a tenant was registered: by an administrator of the provider, or by
+/// a SaaS subscription (SAP BTP saas-registry) — then without a local
+/// administrator (the users come from XSUAA).
+enum TenantOrigin : string {
+  manual = "manual",
+  subscription = "subscription"
 }
 
 /// Urgency of a notification of the header.
@@ -185,28 +138,24 @@ enum LogSeverity : string {
 
 /// Area of an audit log entry (derived from the event type).
 enum LogCategory : string {
-  security = "security", /// login, password, tokens
-  administration = "administration", /// users, roles, templates, tenants, log purge
-  configuration = "configuration", /// projects, dev spaces, pipelines, bindings
-  operation = "operation", /// jobs, deployments, generations
+  security = "security", /// login, password, tokens, service account secrets
+  administration = "administration", /// users, roles, tenants, log purge
+  configuration = "configuration", /// catalogs, commands, input sets, schedules, triggers, accounts, connectors
+  operation = "operation", /// executions, events, backups, restores
   system = "system" /// start, demo content, housekeeping
 }
 
-/// Jobs that are still running.
-bool isFinished(JobStatus s) pure {
-  return s != JobStatus.running;
+/// Executions that will not change any more.
+bool isFinished(ExecutionStatus s) pure {
+  return s != ExecutionStatus.running && s != ExecutionStatus.waiting;
 }
 
-bool isProduction(Landscape l) pure {
-  return l == Landscape.production;
-}
-
-/// The stages in execution order.
-enum PipelineStage[] stageOrder = [PipelineStage.build, PipelineStage.test, PipelineStage.deploy];
+/// HTTP methods of the http step.
+enum string[] httpMethods = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"];
 
 ///
 unittest {
-  assert(isFinished(JobStatus.failed) && !isFinished(JobStatus.running));
-  assert(isProduction(Landscape.production) && !isProduction(Landscape.test));
-  assert(cast(string) TechStack.capNodejs == "cap-nodejs" && cast(string) DevSpaceStatus.error_ == "error");
+  assert(isFinished(ExecutionStatus.failed) && !isFinished(ExecutionStatus.waiting) && !isFinished(ExecutionStatus.running));
+  assert(cast(string) ErrorPolicy.continue_ == "continue" && cast(string) ParameterType.boolean_ == "boolean");
+  assert(cast(string) ConnectorKind.azureRepos == "azure-repos");
 }

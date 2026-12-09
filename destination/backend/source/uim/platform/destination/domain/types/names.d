@@ -3,8 +3,8 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Value rules: semantic versions of projects and templates, git branches
-/// and commits, repository URLs, labels and e-mail addresses.
+/// Value rules: names of destinations and fragments, URLs, additional
+/// properties ("key=value"), e-mail addresses.
 module uim.platform.destination.domain.types.names;
 
 import uim.platform.destination;
@@ -21,103 +21,132 @@ private bool isDigit(dchar c) pure {
   return c >= '0' && c <= '9';
 }
 
-/// A semantic version "MAJOR.MINOR.PATCH" with an optional pre-release
-/// ("1.0.0-rc.1"); no leading zeros in the numbers.
-bool isValidSemVer(string version_) pure {
-  auto v = version_;
-  if (v.length == 0 || v.length > 64)
+enum size_t maxNameLength = 200;
+
+/// Name of a destination or fragment (as in SAP BTP): 1-200 characters of
+/// letters, digits, "_" and "-", starting with a letter or digit.
+bool isValidName(string name) pure {
+  if (name.length == 0 || name.length > maxNameLength || !isAlnum(name[0]))
     return false;
-  auto dash = v.indexOf('-');
-  auto core = dash >= 0 ? v[0 .. dash] : v;
-  auto pre = dash >= 0 ? v[dash + 1 .. $] : "";
-  auto parts = core.split(".");
-  if (parts.length != 3)
-    return false;
-  foreach (p; parts)
-    if (p.length == 0 || !p.all!isDigit || (p.length > 1 && p[0] == '0'))
-      return false;
-  if (dash >= 0 && (pre.length == 0 || !pre.all!(c => isAlnum(c) || c == '.' || c == '-')))
-    return false;
-  return true;
+  return name.all!(c => isAlnum(c) || c == '_' || c == '-');
 }
 
-void requireSemVer(string version_, string field = "version") {
-  if (version_.strip.length == 0)
+void requireName(string name, string field = "name") {
+  if (name.strip.length == 0)
     throw DstException.invalid("error.required", "@field." ~ field);
-  if (!isValidSemVer(version_))
-    throw DstException.invalid("error.invalidVersion", "@field." ~ field, version_);
+  if (!isValidName(name))
+    throw DstException.invalid("error.invalidName", name);
 }
 
-/// The numbers of a semantic version ([major, minor, patch]).
-long[3] semVerParts(string version_) {
-  long[3] r;
-  auto core = version_.indexOf('-') >= 0 ? version_[0 .. version_.indexOf('-')] : version_;
-  foreach (i, p; core.split(".")) {
-    if (i >= 3)
-      break;
-    try
-      r[i] = p.to!long;
-    catch (Exception) {
-    }
-  }
-  return r;
+/// The scheme of a URL in lower case ("HTTPS://x" → "https"; "" without "://").
+string urlScheme(string url) pure {
+  auto i = url.indexOf("://");
+  return i > 0 ? url[0 .. i].toLower : "";
 }
 
-/// -1, 0 or 1 (pre-releases order before their release).
-int compareSemVer(string a, string b) {
-  auto x = semVerParts(a), y = semVerParts(b);
-  foreach (i; 0 .. 3)
-    if (x[i] != y[i])
-      return x[i] < y[i] ? -1 : 1;
-  auto preA = a.indexOf('-') >= 0, preB = b.indexOf('-') >= 0;
-  if (preA != preB)
-    return preA ? -1 : 1;
-  return a < b ? -1 : (a > b ? 1 : 0);
+/// The host of a URL ("https://user@erp.example.com:8443/x" → "erp.example.com").
+string urlHost(string url) pure {
+  auto i = url.indexOf("://");
+  auto rest = i > 0 ? url[i + 3 .. $] : url;
+  foreach (sep; ['/', '?', '#'])
+    if (rest.indexOf(sep) >= 0)
+      rest = rest[0 .. rest.indexOf(sep)];
+  if (rest.lastIndexOf('@') >= 0)
+    rest = rest[rest.lastIndexOf('@') + 1 .. $];
+  if (rest.startsWith("[")) // IPv6
+    return rest.indexOf(']') > 0 ? rest[1 .. rest.indexOf(']')] : "";
+  return rest.indexOf(':') >= 0 ? rest[0 .. rest.indexOf(':')] : rest;
 }
 
-/// Git branch name: 1-100 characters of letters, digits and . _ - /, not
-/// starting or ending with "/" and without "..".
-bool isValidBranch(string branch) pure {
-  if (branch.length == 0 || branch.length > 100 || branch[0] == '/' || branch[$ - 1] == '/' || branch.canFind(".."))
+/// An absolute URL with one of the schemes, a host and no blanks.
+bool isValidUrl(string url, const string[] schemes) pure {
+  if (url.length == 0 || url.length > 2048 || url.canFind(' ') || url.canFind('\n'))
     return false;
-  return branch.all!(c => isAlnum(c) || c == '.' || c == '_' || c == '-' || c == '/');
+  return schemes.canFind(urlScheme(url)) && urlHost(url).length > 0;
 }
 
-void requireBranch(string branch) {
-  if (!isValidBranch(branch))
-    throw DstException.invalid("error.invalidBranch", branch);
+/// "host:port" (TCP destinations; also "[::1]:22").
+bool isValidAddress(string address) pure {
+  auto colon = address.lastIndexOf(':');
+  if (colon <= 0 || colon == address.length - 1)
+    return false;
+  auto port = address[colon + 1 .. $];
+  if (!port.all!isDigit || port.length > 5 || port.to!long > 65_535)
+    return false;
+  auto host = address[0 .. colon];
+  return !host.canFind(' ') && !host.canFind('/');
 }
 
-/// "" or a git commit id (7-40 hex characters).
-bool isValidCommit(string commit) pure {
-  return commit.length == 0 || (commit.length >= 7 && commit.length <= 40
-    && commit.all!(c => isDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')));
+void requireUrl(string url, string field, const string[] schemes) {
+  if (url.strip.length == 0)
+    throw DstException.invalid("error.required", "@field." ~ field);
+  if (!isValidUrl(url, schemes))
+    throw DstException.invalid("error.invalidUrl", "@field." ~ field, url, schemes.map!(s => s ~ "://").join(", "));
 }
 
-void requireCommit(string commit) {
-  if (!isValidCommit(commit))
-    throw DstException.invalid("error.invalidCommit", commit);
+/// Key of an additional property ("sap-client", "jco.client.ashost",
+/// "URL.headers.X-Api-Key"): 1-200 of [A-Za-z0-9._-], starting with a letter.
+bool isValidPropertyKey(string key) pure {
+  if (key.length == 0 || key.length > 200 || !((key[0] >= 'a' && key[0] <= 'z') || (key[0] >= 'A' && key[0] <= 'Z')))
+    return false;
+  return key.all!(c => isAlnum(c) || c == '.' || c == '_' || c == '-');
 }
 
-/// "" or an http(s) or git URL without blanks.
-bool isValidRepositoryUrl(string url) pure {
-  if (url.length == 0)
-    return true;
-  return url.length <= 512 && !url.canFind(' ') && (url.startsWith("https://") || url.startsWith("http://")
-    || url.startsWith("git@") || url.startsWith("ssh://"));
+/// Property keys that are attributes of a destination and cannot be
+/// additional properties (case insensitive, SAP names).
+enum string[] reservedPropertyKeys = [
+    "name", "type", "url", "authentication", "proxytype", "user", "password", "clientid", "clientsecret",
+    "tokenserviceurl", "tokenserviceuser", "tokenservicepassword", "keystorelocation", "truststorelocation",
+    "cloudconnectorlocationid", "description"
+  ];
+
+bool isReservedPropertyKey(string key) pure {
+  return reservedPropertyKeys.canFind(key.toLower);
 }
 
-void requireRepositoryUrl(string url) {
-  if (!isValidRepositoryUrl(url))
-    throw DstException.invalid("error.invalidUrl", url);
+/// "key=value" → [key, value] (blanks around the key trimmed); null if there is no "=".
+string[] splitProperty(string line) pure {
+  auto eq = line.indexOf('=');
+  if (eq <= 0)
+    return null;
+  return [line[0 .. eq].strip, line[eq + 1 .. $]];
 }
 
-/// At most 20 labels of 1-64 characters.
-void requireLabels(const string[] labels) {
-  if (labels.length > 20)
-    throw DstException.invalid("error.tooManyLabels", "20");
-  foreach (l; labels)
-    requireMaxLength(l, 64, "labels");
+/// Validated, de-duplicated (the last value of a key wins) "key=value" lines in input order.
+string[] normalizeProperties(const string[] lines) {
+  string[] keys;
+  string[string] values;
+  foreach (l; lines) {
+    auto line = l.strip;
+    if (line.length == 0 || line.startsWith("#"))
+      continue;
+    auto kv = splitProperty(line);
+    if (kv is null)
+      throw DstException.invalid("error.invalidProperty", line);
+    if (!isValidPropertyKey(kv[0]))
+      throw DstException.invalid("error.invalidPropertyKey", kv[0]);
+    if (isReservedPropertyKey(kv[0]))
+      throw DstException.invalid("error.reservedProperty", kv[0]);
+    if (kv[1].length > 4000)
+      throw DstException.invalid("error.tooLong", "@field.properties", "4000");
+    if (kv[0] !in values)
+      keys ~= kv[0];
+    values[kv[0]] = kv[1].strip;
+  }
+  if (keys.length > 100)
+    throw DstException.invalid("error.tooManyValues", "@field.properties", "100");
+  return keys.map!(k => k ~ "=" ~ values[k]).array;
+}
+
+/// Lines → map (later lines win).
+string[string] propertyMap(const string[] lines) {
+  string[string] m;
+  foreach (l; lines) {
+    auto kv = splitProperty(l);
+    if (kv !is null)
+      m[kv[0]] = kv[1];
+  }
+  return m;
 }
 
 /// "" or a plausible e-mail address (one @, a dot in the domain, no spaces).
@@ -133,33 +162,20 @@ void requireEmail(string email, string field = "email") {
     throw DstException.invalid("error.invalidEmail", email);
 }
 
-/// A host name segment: lowercase letters, digits and "-" ("Book Shop" → "book-shop").
-string slugOf(string name) pure {
-  string s;
-  bool dash;
-  foreach (dchar c; name) {
-    auto lower = c >= 'A' && c <= 'Z' ? cast(dchar)(c + 32) : c;
-    if ((lower >= 'a' && lower <= 'z') || isDigit(lower)) {
-      if (dash && s.length)
-        s ~= '-';
-      s ~= cast(char) lower;
-      dash = false;
-    } else
-      dash = true;
-  }
-  return s.length > 40 ? s[0 .. 40] : s;
-}
-
 ///
 unittest {
-  assert(isValidSemVer("1.0.0") && isValidSemVer("2.10.3-rc.1") && !isValidSemVer("1.0") && !isValidSemVer("01.0.0"));
-  assert(!isValidSemVer("1.0.0-") && !isValidSemVer("v1.0.0"));
-  assert(failsWith(DstErrorKind.invalid, () { requireSemVer("latest"); }));
-  assert(compareSemVer("1.2.0", "1.10.0") < 0 && compareSemVer("2.0.0-rc.1", "2.0.0") < 0 && compareSemVer("1.0.0", "1.0.0") == 0);
-  assert(isValidBranch("main") && isValidBranch("feature/login-2") && !isValidBranch("a..b") && !isValidBranch("/x"));
-  assert(isValidCommit("") && isValidCommit("a1b2c3d") && !isValidCommit("xyz1234") && !isValidCommit("abc"));
-  assert(isValidRepositoryUrl("https://github.com/acme/bookshop") && !isValidRepositoryUrl("ftp://x") && isValidRepositoryUrl(""));
+  assert(isValidName("ERP_Backend-1") && !isValidName("-x") && !isValidName("a b") && !isValidName("a.b"));
+  assert(failsWith(DstErrorKind.invalid, () { requireName("a/b"); }));
+  assert(urlScheme("HTTPS://x") == "https" && urlHost("https://u:p@erp.example.com:8443/x?y") == "erp.example.com");
+  assert(urlHost("http://[::1]:80/") == "::1" && urlHost("ldap://dir") == "dir");
+  assert(isValidUrl("https://api.example.com/v1", ["http", "https"]) && !isValidUrl("ftp://x", ["http", "https"]));
+  assert(!isValidUrl("https://", ["https"]) && !isValidUrl("https://a b", ["https"]));
+  assert(failsWith(DstErrorKind.invalid, () { requireUrl("mailto:x", "url", ["https"]); }));
+  assert(isValidAddress("mail.example.com:25") && isValidAddress("[::1]:22") && !isValidAddress("x:") && !isValidAddress("x:99999"));
+  assert(normalizeProperties(["sap-client = 100", "", "# comment", "sap-client=200", "a.b=x=y"]) == ["sap-client=200", "a.b=x=y"]);
+  assert(failsWith(DstErrorKind.invalid, () { normalizeProperties(["URL=x"]); }), "reserved");
+  assert(failsWith(DstErrorKind.invalid, () { normalizeProperties(["novalue"]); }));
+  assert(failsWith(DstErrorKind.invalid, () { normalizeProperties(["1x=y"]); }));
+  assert(propertyMap(["a=1", "b=2", "a=3"]) == ["a": "3", "b": "2"]);
   assert(isValidEmail("ops@example.com") && !isValidEmail("ops@example") && !isValidEmail("a b@x.com"));
-  assert(failsWith(DstErrorKind.invalid, () { requireLabels(new string[21]); }));
-  assert(slugOf("Book Shop (CAP)") == "book-shop-cap" && slugOf("--a--") == "a");
 }

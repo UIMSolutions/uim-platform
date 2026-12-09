@@ -6,9 +6,9 @@
 module uim.platform.destination.domain.services;
 
 public {
-  import uim.platform.destination.domain.services.stages;
-  import uim.platform.destination.domain.services.releases;
+  import uim.platform.destination.domain.services.configuration;
+  import uim.platform.destination.domain.services.resolution;
+  import uim.platform.destination.domain.services.x509;
   import uim.platform.destination.domain.services.quotas;
-  import uim.platform.destination.domain.services.generator;
   import uim.platform.destination.domain.services.roles;
 }

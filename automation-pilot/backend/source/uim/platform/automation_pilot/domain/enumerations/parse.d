@@ -51,12 +51,12 @@ E domainEnumOr(E)(string text, E fallback) if (is(E : string) && is(E == enum)) 
 
 ///
 unittest {
-  assert(parseDomainEnum!TechStack("CAP_JAVA", "techStack") == TechStack.capJava);
-  assert(parseDomainEnum!TechStack("capNodejs", "techStack") == TechStack.capNodejs);
-  assert(parseDomainEnum!DeploymentStatus("rolled-back", "status") == DeploymentStatus.rolledBack);
-  assert(parseDomainEnum!DevSpaceStatus("Error", "status") == DevSpaceStatus.error_);
-  assert(parseDomainEnumOr!Platform("", Platform.cloudFoundry, "platform") == Platform.cloudFoundry);
-  assert(domainEnumOr!JobStatus("garbage", JobStatus.running) == JobStatus.running);
-  assert(failsWith(AplErrorKind.invalid, () { parseDomainEnum!Landscape("moon", "landscape"); }));
-  assert(domainEnumValues!Landscape == ["development", "test", "production"]);
+  assert(parseDomainEnum!ExecutionStatus("TIMED_OUT", "status") == ExecutionStatus.timedOut);
+  assert(parseDomainEnum!ExecutionStatus("timed-out", "status") == ExecutionStatus.timedOut);
+  assert(parseDomainEnum!ErrorPolicy("Continue", "onError") == ErrorPolicy.continue_);
+  assert(parseDomainEnum!ConnectorKind("azure_repos", "kind") == ConnectorKind.azureRepos);
+  assert(parseDomainEnumOr!StepKind("", StepKind.echo, "kind") == StepKind.echo);
+  assert(domainEnumOr!ExecutionStatus("garbage", ExecutionStatus.failed) == ExecutionStatus.failed);
+  assert(failsWith(AplErrorKind.invalid, () { parseDomainEnum!StepKind("script", "kind"); }));
+  assert(domainEnumValues!ScheduleKind == ["once", "recurring"]);
 }

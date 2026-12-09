@@ -4,8 +4,10 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Business enumerations. String valued: the value is the API and storage
-/// representation (parse with parseDomainEnum, case and "-"/"_" insensitive,
-/// so "CAP_JAVA", "cap-java" and "capJava" name the same tech stack).
+/// representation (parse with parseDomainEnum, case and "-"/"_"
+/// insensitive). Type, proxy type and authentication use the names of the
+/// SAP BTP Destination service ("HTTP", "OnPremise",
+/// "OAuth2ClientCredentials"), so exported destinations import there.
 module uim.platform.destination.domain.enumerations.destination;
 
 import uim.platform.destination;
@@ -14,147 +16,80 @@ mixin(ShowModule!());
 
 @safe:
 
-/// Kind of a project (and of a template).
-enum ProjectType : string {
-  cap = "cap", /// SAP Cloud Application Programming Model
-  fiori = "fiori",
-  sapui5 = "sapui5",
-  mobile = "mobile",
-  java = "java",
-  nodejs = "nodejs",
-  other = "other"
+/// Kind of remote system.
+enum DestinationType : string {
+  http = "HTTP", /// web APIs (REST, OData, SOAP)
+  rfc = "RFC", /// ABAP remote function calls (jco.* properties)
+  mail = "MAIL", /// SMTP, IMAP, POP3 (mail.* properties)
+  ldap = "LDAP", /// directories (ldap:// or ldaps://)
+  tcp = "TCP" /// plain TCP (host:port)
 }
 
-/// Runtime framework of a project.
-enum TechStack : string {
-  capNodejs = "cap-nodejs",
-  capJava = "cap-java",
-  fioriElements = "fiori-elements",
-  sapui5 = "sapui5",
-  mobileServices = "mobile-services",
-  springBoot = "spring-boot",
-  nodejs = "nodejs",
-  other = "other"
+/// Network route to the remote system.
+enum ProxyType : string {
+  internet = "Internet", /// directly
+  onPremise = "OnPremise", /// through the Cloud Connector (location id)
+  privateLink = "PrivateLink" /// private endpoint of a hyperscaler
 }
 
-enum ProjectStatus : string {
+/// How the consumer authenticates at the remote system.
+enum AuthenticationType : string {
+  noAuthentication = "NoAuthentication",
+  basicAuthentication = "BasicAuthentication",
+  oAuth2ClientCredentials = "OAuth2ClientCredentials",
+  oAuth2Password = "OAuth2Password",
+  oAuth2JwtBearer = "OAuth2JWTBearer",
+  oAuth2UserTokenExchange = "OAuth2UserTokenExchange",
+  oAuth2SamlBearerAssertion = "OAuth2SAMLBearerAssertion",
+  oAuth2TechnicalUserPropagation = "OAuth2TechnicalUserPropagation",
+  clientCertificateAuthentication = "ClientCertificateAuthentication",
+  principalPropagation = "PrincipalPropagation",
+  samlAssertion = "SAMLAssertion"
+}
+
+/// Destinations of the subaccount (tenant) or of one service instance; a
+/// lookup with an instance prefers the instance's destination.
+enum DestinationLevel : string {
+  subaccount = "subaccount",
+  serviceInstance = "serviceInstance"
+}
+
+/// Inactive destinations are not found by lookups.
+enum DestinationStatus : string {
   active = "active",
-  archived = "archived"
+  inactive = "inactive"
 }
 
-/// Kind of a dev space (the extensions it comes with).
-enum DevSpaceKind : string {
-  fullStack = "fullStack", /// full-stack cloud application (CAP, Fiori)
-  fiori = "fiori", /// SAP Fiori
-  mobile = "mobile", /// SAP Mobile application
-  java = "java", /// Java / Spring
-  basic = "basic" /// basic tools only
+/// Result of the last connection check.
+enum ConnectionStatus : string {
+  unchecked = "unchecked",
+  ok = "ok", /// reachable (HTTP 2xx/3xx) or configuration complete
+  warning = "warning", /// reachable but refused (HTTP 4xx), or not verifiable from here (on-premise, non-HTTP)
+  failed = "failed" /// unreachable, server error or incomplete configuration
 }
 
-/// Size of a dev space (memory and CPU).
-enum DevSpaceSize : string {
-  small = "small",
-  medium = "medium",
-  large = "large"
+/// Keystore: own key and certificate (client certificate authentication);
+/// truststore: certificates of the remote system to trust.
+enum CertificateKind : string {
+  keystore = "keystore",
+  truststore = "truststore"
 }
 
-/// Lifecycle of a dev space: stopped ⇄ running; error after a failed start.
-enum DevSpaceStatus : string {
-  stopped = "stopped",
-  running = "running",
-  error_ = "error"
+enum CertificateFormat : string {
+  pem = "pem", /// text, "-----BEGIN CERTIFICATE-----"
+  der = "der", /// binary X.509 (base64 in the API)
+  p12 = "p12", /// PKCS#12 (base64)
+  pfx = "pfx", /// PKCS#12 (base64)
+  jks = "jks" /// Java keystore (base64)
 }
 
-/// How a pipeline starts.
-enum PipelineTrigger : string {
-  manual = "manual",
-  push = "push", /// a commit to the branch (webhook of the repository)
-  scheduled = "scheduled" /// every intervalHours (housekeeping worker)
-}
-
-/// Stages of a pipeline, in their execution order.
-enum PipelineStage : string {
-  build = "build",
-  test = "test",
-  deploy = "deploy"
-}
-
-/// Lifecycle of a build job:
-///   running → succeeded (last stage passed) | failed (a stage failed, timeout) | cancelled
-enum JobStatus : string {
-  running = "running",
-  succeeded = "succeeded",
-  failed = "failed",
-  cancelled = "cancelled"
-}
-
-/// Runtime of a deployment target.
-enum Platform : string {
-  cloudFoundry = "cloud-foundry",
-  kyma = "kyma",
-  abapCloud = "abap-cloud",
-  neo = "neo"
-}
-
-/// Landscape of a deployment; production releases need the Release scope
-/// of a second person.
-enum Landscape : string {
-  development = "development",
-  test = "test",
-  production = "production"
-}
-
-/// Lifecycle of a deployment:
-///   pending (production, awaiting the decision) → active | rejected
-///   active → superseded (a newer one became active) | rolledBack
-///   failed: the target refused it
-/// A rollback re-activates the newest superseded deployment of the same
-/// project and landscape.
-enum DeploymentStatus : string {
-  pending = "pending",
-  active = "active",
-  superseded = "superseded",
-  rolledBack = "rolledBack",
-  rejected = "rejected",
-  failed = "failed"
-}
-
-/// BTP services a project binds.
-enum ServiceKind : string {
-  hana = "hana",
-  xsuaa = "xsuaa",
-  destination = "destination",
-  connectivity = "connectivity",
-  html5Repo = "html5-apps-repo",
-  jobScheduler = "job-scheduler",
-  eventMesh = "event-mesh",
-  objectStore = "objectstore",
-  other = "other"
-}
-
-enum BindingStatus : string {
-  active = "active",
-  inactive = "inactive",
-  error_ = "error"
-}
-
-/// What Joule generates.
-enum GenerationType : string {
-  dataModel = "dataModel", /// CDS entities
-  service = "service", /// CDS service exposing the entities
-  sampleData = "sampleData", /// CSV test data
-  uiPage = "uiPage", /// Fiori elements annotations
-  codeFragment = "codeFragment", /// event handler
-  fullApp = "fullApp" /// all of the above
-}
-
-/// Lifecycle of a generation: completed → applied | discarded; failed (no
-/// usable result).
-enum GenerationStatus : string {
-  completed = "completed",
-  applied = "applied",
-  discarded = "discarded",
-  failed = "failed"
+/// Validity of a certificate (computed from validFrom / validTo).
+enum CertificateStatus : string {
+  valid = "valid",
+  expiring = "expiring", /// within certificateWarningDays
+  expired = "expired",
+  notYetValid = "notYetValid",
+  unknown = "unknown" /// validity not known (binary keystores without dates)
 }
 
 /// Subscription plan of a tenant (default quotas).
@@ -186,27 +121,50 @@ enum LogSeverity : string {
 /// Area of an audit log entry (derived from the event type).
 enum LogCategory : string {
   security = "security", /// login, password, tokens
-  administration = "administration", /// users, roles, templates, tenants, log purge
-  configuration = "configuration", /// projects, dev spaces, pipelines, bindings
-  operation = "operation", /// jobs, deployments, generations
+  administration = "administration", /// users, roles, tenants, log purge
+  configuration = "configuration", /// destinations, fragments, certificates
+  operation = "operation", /// lookups, connection checks, imports
   system = "system" /// start, demo content, housekeeping
 }
 
-/// Jobs that are still running.
-bool isFinished(JobStatus s) pure {
-  return s != JobStatus.running;
+/// The OAuth2 flows (a token service is involved).
+bool isOAuth2(AuthenticationType a) pure {
+  return (cast(string) a).startsWith("OAuth2");
 }
 
-bool isProduction(Landscape l) pure {
-  return l == Landscape.production;
+/// Flows that need the user of the calling application (a user JWT); a
+/// lookup without one returns an error token, as in SAP BTP.
+bool needsUserToken(AuthenticationType a) pure {
+  return a == AuthenticationType.oAuth2JwtBearer || a == AuthenticationType.oAuth2UserTokenExchange
+    || a == AuthenticationType.oAuth2SamlBearerAssertion || a == AuthenticationType.principalPropagation
+    || a == AuthenticationType.samlAssertion;
 }
 
-/// The stages in execution order.
-enum PipelineStage[] stageOrder = [PipelineStage.build, PipelineStage.test, PipelineStage.deploy];
+/// The authentications a destination type supports.
+AuthenticationType[] allowedAuthentications(DestinationType t) pure {
+  with (AuthenticationType) final switch (t) {
+  case DestinationType.http:
+    return [
+      noAuthentication, basicAuthentication, oAuth2ClientCredentials, oAuth2Password, oAuth2JwtBearer,
+      oAuth2UserTokenExchange, oAuth2SamlBearerAssertion, oAuth2TechnicalUserPropagation,
+      clientCertificateAuthentication, principalPropagation, samlAssertion
+    ];
+  case DestinationType.rfc:
+    return [noAuthentication, basicAuthentication, principalPropagation];
+  case DestinationType.mail:
+    return [noAuthentication, basicAuthentication, oAuth2ClientCredentials, oAuth2Password];
+  case DestinationType.ldap:
+    return [noAuthentication, basicAuthentication];
+  case DestinationType.tcp:
+    return [noAuthentication];
+  }
+}
 
 ///
 unittest {
-  assert(isFinished(JobStatus.failed) && !isFinished(JobStatus.running));
-  assert(isProduction(Landscape.production) && !isProduction(Landscape.test));
-  assert(cast(string) TechStack.capNodejs == "cap-nodejs" && cast(string) DevSpaceStatus.error_ == "error");
+  assert(isOAuth2(AuthenticationType.oAuth2Password) && !isOAuth2(AuthenticationType.basicAuthentication));
+  assert(needsUserToken(AuthenticationType.principalPropagation) && !needsUserToken(AuthenticationType.oAuth2ClientCredentials));
+  assert(allowedAuthentications(DestinationType.tcp) == [AuthenticationType.noAuthentication]);
+  assert(allowedAuthentications(DestinationType.rfc).canFind(AuthenticationType.principalPropagation));
+  assert(cast(string) DestinationType.http == "HTTP" && cast(string) ProxyType.onPremise == "OnPremise");
 }

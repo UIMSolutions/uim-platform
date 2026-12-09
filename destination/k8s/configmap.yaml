@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: destination-config
+  namespace: uim-platform
+  labels:
+    app: uim-destination
+    component: config
+data:
+  DESTINATION_HOST: "0.0.0.0"
+  DESTINATION_PORT: "8094"

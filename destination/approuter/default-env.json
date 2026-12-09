@@ -1,0 +1,22 @@
+{
+  "destinations": [
+    { "name": "destination-srv", "url": "http://localhost:8094", "forwardAuthToken": true }
+  ],
+  "VCAP_SERVICES": {
+    "xsuaa": [
+      {
+        "name": "destination-xsuaa",
+        "label": "xsuaa",
+        "tags": ["xsuaa"],
+        "credentials": {
+          "clientid": "<from: cf service-key destination-xsuaa key>",
+          "clientsecret": "<from service key>",
+          "url": "https://<subaccount>.authentication.eu10.hana.ondemand.com",
+          "uaadomain": "authentication.eu10.hana.ondemand.com",
+          "verificationkey": "<from service key>",
+          "xsappname": "uim-destination"
+        }
+      }
+    ]
+  }
+}

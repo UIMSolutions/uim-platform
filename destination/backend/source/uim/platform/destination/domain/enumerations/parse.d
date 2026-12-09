@@ -51,12 +51,12 @@ E domainEnumOr(E)(string text, E fallback) if (is(E : string) && is(E == enum)) 
 
 ///
 unittest {
-  assert(parseDomainEnum!TechStack("CAP_JAVA", "techStack") == TechStack.capJava);
-  assert(parseDomainEnum!TechStack("capNodejs", "techStack") == TechStack.capNodejs);
-  assert(parseDomainEnum!DeploymentStatus("rolled-back", "status") == DeploymentStatus.rolledBack);
-  assert(parseDomainEnum!DevSpaceStatus("Error", "status") == DevSpaceStatus.error_);
-  assert(parseDomainEnumOr!Platform("", Platform.cloudFoundry, "platform") == Platform.cloudFoundry);
-  assert(domainEnumOr!JobStatus("garbage", JobStatus.running) == JobStatus.running);
-  assert(failsWith(DstErrorKind.invalid, () { parseDomainEnum!Landscape("moon", "landscape"); }));
-  assert(domainEnumValues!Landscape == ["development", "test", "production"]);
+  assert(parseDomainEnum!AuthenticationType("oauth2clientcredentials", "authentication") == AuthenticationType.oAuth2ClientCredentials);
+  assert(parseDomainEnum!AuthenticationType("BASIC_AUTHENTICATION", "authentication") == AuthenticationType.basicAuthentication);
+  assert(parseDomainEnum!ProxyType("on-premise", "proxyType") == ProxyType.onPremise);
+  assert(parseDomainEnum!DestinationType("http", "destinationType") == DestinationType.http);
+  assert(parseDomainEnumOr!CertificateFormat("", CertificateFormat.pem, "format") == CertificateFormat.pem);
+  assert(domainEnumOr!ConnectionStatus("garbage", ConnectionStatus.unchecked) == ConnectionStatus.unchecked);
+  assert(failsWith(DstErrorKind.invalid, () { parseDomainEnum!DestinationType("SOAP", "destinationType"); }));
+  assert(domainEnumValues!ProxyType == ["Internet", "OnPremise", "PrivateLink"]);
 }
