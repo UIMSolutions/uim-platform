@@ -235,3 +235,8 @@ service/build/libuim-platform-service.a
 service/build/libuim-platform-service.a
 ui-flexibility/backend/build/uim-ui-flexibility-platform-service
 .yamlink/
+application-vulnerability/backend/build/application-vulnerability-test-defaultTest
+application-vulnerability/backend/build/uim-application-vulnerability-cli
+application-vulnerability/backend/build/uim-application-vulnerability-gui
+application-vulnerability/backend/build/uim-application-vulnerability-platform-service
+build-code/backend/build/uim-build-code-platform-service
