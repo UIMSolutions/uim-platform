@@ -1,0 +1,223 @@
+<mvc:View controllerName="uim.applicationvulnerability.controller.Overview"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button id="overviewScanAll" text="{i18n>scanAll}" icon="sap-icon://inspection" type="Emphasized" press=".onScanAll"
+          visible="{session>/canScan}"/>
+        <Button id="overviewCreateApp" text="{i18n>createApplication}" icon="sap-icon://add" press=".onOpenDialog"
+          visible="{session>/canConfigure}">
+          <customData><core:CustomData key="dialog" value="application"/></customData>
+        </Button>
+        <Button text="{i18n>loadCatalog}" icon="sap-icon://download-from-cloud" press=".onLoadCatalog" visible="{session>/canConfigure}"/>
+        <Button id="seedButton" text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canConfigure}"/>
+        <Button text="{i18n>housekeeping}" icon="sap-icon://wrench" press=".onHousekeeping" visible="{session>/canConfigure}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <l:HorizontalLayout id="kpis" allowWrapping="true" class="sapUiSmallMargin" binding="{/Statistics}">
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_applications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="applications"/><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'applications', formatter: '.formatter.count'}" icon="sap-icon://product" withMargin="false"
+            valueColor="{parts: [{value: 'applications'}, {path: 'applications'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_productionApplications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="productionApplications"/><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value="appEnvironment=production"/></customData>
+          <TileContent><NumericContent value="{path: 'productionApplications', formatter: '.formatter.count'}" icon="sap-icon://factory" withMargin="false"
+            valueColor="{parts: [{value: 'productionApplications'}, {path: 'productionApplications'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_unscannedApplications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="unscannedApplications"/><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'unscannedApplications', formatter: '.formatter.count'}" icon="sap-icon://pending" withMargin="false"
+            valueColor="{parts: [{value: 'unscannedApplications'}, {path: 'unscannedApplications'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_components}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="components"/><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'components', formatter: '.formatter.count'}" icon="sap-icon://technical-object" withMargin="false"
+            valueColor="{parts: [{value: 'components'}, {path: 'components'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_vulnerableComponents}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="vulnerableComponents"/><core:CustomData key="target" value="findings"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'vulnerableComponents', formatter: '.formatter.count'}" icon="sap-icon://quality-issue" withMargin="false"
+            valueColor="{parts: [{value: 'vulnerableComponents'}, {path: 'vulnerableComponents'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_advisories}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="advisories"/><core:CustomData key="target" value="advisories"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'advisories', formatter: '.formatter.count'}" icon="sap-icon://document-text" withMargin="false"
+            valueColor="{parts: [{value: 'advisories'}, {path: 'advisories'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_exploitedAdvisories}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="exploitedAdvisories"/><core:CustomData key="target" value="advisories"/><core:CustomData key="filter" value="advisoryExploited=true"/></customData>
+          <TileContent><NumericContent value="{path: 'exploitedAdvisories', formatter: '.formatter.count'}" icon="sap-icon://alert" withMargin="false"
+            valueColor="{parts: [{value: 'exploitedAdvisories'}, {path: 'exploitedAdvisories'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_activeFindings}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="activeFindings"/><core:CustomData key="target" value="findings"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'activeFindings', formatter: '.formatter.count'}" icon="sap-icon://quality-issue" withMargin="false"
+            valueColor="{parts: [{value: 'activeFindings'}, {path: 'activeFindings'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_criticalFindings}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="criticalFindings"/><core:CustomData key="target" value="findings"/><core:CustomData key="filter" value="findingSeverity=critical"/></customData>
+          <TileContent><NumericContent value="{path: 'criticalFindings', formatter: '.formatter.count'}" icon="sap-icon://alert" withMargin="false"
+            valueColor="{parts: [{value: 'criticalFindings'}, {path: 'criticalFindings'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_highFindings}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="highFindings"/><core:CustomData key="target" value="findings"/><core:CustomData key="filter" value="findingSeverity=high"/></customData>
+          <TileContent><NumericContent value="{path: 'highFindings', formatter: '.formatter.count'}" icon="sap-icon://warning" withMargin="false"
+            valueColor="{parts: [{value: 'highFindings'}, {path: 'highFindings'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_mediumFindings}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="mediumFindings"/><core:CustomData key="target" value="findings"/><core:CustomData key="filter" value="findingSeverity=medium"/></customData>
+          <TileContent><NumericContent value="{path: 'mediumFindings', formatter: '.formatter.count'}" icon="sap-icon://message-warning" withMargin="false"
+            valueColor="{parts: [{value: 'mediumFindings'}, {path: 'mediumFindings'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_lowFindings}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="lowFindings"/><core:CustomData key="target" value="findings"/><core:CustomData key="filter" value="findingSeverity=low"/></customData>
+          <TileContent><NumericContent value="{path: 'lowFindings', formatter: '.formatter.count'}" icon="sap-icon://hint" withMargin="false"
+            valueColor="{parts: [{value: 'lowFindings'}, {path: 'lowFindings'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_overdueFindings}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="overdueFindings"/><core:CustomData key="target" value="findings"/><core:CustomData key="filter" value="findingSpecial=overdue"/></customData>
+          <TileContent><NumericContent value="{path: 'overdueFindings', formatter: '.formatter.count'}" icon="sap-icon://past" withMargin="false"
+            valueColor="{parts: [{value: 'overdueFindings'}, {path: 'overdueFindings'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_acceptedFindings}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="acceptedFindings"/><core:CustomData key="target" value="findings"/><core:CustomData key="filter" value="findingStatus=accepted;findingSpecial="/></customData>
+          <TileContent><NumericContent value="{path: 'acceptedFindings', formatter: '.formatter.count'}" icon="sap-icon://permission" withMargin="false"
+            valueColor="{parts: [{value: 'acceptedFindings'}, {path: 'acceptedFindings'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_falsePositives}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="falsePositives"/><core:CustomData key="target" value="findings"/><core:CustomData key="filter" value="findingStatus=falsePositive;findingSpecial="/></customData>
+          <TileContent><NumericContent value="{path: 'falsePositives', formatter: '.formatter.count'}" icon="sap-icon://status-inactive" withMargin="false"
+            valueColor="{parts: [{value: 'falsePositives'}, {path: 'falsePositives'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_resolvedLast30Days}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="resolvedLast30Days"/><core:CustomData key="target" value="findings"/><core:CustomData key="filter" value="findingStatus=resolved;findingSpecial="/></customData>
+          <TileContent><NumericContent value="{path: 'resolvedLast30Days', formatter: '.formatter.count'}" icon="sap-icon://status-positive" withMargin="false"
+            valueColor="{parts: [{value: 'resolvedLast30Days'}, {path: 'resolvedLast30Days'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_meanDaysToResolve}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="meanDaysToResolve"/><core:CustomData key="target" value="findings"/><core:CustomData key="filter" value="findingStatus=resolved;findingSpecial="/></customData>
+          <TileContent><NumericContent value="{path: 'meanDaysToResolve', formatter: '.formatter.count'}" icon="sap-icon://history" withMargin="false"
+            valueColor="{parts: [{value: 'meanDaysToResolve'}, {path: 'meanDaysToResolve'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_pendingExceptions}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="pendingExceptions"/><core:CustomData key="target" value="exceptions"/><core:CustomData key="filter" value="exceptionStatus=requested"/></customData>
+          <TileContent><NumericContent value="{path: 'pendingExceptions', formatter: '.formatter.count'}" icon="sap-icon://pending" withMargin="false"
+            valueColor="{parts: [{value: 'pendingExceptions'}, {path: 'pendingExceptions'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_approvedExceptions}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="approvedExceptions"/><core:CustomData key="target" value="exceptions"/><core:CustomData key="filter" value="exceptionStatus=approved"/></customData>
+          <TileContent><NumericContent value="{path: 'approvedExceptions', formatter: '.formatter.count'}" icon="sap-icon://accept" withMargin="false"
+            valueColor="{parts: [{value: 'approvedExceptions'}, {path: 'approvedExceptions'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_scansLast24h}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="scansLast24h"/><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'scansLast24h', formatter: '.formatter.count'}" icon="sap-icon://inspection" withMargin="false"
+            valueColor="{parts: [{value: 'scansLast24h'}, {path: 'scansLast24h'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_riskScore}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="riskScore"/><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'riskScore', formatter: '.formatter.count'}" icon="sap-icon://business-objects-experience" withMargin="false"
+            valueColor="{parts: [{value: 'riskScore'}, {path: 'riskScore'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_changesLast24h}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="kpi" value="changesLast24h"/><core:CustomData key="target" value="notifications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'changesLast24h', formatter: '.formatter.count'}" icon="sap-icon://history" withMargin="false"
+            valueColor="{parts: [{value: 'changesLast24h'}, {path: 'changesLast24h'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_users}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="kpi" value="users"/><core:CustomData key="target" value="admin:users"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'users', formatter: '.formatter.count'}" icon="sap-icon://employee-lookup" withMargin="false"
+            valueColor="{parts: [{value: 'users'}, {path: 'users'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_lockedUsers}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="kpi" value="lockedUsers"/><core:CustomData key="target" value="admin:users"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'lockedUsers', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+            valueColor="{parts: [{value: 'lockedUsers'}, {path: 'lockedUsers'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_roles}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="kpi" value="roles"/><core:CustomData key="target" value="admin:roles"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'roles', formatter: '.formatter.count'}" icon="sap-icon://role" withMargin="false"
+            valueColor="{parts: [{value: 'roles'}, {path: 'roles'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="avrKpiTile" header="{i18n>kpi_warningsLast24h}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="kpi" value="warningsLast24h"/><core:CustomData key="target" value="admin:logs"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'warningsLast24h', formatter: '.formatter.count'}" icon="sap-icon://message-warning" withMargin="false"
+            valueColor="{parts: [{value: 'warningsLast24h'}, {path: 'warningsLast24h'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+      </l:HorizontalLayout>
+      <Table id="attentionFindings" class="sapUiSmallMargin" growing="true" growingThreshold="10" mode="None"
+        items="{path: '/Findings', parameters: {$orderby: 'cvssScore desc,dueAt', $filter: &quot;active eq true and (severity eq 'critical' or overdue eq true or exploited eq true)&quot;, $select: 'id,applicationId,status,active,installedVersion,title,assignee'}}"
+        noDataText="{i18n>noAttentionFindings}" itemPress=".onOpenFinding">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>attentionFindings}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allFindings}" icon="sap-icon://quality-issue" press=".onAllFindings"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="7rem"><Text text="{i18n>colSeverity}"/></Column>
+          <Column><Text text="{i18n>colAdvisory}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colApplication}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colPackage}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colFixedVersion}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colDue}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectStatus text="{path: 'severity', formatter: '.enumText'}" state="{path: 'severity', formatter: '.formatter.severityState'}"
+              inverted="true"/>
+            <ObjectIdentifier title="{advisoryId}" text="{= %{exploited} ? ${i18n>knownExploited} : '' }"/>
+            <Text text="{applicationName}"/>
+            <Text text="{packageName} {installedVersion}"/>
+            <Text text="{= %{fixedVersion} || '—' }"/>
+            <ObjectStatus text="{path: 'dueAt', targetType: 'any', formatter: '.formatter.date'}"
+              state="{= %{overdue} ? 'Error' : 'None' }" icon="{= %{overdue} ? 'sap-icon://past' : '' }"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table id="riskiestApps" class="sapUiSmallMargin" growing="true" growingThreshold="10" mode="None"
+        items="{path: '/Applications', parameters: {$orderby: 'riskScore desc,name', $select: 'id,criticalCount,highCount,mediumCount,lowCount,overdueCount'}}"
+        noDataText="{i18n>noApplications}" itemPress=".onOpenApplication">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>riskiestApps}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allApplications}" icon="sap-icon://product" press=".onAllApplications"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colApplication}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colEnvironment}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colRisk}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colRiskScore}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colBySeverity}" tooltip="{i18n>bySeverityTooltip}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colLastScan}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{owner}"/>
+            <ObjectStatus text="{path: 'environment', formatter: '.enumText'}" state="{path: 'environment', formatter: '.formatter.state'}"
+              icon="{path: 'environment', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'riskLevel', formatter: '.riskText'}" state="{path: 'riskLevel', formatter: '.formatter.severityState'}"
+              inverted="true"/>
+            <ObjectNumber number="{path: 'riskScore', formatter: '.formatter.count'}" emphasized="true"/>
+            <Text text="{parts: [{path: 'criticalCount', targetType: 'any'}, {path: 'highCount', targetType: 'any'}, {path: 'mediumCount', targetType: 'any'}, {path: 'lowCount', targetType: 'any'}], formatter: '.formatter.severityCounts'}"/>
+            <Text text="{path: 'lastScannedAt', targetType: 'any', formatter: '.scannedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

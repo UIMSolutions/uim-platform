@@ -1,0 +1,8 @@
+/* Application Vulnerability — small additions to SAP Fiori 3 */
+.avrKpiTile { margin: 0 1rem 1rem 0; }
+.avrLoginLogo { margin-bottom: 0.25rem; }
+.avrMono, .avrMono .sapMText, .avrMono .sapMObjStatusText, .avrMono textarea {
+  font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+.avrNotifications .sapMNLI { border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); }
+.avrMono .sapMObjStatusText, .avrMono.sapMText { white-space: normal; overflow-wrap: anywhere; }

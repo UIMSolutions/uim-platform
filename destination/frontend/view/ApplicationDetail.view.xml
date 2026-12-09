@@ -1,0 +1,206 @@
+<mvc:View controllerName="uim.applicationvulnerability.controller.ApplicationDetail"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <f:DynamicPage id="applicationPage" showFooter="false" toggleHeaderOnTitleClick="true">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:breadcrumbs>
+          <Breadcrumbs>
+            <Link text="{i18n>navApplications}" press=".onBackToApplications"/>
+          </Breadcrumbs>
+        </f:breadcrumbs>
+        <f:heading>
+          <HBox alignItems="Center">
+            <Title id="applicationTitle" text="{view>/detail/name}" wrapping="true" class="sapUiSmallMarginEnd"/>
+            <ObjectStatus text="{path: 'view>/detail/riskLevel', formatter: '.riskText'}"
+              state="{path: 'view>/detail/riskLevel', formatter: '.formatter.severityState'}" inverted="true"/>
+          </HBox>
+        </f:heading>
+        <f:expandedContent>
+          <Text text="{view>/detail/description}"/>
+        </f:expandedContent>
+        <f:actions>
+          <Button id="scanButton" text="{i18n>scan}" icon="sap-icon://inspection" type="Emphasized" press=".onScan"
+            visible="{session>/canScan}"/>
+          <Button text="{i18n>importComponents}" icon="sap-icon://upload" press=".onImport" visible="{session>/canScan}"/>
+          <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditApplication" visible="{session>/canConfigure}"/>
+          <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteApplication" visible="{session>/canConfigure}"/>
+        </f:actions>
+        <f:navigationActions>
+          <Button icon="sap-icon://decline" type="Transparent" tooltip="{i18n>close}" press=".onBackToApplications"/>
+        </f:navigationActions>
+      </f:DynamicPageTitle>
+    </f:title>
+    <f:header>
+      <f:DynamicPageHeader pinnable="true">
+        <l:HorizontalLayout allowWrapping="true">
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <ObjectAttribute title="{i18n>colEnvironment}" text="{path: 'view>/detail/environment', formatter: '.enumText'}"/>
+            <ObjectAttribute title="{i18n>colCriticality}" text="{path: 'view>/detail/criticality', formatter: '.enumText'}"/>
+            <ObjectAttribute title="{i18n>colRuntime}" text="{path: 'view>/detail/runtime', formatter: '.enumText'}"/>
+            <ObjectAttribute title="{i18n>colId}" text="{view>/detail/id}"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <ObjectAttribute title="{i18n>colOwner}" text="{= ${view>/detail/owner} || '—' }"/>
+            <ObjectAttribute title="{i18n>colSpace}" text="{= ${view>/detail/space} || '—' }"/>
+            <ObjectAttribute title="{i18n>colRepository}" text="{= ${view>/detail/repository} || '—' }"/>
+            <ObjectAttribute title="{i18n>colLabels}" text="{= ${view>/detail/labelsText} || '—' }"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <ObjectNumber number="{path: 'view>/detail/riskScore', formatter: '.formatter.count'}" unit="{i18n>colRiskScore}"
+              emphasized="true"/>
+            <ObjectAttribute title="{i18n>colOpenFindings}" text="{path: 'view>/detail/activeFindings', formatter: '.formatter.count'}"/>
+            <ObjectAttribute title="{i18n>colBySeverity}" text="{parts: ['view>/detail/criticalCount', 'view>/detail/highCount', 'view>/detail/mediumCount', 'view>/detail/lowCount'], formatter: '.formatter.severityCounts'}"/>
+            <ObjectAttribute title="{i18n>colOverdue}" text="{path: 'view>/detail/overdueCount', formatter: '.formatter.count'}"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <ObjectAttribute title="{i18n>colComponents}" text="{path: 'view>/detail/componentCount', formatter: '.formatter.count'}"/>
+            <ObjectAttribute title="{i18n>colLastScan}" text="{path: 'view>/detail/lastScannedAt', formatter: '.scannedText'}"/>
+            <ObjectAttribute title="{i18n>colChanged}"
+              text="{parts: ['view>/detail/updatedBy', 'view>/detail/updatedAt'], formatter: '.changedText'}"/>
+          </VBox>
+        </l:HorizontalLayout>
+      </f:DynamicPageHeader>
+    </f:header>
+    <f:content>
+      <VBox>
+        <MessageStrip text="{i18n>neverScannedHint}" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"
+          visible="{= !!${view>/detail/id} &amp;&amp; !${view>/detail/lastScannedAt} }"/>
+        <IconTabBar id="applicationTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false"
+          applyContentPadding="false">
+          <items>
+            <!-- findings -->
+            <IconTabFilter key="findings" icon="sap-icon://quality-issue" text="{i18n>navFindings}"
+              count="{path: 'view>/detail/activeFindings', formatter: '.formatter.count'}">
+              <Table id="appFindingsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noFindings}"
+                items="{path: '/Findings', parameters: {$orderby: 'cvssScore desc,advisoryId', $select: 'id,applicationId,componentId,title,active,overdue,exploited,note,exceptionId,cvssScore'}, suspended: true}">
+                <headerToolbar>
+                  <OverflowToolbar>
+                    <SegmentedButton selectedKey="{view>/appFindingScope}" selectionChange=".onFindingScope">
+                      <items>
+                        <SegmentedButtonItem key="active" text="{i18n>activeOnly}"/>
+                        <SegmentedButtonItem key="all" text="{i18n>all}"/>
+                      </items>
+                    </SegmentedButton>
+                    <ToolbarSpacer/>
+                    <Button text="{i18n>setStatus}" icon="sap-icon://workflow-tasks" press=".onRowStatus" visible="{session>/canRemediate}">
+                      <customData><core:CustomData key="table" value="appFindingsTable"/></customData>
+                    </Button>
+                    <Button text="{i18n>assign}" icon="sap-icon://employee" press=".onRowFinding" visible="{session>/canRemediate}">
+                      <customData><core:CustomData key="table" value="appFindingsTable"/></customData>
+                    </Button>
+                    <Button text="{i18n>requestException}" icon="sap-icon://permission" press=".onRowException"
+                      visible="{session>/canRemediate}">
+                      <customData><core:CustomData key="table" value="appFindingsTable"/></customData>
+                    </Button>
+                  </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                  <Column width="7rem"><Text text="{i18n>colSeverity}"/></Column>
+                  <Column><Text text="{i18n>colAdvisory}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colPackage}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colFixedVersion}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                  <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colDue}"/></Column>
+                  <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colAssignee}"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <ObjectStatus text="{path: 'severity', formatter: '.enumText'}" state="{path: 'severity', formatter: '.formatter.severityState'}"
+                      inverted="true" tooltip="{path: 'cvssScore', targetType: 'any', formatter: '.formatter.cvss'}"/>
+                    <ObjectIdentifier title="{advisoryId}" text="{title}"/>
+                    <Text text="{packageName} {installedVersion}" class="avrMono"/>
+                    <ObjectStatus text="{= %{fixedVersion} || ${i18n>noFix} }" state="{= %{fixedVersion} ? 'Success' : 'Warning' }"
+                      class="avrMono"/>
+                    <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                      icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                    <ObjectStatus text="{path: 'dueAt', targetType: 'any', formatter: '.formatter.date'}"
+                      state="{= %{overdue} ? 'Error' : 'None' }" icon="{= %{overdue} ? 'sap-icon://past' : '' }"/>
+                    <Text text="{assignee}"/>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </IconTabFilter>
+            <!-- components (software bill of materials) -->
+            <IconTabFilter key="components" icon="sap-icon://technical-object" text="{i18n>tabComponents}"
+              count="{path: 'view>/detail/componentCount', formatter: '.formatter.count'}">
+              <Table id="componentsTable" mode="SingleSelectLeft" growing="true" growingThreshold="100" noDataText="{i18n>noComponents}"
+                items="{path: '/Components', parameters: {$orderby: 'name', $select: 'id,applicationId,packageUrl,direct'}, suspended: true}">
+                <headerToolbar>
+                  <OverflowToolbar>
+                    <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
+                      <customData><core:CustomData key="table" value="componentsTable"/></customData>
+                    </SearchField>
+                    <ToolbarSpacer/>
+                    <Button id="createComponent" text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog"
+                      visible="{session>/canConfigure}">
+                      <customData><core:CustomData key="dialog" value="component"/></customData>
+                    </Button>
+                    <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canConfigure}">
+                      <customData><core:CustomData key="table" value="componentsTable"/><core:CustomData key="dialog" value="component"/></customData>
+                    </Button>
+                    <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+                      <customData><core:CustomData key="table" value="componentsTable"/></customData>
+                    </Button>
+                  </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                  <Column><Text text="{i18n>colPackage}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colVersion}"/></Column>
+                  <Column minScreenWidth="Desktop" demandPopin="true" width="7rem"><Text text="{i18n>colEcosystem}"/></Column>
+                  <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLicense}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colSeverity}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colOpenFindings}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colRecommendedVersion}"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <ObjectIdentifier title="{name}" text="{= %{direct} ? ${i18n>direct} : ${i18n>transitive} }" tooltip="{packageUrl}"/>
+                    <Text text="{version}" class="avrMono"/>
+                    <Text text="{path: 'ecosystem', formatter: '.enumText'}"/>
+                    <Text text="{license}"/>
+                    <ObjectStatus text="{parts: ['highestSeverity', {path: 'activeFindings', targetType: 'any'}], formatter: '.componentSeverity'}"
+                      state="{path: 'highestSeverity', formatter: '.formatter.severityState'}" inverted="true"/>
+                    <Text text="{path: 'activeFindings', formatter: '.formatter.count'}"/>
+                    <ObjectStatus text="{recommendedVersion}" state="Success" icon="{= %{recommendedVersion} ? 'sap-icon://arrow-top' : '' }"
+                      class="avrMono"/>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </IconTabFilter>
+            <!-- scans -->
+            <IconTabFilter key="scans" icon="sap-icon://inspection" text="{i18n>tabScans}">
+              <Table id="scansTable" growing="true" growingThreshold="20" noDataText="{i18n>noScans}"
+                items="{path: '/Scans', parameters: {$orderby: 'startedAt desc', $select: 'id,applicationId,message,advisoriesChecked,reopenedFindings,criticalCount,highCount,mediumCount,lowCount'}, suspended: true}">
+                <columns>
+                  <Column width="11rem"><Text text="{i18n>colStarted}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colTrigger}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true" width="7rem"><Text text="{i18n>colStatus}"/></Column>
+                  <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colComponents}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colNew}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colResolved}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colOpenFindings}"/></Column>
+                  <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colRiskScore}"/></Column>
+                  <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colUser}"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <Text text="{path: 'startedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+                    <ObjectStatus text="{path: 'trigger', formatter: '.enumText'}" icon="{path: 'trigger', formatter: '.formatter.icon'}"/>
+                    <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                      tooltip="{message}"/>
+                    <Text text="{path: 'componentsScanned', formatter: '.formatter.count'}"/>
+                    <Text text="{path: 'newFindings', formatter: '.formatter.count'}"/>
+                    <Text text="{path: 'resolvedFindings', formatter: '.formatter.count'}"/>
+                    <Text text="{path: 'activeFindings', formatter: '.formatter.count'}"/>
+                    <Text text="{path: 'riskScore', formatter: '.formatter.count'}"/>
+                    <Text text="{createdBy}"/>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </IconTabFilter>
+          </items>
+        </IconTabBar>
+      </VBox>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>
