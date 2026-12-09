@@ -1,0 +1,73 @@
+<mvc:View controllerName="uim.buildcode.controller.Applications"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="applicationsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>applicationsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="applicationsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/appEnvironment}" selectionChange=".onFilter" change=".onFilter"
+          placeholder="{i18n>allEnvironments}" width="10rem" items="{path: 'view>/lists/environments', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/appRisk}" selectionChange=".onFilter" change=".onFilter"
+          placeholder="{i18n>allRisks}" width="10rem" items="{path: 'view>/lists/severities', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.riskText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="applicationsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+        noDataText="{i18n>noApplications}" itemPress=".onOpenApplication" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Applications', parameters: {$orderby: 'riskScore desc,name', $select: 'id,description,space,repository,labels,lowCount,mediumCount,highCount,criticalCount,overdueCount,componentCount'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navApplications}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createApplication" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canConfigure}">
+              <customData><core:CustomData key="dialog" value="application"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canConfigure}">
+              <customData><core:CustomData key="table" value="applicationsTable"/><core:CustomData key="dialog" value="application"/></customData>
+            </Button>
+            <Button text="{i18n>scan}" icon="sap-icon://inspection" press=".onScan" visible="{session>/canScan}"/>
+            <Button text="{i18n>importComponents}" icon="sap-icon://upload" press=".onImport" visible="{session>/canScan}"/>
+            <Button text="{i18n>scanAll}" icon="sap-icon://inspect" press=".onScanAll" visible="{session>/canScan}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteApplication" visible="{session>/canConfigure}"/>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colApplication}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colEnvironment}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="7rem"><Text text="{i18n>colCriticality}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="6rem"><Text text="{i18n>colRuntime}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colRisk}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="5rem"><Text text="{i18n>colRiskScore}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colBySeverity}" tooltip="{i18n>bySeverityTooltip}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colComponents}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colLastScan}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{= %{owner} ? %{owner} : %{description} }"/>
+            <ObjectStatus text="{path: 'environment', formatter: '.enumText'}" state="{path: 'environment', formatter: '.formatter.state'}"
+              icon="{path: 'environment', formatter: '.formatter.icon'}"/>
+            <Text text="{path: 'criticality', formatter: '.enumText'}"/>
+            <Text text="{path: 'runtime', formatter: '.enumText'}"/>
+            <ObjectStatus text="{path: 'riskLevel', formatter: '.riskText'}" state="{path: 'riskLevel', formatter: '.formatter.severityState'}"
+              inverted="true"/>
+            <ObjectNumber number="{path: 'riskScore', formatter: '.formatter.count'}" emphasized="true"/>
+            <ObjectStatus text="{parts: [{path: 'criticalCount', targetType: 'any'}, {path: 'highCount', targetType: 'any'}, {path: 'mediumCount', targetType: 'any'}, {path: 'lowCount', targetType: 'any'}], formatter: '.formatter.severityCounts'}"
+              state="{= %{overdueCount} > 0 ? 'Error' : 'None' }" icon="{= %{overdueCount} > 0 ? 'sap-icon://past' : '' }"
+              tooltip="{= %{overdueCount} > 0 ? ${i18n>hasOverdue} : '' }"/>
+            <Text text="{path: 'componentCount', formatter: '.formatter.count'}"/>
+            <ObjectStatus text="{path: 'lastScannedAt', targetType: 'any', formatter: '.scannedText'}"
+              state="{= %{lastScannedAt} ? 'None' : 'Warning' }"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

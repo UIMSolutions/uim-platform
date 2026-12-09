@@ -1,0 +1,31 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <ResponsivePopover id="notificationsPopover" title="{i18n>notifications}" placement="Bottom" contentWidth="26rem"
+    contentHeight="auto" class="bcdNotifications">
+    <customHeader>
+      <Bar>
+        <contentLeft>
+          <Title text="{i18n>notifications}" level="H2"/>
+        </contentLeft>
+        <contentRight>
+          <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" type="Transparent" press=".onRefreshNotifications"/>
+          <Button id="markAllRead" text="{i18n>markAllRead}" type="Transparent" press=".onMarkAllRead"
+            enabled="{= ${view>/notifications/unread} > 0 }"/>
+        </contentRight>
+      </Bar>
+    </customHeader>
+    <content>
+      <MessageStrip text="{view>/notifications/error}" type="Error" showIcon="true" class="sapUiSmallMargin"
+        visible="{= !!${view>/notifications/error} }"/>
+      <NotificationList id="notificationList" items="{view>/notifications/items}" noDataText="{i18n>noNotifications}">
+        <NotificationListItem title="{view>title}" description="{view>description}" priority="{view>uiPriority}"
+          unread="{= !${view>read} }" datetime="{path: 'view>createdAt', formatter: '.formatter.relativeTime'}"
+          authorAvatarSrc="{view>icon}" showCloseButton="true" close=".onNotificationClose" press=".onNotificationPress"
+          truncate="false" hideShowMoreButton="true">
+          <buttons>
+            <Button text="{= ${view>read} ? ${i18n>markUnread} : ${i18n>markRead} }" press=".onNotificationClose"/>
+          </buttons>
+        </NotificationListItem>
+      </NotificationList>
+    </content>
+  </ResponsivePopover>
+</core:FragmentDefinition>

@@ -1,0 +1,47 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="advisoryDialog" title="{= %{view>/form/advisory/edit} ? ${i18n>editAdvisory} : ${i18n>createAdvisory} }"
+    contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>colAdvisory}"/>
+      <Label text="{i18n>colId}" required="true"/>
+      <Input id="advisoryId" value="{view>/form/advisory/id}" enabled="{= !%{view>/form/advisory/edit} }"
+        placeholder="CVE-2021-44228, GHSA-jfh8-c2jp-5v3q"/>
+      <Label text="{i18n>colTitle}" required="true"/>
+      <Input value="{view>/form/advisory/title}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/advisory/description}" rows="3"/>
+      <Label text="{i18n>colCvssScore}"/>
+      <Input value="{view>/form/advisory/cvssScore}" placeholder="9.8" width="8rem"/>
+      <Label text="{i18n>colSeverity}"/>
+      <Select selectedKey="{view>/form/advisory/severity}" forceSelection="false" width="100%"
+        items="{path: 'view>/lists/severities', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text=""/>
+      <Text text="{i18n>severityFromScore}"/>
+      <Label text="{i18n>colCvssVector}"/>
+      <Input value="{view>/form/advisory/cvssVector}" placeholder="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H" class="bcdMono"/>
+      <Label text="{i18n>knownExploited}"/>
+      <Switch state="{view>/form/advisory/exploited}"/>
+      <core:Title text="{i18n>affectedPackage}"/>
+      <Label text="{i18n>colEcosystem}" required="true"/>
+      <Select selectedKey="{view>/form/advisory/ecosystem}" items="{view>/lists/ecosystems}" width="100%">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colPackage}" required="true"/>
+      <Input value="{view>/form/advisory/packageName}" placeholder="{i18n>packageHint}"/>
+      <Label text="{i18n>colAffectedVersions}" required="true"/>
+      <Input value="{view>/form/advisory/affectedVersions}" placeholder="&gt;=2.0.0 &lt;2.15.0 || &gt;=2.16.0 &lt;2.16.1" class="bcdMono"/>
+      <Label text=""/>
+      <Text text="{i18n>rangesHint}"/>
+      <Label text="{i18n>colFixedVersion}"/>
+      <Input value="{view>/form/advisory/fixedVersion}" placeholder="2.17.1" class="bcdMono"/>
+      <Label text="{i18n>colPublished}"/>
+      <DatePicker dateValue="{view>/form/advisory/publishedAt}"/>
+      <Label text="{i18n>colReferences}"/>
+      <TextArea value="{view>/form/advisory/references}" rows="2" placeholder="https://nvd.nist.gov/vuln/detail/CVE-2021-44228"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,23 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="importDialog" title="{parts: ['i18n>importTitle', 'view>/form/import/number'], formatter: '.formatText'}"
+    contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3">
+      <Label text="{i18n>colEcosystem}" required="true"/>
+      <Select selectedKey="{view>/form/import/ecosystem}" items="{view>/lists/ecosystems}" width="100%">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colComponents}" required="true"/>
+      <TextArea id="importComponents" value="{view>/form/import/components}" rows="10" growing="true" growingMaxLines="20"
+        placeholder="org.apache.logging.log4j:log4j-core@2.14.1&#10;com.fasterxml.jackson.core:jackson-databind@2.13.0"
+        class="bcdMono"/>
+      <Label text=""/>
+      <Text text="{i18n>importHint}"/>
+      <Label text="{i18n>importReplace}"/>
+      <Switch state="{view>/form/import/replace}"/>
+      <Label text="{i18n>importScan}"/>
+      <Switch state="{view>/form/import/scan}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>importComponents}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

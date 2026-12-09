@@ -1,0 +1,8 @@
+/* Build Code — small additions to SAP Fiori 3 */
+.bcdKpiTile { margin: 0 1rem 1rem 0; }
+.bcdLoginLogo { margin-bottom: 0.25rem; }
+.bcdMono, .bcdMono .sapMText, .bcdMono .sapMObjStatusText, .bcdMono textarea {
+  font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+.bcdNotifications .sapMNLI { border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); }
+.bcdMono .sapMObjStatusText, .bcdMono.sapMText { white-space: normal; overflow-wrap: anywhere; }
