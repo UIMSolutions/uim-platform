@@ -47,7 +47,7 @@ class DestinationException : Exception {
     return new DestinationException(DstErrorKind.invalid, key, args);
   }
 
-  /// "<Term> '<id>' not found" — term: catalog term key ("project", "pipeline", …).
+  /// "<Term> '<id>' not found" — term: catalog term key ("destination", "certificate", …).
   static DestinationException notFound(string term, string id) {
     return new DestinationException(DstErrorKind.notFound, "error.notFound", ["@term." ~ term, id]);
   }
@@ -105,12 +105,12 @@ void requireRange(long value, long min, long max, string field) {
 
 ///
 unittest {
-  auto e = DstException.notFound("project", "beta");
-  assert(e.msg == "Project 'beta' not found", e.msg);
-  assert(e.localized("de") == "Projekt 'beta' wurde nicht gefunden", e.localized("de"));
-  assert(failsWith(DstErrorKind.notFound, () { throw DstException.notFound("pipeline", "x"); }));
+  auto e = DstException.notFound("destination", "beta");
+  assert(e.msg == "Destination 'beta' not found", e.msg);
+  assert(e.localized("de") == "Destination 'beta' wurde nicht gefunden", e.localized("de"));
+  assert(failsWith(DstErrorKind.notFound, () { throw DstException.notFound("certificate", "x"); }));
   assert(!failsWith(DstErrorKind.conflict, () {}));
   assert(failsWith(DstErrorKind.invalid, () { requireText(" ", "name"); }));
   assert(failsWith(DstErrorKind.invalid, () { requireMaxLength("abc", 2, "name"); }));
-  assert(failsWith(DstErrorKind.invalid, () { requireRange(0, 1, 168, "intervalHours"); }));
+  assert(failsWith(DstErrorKind.invalid, () { requireRange(0, 1, 168, "maxDestinations"); }));
 }

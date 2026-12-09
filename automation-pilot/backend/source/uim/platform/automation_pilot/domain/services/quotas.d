@@ -13,9 +13,9 @@ mixin(ShowModule!());
 @safe:
 
 struct TenantQuota {
-  long projects;
-  long devSpaces;
-  long generationsPerDay;
+  long commands; /// custom commands
+  long executionsPerDay;
+  long schedules;
 
   /// Would one more exceed the limit (0 = unlimited)?
   static bool exceeded(long limit, long used) pure {
@@ -32,9 +32,9 @@ struct TenantQuota {
 TenantQuota planQuota(TenantPlan plan) pure {
   final switch (plan) {
   case TenantPlan.free:
-    return TenantQuota(3, 2, 20);
+    return TenantQuota(10, 100, 3);
   case TenantPlan.standard:
-    return TenantQuota(25, 10, 200);
+    return TenantQuota(200, 5000, 50);
   case TenantPlan.enterprise:
     return TenantQuota(0, 0, 0);
   }
@@ -42,7 +42,7 @@ TenantQuota planQuota(TenantPlan plan) pure {
 
 ///
 unittest {
-  assert(planQuota(TenantPlan.free).projects == 3 && planQuota(TenantPlan.enterprise).projects == 0);
+  assert(planQuota(TenantPlan.free).commands == 10 && planQuota(TenantPlan.enterprise).commands == 0);
   assert(TenantQuota.exceeded(3, 3) && !TenantQuota.exceeded(3, 2) && !TenantQuota.exceeded(0, 1000));
   assert(TenantQuota.nearlyExhausted(10, 8) && !TenantQuota.nearlyExhausted(10, 7) && !TenantQuota.nearlyExhausted(0, 9));
 }

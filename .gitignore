@@ -240,3 +240,4 @@ application-vulnerability/backend/build/uim-application-vulnerability-cli
 application-vulnerability/backend/build/uim-application-vulnerability-gui
 application-vulnerability/backend/build/uim-application-vulnerability-platform-service
 build-code/backend/build/uim-build-code-platform-service
+destination/backend/build/uim-destination-platform-service

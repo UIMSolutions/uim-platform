@@ -28,17 +28,16 @@ struct RoleDefinition {
 /// The built-in roles (also the XSUAA role templates).
 RoleDefinition[] builtInRoleDefinitions() {
   return [
-    RoleDefinition(viewerRole, "Viewer", "Read projects, pipelines, builds, deployments and the KPIs", [readScope]),
-    RoleDefinition("Developer", "Developer",
-      "Maintain projects, dev spaces, bindings and pipelines, run builds and use Joule", [readScope, developScope]),
-    RoleDefinition("DevOpsEngineer", "DevOps Engineer",
-      "Deploy builds to development and test, request production releases",
-      [readScope, developScope, deployScope]),
-    RoleDefinition("ReleaseManager", "Release Manager",
-      "Approve or reject production releases, roll back, archive projects, demo content",
-      [readScope, developScope, deployScope, releaseScope]),
+    RoleDefinition(viewerRole, "Viewer", "Read destinations, fragments and certificates (without secrets) and the KPIs",
+      [readScope]),
+    RoleDefinition("Consumer", "Destination Consumer",
+      "Find destinations with their credentials, auth tokens and certificates (applications, integrations)",
+      [readScope, lookupScope]),
+    RoleDefinition("DestinationAdministrator", "Destination Administrator",
+      "Maintain destinations, fragments and certificates, check connections, import, demo content",
+      [readScope, lookupScope, manageScope]),
     RoleDefinition(administratorRole, "Administrator",
-      "Everything, including users, roles, templates, the audit log and the tenants", knownScopes.dup)
+      "Everything, including users, roles, the audit log and the tenants", knownScopes.dup)
   ];
 }
 
@@ -58,14 +57,14 @@ string[] effectiveScopes(const Role[] roles, const string[] roleIds) {
 ///
 unittest {
   auto defs = builtInRoleDefinitions();
-  assert(defs.length == 5 && defs[$ - 1].scopes == knownScopes && isBuiltInRole("Developer") && !isBuiltInRole("x"));
+  assert(defs.length == 4 && defs[$ - 1].scopes == knownScopes && isBuiltInRole("Consumer") && !isBuiltInRole("x"));
   foreach (d; defs)
     assert(normalizeScopes(d.scopes) == d.scopes, d.id);
-  Role viewer, rel;
+  Role viewer, mgr;
   viewer.id = RoleId("Viewer");
   viewer.scopes = ["Read"];
-  rel.id = RoleId("rel");
-  rel.scopes = ["Release"];
-  assert(effectiveScopes([viewer, rel], ["Viewer", "rel", "ghost"]) == ["Read", "Develop", "Deploy", "Release"]);
+  mgr.id = RoleId("mgr");
+  mgr.scopes = ["Manage"];
+  assert(effectiveScopes([viewer, mgr], ["Viewer", "mgr", "ghost"]) == ["Read", "Lookup", "Manage"]);
   assert(effectiveScopes([viewer], []).length == 0);
 }

@@ -5,7 +5,8 @@
 *****************************************************************************************************************/
 /// An entry of the tenant registry (multi tenancy). The registry lives in
 /// the provider tenant (defaultTenant); its administrators onboard
-/// tenants (built-in roles plus the tenant's first administrator), change
+/// tenants (built-in roles plus the tenant's first administrator; SaaS
+/// subscriptions of SAP BTP register themselves without one), change
 /// plans and quotas, suspend and offboard them (all data is removed). A
 /// tenant's quotas come from its plan unless overridden (> 0); 0 means
 /// unlimited. Tenants without an entry (the provider tenant, configured
@@ -27,9 +28,11 @@ struct TenantEntry {
   TenantStatus status = TenantStatus.active;
   string adminUser = "admin"; /// first administrator of the tenant
   string contactEmail;
-  long maxProjects; /// 0 = plan default
-  long maxDevSpaces;
-  long maxGenerationsPerDay;
+  TenantOrigin origin = TenantOrigin.manual;
+  string subdomain; /// subscriber subdomain (SaaS subscriptions)
+  long maxCommands; /// 0 = plan default
+  long maxExecutionsPerDay;
+  long maxSchedules;
 
   bool isActive() const {
     return status == TenantStatus.active;
@@ -38,12 +41,12 @@ struct TenantEntry {
   /// The effective quotas (plan defaults, overridden by values > 0).
   TenantQuota quota() const {
     auto q = planQuota(plan);
-    if (maxProjects > 0)
-      q.projects = maxProjects;
-    if (maxDevSpaces > 0)
-      q.devSpaces = maxDevSpaces;
-    if (maxGenerationsPerDay > 0)
-      q.generationsPerDay = maxGenerationsPerDay;
+    if (maxCommands > 0)
+      q.commands = maxCommands;
+    if (maxExecutionsPerDay > 0)
+      q.executionsPerDay = maxExecutionsPerDay;
+    if (maxSchedules > 0)
+      q.schedules = maxSchedules;
     return q;
   }
 
@@ -54,9 +57,10 @@ struct TenantEntry {
     requireMaxLength(description, 1000, "description");
     requireId(adminUser, "adminUser");
     requireEmail(contactEmail, "contactEmail");
-    requireRange(maxProjects, 0, 100_000, "maxProjects");
-    requireRange(maxDevSpaces, 0, 100_000, "maxDevSpaces");
-    requireRange(maxGenerationsPerDay, 0, 1_000_000, "maxGenerationsPerDay");
+    requireMaxLength(subdomain, 100, "subdomain");
+    requireRange(maxCommands, 0, 100_000, "maxCommands");
+    requireRange(maxExecutionsPerDay, 0, 10_000_000, "maxExecutionsPerDay");
+    requireRange(maxSchedules, 0, 100_000, "maxSchedules");
   }
 }
 
@@ -67,9 +71,9 @@ unittest {
   t.name = "ACME";
   t.plan = TenantPlan.free;
   t.validate();
-  assert(t.quota.projects == 3 && t.isActive);
-  t.maxProjects = 7;
-  assert(t.quota.projects == 7 && t.quota.devSpaces == planQuota(TenantPlan.free).devSpaces);
+  assert(t.quota.commands == 10 && t.isActive);
+  t.maxCommands = 7;
+  assert(t.quota.commands == 7 && t.quota.schedules == planQuota(TenantPlan.free).schedules);
   t.contactEmail = "x";
   assert(failsWith(AplErrorKind.invalid, () { t.validate(); }));
 }

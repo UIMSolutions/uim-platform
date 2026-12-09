@@ -27,9 +27,9 @@ struct TenantEntry {
   TenantStatus status = TenantStatus.active;
   string adminUser = "admin"; /// first administrator of the tenant
   string contactEmail;
-  long maxProjects; /// 0 = plan default
-  long maxDevSpaces;
-  long maxGenerationsPerDay;
+  long maxDestinations; /// 0 = plan default
+  long maxCertificates;
+  long maxFragments;
 
   bool isActive() const {
     return status == TenantStatus.active;
@@ -38,12 +38,12 @@ struct TenantEntry {
   /// The effective quotas (plan defaults, overridden by values > 0).
   TenantQuota quota() const {
     auto q = planQuota(plan);
-    if (maxProjects > 0)
-      q.projects = maxProjects;
-    if (maxDevSpaces > 0)
-      q.devSpaces = maxDevSpaces;
-    if (maxGenerationsPerDay > 0)
-      q.generationsPerDay = maxGenerationsPerDay;
+    if (maxDestinations > 0)
+      q.destinations = maxDestinations;
+    if (maxCertificates > 0)
+      q.certificates = maxCertificates;
+    if (maxFragments > 0)
+      q.fragments = maxFragments;
     return q;
   }
 
@@ -54,9 +54,9 @@ struct TenantEntry {
     requireMaxLength(description, 1000, "description");
     requireId(adminUser, "adminUser");
     requireEmail(contactEmail, "contactEmail");
-    requireRange(maxProjects, 0, 100_000, "maxProjects");
-    requireRange(maxDevSpaces, 0, 100_000, "maxDevSpaces");
-    requireRange(maxGenerationsPerDay, 0, 1_000_000, "maxGenerationsPerDay");
+    requireRange(maxDestinations, 0, 1_000_000, "maxDestinations");
+    requireRange(maxCertificates, 0, 1_000_000, "maxCertificates");
+    requireRange(maxFragments, 0, 1_000_000, "maxFragments");
   }
 }
 
@@ -67,9 +67,9 @@ unittest {
   t.name = "ACME";
   t.plan = TenantPlan.free;
   t.validate();
-  assert(t.quota.projects == 3 && t.isActive);
-  t.maxProjects = 7;
-  assert(t.quota.projects == 7 && t.quota.devSpaces == planQuota(TenantPlan.free).devSpaces);
+  assert(t.quota.destinations == 10 && t.isActive);
+  t.maxDestinations = 7;
+  assert(t.quota.destinations == 7 && t.quota.certificates == planQuota(TenantPlan.free).certificates);
   t.contactEmail = "x";
   assert(failsWith(DstErrorKind.invalid, () { t.validate(); }));
 }

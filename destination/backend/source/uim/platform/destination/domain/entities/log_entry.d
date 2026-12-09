@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// An entry of the audit log: what happened (event type, e.g.
-/// "job.succeeded"), to which resource (subject), by whom (createdBy) and
+/// "destination.created"), to which resource (subject), by whom (createdBy) and
 /// when (createdAt). Entries carry ids, states and changed field names —
 /// never passwords or tokens.
 module uim.platform.destination.domain.entities.log_entry;
@@ -47,17 +47,16 @@ LogCategory categoryOf(string eventType) pure {
   case "user":
   case "role":
   case "log":
-  case "template":
   case "tenant":
     return LogCategory.administration;
-  case "project":
-  case "devspace":
-  case "pipeline":
-  case "binding":
+  case "destination":
+  case "fragment":
+  case "certificate":
     return LogCategory.configuration;
-  case "job":
-  case "deployment":
-  case "generation":
+  case "lookup":
+  case "check":
+  case "import":
+  case "export":
     return LogCategory.operation;
   default:
     return LogCategory.system;
@@ -69,9 +68,8 @@ LogSeverity severityOf(string eventType) pure {
   if (eventType.endsWith(".error"))
     return LogSeverity.error;
   if (eventType.endsWith(".failed") || eventType.endsWith(".locked") || eventType.endsWith(".deleted")
-    || eventType.endsWith(".purged") || eventType.endsWith(".rejected") || eventType.endsWith(".rolledBack")
-    || eventType.endsWith(".timedOut") || eventType.endsWith(".suspended") || eventType.endsWith(".offboarded")
-    || eventType.endsWith(".cancelled"))
+    || eventType.endsWith(".purged") || eventType.endsWith(".suspended") || eventType.endsWith(".offboarded")
+    || eventType.endsWith(".expired"))
     return LogSeverity.warning;
   return LogSeverity.info;
 }
@@ -79,12 +77,12 @@ LogSeverity severityOf(string eventType) pure {
 ///
 unittest {
   assert(categoryOf("login.failed") == LogCategory.security && severityOf("login.failed") == LogSeverity.warning);
-  assert(categoryOf("project.created") == LogCategory.configuration && severityOf("project.created") == LogSeverity.info);
-  assert(categoryOf("job.succeeded") == LogCategory.operation && categoryOf("pipeline.updated") == LogCategory.configuration);
-  assert(categoryOf("deployment.approved") == LogCategory.operation && severityOf("deployment.rejected") == LogSeverity.warning);
-  assert(severityOf("deployment.rolledBack") == LogSeverity.warning && severityOf("x.error") == LogSeverity.error);
+  assert(categoryOf("destination.created") == LogCategory.configuration && severityOf("destination.created") == LogSeverity.info);
+  assert(categoryOf("lookup.succeeded") == LogCategory.operation && categoryOf("certificate.updated") == LogCategory.configuration);
+  assert(categoryOf("check.failed") == LogCategory.operation && severityOf("check.failed") == LogSeverity.warning);
+  assert(severityOf("destination.deleted") == LogSeverity.warning && severityOf("x.error") == LogSeverity.error);
   assert(categoryOf("user.created") == LogCategory.administration && categoryOf("tenant.onboarded") == LogCategory.administration);
-  assert(categoryOf("seed") == LogCategory.system);
+  assert(categoryOf("seed") == LogCategory.system && categoryOf("import.completed") == LogCategory.operation);
   LogEntry e;
   e.id = LogEntryId("x");
   assert(failsWith(DstErrorKind.invalid, () { e.validate(); }));

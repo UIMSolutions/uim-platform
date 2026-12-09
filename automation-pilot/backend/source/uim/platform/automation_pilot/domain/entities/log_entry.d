@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// An entry of the audit log: what happened (event type, e.g.
-/// "job.succeeded"), to which resource (subject), by whom (createdBy) and
+/// "execution.succeeded"), to which resource (subject), by whom (createdBy) and
 /// when (createdAt). Entries carry ids, states and changed field names —
 /// never passwords or tokens.
 module uim.platform.automation_pilot.domain.entities.log_entry;
@@ -35,7 +35,7 @@ struct LogEntry {
 }
 
 /// Category of an event type by its prefix ("login.failed" → security;
-/// jobs, deployments and generations are operations).
+/// executions, events and backups are operations).
 LogCategory categoryOf(string eventType) pure {
   auto dot = eventType.indexOf('.');
   auto prefix = dot > 0 ? eventType[0 .. dot] : eventType;
@@ -43,21 +43,26 @@ LogCategory categoryOf(string eventType) pure {
   case "login":
   case "password":
   case "token":
+  case "secret":
     return LogCategory.security;
   case "user":
   case "role":
   case "log":
-  case "template":
   case "tenant":
+  case "subscription":
     return LogCategory.administration;
-  case "project":
-  case "devspace":
-  case "pipeline":
-  case "binding":
+  case "catalog":
+  case "command":
+  case "inputset":
+  case "schedule":
+  case "trigger":
+  case "account":
+  case "connector":
     return LogCategory.configuration;
-  case "job":
-  case "deployment":
-  case "generation":
+  case "execution":
+  case "event":
+  case "backup":
+  case "content":
     return LogCategory.operation;
   default:
     return LogCategory.system;
@@ -79,10 +84,11 @@ LogSeverity severityOf(string eventType) pure {
 ///
 unittest {
   assert(categoryOf("login.failed") == LogCategory.security && severityOf("login.failed") == LogSeverity.warning);
-  assert(categoryOf("project.created") == LogCategory.configuration && severityOf("project.created") == LogSeverity.info);
-  assert(categoryOf("job.succeeded") == LogCategory.operation && categoryOf("pipeline.updated") == LogCategory.configuration);
-  assert(categoryOf("deployment.approved") == LogCategory.operation && severityOf("deployment.rejected") == LogSeverity.warning);
-  assert(severityOf("deployment.rolledBack") == LogSeverity.warning && severityOf("x.error") == LogSeverity.error);
+  assert(categoryOf("command.created") == LogCategory.configuration && severityOf("command.created") == LogSeverity.info);
+  assert(categoryOf("execution.succeeded") == LogCategory.operation && categoryOf("schedule.updated") == LogCategory.configuration);
+  assert(categoryOf("execution.approved") == LogCategory.operation && severityOf("execution.rejected") == LogSeverity.warning);
+  assert(severityOf("execution.timedOut") == LogSeverity.warning && severityOf("x.error") == LogSeverity.error);
+  assert(categoryOf("secret.generated") == LogCategory.security && categoryOf("backup.restored") == LogCategory.operation);
   assert(categoryOf("user.created") == LogCategory.administration && categoryOf("tenant.onboarded") == LogCategory.administration);
   assert(categoryOf("seed") == LogCategory.system);
   LogEntry e;
