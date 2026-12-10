@@ -1,0 +1,94 @@
+<mvc:View controllerName="uim.destination.controller.Destinations"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="destinationsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>destinationsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="destinationsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/dstType}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTypes}"
+          width="8rem" items="{path: 'view>/lists/destinationTypes', templateShareable: false}">
+          <core:Item key="{view>key}" text="{view>key}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/dstProxy}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allProxies}"
+          width="9rem" items="{path: 'view>/lists/proxyTypes', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/dstAuth}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allAuthentications}"
+          width="14rem" items="{path: 'view>/lists/authentications', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/dstLevel}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allLevels}"
+          width="10rem" items="{path: 'view>/lists/levels', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/dstStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="8rem" items="{path: 'view>/lists/destinationStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/dstCheck}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allChecks}"
+          width="9rem" items="{path: 'view>/lists/checkStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="destinationsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+        noDataText="{i18n>noDestinations}" itemPress=".onOpenDestination" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Destinations', parameters: {$orderby: 'name', $select: 'id,description,serviceInstance,fragmentNames,checkMessage'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navDestinations}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createDestination" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="destination"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="destinationsTable"/><core:CustomData key="dialog" value="destination"/></customData>
+            </Button>
+            <Button id="checkDestination" text="{i18n>checkConnection}" icon="sap-icon://connected" press=".onRowCheck"
+              visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="destinationsTable"/></customData>
+            </Button>
+            <Button text="{i18n>lookup}" icon="sap-icon://search" press=".onLookupSelected" visible="{session>/canLookup}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="destinationsTable"/></customData>
+            </Button>
+            <Button text="{i18n>importDestinations}" icon="sap-icon://upload" press=".onOpenDialog" visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="import"/></customData>
+            </Button>
+            <Button text="{i18n>exportDestinations}" icon="sap-icon://download" press=".onExport" visible="{session>/canLookup}"/>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colDestination}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="6rem"><Text text="{i18n>colType}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colUrl}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colProxy}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="13rem"><Text text="{i18n>colAuthentication}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colLevel}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="7rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colCheck}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colLookups}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{= %{fragmentNames} ? %{description} + (%{description} ? ' · ' : '') + %{fragmentNames} : %{description} }"/>
+            <ObjectStatus text="{destinationType}" icon="{path: 'destinationType', formatter: '.formatter.icon'}"/>
+            <Text text="{url}" wrapping="false" class="dstMono"/>
+            <ObjectStatus text="{path: 'proxyType', formatter: '.enumText'}" icon="{path: 'proxyType', formatter: '.formatter.icon'}"/>
+            <Text text="{path: 'authentication', formatter: '.enumText'}"/>
+            <ObjectStatus text="{= %{level} === 'serviceInstance' ? %{serviceInstance} : ${i18n>enum_subaccount} }"
+              icon="{path: 'level', formatter: '.formatter.icon'}" state="{path: 'level', formatter: '.formatter.state'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+            <ObjectStatus text="{path: 'checkStatus', formatter: '.enumText'}" state="{path: 'checkStatus', formatter: '.formatter.state'}"
+              icon="{path: 'checkStatus', formatter: '.formatter.icon'}" tooltip="{checkMessage}"/>
+            <Text text="{path: 'lookups', formatter: '.formatter.count'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

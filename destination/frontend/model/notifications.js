@@ -8,7 +8,7 @@ sap.ui.define([], function () {
    * in localStorage per tenant and user. Ids no longer delivered are
    * forgotten so the list does not grow.
    */
-  var PREFIX = "uim.applicationvulnerability.read.";
+  var PREFIX = "uim.destination.read.";
   var MAX_IDS = 500;
   var PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
 

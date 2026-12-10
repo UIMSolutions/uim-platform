@@ -9,11 +9,11 @@ sap.ui.define([
    * the notifications are refreshed and the start page. They are kept in
    * localStorage (not in the profile) and applied before the first page shows.
    */
-  var KEY = "uim.applicationvulnerability.settings";
+  var KEY = "uim.destination.settings";
   var THEMES = ["sap_fiori_3", "sap_fiori_3_dark", "sap_horizon", "sap_horizon_dark", "sap_fiori_3_hcb"];
   var DENSITIES = ["auto", "compact", "cozy"];
   var POLLING = [0, 30, 60, 300];
-  var START_PAGES = ["overview", "applications", "findings", "advisories", "exceptions"];
+  var START_PAGES = ["overview", "destinations", "fragments", "certificates"];
   var DEFAULTS = { theme: "sap_fiori_3", density: "auto", pollSeconds: 60, startPage: "overview" };
 
   function sanitize(value) {

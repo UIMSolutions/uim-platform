@@ -1,0 +1,66 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="fragmentDialog" title="{= %{view>/form/fragment/edit} ? ${i18n>editFragment} : ${i18n>createFragment} }" contentWidth="44rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>fragmentGeneral}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="fragmentName" value="{view>/form/fragment/name}" placeholder="prod-credentials"/>
+      <Label text="{i18n>colDescription}"/>
+      <Input value="{view>/form/fragment/description}"/>
+      <Label text=""/>
+      <Text text="{i18n>fragmentEmptyHint}"/>
+      <Label text="{i18n>colUrl}"/>
+      <Input value="{view>/form/fragment/url}"/>
+      <Label text="{i18n>colProxy}"/>
+      <Select selectedKey="{view>/form/fragment/proxyType}" width="100%" forceSelection="false">
+        <core:Item key="" text="—"/>
+        <core:Item key="Internet" text="{i18n>enum_Internet}"/>
+        <core:Item key="OnPremise" text="{i18n>enum_OnPremise}"/>
+        <core:Item key="PrivateLink" text="{i18n>enum_PrivateLink}"/>
+      </Select>
+      <Label text="{i18n>colLocationId}"/>
+      <Input value="{view>/form/fragment/locationId}"/>
+      <core:Title text="{i18n>sectionAuthentication}"/>
+      <Label text="{i18n>colAuthentication}"/>
+      <Select selectedKey="{view>/form/fragment/authentication}" width="100%" forceSelection="false"
+        items="{path: 'view>/lists/fragmentAuthentications', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.authText'}"/>
+      </Select>
+      <Label text="{i18n>colUser}" visible="{= ${view>/form/fragment/authentication} === 'BasicAuthentication' || ${view>/form/fragment/authentication} === 'OAuth2Password' || !${view>/form/fragment/authentication} }"/>
+      <Input value="{view>/form/fragment/user}" visible="{= ${view>/form/fragment/authentication} === 'BasicAuthentication' || ${view>/form/fragment/authentication} === 'OAuth2Password' || !${view>/form/fragment/authentication} }" autocomplete="off"/>
+      <Label text="{i18n>colPassword}" visible="{= ${view>/form/fragment/authentication} === 'BasicAuthentication' || ${view>/form/fragment/authentication} === 'OAuth2Password' || !${view>/form/fragment/authentication} }"/>
+      <Input value="{view>/form/fragment/password}" type="Password" autocomplete="new-password" visible="{= ${view>/form/fragment/authentication} === 'BasicAuthentication' || ${view>/form/fragment/authentication} === 'OAuth2Password' || !${view>/form/fragment/authentication} }"
+        placeholder="{path: 'view>/form/fragment/hasPassword', formatter: '.secretPlaceholder'}"/>
+      <Label text="{i18n>colClientId}" visible="{= (${view>/form/fragment/authentication} || '').indexOf('OAuth2') === 0 || !${view>/form/fragment/authentication} }"/>
+      <Input value="{view>/form/fragment/clientId}" visible="{= (${view>/form/fragment/authentication} || '').indexOf('OAuth2') === 0 || !${view>/form/fragment/authentication} }" autocomplete="off"/>
+      <Label text="{i18n>colClientSecret}" visible="{= (${view>/form/fragment/authentication} || '').indexOf('OAuth2') === 0 || !${view>/form/fragment/authentication} }"/>
+      <Input value="{view>/form/fragment/clientSecret}" type="Password" autocomplete="new-password" visible="{= (${view>/form/fragment/authentication} || '').indexOf('OAuth2') === 0 || !${view>/form/fragment/authentication} }"
+        placeholder="{path: 'view>/form/fragment/hasClientSecret', formatter: '.secretPlaceholder'}"/>
+      <Label text="{i18n>colTokenServiceUrl}" visible="{= (${view>/form/fragment/authentication} || '').indexOf('OAuth2') === 0 || !${view>/form/fragment/authentication} }"/>
+      <Input value="{view>/form/fragment/tokenServiceUrl}" type="Url" visible="{= (${view>/form/fragment/authentication} || '').indexOf('OAuth2') === 0 || !${view>/form/fragment/authentication} }" placeholder="https://auth.example.com/oauth/token"/>
+      <Label text="{i18n>colTokenServiceUser}" visible="{= (${view>/form/fragment/authentication} || '').indexOf('OAuth2') === 0 || !${view>/form/fragment/authentication} }"/>
+      <Input value="{view>/form/fragment/tokenServiceUser}" visible="{= (${view>/form/fragment/authentication} || '').indexOf('OAuth2') === 0 || !${view>/form/fragment/authentication} }" autocomplete="off"/>
+      <Label text="{i18n>colTokenServicePassword}" visible="{= (${view>/form/fragment/authentication} || '').indexOf('OAuth2') === 0 || !${view>/form/fragment/authentication} }"/>
+      <Input value="{view>/form/fragment/tokenServicePassword}" type="Password" autocomplete="new-password" visible="{= (${view>/form/fragment/authentication} || '').indexOf('OAuth2') === 0 || !${view>/form/fragment/authentication} }"
+        placeholder="{path: 'view>/form/fragment/hasTokenServicePassword', formatter: '.secretPlaceholder'}"/>
+      <Label text="{i18n>colKeyStore}" visible="{= ${view>/form/fragment/authentication} === 'ClientCertificateAuthentication' || !${view>/form/fragment/authentication} }"/>
+      <ComboBox selectedKey="{view>/form/fragment/keyStoreId}" width="100%" visible="{= ${view>/form/fragment/authentication} === 'ClientCertificateAuthentication' || !${view>/form/fragment/authentication} }"
+        items="{path: '/Certificates', parameters: {$filter: &quot;kind eq 'keystore'&quot;, $orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>colTrustStore}"/>
+      <ComboBox selectedKey="{view>/form/fragment/trustStoreId}" width="100%"
+        items="{path: '/Certificates', parameters: {$filter: &quot;kind eq 'truststore'&quot;, $orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <core:Title text="{i18n>sectionProperties}"/>
+      <Label text="{i18n>colProperties}"/>
+      <TextArea value="{view>/form/fragment/properties}" rows="5" growing="true" growingMaxLines="15" class="dstMono"
+        placeholder="sap-language=DE"/>
+      <Label text=""/>
+      <Text text="{i18n>propertiesHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

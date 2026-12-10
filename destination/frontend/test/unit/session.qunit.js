@@ -1,5 +1,5 @@
 /* global QUnit */
-sap.ui.define(["uim/applicationvulnerability/model/session"], function (session) {
+sap.ui.define(["uim/destination/model/session"], function (session) {
   "use strict";
 
   QUnit.module("session");
@@ -9,7 +9,7 @@ sap.ui.define(["uim/applicationvulnerability/model/session"], function (session)
     assert.strictEqual(session.initials("admin"), "AD");
     assert.strictEqual(session.normalizeLanguage("de-DE"), "de");
     assert.strictEqual(session.normalizeLanguage("fr"), "en");
-    assert.deepEqual(session.ALL_SCOPES, ["Read", "Scan", "Remediate", "Configure", "Admin"]);
+    assert.deepEqual(session.ALL_SCOPES, ["Read", "Lookup", "Manage", "Admin"]);
   });
 
   QUnit.test("scopes drive the UI", function (assert) {
@@ -19,20 +19,19 @@ sap.ui.define(["uim/applicationvulnerability/model/session"], function (session)
         token: "t", expiresAt: 1, user: { id: id, displayName: name, scopes: scopes }
       });
     };
-    as("ci", ["Read", "Scan"], "Build Pipeline");
-    assert.ok(model.getProperty("/canScan"));
-    assert.notOk(model.getProperty("/canRemediate") || model.getProperty("/canConfigure") || model.getProperty("/isAdmin"));
-    assert.strictEqual(model.getProperty("/initials"), "BP");
-    as("dev", ["Read", "Remediate"]);
-    assert.ok(model.getProperty("/canRemediate") && model.getProperty("/canScan"), "Remediate includes Scan");
-    assert.notOk(model.getProperty("/canConfigure"));
-    as("sec", ["Read", "Configure"]);
-    assert.ok(model.getProperty("/canConfigure") && model.getProperty("/canRemediate") && model.getProperty("/canScan"),
-      "Configure includes Remediate and Scan");
-    as("vic", ["Read"]);
-    assert.notOk(model.getProperty("/canScan"), "Read only");
-    session.apply(model, { mode: "open", loginRequired: false }, null);
-    assert.ok(model.getProperty("/isAdmin"), "open mode: every scope");
+    as("app", ["Read", "Lookup"], "Application");
+    assert.ok(model.getProperty("/canLookup"));
+    assert.notOk(model.getProperty("/canManage") || model.getProperty("/isAdmin"));
+    as("ops", ["Read", "Manage"]);
+    assert.ok(model.getProperty("/canManage") && model.getProperty("/canLookup"), "Manage includes Lookup");
+    as("viewer", ["Read"]);
+    assert.notOk(model.getProperty("/canLookup"), "Read only");
+    session.apply(model, { mode: "jwt", loginRequired: true, defaultTenant: "default" }, {
+      token: "t", expiresAt: 1, user: { id: "admin", scopes: ["Admin"], tenant: "acme" }
+    });
+    assert.ok(model.getProperty("/isAdmin") && !model.getProperty("/isProvider"), "tenants only in the provider tenant");
+    session.apply(model, { mode: "open", loginRequired: false, defaultTenant: "default" }, null);
+    assert.ok(model.getProperty("/isAdmin") && model.getProperty("/isProvider"), "open mode: every scope");
     assert.strictEqual(model.getProperty("/user"), "anonymous");
   });
 });

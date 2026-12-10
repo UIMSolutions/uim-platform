@@ -1,15 +1,15 @@
 sap.ui.define([
-  "uim/applicationvulnerability/controller/BaseController"
+  "uim/destination/controller/BaseController"
 ], function (BaseController) {
   "use strict";
 
   /**
    * Overview: key figures of the tenant (each leads to its filtered list),
-   * the findings that need attention (critical, overdue or known exploited),
-   * the riskiest applications, scanning of all applications, the advisory
-   * catalog, demo content and housekeeping.
+   * the quotas of the plan, the destinations whose check failed or that are
+   * inactive, the certificates that expire, and the actions of the
+   * service: create, lookup, import / export, demo content, housekeeping.
    */
-  return BaseController.extend("uim.applicationvulnerability.controller.Overview", {
+  return BaseController.extend("uim.destination.controller.Overview", {
     onInit: function () {
       this.attachPage("overview", "navOverview", "", function () {
         var context = this.byId("kpis").getElementBinding();
@@ -19,14 +19,14 @@ sap.ui.define([
       });
     },
 
-    /** "Your permissions: Read, Remediate" */
+    /** "Your permissions: Read, Lookup" */
     scopesText: function (label, scopes) {
       return label + ": " + (Array.isArray(scopes) ? scopes.join(", ") : "");
     },
 
     /**
      * A KPI tile leads to the page (and tab) that lists it; the filter
-     * "findingSeverity=critical;findingSpecial=" sets view model filters.
+     * "dstStatus=active;dstCheck=" sets view model filters.
      */
     onKpiPress: function (event) {
       var source = event.getSource();
@@ -34,23 +34,14 @@ sap.ui.define([
       var filters = {};
       String(source.data("filter") || "").split(";").filter(Boolean).forEach(function (pair) {
         var i = pair.indexOf("=");
-        var value = pair.substring(i + 1);
-        filters[pair.substring(0, i)] = value === "true" ? true : value;
+        filters[pair.substring(0, i)] = pair.substring(i + 1);
       });
       switch (target) {
-      case "findings":
-        this.showFindings(filters);
+      case "destinations":
+        this.showDestinations(filters);
         return;
-      case "applications":
-        this.showApplications(filters);
-        return;
-      case "advisories":
-        this.getModel("view").setProperty("/advisoryExploited", !!filters.advisoryExploited);
-        this.getRouter().navTo("advisories");
-        return;
-      case "exceptions":
-        this.getModel("view").setProperty("/exceptionStatus", filters.exceptionStatus || "");
-        this.getRouter().navTo("exceptions");
+      case "certificates":
+        this.showCertificates(filters);
         return;
       case "notifications":
         this.getOwnerComponent().getRootControl().getController().byId("shellBar")
@@ -63,41 +54,36 @@ sap.ui.define([
       }
     },
 
-    onOpenFinding: function (event) {
+    onOpenDestination: function (event) {
       var row = event.getParameter("listItem").getBindingContext().getObject();
-      this.getRouter().navTo("application", { id: row.applicationId, tab: "findings" });
+      this.getRouter().navTo("destination", { id: row.id });
     },
 
-    onOpenApplication: function (event) {
+    onOpenCertificate: function (event) {
       var row = event.getParameter("listItem").getBindingContext().getObject();
-      this.getRouter().navTo("application", { id: row.id });
+      this.openTarget("certificate", row.id);
     },
 
-    onAllFindings: function () {
-      this.showFindings({});
+    onAllDestinations: function () {
+      this.showDestinations({});
     },
 
-    onAllApplications: function () {
-      this.showApplications({});
-    },
-
-    onLoadCatalog: function () {
-      this.invokeAction("LoadAdvisoryCatalog", {}).then(function (r) {
-        this.toast("catalogLoaded", [r.advisories]);
-      }.bind(this), this.showError.bind(this));
+    onAllCertificates: function () {
+      this.showCertificates({});
     },
 
     onSeed: function () {
       this.confirm("confirmSeed").then(function () {
         this.invokeAction("SeedDemoData", {}).then(function (r) {
-          this.toast("seeded", [r.applications, r.components, r.advisories, r.scans, r.findings]);
+          this.toast("seeded", [r.destinations, r.certificates, r.fragments]);
         }.bind(this), this.showError.bind(this));
       }.bind(this));
     },
 
     onHousekeeping: function () {
       this.invokeAction("RunHousekeeping", {}).then(function (r) {
-        this.toast("housekeepingDone", [r.expiredExceptions, r.reopenedFindings, r.scans, r.logEntries]);
+        this.toast("housekeepingDone", [r.logEntries, r.checkedDestinations, r.expiringCertificates,
+          r.expiredCertificates]);
       }.bind(this), this.showError.bind(this));
     }
   });

@@ -1,0 +1,48 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="tenantDialog" title="{= %{view>/form/tenant/edit} ? ${i18n>editTenant} : ${i18n>onboardTenant} }" contentWidth="36rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>tenantGeneral}"/>
+      <Label text="{i18n>colId}" required="true"/>
+      <Input id="tenantId" value="{view>/form/tenant/id}" enabled="{= !%{view>/form/tenant/edit} }" placeholder="acme"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/tenant/name}" placeholder="ACME Corp."/>
+      <Label text="{i18n>colDescription}"/>
+      <Input value="{view>/form/tenant/description}"/>
+      <Label text="{i18n>colContact}"/>
+      <Input value="{view>/form/tenant/contactEmail}" type="Email"/>
+      <Label text="{i18n>colPlan}" required="true"/>
+      <SegmentedButton selectedKey="{view>/form/tenant/plan}">
+        <items>
+          <SegmentedButtonItem key="free" text="{i18n>enum_free}"/>
+          <SegmentedButtonItem key="standard" text="{i18n>enum_standard}"/>
+          <SegmentedButtonItem key="enterprise" text="{i18n>enum_enterprise}"/>
+        </items>
+      </SegmentedButton>
+      <Label text=""/>
+      <Text text="{i18n>planHint}"/>
+      <Label text="{i18n>colStatus}"/>
+      <SegmentedButton selectedKey="{view>/form/tenant/status}">
+        <items>
+          <SegmentedButtonItem key="active" text="{i18n>enum_active}"/>
+          <SegmentedButtonItem key="suspended" text="{i18n>enum_suspended}"/>
+        </items>
+      </SegmentedButton>
+      <core:Title text="{i18n>tenantLimits}"/>
+      <Label text="{i18n>quota_destinations}"/>
+      <Input value="{view>/form/tenant/maxDestinations}" type="Number" placeholder="{i18n>planDefault}"/>
+      <Label text="{i18n>quota_certificates}"/>
+      <Input value="{view>/form/tenant/maxCertificates}" type="Number" placeholder="{i18n>planDefault}"/>
+      <Label text="{i18n>quota_fragments}"/>
+      <Input value="{view>/form/tenant/maxFragments}" type="Number" placeholder="{i18n>planDefault}"/>
+      <core:Title text="{i18n>tenantAdmin}" visible="{= !%{view>/form/tenant/edit} }"/>
+      <Label text="{i18n>colUser}" visible="{= !%{view>/form/tenant/edit} }"/>
+      <Input value="{view>/form/tenant/adminUser}" placeholder="admin" visible="{= !%{view>/form/tenant/edit} }" autocomplete="off"/>
+      <Label text="{i18n>loginPassword}" visible="{= !%{view>/form/tenant/edit} }"/>
+      <Input value="{view>/form/tenant/adminPassword}" type="Password" autocomplete="new-password"
+        placeholder="{i18n>passwordRule}" visible="{= !%{view>/form/tenant/edit} }"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

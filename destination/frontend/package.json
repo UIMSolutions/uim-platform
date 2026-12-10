@@ -1,7 +1,7 @@
 {
-  "name": "uim-application-vulnerability-ui",
+  "name": "uim-destination-ui",
   "version": "2.0.0",
-  "description": "SAP Fiori 3 / OpenUI5 app of the UIM Application Vulnerability service (English and German)",
+  "description": "SAP Fiori 3 / OpenUI5 app of the UIM Destination service (English and German)",
   "private": true,
   "scripts": {
     "build": "ui5 build --clean-dest --dest dist",

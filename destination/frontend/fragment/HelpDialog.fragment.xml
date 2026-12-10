@@ -9,29 +9,34 @@
             <FormattedText htmlText="{i18n>helpStartText}"/>
           </ScrollContainer>
         </IconTabFilter>
-        <IconTabFilter key="applications" text="{i18n>navApplications}" icon="sap-icon://product">
+        <IconTabFilter key="destinations" text="{i18n>navDestinations}" icon="sap-icon://connected">
           <ScrollContainer height="100%" vertical="true">
-            <FormattedText htmlText="{i18n>helpApplicationsText}"/>
+            <FormattedText htmlText="{i18n>helpDestinationsText}"/>
           </ScrollContainer>
         </IconTabFilter>
-        <IconTabFilter key="findings" text="{i18n>navFindings}" icon="sap-icon://quality-issue">
+        <IconTabFilter key="lookup" text="{i18n>helpLookup}" icon="sap-icon://search">
           <ScrollContainer height="100%" vertical="true">
-            <FormattedText htmlText="{i18n>helpFindingsText}"/>
+            <FormattedText htmlText="{i18n>helpLookupText}"/>
           </ScrollContainer>
         </IconTabFilter>
-        <IconTabFilter key="advisories" text="{i18n>navAdvisories}" icon="sap-icon://document-text">
+        <IconTabFilter key="fragments" text="{i18n>navFragments}" icon="sap-icon://puzzle">
           <ScrollContainer height="100%" vertical="true">
-            <FormattedText htmlText="{i18n>helpAdvisoriesText}"/>
+            <FormattedText htmlText="{i18n>helpFragmentsText}"/>
           </ScrollContainer>
         </IconTabFilter>
-        <IconTabFilter key="exceptions" text="{i18n>navExceptions}" icon="sap-icon://permission">
+        <IconTabFilter key="certificates" text="{i18n>navCertificates}" icon="sap-icon://locked">
           <ScrollContainer height="100%" vertical="true">
-            <FormattedText htmlText="{i18n>helpExceptionsText}"/>
+            <FormattedText htmlText="{i18n>helpCertificatesText}"/>
           </ScrollContainer>
         </IconTabFilter>
         <IconTabFilter key="admin" text="{i18n>helpAccess}" icon="sap-icon://key-user-settings">
           <ScrollContainer height="100%" vertical="true">
             <FormattedText htmlText="{i18n>helpAccessText}"/>
+          </ScrollContainer>
+        </IconTabFilter>
+        <IconTabFilter key="tenants" text="{i18n>helpTenants}" icon="sap-icon://building">
+          <ScrollContainer height="100%" vertical="true">
+            <FormattedText htmlText="{i18n>helpTenantsText}"/>
           </ScrollContainer>
         </IconTabFilter>
         <IconTabFilter key="header" text="{i18n>helpHeader}" icon="sap-icon://header">

@@ -10,11 +10,11 @@ sap.ui.require([
 
   /**
    * Journey against the real backend in open mode with demo content
-   * (SeedDemoData): overview → an application with its findings and
-   * components → scan → findings → advisories → header (notifications,
-   * search, user menu, help).
+   * (SeedDemoData): overview → destinations → a destination with its
+   * properties and the find API → fragments → certificates → header
+   * (notifications, user menu).
    */
-  Opa5.extendConfig({ autoWait: true, timeout: 45, viewNamespace: "uim.applicationvulnerability.view." });
+  Opa5.extendConfig({ autoWait: true, timeout: 45, viewNamespace: "uim.destination.view." });
 
   function navigate(key) {
     return {
@@ -26,77 +26,66 @@ sap.ui.require([
     };
   }
 
-  QUnit.module("Application vulnerability journey");
+  QUnit.module("Destination journey");
 
-  opaTest("The overview lists the riskiest applications", function (Given, When, Then) {
-    Given.iStartMyUIComponent({ componentConfig: { name: "uim.applicationvulnerability", async: true } });
+  opaTest("The overview shows the certificates that expire", function (Given, When, Then) {
+    Given.iStartMyUIComponent({ componentConfig: { name: "uim.destination", async: true } });
     Then.waitFor({
-      id: "riskiestApps", viewName: "Overview",
+      id: "attentionCertificates", viewName: "Overview",
       check: function (table) { return table.getItems().length > 0; },
       success: function () {
-        Opa5.assert.ok(true, "applications are listed");
+        Opa5.assert.ok(true, "expiring and expired certificates are listed");
       }
     });
   });
 
-  opaTest("An application shows its findings and components", function (Given, When, Then) {
+  opaTest("A destination shows its properties and the find API", function (Given, When, Then) {
+    When.waitFor(navigate("destinations"));
     When.waitFor({
-      id: "riskiestApps", viewName: "Overview",
+      id: "destinationsTable", viewName: "Destinations",
+      check: function (table) { return table.getItems().length > 0; },
       success: function (table) {
-        new Press().executeOn(table.getItems()[0]);
+        var item = table.getItems().filter(function (i) {
+          return i.getBindingContext().getProperty("name") === "S4HANA_Sales";
+        })[0] || table.getItems()[0];
+        new Press().executeOn(item);
       }
     });
     Then.waitFor({
-      id: "appFindingsTable", viewName: "ApplicationDetail",
-      check: function (table) { return table.getItems().length > 0; },
-      success: function () {
-        Opa5.assert.ok(true, "the riskiest application has open findings");
+      id: "destinationHeader", viewName: "DestinationDetail",
+      check: function (header) { return !!header.getTitle(); },
+      success: function (header) {
+        Opa5.assert.ok(true, "the destination " + header.getTitle() + " is open");
       }
     });
-    When.waitFor({
-      id: "applicationTabs", viewName: "ApplicationDetail",
-      success: function (bar) {
-        bar.fireSelect({ key: "components", item: bar.getItems()[1] });
-      }
-    });
+    When.waitFor({ id: "detailLookup", viewName: "DestinationDetail", actions: new Press() });
     Then.waitFor({
-      id: "componentsTable", viewName: "ApplicationDetail",
-      check: function (table) { return table.getItems().length > 0; },
+      id: "destinationTabs", viewName: "DestinationDetail",
+      check: function (bar) {
+        var lookup = bar.getModel("view").getProperty("/lookup");
+        return bar.getSelectedKey() === "lookup" && lookup && lookup.configuration.length > 0;
+      },
       success: function () {
-        Opa5.assert.ok(true, "components are listed");
+        Opa5.assert.ok(true, "the find API returns the configuration");
       }
     });
   });
 
-  opaTest("A scan of the application keeps its findings", function (Given, When, Then) {
-    When.waitFor({ id: "scanButton", viewName: "ApplicationDetail", actions: new Press() });
+  opaTest("Fragments and certificates are listed", function (Given, When, Then) {
+    When.waitFor(navigate("fragments"));
     Then.waitFor({
-      id: "appFindingsTable", viewName: "ApplicationDetail",
+      id: "fragmentsTable", viewName: "Fragments",
       check: function (table) { return table.getItems().length > 0; },
       success: function () {
-        Opa5.assert.ok(true, "the findings are still open after the scan");
+        Opa5.assert.ok(true, "fragments are listed");
       }
     });
-  });
-
-  opaTest("The findings page lists open findings of all applications", function (Given, When, Then) {
-    When.waitFor(navigate("findings"));
+    When.waitFor(navigate("certificates"));
     Then.waitFor({
-      id: "findingsTable", viewName: "Findings",
+      id: "certificatesTable", viewName: "Certificates",
       check: function (table) { return table.getItems().length > 0; },
       success: function () {
-        Opa5.assert.ok(true, "findings are listed");
-      }
-    });
-  });
-
-  opaTest("The advisories page lists the vulnerability database", function (Given, When, Then) {
-    When.waitFor(navigate("advisories"));
-    Then.waitFor({
-      id: "advisoriesTable", viewName: "Advisories",
-      check: function (table) { return table.getItems().length > 0; },
-      success: function () {
-        Opa5.assert.ok(true, "advisories are listed");
+        Opa5.assert.ok(true, "certificates are listed");
       }
     });
   });

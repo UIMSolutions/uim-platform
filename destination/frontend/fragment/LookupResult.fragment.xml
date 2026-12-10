@@ -1,0 +1,58 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <VBox>
+    <MessageStrip text="{i18n>lookupHint}" showIcon="true" class="sapUiSmallMarginBottom" visible="{= !${view>/lookup} }"/>
+    <VBox visible="{= !!${view>/lookup} }">
+      <HBox wrap="Wrap" class="sapUiSmallMarginBottom">
+        <ObjectAttribute title="{i18n>lookupOwner}" text="{= ${view>/lookup/owner/SubaccountId} || ${view>/lookup/owner/InstanceId} || '—' }"
+          class="sapUiSmallMarginEnd"/>
+        <ObjectAttribute title="{i18n>colLevel}" text="{= ${view>/lookup/owner/InstanceId} ? ${i18n>enum_serviceInstance} + ': ' + ${view>/lookup/owner/InstanceId} : ${i18n>enum_subaccount} }"/>
+      </HBox>
+      <Table items="{view>/lookup/configuration}" noDataText="{i18n>noProperties}" class="sapUiSmallMarginBottom">
+        <headerToolbar><OverflowToolbar><Title text="{i18n>lookupConfiguration}" level="H4"/></OverflowToolbar></headerToolbar>
+        <columns>
+          <Column width="35%"><Text text="{i18n>colName}"/></Column>
+          <Column><Text text="{i18n>colValue}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <Text text="{view>name}" class="dstMono"/>
+            <Text text="{view>value}" class="dstMono" wrapping="true"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table items="{view>/lookup/authTokens}" noDataText="{i18n>noAuthTokens}" class="sapUiSmallMarginBottom">
+        <headerToolbar><OverflowToolbar><Title text="{i18n>lookupTokens}" level="H4"/></OverflowToolbar></headerToolbar>
+        <columns>
+          <Column width="8rem"><Text text="{i18n>colType}"/></Column>
+          <Column><Text text="{i18n>colHeader}"/></Column>
+          <Column width="8rem" hAlign="End"><Text text="{i18n>colExpiresIn}"/></Column>
+          <Column><Text text="{i18n>colError}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <Text text="{view>type}"/>
+            <Text text="{= ${view>http_header/key} ? ${view>http_header/key} + ': ' + ${view>http_header/value} : '' }" class="dstMono" wrapping="true"/>
+            <Text text="{view>expires_in}"/>
+            <ObjectStatus text="{view>error}" state="Error"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table items="{view>/lookup/certificates}" noDataText="{i18n>noLookupCertificates}" class="sapUiSmallMarginBottom">
+        <headerToolbar><OverflowToolbar><Title text="{i18n>lookupCertificates}" level="H4"/></OverflowToolbar></headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colName}"/></Column>
+          <Column width="8rem"><Text text="{i18n>colType}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <Text text="{view>Name}"/>
+            <Text text="{view>Type}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Panel headerText="{i18n>lookupResponse}" expandable="true" expanded="false">
+        <Text text="{view>/lookup/response}" class="dstMono" renderWhitespace="true"/>
+      </Panel>
+    </VBox>
+  </VBox>
+</core:FragmentDefinition>

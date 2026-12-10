@@ -1,6 +1,6 @@
 specVersion: "3.0"
 metadata:
-  name: uim.applicationvulnerability
+  name: uim.destination
 type: application
 framework:
   name: OpenUI5

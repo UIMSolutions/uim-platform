@@ -24,10 +24,9 @@
       <Label text="{i18n>startPage}"/>
       <Select selectedKey="{view>/settings/startPage}" width="100%">
         <core:Item key="overview" text="{i18n>navOverview}"/>
-        <core:Item key="applications" text="{i18n>navApplications}"/>
-        <core:Item key="findings" text="{i18n>navFindings}"/>
-        <core:Item key="advisories" text="{i18n>navAdvisories}"/>
-        <core:Item key="exceptions" text="{i18n>navExceptions}"/>
+        <core:Item key="destinations" text="{i18n>navDestinations}"/>
+        <core:Item key="fragments" text="{i18n>navFragments}"/>
+        <core:Item key="certificates" text="{i18n>navCertificates}"/>
       </Select>
       <Label text="{i18n>pollNotifications}"/>
       <Select id="settingsPolling" selectedKey="{path: 'view>/settings/pollSeconds', type: 'sap.ui.model.type.String'}" width="100%">

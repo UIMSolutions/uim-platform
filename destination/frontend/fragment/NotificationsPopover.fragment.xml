@@ -1,6 +1,6 @@
 <core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
   <ResponsivePopover id="notificationsPopover" title="{i18n>notifications}" placement="Bottom" contentWidth="26rem"
-    contentHeight="auto" class="avrNotifications">
+    contentHeight="auto" class="dstNotifications">
     <customHeader>
       <Bar>
         <contentLeft>

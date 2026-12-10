@@ -1,0 +1,95 @@
+<mvc:View controllerName="uim.destination.controller.DestinationDetail"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="destinationPage" showHeader="false">
+    <content>
+      <ObjectHeader id="destinationHeader" title="{name}" icon="{path: 'destinationType', formatter: '.formatter.icon'}"
+        number="{path: 'lookups', formatter: '.formatter.count'}" numberUnit="{i18n>colLookups}" responsive="true"
+        backgroundDesign="Solid" class="sapUiResponsivePadding--header">
+        <statuses>
+          <ObjectStatus title="{i18n>colStatus}" text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+          <ObjectStatus title="{i18n>colCheck}" text="{path: 'checkStatus', formatter: '.enumText'}"
+            state="{path: 'checkStatus', formatter: '.formatter.state'}" icon="{path: 'checkStatus', formatter: '.formatter.icon'}"/>
+        </statuses>
+        <attributes>
+          <ObjectAttribute title="{i18n>colType}" text="{destinationType}"/>
+          <ObjectAttribute title="{i18n>colUrl}" text="{url}"/>
+          <ObjectAttribute title="{i18n>colAuthentication}" text="{path: 'authentication', formatter: '.enumText'}"/>
+          <ObjectAttribute title="{i18n>colLevel}" text="{= %{level} === 'serviceInstance' ? ${i18n>enum_serviceInstance} + ': ' + %{serviceInstance} : ${i18n>enum_subaccount} }"/>
+          <ObjectAttribute title="{i18n>colDescription}" text="{description}" visible="{= !!%{description} }"/>
+        </attributes>
+      </ObjectHeader>
+      <OverflowToolbar class="sapUiTinyMarginTop">
+        <Button icon="sap-icon://nav-back" tooltip="{i18n>back}" press=".onNavBack"/>
+        <ToolbarSpacer/>
+        <Button id="detailEdit" text="{i18n>edit}" icon="sap-icon://edit" type="Emphasized" press=".onEditDestination" visible="{session>/canManage}"/>
+        <Button id="detailCheck" text="{i18n>checkConnection}" icon="sap-icon://connected" press=".onCheck" visible="{session>/canManage}"/>
+        <Button id="detailLookup" text="{i18n>lookup}" icon="sap-icon://search" press=".onRunLookup" visible="{session>/canLookup}"/>
+        <Button text="{= %{status} === 'active' ? ${i18n>deactivate} : ${i18n>activate} }"
+          icon="{= %{status} === 'active' ? 'sap-icon://status-inactive' : 'sap-icon://status-positive' }" press=".onToggleStatus"
+          visible="{session>/canManage}"/>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteDestination" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefreshDetail"/>
+      </OverflowToolbar>
+      <IconTabBar id="destinationTabs" selectedKey="{view>/tab}" select=".onDetailTab" expandable="false"
+        class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="configuration" icon="sap-icon://settings" text="{i18n>tabConfiguration}">
+            <form:SimpleForm layout="ResponsiveGridLayout" labelSpanL="3" labelSpanM="4" columnsL="2" columnsXL="2" editable="false">
+              <core:Title text="{i18n>sectionConnection}"/>
+              <Label text="{i18n>colId}"/><Text text="{id}"/>
+              <Label text="{i18n>colType}"/><Text text="{destinationType}"/>
+              <Label text="{i18n>colUrl}"/><Text text="{url}" class="dstMono"/>
+              <Label text="{i18n>colProxy}"/><Text text="{path: 'proxyType', formatter: '.enumText'}"/>
+              <Label text="{i18n>colLocationId}"/><Text text="{= %{locationId} || '—' }"/>
+              <Label text="{i18n>colFragments}"/><Text text="{= %{fragmentNames} || '—' }"/>
+              <core:Title text="{i18n>sectionAuthentication}"/>
+              <Label text="{i18n>colAuthentication}"/><Text text="{path: 'authentication', formatter: '.enumText'}"/>
+              <Label text="{i18n>colUser}" visible="{path: 'authentication', formatter: '.needsUser'}"/>
+              <Text text="{user}" visible="{path: 'authentication', formatter: '.needsUser'}"/>
+              <Label text="{i18n>colPassword}" visible="{path: 'authentication', formatter: '.needsUser'}"/>
+              <Text text="{= %{hasPassword} ? '••••••••' : ${i18n>notSet} }" visible="{path: 'authentication', formatter: '.needsUser'}"/>
+              <Label text="{i18n>colClientId}" visible="{path: 'authentication', formatter: '.needsOAuth'}"/>
+              <Text text="{clientId}" visible="{path: 'authentication', formatter: '.needsOAuth'}"/>
+              <Label text="{i18n>colClientSecret}" visible="{path: 'authentication', formatter: '.needsOAuth'}"/>
+              <Text text="{= %{hasClientSecret} ? '••••••••' : ${i18n>notSet} }" visible="{path: 'authentication', formatter: '.needsOAuth'}"/>
+              <Label text="{i18n>colTokenServiceUrl}" visible="{path: 'authentication', formatter: '.needsOAuth'}"/>
+              <Text text="{tokenServiceUrl}" class="dstMono" visible="{path: 'authentication', formatter: '.needsOAuth'}"/>
+              <Label text="{i18n>colTokenServiceUser}" visible="{= !!%{tokenServiceUser} }"/>
+              <Text text="{tokenServiceUser}" visible="{= !!%{tokenServiceUser} }"/>
+              <Label text="{i18n>colKeyStore}"/><Text text="{= %{keyStoreName} || '—' }"/>
+              <Label text="{i18n>colTrustStore}"/><Text text="{= %{trustStoreName} || '—' }"/>
+              <core:Title text="{i18n>sectionUsage}"/>
+              <Label text="{i18n>colLookups}"/><Text text="{path: 'lookups', formatter: '.formatter.count'}"/>
+              <Label text="{i18n>colLastLookup}"/><Text text="{path: 'lastLookupAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+              <Label text="{i18n>colChecked}"/><Text text="{path: 'checkedAt', targetType: 'any', formatter: '.checkedText'}"/>
+              <Label text="{i18n>colCheckMessage}"/><Text text="{= %{checkMessage} || '—' }"/>
+              <core:Title text="{i18n>sectionChanges}"/>
+              <Label text="{i18n>colCreated}"/>
+              <Text text="{parts: [{path: 'createdBy'}, {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+              <Label text="{i18n>colChanged}"/>
+              <Text text="{parts: [{path: 'updatedBy'}, {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+            </form:SimpleForm>
+          </IconTabFilter>
+          <IconTabFilter key="properties" icon="sap-icon://list" text="{i18n>tabProperties}">
+            <Text text="{i18n>propertiesHint}" class="sapUiSmallMarginBottom"/>
+            <Table id="propertiesTable" items="{path: 'view>/detailProperties'}" noDataText="{i18n>noProperties}">
+              <columns>
+                <Column width="40%"><Text text="{i18n>colName}"/></Column>
+                <Column><Text text="{i18n>colValue}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <Text text="{view>name}" class="dstMono"/>
+                  <Text text="{view>value}" class="dstMono" wrapping="true"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="lookup" icon="sap-icon://search" text="{i18n>tabLookup}" visible="{session>/canLookup}">
+            <core:Fragment fragmentName="uim.destination.fragment.LookupResult" type="XML"/>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

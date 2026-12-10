@@ -13,10 +13,10 @@ sap.ui.define([
    * The language (en, de) is kept in localStorage and read by index.html
    * before UI5 starts; every backend request carries it as Accept-Language.
    */
-  var KEY = "uim.applicationvulnerability.session";
-  var LANGUAGE_KEY = "uim.applicationvulnerability.language";
+  var KEY = "uim.destination.session";
+  var LANGUAGE_KEY = "uim.destination.language";
   var LANGUAGES = ["en", "de"];
-  var ALL_SCOPES = ["Read", "Scan", "Remediate", "Configure", "Admin"];
+  var ALL_SCOPES = ["Read", "Lookup", "Manage", "Admin"];
 
   function readStored() {
     try {
@@ -112,8 +112,8 @@ sap.ui.define([
     createSessionModel: function () {
       return new JSONModel({
         mode: "open", loginRequired: false, authenticated: false, user: "", displayName: "", initials: "?", email: "",
-        tenant: "", language: currentLanguage(), roles: [], scopes: ALL_SCOPES.slice(), isAdmin: true, canConfigure: true,
-        canRemediate: true, canScan: true, token: "", expiresAt: 0
+        tenant: "", language: currentLanguage(), roles: [], scopes: ALL_SCOPES.slice(), isAdmin: true, isProvider: true, canManage: true,
+        canLookup: true, token: "", expiresAt: 0
       });
     },
 
@@ -229,9 +229,10 @@ sap.ui.define([
         roles: user.roles || [],
         scopes: scopes,
         isAdmin: has("Admin"),
-        canConfigure: has("Configure"),
-        canRemediate: has("Remediate") || has("Configure"), // Configure implies Remediate
-        canScan: has("Scan") || has("Remediate") || has("Configure"), // Remediate implies Scan
+        // the tenant registry lives in the provider tenant (the default tenant of the service)
+        isProvider: has("Admin") && (user.tenant || config.defaultTenant || "") === (config.defaultTenant || ""),
+        canManage: has("Manage"),
+        canLookup: has("Lookup") || has("Manage"), // Manage implies Lookup
         token: (session && session.token) || "",
         expiresAt: (session && session.expiresAt) || 0
       });

@@ -1,10 +1,10 @@
 {
   "_version": "1.59.0",
   "sap.app": {
-    "id": "uim.applicationvulnerability",
+    "id": "uim.destination",
     "type": "application",
     "i18n": {
-      "bundleName": "uim.applicationvulnerability.i18n.i18n",
+      "bundleName": "uim.destination.i18n.i18n",
       "supportedLocales": [
         "",
         "de"
@@ -14,11 +14,11 @@
     "title": "{{appTitle}}",
     "description": "{{appDescription}}",
     "applicationVersion": {
-      "version": "2.0.0"
+      "version": "1.0.0"
     },
     "dataSources": {
       "mainService": {
-        "uri": "/odata/v4/application-vulnerability/",
+        "uri": "/odata/v4/destination/",
         "type": "OData",
         "settings": {
           "odataVersion": "4.0",
@@ -30,7 +30,7 @@
   "sap.ui": {
     "technology": "UI5",
     "icons": {
-      "icon": "sap-icon://quality-issue"
+      "icon": "sap-icon://connected"
     },
     "deviceTypes": {
       "desktop": true,
@@ -40,7 +40,7 @@
   },
   "sap.ui5": {
     "rootView": {
-      "viewName": "uim.applicationvulnerability.view.App",
+      "viewName": "uim.destination.view.App",
       "type": "XML",
       "id": "root"
     },
@@ -51,7 +51,8 @@
         "sap.ui.core": {},
         "sap.f": {},
         "sap.tnt": {},
-        "sap.ui.layout": {}
+        "sap.ui.layout": {},
+        "sap.ui.unified": {}
       }
     },
     "contentDensities": {
@@ -62,7 +63,7 @@
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
-          "bundleName": "uim.applicationvulnerability.i18n.i18n",
+          "bundleName": "uim.destination.i18n.i18n",
           "supportedLocales": [
             "",
             "de"
@@ -83,7 +84,7 @@
         "routerClass": "sap.m.routing.Router",
         "type": "View",
         "viewType": "XML",
-        "path": "uim.applicationvulnerability.view",
+        "path": "uim.destination.view",
         "controlId": "app",
         "controlAggregation": "pages",
         "async": true,
@@ -98,29 +99,24 @@
           "target": "overview"
         },
         {
-          "name": "applications",
-          "pattern": "applications",
-          "target": "applications"
+          "name": "destinations",
+          "pattern": "destinations",
+          "target": "destinations"
         },
         {
-          "name": "application",
-          "pattern": "applications/{id}/:tab:",
-          "target": "application"
+          "name": "destination",
+          "pattern": "destinations/{id}/:tab:",
+          "target": "destination"
         },
         {
-          "name": "findings",
-          "pattern": "findings",
-          "target": "findings"
+          "name": "fragments",
+          "pattern": "fragments",
+          "target": "fragments"
         },
         {
-          "name": "advisories",
-          "pattern": "advisories",
-          "target": "advisories"
-        },
-        {
-          "name": "exceptions",
-          "pattern": "exceptions",
-          "target": "exceptions"
+          "name": "certificates",
+          "pattern": "certificates",
+          "target": "certificates"
         },
         {
           "name": "admin",
@@ -134,29 +130,24 @@
           "name": "Overview",
           "level": 1
         },
-        "applications": {
-          "id": "applications",
-          "name": "Applications",
+        "destinations": {
+          "id": "destinations",
+          "name": "Destinations",
           "level": 2
         },
-        "application": {
-          "id": "application",
-          "name": "ApplicationDetail",
+        "destination": {
+          "id": "destination",
+          "name": "DestinationDetail",
           "level": 3
         },
-        "findings": {
-          "id": "findings",
-          "name": "Findings",
+        "fragments": {
+          "id": "fragments",
+          "name": "Fragments",
           "level": 2
         },
-        "advisories": {
-          "id": "advisories",
-          "name": "Advisories",
-          "level": 2
-        },
-        "exceptions": {
-          "id": "exceptions",
-          "name": "Exceptions",
+        "certificates": {
+          "id": "certificates",
+          "name": "Certificates",
           "level": 2
         },
         "admin": {

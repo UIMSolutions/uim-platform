@@ -1,0 +1,36 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:u="sap.ui.unified">
+  <Dialog id="certificateDialog" title="{= %{view>/form/certificate/edit} ? ${i18n>editCertificate} : ${i18n>uploadCertificate} }"
+    contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3">
+      <Label text="{i18n>colKind}" required="true"/>
+      <SegmentedButton selectedKey="{view>/form/certificate/kind}" enabled="{= !%{view>/form/certificate/edit} }">
+        <items>
+          <SegmentedButtonItem key="keystore" text="{i18n>enum_keystore}" icon="sap-icon://key"/>
+          <SegmentedButtonItem key="truststore" text="{i18n>enum_truststore}" icon="sap-icon://shield"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>file}"/>
+      <u:FileUploader id="certificateFile" change=".onCertificateFile" sendXHR="false" width="100%"
+        fileType="pem,crt,cer,der,p12,pfx,jks" placeholder="{i18n>chooseFile}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="certificateName" value="{view>/form/certificate/name}" placeholder="erp-truststore.pem"/>
+      <Label text="{i18n>colDescription}"/>
+      <Input value="{view>/form/certificate/description}"/>
+      <Label text="{i18n>colFormat}" required="true"/>
+      <Select selectedKey="{view>/form/certificate/format}" width="100%" items="{path: 'view>/lists/certificateFormats', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colContent}" required="{= !%{view>/form/certificate/edit} }"/>
+      <TextArea value="{view>/form/certificate/content}" rows="8" growing="true" growingMaxLines="16" class="dstMono"
+        placeholder="{= %{view>/form/certificate/edit} ? ${i18n>contentKeep} : '-----BEGIN CERTIFICATE-----' }"/>
+      <Label text=""/>
+      <Text text="{i18n>certificateHint}"/>
+      <Label text="{i18n>colPassword}" visible="{= ${view>/form/certificate/format} !== 'pem' &amp;&amp; ${view>/form/certificate/format} !== 'der' }"/>
+      <Input value="{view>/form/certificate/password}" type="Password" autocomplete="new-password"
+        visible="{= ${view>/form/certificate/format} !== 'pem' &amp;&amp; ${view>/form/certificate/format} !== 'der' }"
+        placeholder="{path: 'view>/form/certificate/hasPassword', formatter: '.secretPlaceholder'}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

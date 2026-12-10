@@ -1,0 +1,26 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="lookupDialog" title="{i18n>lookupTitle}" contentWidth="52rem" contentHeight="34rem" draggable="true" resizable="true"
+    icon="sap-icon://search">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3" columnsL="2" columnsXL="2">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="lookupName" value="{view>/form/lookup/name}" submit=".onSave" showSuggestion="true"
+        suggestionItems="{path: '/Destinations', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <suggestionItems><core:Item key="{id}" text="{name}"/></suggestionItems>
+      </Input>
+      <Label text="{i18n>colServiceInstance}"/>
+      <Input value="{view>/form/lookup/serviceInstance}" placeholder="{i18n>optional}" submit=".onSave"/>
+      <Label text="{i18n>colFragment}"/>
+      <Input value="{view>/form/lookup/fragment}" placeholder="{i18n>optional}" submit=".onSave" showSuggestion="true"
+        suggestionItems="{path: '/Fragments', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <suggestionItems><core:Item key="{id}" text="{name}"/></suggestionItems>
+      </Input>
+      <Label text="{i18n>userToken}"/>
+      <Input value="{view>/form/lookup/userToken}" type="Password" placeholder="{i18n>userTokenHint}" submit=".onSave"/>
+    </form:SimpleForm>
+    <VBox class="sapUiSmallMarginBeginEnd">
+      <core:Fragment fragmentName="uim.destination.fragment.LookupResult" type="XML"/>
+    </VBox>
+    <beginButton><Button id="lookupRun" text="{i18n>lookup}" type="Emphasized" icon="sap-icon://search" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>close}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

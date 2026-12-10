@@ -1,5 +1,5 @@
 sap.ui.define([
-  "uim/applicationvulnerability/controller/BaseController",
+  "uim/destination/controller/BaseController",
   "sap/m/MessageBox"
 ], function (BaseController, MessageBox) {
   "use strict";
@@ -7,16 +7,20 @@ sap.ui.define([
   var ADMIN_TABLES = ["usersTable", "rolesTable", "logsTable"];
 
   /**
-   * Identity and access management: users, roles and the audit log. The
-   * tables are only resumed for administrators (others would get 403).
+   * Identity and access management: users, roles, the tenants (in the
+   * provider tenant: onboarding, plan, quotas, suspension) and the audit
+   * log. The tables are only resumed for administrators (others would get 403).
    */
-  return BaseController.extend("uim.applicationvulnerability.controller.Admin", {
+  return BaseController.extend("uim.destination.controller.Admin", {
     onInit: function () {
       this.attachPage("admin", "navAdmin", "users", function () {
         if (!this.getModel("session").getProperty("/isAdmin")) {
           return;
         }
         this.resumeTables(ADMIN_TABLES);
+        if (this.getModel("session").getProperty("/isProvider")) {
+          this.resumeTables(["tenantsTable"]);
+        }
         this.onLogFilter(); // a notification may have set the category
       });
     },
@@ -45,6 +49,30 @@ sap.ui.define([
       this.invokeAction("UnlockUser", { id: context.getProperty("id") }).then(function (r) {
         this.toast("userUnlocked", [r.id]);
       }.bind(this), this.showError.bind(this));
+    },
+
+    // ── tenants ───────────────────────────────────────────────────────────
+    /** Suspend or activate the selected tenant (a suspended tenant cannot log in nor look up destinations). */
+    onTenantStatus: function (event) {
+      var status = event.getSource().data("status");
+      var row = this.selectedObject("tenantsTable");
+      if (!row) {
+        return;
+      }
+      var run = function () {
+        this.setBusy(true);
+        this.patchEntity("Tenants", row.id, { status: status }).then(function () {
+          this.toast("statusChanged", [row.name || row.id, this.formatter.enumText.call(this, status)]);
+          this.refreshAll();
+        }.bind(this), this.showError.bind(this)).finally(function () {
+          this.setBusy(false);
+        }.bind(this));
+      }.bind(this);
+      if (status === "suspended") {
+        this.confirm("confirmSuspend", [row.name || row.id]).then(run);
+      } else {
+        run();
+      }
     },
 
     // ── audit log ─────────────────────────────────────────────────────────

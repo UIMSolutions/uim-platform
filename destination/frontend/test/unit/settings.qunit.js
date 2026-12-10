@@ -1,15 +1,15 @@
 /* global QUnit */
-sap.ui.define(["uim/applicationvulnerability/model/settings", "uim/applicationvulnerability/model/notifications"], function (settings, notifications) {
+sap.ui.define(["uim/destination/model/settings", "uim/destination/model/notifications"], function (settings, notifications) {
   "use strict";
 
   QUnit.module("settings and notifications");
 
   QUnit.test("settings are sanitized", function (assert) {
     assert.deepEqual(settings.sanitize(null), settings.DEFAULTS);
-    var s = settings.sanitize({ theme: "evil", density: "cozy", pollSeconds: "30", startPage: "findings" });
+    var s = settings.sanitize({ theme: "evil", density: "cozy", pollSeconds: "30", startPage: "certificates" });
     assert.strictEqual(s.theme, "sap_fiori_3", "unknown theme → default");
     assert.strictEqual(s.pollSeconds, 30, "the select delivers text");
-    assert.strictEqual(s.startPage, "findings");
+    assert.strictEqual(s.startPage, "certificates");
     assert.strictEqual(settings.densityClass("auto", true), "sapUiSizeCozy");
     assert.strictEqual(settings.densityClass("auto", false), "sapUiSizeCompact");
     assert.strictEqual(settings.densityClass("cozy", false), "sapUiSizeCozy");

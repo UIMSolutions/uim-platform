@@ -1,0 +1,84 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="destinationDialog" title="{= %{view>/form/destination/edit} ? ${i18n>editDestination} : ${i18n>createDestination} }" contentWidth="44rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionConnection}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="destinationName" value="{view>/form/destination/name}" placeholder="S4HANA_Sales" maxLength="200"/>
+      <Label text="{i18n>colDescription}"/>
+      <Input value="{view>/form/destination/description}"/>
+      <Label text="{i18n>colType}" required="true"/>
+      <Select selectedKey="{view>/form/destination/destinationType}" width="100%" items="{path: 'view>/lists/destinationTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </Select>
+      <Label text="{i18n>colUrl}"/>
+      <Input value="{view>/form/destination/url}" placeholder="{= ${view>/form/destination/destinationType} === 'HTTP' ? 'https://api.example.com' : ${view>/form/destination/destinationType} === 'LDAP' ? 'ldaps://ldap.example.com:636' : '' }"/>
+      <Label text="{i18n>colProxy}"/>
+      <Select selectedKey="{view>/form/destination/proxyType}" width="100%" items="{path: 'view>/lists/proxyTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colLocationId}" visible="{= ${view>/form/destination/proxyType} === 'OnPremise' }"/>
+      <Input value="{view>/form/destination/locationId}" visible="{= ${view>/form/destination/proxyType} === 'OnPremise' }"/>
+      <Label text="{i18n>colLevel}"/>
+      <Select selectedKey="{view>/form/destination/level}" width="100%" items="{path: 'view>/lists/levels', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colServiceInstance}" required="true" visible="{= ${view>/form/destination/level} === 'serviceInstance' }"/>
+      <Input value="{view>/form/destination/serviceInstance}" visible="{= ${view>/form/destination/level} === 'serviceInstance' }" placeholder="workflow-prod"/>
+      <Label text="{i18n>colStatus}"/>
+      <SegmentedButton selectedKey="{view>/form/destination/status}">
+        <items>
+          <SegmentedButtonItem key="active" text="{i18n>enum_active}"/>
+          <SegmentedButtonItem key="inactive" text="{i18n>enum_inactive}"/>
+        </items>
+      </SegmentedButton>
+      <core:Title text="{i18n>sectionAuthentication}"/>
+      <Label text="{i18n>colAuthentication}" required="true"/>
+      <Select selectedKey="{view>/form/destination/authentication}" width="100%" forceSelection="false"
+        items="{path: 'view>/lists/authentications', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colUser}" visible="{= ${view>/form/destination/authentication} === 'BasicAuthentication' || ${view>/form/destination/authentication} === 'OAuth2Password' }"/>
+      <Input value="{view>/form/destination/user}" visible="{= ${view>/form/destination/authentication} === 'BasicAuthentication' || ${view>/form/destination/authentication} === 'OAuth2Password' }" autocomplete="off"/>
+      <Label text="{i18n>colPassword}" visible="{= ${view>/form/destination/authentication} === 'BasicAuthentication' || ${view>/form/destination/authentication} === 'OAuth2Password' }"/>
+      <Input value="{view>/form/destination/password}" type="Password" autocomplete="new-password" visible="{= ${view>/form/destination/authentication} === 'BasicAuthentication' || ${view>/form/destination/authentication} === 'OAuth2Password' }"
+        placeholder="{path: 'view>/form/destination/hasPassword', formatter: '.secretPlaceholder'}"/>
+      <Label text="{i18n>colClientId}" visible="{= (${view>/form/destination/authentication} || '').indexOf('OAuth2') === 0 }"/>
+      <Input value="{view>/form/destination/clientId}" visible="{= (${view>/form/destination/authentication} || '').indexOf('OAuth2') === 0 }" autocomplete="off"/>
+      <Label text="{i18n>colClientSecret}" visible="{= (${view>/form/destination/authentication} || '').indexOf('OAuth2') === 0 }"/>
+      <Input value="{view>/form/destination/clientSecret}" type="Password" autocomplete="new-password" visible="{= (${view>/form/destination/authentication} || '').indexOf('OAuth2') === 0 }"
+        placeholder="{path: 'view>/form/destination/hasClientSecret', formatter: '.secretPlaceholder'}"/>
+      <Label text="{i18n>colTokenServiceUrl}" visible="{= (${view>/form/destination/authentication} || '').indexOf('OAuth2') === 0 }"/>
+      <Input value="{view>/form/destination/tokenServiceUrl}" type="Url" visible="{= (${view>/form/destination/authentication} || '').indexOf('OAuth2') === 0 }" placeholder="https://auth.example.com/oauth/token"/>
+      <Label text="{i18n>colTokenServiceUser}" visible="{= (${view>/form/destination/authentication} || '').indexOf('OAuth2') === 0 }"/>
+      <Input value="{view>/form/destination/tokenServiceUser}" visible="{= (${view>/form/destination/authentication} || '').indexOf('OAuth2') === 0 }" autocomplete="off"/>
+      <Label text="{i18n>colTokenServicePassword}" visible="{= (${view>/form/destination/authentication} || '').indexOf('OAuth2') === 0 }"/>
+      <Input value="{view>/form/destination/tokenServicePassword}" type="Password" autocomplete="new-password" visible="{= (${view>/form/destination/authentication} || '').indexOf('OAuth2') === 0 }"
+        placeholder="{path: 'view>/form/destination/hasTokenServicePassword', formatter: '.secretPlaceholder'}"/>
+      <Label text="{i18n>colKeyStore}" visible="{= ${view>/form/destination/authentication} === 'ClientCertificateAuthentication' }"/>
+      <ComboBox selectedKey="{view>/form/destination/keyStoreId}" width="100%" visible="{= ${view>/form/destination/authentication} === 'ClientCertificateAuthentication' }"
+        items="{path: '/Certificates', parameters: {$filter: &quot;kind eq 'keystore'&quot;, $orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>colTrustStore}"/>
+      <ComboBox selectedKey="{view>/form/destination/trustStoreId}" width="100%"
+        items="{path: '/Certificates', parameters: {$filter: &quot;kind eq 'truststore'&quot;, $orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <core:Title text="{i18n>sectionProperties}"/>
+      <Label text="{i18n>colFragments}"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/destination/fragments', formatter: '.formatter.splitList'}" selectionFinish=".onListSelect"
+        items="{path: '/Fragments', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <customData><core:CustomData key="target" value="/form/destination/fragments"/></customData>
+        <core:Item key="{id}" text="{name}"/>
+      </MultiComboBox>
+      <Label text="{i18n>colProperties}"/>
+      <TextArea value="{view>/form/destination/properties}" rows="5" growing="true" growingMaxLines="15" class="dstMono"
+        placeholder="sap-client=100&#10;WebIDEEnabled=true"/>
+      <Label text=""/>
+      <Text text="{i18n>propertiesHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

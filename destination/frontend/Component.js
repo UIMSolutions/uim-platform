@@ -3,13 +3,13 @@ sap.ui.define([
   "sap/ui/core/Fragment",
   "sap/ui/model/odata/v4/ODataModel",
   "sap/ui/model/json/JSONModel",
-  "uim/applicationvulnerability/model/models",
-  "uim/applicationvulnerability/model/session",
-  "uim/applicationvulnerability/model/settings"
+  "uim/destination/model/models",
+  "uim/destination/model/session",
+  "uim/destination/model/settings"
 ], function (UIComponent, Fragment, ODataModel, JSONModel, models, session, settings) {
   "use strict";
 
-  return UIComponent.extend("uim.applicationvulnerability.Component", {
+  return UIComponent.extend("uim.destination.Component", {
     metadata: {
       manifest: "json",
       interfaces: ["sap.ui.core.IAsyncContentCreation"]
@@ -106,7 +106,7 @@ sap.ui.define([
             });
           }.bind(this)
         };
-        Fragment.load({ name: "uim.applicationvulnerability.fragment.LoginDialog", controller: handler }).then(function (dialog) {
+        Fragment.load({ name: "uim.destination.fragment.LoginDialog", controller: handler }).then(function (dialog) {
           this._loginDialog = dialog;
           dialog.setModel(form, "login");
           dialog.setModel(this.getModel("i18n"), "i18n");

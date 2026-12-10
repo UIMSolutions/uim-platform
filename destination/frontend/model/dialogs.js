@@ -1,5 +1,5 @@
 sap.ui.define([
-  "uim/applicationvulnerability/model/models"
+  "uim/destination/model/models"
 ], function (models) {
   "use strict";
 
@@ -21,24 +21,44 @@ sap.ui.define([
     return result;
   }
 
+  /** Secrets are write-only: an empty field keeps the stored value, so it is not sent. */
+  var SECRETS = ["password", "clientSecret", "tokenServicePassword", "adminPassword"];
+
+  /** Read-only members of the forms (shown, never sent). */
+  var DISPLAY = ["edit", "hasPassword", "hasClientSecret", "hasTokenServicePassword"];
+
   /**
    * A maintained resource: create with a compact payload (POST), change
    * with every editable member (PATCH): empty texts and lists clear
-   * optional values. immutable: members fixed after the create (not sent
-   * on PATCH); omit: members of the form only.
+   * optional values, empty secrets keep theirs. immutable: members fixed
+   * after the create (not sent on PATCH).
    */
-  function resource(fragment, set, required, transform, immutable, omit) {
+  function resource(fragment, set, required, transform, immutable) {
     return {
       fragment: fragment, set: set, required: required,
       patch: function (f) { return f.edit ? f.id : ""; },
       payload: function (f) {
-        var p = without(f, ["edit"].concat(omit || []));
+        var p = without(f, DISPLAY);
         if (transform) {
           p = transform(p, !!f.edit);
         }
+        SECRETS.forEach(function (name) {
+          if (p[name] === "") {
+            delete p[name];
+          }
+        });
         return f.edit ? without(p, ["id"].concat(immutable || [])) : compact(p);
       }
     };
+  }
+
+  /** Fragment ids as a list, properties one "name=value" per line. */
+  function references(p) {
+    if (p.fragments !== undefined) {
+      p.fragments = models.list(p.fragments);
+    }
+    p.properties = models.lines(p.properties);
+    return p;
   }
 
   /**
@@ -48,51 +68,29 @@ sap.ui.define([
    * result of an action instead of the generic toast.
    */
   return {
-    // inventory (Configure): the package of a component is fixed once created (a new version is a change)
-    application: resource("ApplicationDialog", "Applications", ["name", "environment"], function (p) {
-      p.labels = models.list(p.labels);
+    // configuration (Manage)
+    destination: resource("DestinationDialog", "Destinations", ["name", "destinationType", "authentication"],
+      references),
+    fragment: resource("FragmentDialog", "Fragments", ["name"], references),
+    // the kind of a certificate is fixed once created (a keystore does not become a truststore)
+    certificate: resource("CertificateDialog", "Certificates", ["name", "kind", "format"], function (p, edit) {
+      p.format = p.format || "pem";
+      if (edit && !p.content) {
+        delete p.content; // keep the stored certificate
+      }
       return p;
-    }),
-    component: resource("ComponentDialog", "Components", ["applicationId", "ecosystem", "name", "version"], null,
-      ["applicationId", "ecosystem", "name"]),
-    // vulnerability database (Configure): the id is the CVE / GHSA id
-    advisory: resource("AdvisoryDialog", "Advisories", ["id", "title", "packageName", "affectedVersions"],
-      function (p, edit) {
-        p.cvssScore = models.number(p.cvssScore);
-        p.references = models.list(p.references);
-        p.publishedAt = models.endOfDay(p.publishedAt);
-        if (edit) {
-          p.cvssScore = p.cvssScore === undefined ? 0 : p.cvssScore;
-          p.publishedAt = p.publishedAt || null;
-        }
-        return p;
-      }),
-    // a software bill of materials into an application (Scan), scanned right away
-    "import": { fragment: "ImportDialog", required: ["applicationId", "components"], result: "showImported",
-      action: function () { return "ImportComponents"; },
+    }, ["kind"]),
+    // SAP BTP export format (JSON array of destinations)
+    "import": { fragment: "ImportDialog", required: ["content"], result: "showImported",
+      action: function () { return "ImportDestinations"; },
+      payload: function (f) { return { content: f.content, overwrite: !!f.overwrite }; } },
+    // the find API: what an application receives for a destination name
+    lookup: { fragment: "LookupDialog", required: ["name"], result: "showLookup", keepOpen: true,
+      action: function () { return "FindDestination"; },
       payload: function (f) {
-        return { applicationId: f.applicationId, ecosystem: f.ecosystem, components: models.componentLines(f.components),
-          replace: !!f.replace, scan: !!f.scan };
+        return compact({ name: f.name.trim(), serviceInstance: f.serviceInstance.trim(), fragment: f.fragment.trim(),
+          userToken: f.userToken.trim() });
       } },
-    // remediation (Remediate): assignee, due date and note of a finding; its status via SetFindingStatus
-    finding: { fragment: "FindingDialog", set: "Findings", required: ["id"],
-      patch: function (f) { return f.id; },
-      payload: function (f) {
-        return { assignee: f.assignee, note: f.note, dueAt: models.endOfDay(f.dueAt) || null };
-      } },
-    status: { fragment: "StatusDialog", required: ["id", "status"], doneText: "statusChanged",
-      action: function () { return "SetFindingStatus"; },
-      payload: function (f) { return { id: f.id, status: f.status, note: f.note }; } },
-    // a risk acceptance (Remediate) for a finding until a date; decided by someone else (Configure)
-    exception: Object.assign(resource("ExceptionDialog", "Exceptions", ["findingId", "justification", "expiresAt"],
-      function (p) {
-        p.expiresAt = models.endOfDay(p.expiresAt);
-        delete p.number;
-        return p;
-      }, ["findingId"]), { createdText: "exceptionRequested" }),
-    decision: { fragment: "DecisionDialog", required: ["id", "decision"], doneText: "statusChanged",
-      action: function () { return "DecideException"; },
-      payload: function (f) { return { id: f.id, decision: f.decision, note: f.note }; } },
     // identity and access management (Admin)
     role: resource("RoleDialog", "Roles", ["id", "name", "scopes"], function (p) {
       p.scopes = models.list(p.scopes);
@@ -107,6 +105,17 @@ sap.ui.define([
           result.password = f.password;
         }
         return f.edit ? result : compact(Object.assign(result, { id: f.id, password: f.password }));
-      } }
+      } },
+    // tenants (Admin of the provider tenant): limits empty → the plan's quota
+    tenant: resource("TenantDialog", "Tenants", ["id", "name", "plan"], function (p, edit) {
+      ["maxDestinations", "maxCertificates", "maxFragments"].forEach(function (name) {
+        var n = models.number(p[name]);
+        p[name] = n === undefined ? (edit ? 0 : undefined) : n;
+      });
+      if (edit) {
+        delete p.adminUser; // only at onboarding
+      }
+      return p;
+    }, ["adminUser"])
   };
 });

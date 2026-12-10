@@ -1,32 +1,33 @@
 /* global QUnit */
-sap.ui.define(["uim/applicationvulnerability/model/formatter"], function (formatter) {
+sap.ui.define(["uim/destination/model/formatter"], function (formatter) {
   "use strict";
 
   QUnit.module("formatter");
 
-  QUnit.test("states, severities and icons", function (assert) {
-    assert.strictEqual(formatter.state("open"), "Error");
-    assert.strictEqual(formatter.state("resolved"), "Success");
-    assert.strictEqual(formatter.state("production"), "Error");
-    assert.strictEqual(formatter.state("unknown"), "None");
-    assert.strictEqual(formatter.severityState("critical"), "Indication01");
-    assert.strictEqual(formatter.severityState("none"), "None");
-    assert.ok(formatter.severityRank("critical") > formatter.severityRank("high"));
-    assert.strictEqual(formatter.icon("finding"), "sap-icon://quality-issue");
+  QUnit.test("states and icons", function (assert) {
+    assert.strictEqual(formatter.state("failed"), "Error");
+    assert.strictEqual(formatter.state("ok"), "Success");
+    assert.strictEqual(formatter.state("expiring"), "Warning");
+    assert.strictEqual(formatter.state("suspended"), "Error");
+    assert.strictEqual(formatter.state("nothing"), "None");
+    assert.strictEqual(formatter.icon("destination"), "sap-icon://connected");
+    assert.strictEqual(formatter.icon("OnPremise"), "sap-icon://factory");
   });
 
-  QUnit.test("numbers and KPIs", function (assert) {
+  QUnit.test("numbers, KPIs and quotas", function (assert) {
     assert.strictEqual(formatter.num(""), null);
     assert.strictEqual(formatter.num(5), 5);
-    assert.strictEqual(formatter.cvss(9.8), "9.8");
-    assert.strictEqual(formatter.cvss(10), "10.0");
-    assert.strictEqual(formatter.cvss(0), "");
-    assert.strictEqual(formatter.kpiColor("criticalFindings", 2), "Error");
-    assert.strictEqual(formatter.kpiColor("pendingExceptions", 1), "Critical");
-    assert.strictEqual(formatter.kpiColor("resolvedLast30Days", 3), "Good");
-    assert.strictEqual(formatter.kpiColor("applications", 0), "Neutral");
-    assert.strictEqual(formatter.severityCounts(1, 2, 0, 3), "1 / 2 / 0 / 3");
-    assert.strictEqual(formatter.share(1, 4), 25);
+    assert.strictEqual(formatter.kpiColor("failedChecks", 2), "Error");
+    assert.strictEqual(formatter.kpiColor("expiringCertificates", 1), "Critical");
+    assert.strictEqual(formatter.kpiColor("activeDestinations", 3), "Good");
+    assert.strictEqual(formatter.kpiColor("destinations", 0), "Neutral");
+    assert.strictEqual(formatter.quota(5, 10), "5 / 10");
+    assert.strictEqual(formatter.quota(5, 0), "5 / ∞", "0: unlimited");
+    assert.strictEqual(formatter.quotaPercent(5, 10), 50);
+    assert.strictEqual(formatter.quotaPercent(5, 0), 0);
+    assert.strictEqual(formatter.quotaState(8, 10), "Warning");
+    assert.strictEqual(formatter.quotaState(10, 10), "Error");
+    assert.strictEqual(formatter.quotaState(1, 10), "Success");
     assert.strictEqual(formatter.badge(0), "");
     assert.strictEqual(formatter.badge(120), "99+");
   });
@@ -38,5 +39,6 @@ sap.ui.define(["uim/applicationvulnerability/model/formatter"], function (format
     assert.strictEqual(formatter.shortValue(new Array(100).join("x")).length, 80);
     assert.strictEqual(formatter.toDate(""), null);
     assert.ok(formatter.bool("true") && !formatter.bool(false));
+    assert.strictEqual(formatter.daysLeft(""), "");
   });
 });

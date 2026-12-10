@@ -7,10 +7,10 @@ sap.ui.define([
   "sap/m/MessageBox",
   "sap/m/MessageToast",
   "sap/ui/core/Fragment",
-  "uim/applicationvulnerability/model/formatter",
-  "uim/applicationvulnerability/model/models",
-  "uim/applicationvulnerability/model/session",
-  "uim/applicationvulnerability/model/dialogs",
+  "uim/destination/model/formatter",
+  "uim/destination/model/models",
+  "uim/destination/model/session",
+  "uim/destination/model/dialogs",
   "sap/base/strings/formatMessage"
 ], function (Controller, UIComponent, History, Filter, FilterOperator, MessageBox, MessageToast, Fragment, formatter, models,
   session, DIALOGS, formatMessage) {
@@ -19,11 +19,11 @@ sap.ui.define([
   /**
    * Shared behaviour of all pages: navigation (also to the targets of
    * search hits and notifications), generic dialogs for create / edit,
-   * delete, unbound OData actions, scans, the status of findings, exception
-   * requests and decisions, and table filters. The
+   * delete, unbound OData actions, connection checks, the find API,
+   * import / export and table filters. The
    * header (search, notifications, help, user menu) is in the App controller.
    */
-  return Controller.extend("uim.applicationvulnerability.controller.BaseController", {
+  return Controller.extend("uim.destination.controller.BaseController", {
     formatter: formatter,
 
     getRouter: function () {
@@ -46,19 +46,37 @@ sap.ui.define([
       return pattern ? formatMessage(pattern, args) : "";
     },
 
-    /** Selects: "web-shop (Production)" */
-    nameWithStatus: function (name, status) {
-      return status ? name + " (" + formatter.enumText.call(this, status) + ")" : name;
-    },
-
     /** Texts of enumeration values in bindings ("inProgress" → "In progress"). */
     enumText: function (value) {
       return formatter.enumText.call(this, value);
     },
 
-    /** Risk of an application: its highest active severity; "none" → "No open findings". */
-    riskText: function (level) {
-      return !level || level === "none" ? this.text("riskNone") : formatter.enumText.call(this, level);
+    /** "erp (keystore)" in the selects of certificates and fragments. */
+    nameWithKind: function (name, kind) {
+      return kind ? name + " (" + formatter.enumText.call(this, kind) + ")" : name;
+    },
+
+    /** Authentication of a fragment: empty keeps the destination's ("—"). */
+    authText: function (value) {
+      return value ? formatter.enumText.call(this, value) : "—";
+    },
+
+    /** Visibility of credential fields: does the authentication need them ("user", "oauth", "keyStore")? */
+    needsUser: function (authentication) {
+      return models.needs("user", authentication);
+    },
+
+    needsOAuth: function (authentication) {
+      return models.needs("oauth", authentication);
+    },
+
+    needsKeyStore: function (authentication) {
+      return models.needs("keyStore", authentication);
+    },
+
+    /** "Stored – leave empty to keep it" for secrets that are set. */
+    secretPlaceholder: function (stored) {
+      return formatter.bool(stored) ? this.text("secretKeep") : "";
     },
 
     /** Authentication mode: "Built-in login (JWT)" */
@@ -66,9 +84,9 @@ sap.ui.define([
       return mode ? this.text("mode_" + mode) : "";
     },
 
-    /** "5 minutes ago", or "Never scanned". */
-    scannedText: function (time) {
-      return time ? formatter.relativeTime(time) : this.text("neverScanned");
+    /** "5 minutes ago", or "Never checked". */
+    checkedText: function (time) {
+      return time ? formatter.relativeTime(time) : this.text("neverChecked");
     },
 
     /** "ada, 5 minutes ago" */
@@ -85,9 +103,9 @@ sap.ui.define([
       return this.getModel("session").getProperty("/token");
     },
 
-    /** Root of the REST API (search, notifications): "/api/v1/application-vulnerability". */
+    /** Root of the REST API (search, notifications): "/api/v1/destination". */
     apiRoot: function () {
-      return "/api/v1/application-vulnerability";
+      return "/api/v1/destination";
     },
 
     serviceUrl: function () {
@@ -237,32 +255,27 @@ sap.ui.define([
 
     // ── navigation to objects ─────────────────────────────────────────────
     /**
-     * An object of a search hit or a notification: application, component
-     * and finding (on their application), advisory, exception, user, role, log.
+     * An object of a search hit or a notification: destination (its page),
+     * fragment, certificate (their lists, filtered by the name), tenant,
+     * user, role and the audit log (admin tabs).
      */
-    openTarget: function (type, id, parentId) {
+    openTarget: function (type, id) {
       var router = this.getRouter();
       var view = this.getModel("view");
       switch (type) {
-      case "application":
-        router.navTo("application", { id: id });
+      case "destination":
+        router.navTo("destination", { id: id });
         break;
-      case "component":
-        router.navTo("application", { id: parentId || id, tab: "components" });
+      case "fragment":
+        view.setProperty("/focusFragment", id);
+        router.navTo("fragments");
         break;
-      case "finding":
-        if (parentId) {
-          router.navTo("application", { id: parentId, tab: "findings" });
-        } else {
-          this.showFindings({ findingSpecial: "" });
-        }
+      case "certificate":
+        view.setProperty("/focusCertificate", id);
+        router.navTo("certificates");
         break;
-      case "advisory":
-        view.setProperty("/advisoryQuery", id);
-        router.navTo("advisories");
-        break;
-      case "exception":
-        router.navTo("exceptions");
+      case "tenant":
+        router.navTo("admin", { tab: "tenants" });
         break;
       case "user":
         router.navTo("admin", { tab: "users" });
@@ -279,138 +292,135 @@ sap.ui.define([
       }
     },
 
-    /** The findings page with filters ({findingSeverity: "critical", findingSpecial: "overdue"}). */
-    showFindings: function (filters) {
+    /** The destinations page with filters ({dstStatus: "active", dstCheck: "failed"}). */
+    showDestinations: function (filters) {
       var view = this.getModel("view");
-      var values = Object.assign({ findingApp: "", findingSeverity: "", findingStatus: "", findingSpecial: "active" },
+      var values = Object.assign({ dstType: "", dstProxy: "", dstAuth: "", dstLevel: "", dstStatus: "", dstCheck: "" },
         filters || {});
       Object.keys(values).forEach(function (path) { view.setProperty("/" + path, values[path]); });
-      this.getRouter().navTo("findings");
+      this.getRouter().navTo("destinations");
     },
 
-    /** The applications page with filters ({appEnvironment: "production", appRisk: "critical"}). */
-    showApplications: function (filters) {
+    /** The certificates page with filters ({certStatus: "expiring"}). */
+    showCertificates: function (filters) {
       var view = this.getModel("view");
-      var values = Object.assign({ appEnvironment: "", appRisk: "" }, filters || {});
+      var values = Object.assign({ certKind: "", certStatus: "" }, filters || {});
       Object.keys(values).forEach(function (path) { view.setProperty("/" + path, values[path]); });
-      this.getRouter().navTo("applications");
+      this.getRouter().navTo("certificates");
     },
 
-    // ── scanning (Scan) ───────────────────────────────────────────────────
-    /** Scan an application against the advisories; resolves with the scan. */
-    runScan: function (app) {
-      return this.invokeAction("RunScan", { applicationId: app.id }).then(function (scan) {
-        this.toast("scanDone", [app.name || app.id, scan.newFindings, scan.resolvedFindings, scan.activeFindings]);
-        return scan;
+    // ── connection check, lookup, import / export ─────────────────────────
+    /** Check the connection of a destination (Manage); the result is stored with it. */
+    checkConnection: function (id, name) {
+      return this.invokeAction("CheckConnection", { id: id }).then(function (d) {
+        var state = d.checkStatus;
+        var text = this.text("checkDone", [name || d.name || id, this.formatter.enumText.call(this, state)]) +
+          (d.checkMessage ? "\n" + d.checkMessage : "");
+        if (state === "failed") {
+          MessageBox.error(text);
+        } else if (state === "warning") {
+          MessageBox.warning(text);
+        } else {
+          MessageToast.show(text);
+        }
+        return d;
       }.bind(this), function (error) {
         this.showError(error);
         throw error;
       }.bind(this));
     },
 
-    onScanAll: function () {
-      this.confirm("confirmScanAll").then(function () {
-        this.invokeAction("ScanAll", {}).then(function (r) {
-          this.toast("scanAllDone", [r.applications, r.newFindings, r.resolvedFindings, r.activeFindings]);
-        }.bind(this), this.showError.bind(this));
-      }.bind(this));
+    onRowCheck: function (event) {
+      var row = this.selectedObject(event.getSource().data("table"));
+      if (row) {
+        this.checkConnection(row.id, row.name).catch(function () { /* shown */ });
+      }
     },
 
-    /** Import dialog of an application (one "name@version" per line). */
-    openImport: function (app) {
-      this.openDialog("import", { applicationId: app.id, number: app.name || app.id,
-        ecosystem: this.defaultEcosystem(app.runtime) });
+    /** The find API (Lookup): the dialog stays open and shows what an application would receive. */
+    openLookup: function (prefill) {
+      this.getModel("view").setProperty("/lookup", null);
+      return this.openDialog("lookup", prefill || {});
     },
 
-    /** The usual ecosystem of a runtime. */
-    defaultEcosystem: function (runtime) {
-      return ({ java: "maven", nodejs: "npm", python: "pypi", go: "golang", dotnet: "nuget", ruby: "rubygems",
-        d: "dub" })[runtime] || "maven";
+    onOpenLookup: function () {
+      this.openLookup({});
     },
 
-    /** Result of ImportComponents. */
+    /** Result of FindDestination → view model /lookup (the JSON texts parsed). */
+    showLookup: function (result) {
+      this.getModel("view").setProperty("/lookup", this.parseLookup(result));
+    },
+
+    parseLookup: function (r) {
+      var parse = function (text, fallback) {
+        try {
+          return text ? JSON.parse(text) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      };
+      var configuration = parse(r.configuration, {});
+      // the preview shows that secrets arrive, not the secrets themselves
+      var secret = /password|secret/i;
+      var masked = function (value) {
+        value = String(value || "");
+        return value.length > 14 ? value.substring(0, 10) + "…" : value ? "••••••••" : "";
+      };
+      return {
+        owner: parse(r.owner, {}),
+        configuration: Object.keys(configuration).sort().map(function (k) {
+          var value = configuration[k] === null || configuration[k] === undefined ? "" : String(configuration[k]);
+          return { name: k, value: secret.test(k) && value ? "••••••••" : value };
+        }),
+        fragments: parse(r.fragments, []),
+        authTokens: parse(r.authTokens, []).map(function (t) {
+          var header = t.http_header ? { key: t.http_header.key, value: masked(t.http_header.value) } : null;
+          return Object.assign({}, t, { value: masked(t.value), http_header: header });
+        }),
+        certificates: parse(r.certificates, []),
+        response: this.formatter.prettyJson(r.response)
+      };
+    },
+
+    /** Export of all destinations in the SAP BTP format: download as a JSON file. */
+    onExport: function () {
+      this.invokeAction("ExportDestinations", {}).then(function (r) {
+        var blob = new Blob([this.formatter.prettyJson(r.content)], { type: "application/json" });
+        var link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "destinations-" + new Date().toISOString().substring(0, 10) + ".json";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+        this.toast("exported", [r.count]);
+      }.bind(this), this.showError.bind(this));
+    },
+
+    /** A file chosen in the import dialog fills the text. */
+    onImportFile: function (event) {
+      var file = event.getParameter("files") && event.getParameter("files")[0];
+      if (!file) {
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        this.getModel("view").setProperty("/form/import/content", String(reader.result || ""));
+      }.bind(this);
+      reader.readAsText(file);
+    },
+
+    /** Result of ImportDestinations: counts, and the errors (missing keystores …) in a message box. */
     showImported: function (r) {
-      this.toast("imported", [r.created, r.updated, r.removed, r.newFindings, r.resolvedFindings]);
+      var text = this.text("imported", [r.created, r.updated, r.skipped, r.failed]);
+      var errors = String(r.errors || "").split("\n").filter(Boolean);
+      if (errors.length) {
+        MessageBox.warning(text + "\n\n" + errors.join("\n"), { contentWidth: "36rem" });
+      } else {
+        MessageToast.show(text);
+      }
       this.refreshAll();
-    },
-
-    // ── remediation (Remediate) ───────────────────────────────────────────
-    /** "CVE-2021-44228 · log4j-core 2.14.1" */
-    findingName: function (f) {
-      return [f.advisoryId, [f.packageName, f.installedVersion].filter(Boolean).join(" ")].filter(Boolean).join(" · ");
-    },
-
-    /** Status dialog of a finding: only the allowed transitions are offered. */
-    openStatus: function (finding, status) {
-      var choices = (models.TRANSITIONS[finding.status] || []).map(function (s) {
-        return { key: s, text: formatter.enumText.call(this, s) };
-      }.bind(this));
-      if (!choices.length) {
-        this.toast("statusFixed", [formatter.enumText.call(this, finding.status)]);
-        return;
-      }
-      this.openDialog("status", { id: finding.id, number: this.findingName(finding), current: finding.status,
-        status: status || choices[0].key, choices: choices });
-    },
-
-    /** Assignee, due date and note of a finding. */
-    openFinding: function (finding) {
-      this.openDialog("finding", { id: finding.id, number: this.findingName(finding), assignee: finding.assignee || "",
-        note: finding.note || "", dueAt: formatter.toDate(finding.dueAt), edit: true });
-    },
-
-    /** A risk acceptance for an active finding (decided by someone else). */
-    openExceptionRequest: function (finding) {
-      if (!formatter.bool(finding.active) || finding.status === "accepted") {
-        this.toast("exceptionNotActive");
-        return;
-      }
-      var until = new Date();
-      until.setDate(until.getDate() + 90);
-      this.openDialog("exception", { findingId: finding.id, number: this.findingName(finding), expiresAt: until });
-    },
-
-    /** Approve or reject a request (Configure); approved ones can only be revoked. */
-    openDecision: function (exception) {
-      var keys = exception.status === "requested" ? ["approve", "reject"]
-        : exception.status === "approved" ? ["revoke"] : [];
-      if (!keys.length) {
-        this.toast("exceptionDecided", [formatter.enumText.call(this, exception.status)]);
-        return;
-      }
-      this.openDialog("decision", { id: exception.id, number: [exception.advisoryId, exception.applicationName]
-        .filter(Boolean).join(" · "), decision: keys[0], choices: keys.map(function (k) {
-        return { key: k, text: this.text("decision_" + k) };
-      }.bind(this)) });
-    },
-
-    // ── row actions with the selected row of a table (customData: table) ──
-    onRowStatus: function (event) {
-      var row = this.selectedObject(event.getSource().data("table"));
-      if (row) {
-        this.openStatus(row);
-      }
-    },
-
-    onRowFinding: function (event) {
-      var row = this.selectedObject(event.getSource().data("table"));
-      if (row) {
-        this.openFinding(row);
-      }
-    },
-
-    onRowException: function (event) {
-      var row = this.selectedObject(event.getSource().data("table"));
-      if (row) {
-        this.openExceptionRequest(row);
-      }
-    },
-
-    onRowDecision: function (event) {
-      var row = this.selectedObject(event.getSource().data("table"));
-      if (row) {
-        this.openDecision(row);
-      }
     },
 
     // ── dialogs ─────────────────────────────────────────────────────────────
@@ -428,7 +438,7 @@ sap.ui.define([
       if (!this._dialogs[key]) {
         this._dialogs[key] = Fragment.load({
           id: this.getView().getId(),
-          name: "uim.applicationvulnerability.fragment." + def.fragment,
+          name: "uim.destination.fragment." + def.fragment,
           controller: this
         }).then(function (dialog) {
           this.getView().addDependent(dialog);
@@ -453,37 +463,45 @@ sap.ui.define([
       }
     },
 
-    /** Edit the selected row in its dialog (customData: table, dialog): copy the matching members. */
+    /** Edit the selected row in its dialog (customData: table, dialog), with the full entity (not only the shown columns). */
     onEdit: function (event) {
       var source = event.getSource();
       var context = this.selected(source.data("table"));
       if (context) {
-        this.editRow(source.data("dialog"), context.getObject(), this.dialogPrefill(source.data("dialog")));
+        this.editEntity(source.data("dialog"), context.getPath());
       }
     },
 
+    /** Load an entity ("/Destinations('erp')") and open its dialog. */
+    editEntity: function (dialog, path) {
+      this.setBusy(true);
+      return session.get(this.serviceUrl().replace(/\/$/, "") + path, this.token()).then(function (row) {
+        this.editRow(dialog, row);
+      }.bind(this), this.showError.bind(this)).finally(function () {
+        this.setBusy(false);
+      }.bind(this));
+    },
+
     /**
-     * Lists become text ("a, b"), timestamps DatePicker dates; only the
-     * members named like a dialog field are copied.
+     * Lists become text: properties one per line, others "a, b"; only the
+     * members named like a dialog field are copied. Secrets come back
+     * masked: the fields stay empty (empty keeps the stored value).
      */
-    editRow: function (dialog, row, extra) {
+    editRow: function (dialog, row) {
       var form = models.emptyForms()[dialog];
       Object.keys(form).forEach(function (name) {
         if (row[name] !== undefined && row[name] !== null) {
-          form[name] = Array.isArray(row[name]) ? row[name].join(", ") : row[name];
+          form[name] = Array.isArray(row[name]) ? row[name].join(name === "properties" ? "\n" : ", ") : row[name];
         }
       });
-      ["expiresAt", "publishedAt", "dueAt"].forEach(function (name) {
+      ["password", "clientSecret", "tokenServicePassword", "adminPassword"].forEach(function (name) {
         if (form[name] !== undefined) {
-          form[name] = formatter.toDate(row[name]); // DatePicker dateValue
+          form[name] = "";
         }
       });
-      if (form.cvssScore !== undefined) {
-        form.cvssScore = row.cvssScore ? String(row.cvssScore) : "";
-      }
-      Object.keys(extra || {}).forEach(function (name) {
-        if (row[name] === undefined || row[name] === null || row[name] === "") {
-          form[name] = extra[name];
+      ["maxDestinations", "maxCertificates", "maxFragments"].forEach(function (name) {
+        if (form[name] !== undefined) {
+          form[name] = row[name] ? String(row[name]) : "";
         }
       });
       form.edit = true;
@@ -501,7 +519,7 @@ sap.ui.define([
       this.getModel("view").setProperty("/form/user/roles", event.getSource().getSelectedKeys().join(", "));
     },
 
-    /** MultiComboBox of the role dialog → form text "Read, Remediate". */
+    /** MultiComboBox of the role dialog → form text "Read, Lookup". */
     onRoleScopes: function (event) {
       this.getModel("view").setProperty("/form/role/scopes", event.getSource().getSelectedKeys().join(", "));
     },
@@ -573,6 +591,11 @@ sap.ui.define([
       }.bind(this));
     },
 
+    /** PATCH an entity directly (members of {name: value}); resolves when done. */
+    patchEntity: function (set, key, payload) {
+      return session.patch(this.serviceUrl(), models.entityPath(set, key), payload, this.token());
+    },
+
     /** Selected row context of a table, or null (toast). */
     selected: function (tableId) {
       var item = this.byId(tableId).getSelectedItem();
@@ -617,9 +640,9 @@ sap.ui.define([
       return { id: row.id, number: this.rowName(row) };
     },
 
-    /** The name of a row in messages: the form's name of it, name, display name, advisory or id. */
+    /** The name of a row in messages: the form's name of it, name, display name or id. */
     rowName: function (row, form) {
-      return (form && form.number) || row.key || row.name || row.displayName || row.advisoryId || row.title || row.id || "";
+      return (form && form.number) || row.name || row.displayName || row.id || "";
     }
   });
 });

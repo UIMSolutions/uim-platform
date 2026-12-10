@@ -12,47 +12,40 @@ sap.ui.define([
 
   /** Status value → sap.ui.core.ValueState */
   var STATES = {
-    // environments
-    production: "Error", staging: "Warning", test: "Information", development: "None",
-    // findings
-    open: "Error", inProgress: "Warning", resolved: "Success", accepted: "Information", falsePositive: "None",
-    // exceptions
-    requested: "Warning", approved: "Success", rejected: "Error", expired: "None", revoked: "None",
-    // scans
-    completed: "Success", failed: "Error",
+    // destinations, tenants
+    active: "Success", inactive: "None", suspended: "Error",
+    // connection checks
+    unchecked: "None", ok: "Success", warning: "Warning", failed: "Error",
+    // certificates
+    valid: "Success", expiring: "Warning", expired: "Error", notYetValid: "Warning", unknown: "None",
+    // levels and plans
+    subaccount: "None", serviceInstance: "Information", free: "None", standard: "Information", enterprise: "Success",
     // notification priorities, severities of the audit log
     high: "Error", medium: "Warning", low: "Information",
-    info: "None", warning: "Warning", error: "Error"
+    info: "None", error: "Error"
   };
-
-  /** Severity (of advisories, findings, the risk of an application) → indication colour. */
-  var SEVERITY_STATES = {
-    critical: "Indication01", high: "Indication02", medium: "Indication03", low: "Indication05", none: "None"
-  };
-
-  var SEVERITY_RANK = { critical: 4, high: 3, medium: 2, low: 1, none: 0 };
 
   var ICONS = {
-    production: "sap-icon://factory", staging: "sap-icon://shipping-status", test: "sap-icon://lab",
-    development: "sap-icon://developer-settings",
-    critical: "sap-icon://alert", high: "sap-icon://warning", medium: "sap-icon://message-warning",
-    low: "sap-icon://hint", none: "sap-icon://sys-enter-2",
-    open: "sap-icon://status-error", inProgress: "sap-icon://status-in-process", resolved: "sap-icon://status-positive",
-    accepted: "sap-icon://permission", falsePositive: "sap-icon://status-inactive",
-    requested: "sap-icon://pending", approved: "sap-icon://accept", rejected: "sap-icon://decline",
-    expired: "sap-icon://past", revoked: "sap-icon://undo",
-    completed: "sap-icon://sys-enter-2", failed: "sap-icon://error",
-    manual: "sap-icon://person-placeholder", scheduled: "sap-icon://date-time", pipeline: "sap-icon://process",
-    demo: "sap-icon://lab",
-    info: "sap-icon://hint", warning: "sap-icon://message-warning", error: "sap-icon://message-error",
+    // destination types and proxies
+    HTTP: "sap-icon://internet-browser", RFC: "sap-icon://sap-box", MAIL: "sap-icon://email", LDAP: "sap-icon://group",
+    TCP: "sap-icon://chain-link", Internet: "sap-icon://world", OnPremise: "sap-icon://factory",
+    PrivateLink: "sap-icon://shield",
+    active: "sap-icon://status-positive", inactive: "sap-icon://status-inactive", suspended: "sap-icon://locked",
+    unchecked: "sap-icon://question-mark", ok: "sap-icon://sys-enter-2", warning: "sap-icon://message-warning",
+    failed: "sap-icon://error",
+    valid: "sap-icon://sys-enter-2", expiring: "sap-icon://fob-watch", expired: "sap-icon://past",
+    notYetValid: "sap-icon://pending", unknown: "sap-icon://question-mark",
+    keystore: "sap-icon://key", truststore: "sap-icon://shield",
+    subaccount: "sap-icon://folder-blank", serviceInstance: "sap-icon://chain-link",
+    info: "sap-icon://hint", error: "sap-icon://message-error",
     // search hits and notification targets
-    application: "sap-icon://product", component: "sap-icon://technical-object", advisory: "sap-icon://document-text",
-    finding: "sap-icon://quality-issue", exception: "sap-icon://permission", scan: "sap-icon://inspection",
-    user: "sap-icon://person-placeholder", role: "sap-icon://role",
+    destination: "sap-icon://connected", fragment: "sap-icon://puzzle", certificate: "sap-icon://locked",
+    tenant: "sap-icon://building", user: "sap-icon://person-placeholder", role: "sap-icon://role",
+    log: "sap-icon://activity-items",
     // notification kinds
-    criticalFinding: "sap-icon://alert", overdueFinding: "sap-icon://past", exceptionRequested: "sap-icon://permission",
-    exceptionExpiring: "sap-icon://fob-watch", unscannedApp: "sap-icon://pending",
-    change: "sap-icon://edit", lockedUser: "sap-icon://locked", failedLogins: "sap-icon://alert"
+    certificateExpired: "sap-icon://past", certificateExpiring: "sap-icon://fob-watch", failedCheck: "sap-icon://error",
+    quota: "sap-icon://gauge", suspendedTenant: "sap-icon://locked", change: "sap-icon://edit",
+    lockedUser: "sap-icon://locked", failedLogins: "sap-icon://alert"
   };
 
   /**
@@ -77,10 +70,9 @@ sap.ui.define([
   }
 
   /** KPIs that are good news when non-zero, and those that need attention. */
-  var GOOD_KPIS = ["resolvedLast30Days"];
-  var ERROR_KPIS = ["criticalFindings", "overdueFindings", "exploitedAdvisories", "lockedUsers"];
-  var CRITICAL_KPIS = ["highFindings", "unscannedApplications", "vulnerableComponents", "pendingExceptions",
-    "warningsLast24h", "riskScore"];
+  var GOOD_KPIS = ["activeDestinations"];
+  var ERROR_KPIS = ["failedChecks", "expiredCertificates", "lockedUsers"];
+  var CRITICAL_KPIS = ["expiringCertificates", "warningsLast24h", "inactiveDestinations"];
 
   return {
     num: num,
@@ -104,22 +96,6 @@ sap.ui.define([
         return bundle.getText(key);
       }
       return String(value);
-    },
-
-    /** Indication colour of a severity or risk level ("critical" → Indication01). */
-    severityState: function (value) {
-      return SEVERITY_STATES[value] || "None";
-    },
-
-    /** Rank of a severity for sorting and comparisons (critical 4 … none 0). */
-    severityRank: function (value) {
-      return SEVERITY_RANK[value] || 0;
-    },
-
-    /** "9.8" (a CVSS base score); "" for none. */
-    cvss: function (value) {
-      var n = num(value);
-      return n === null || n === 0 ? "" : n.toFixed(1);
     },
 
     /** Booleans from composite bindings. */
@@ -163,7 +139,7 @@ sap.ui.define([
       return n === null ? "" : integer.format(n);
     },
 
-    /** NumericContent colour of a KPI: critical and overdue findings and locks stand out. */
+    /** NumericContent colour of a KPI: failed checks, expired certificates and locks stand out. */
     kpiColor: function (kpi, value) {
       var n = num(value);
       if (!n) {
@@ -195,11 +171,6 @@ sap.ui.define([
       return integer.format(num(part) || 0) + " / " + integer.format(num(total) || 0);
     },
 
-    /** "12 / 3 / 1 / 0": active findings per severity (critical, high, medium, low). */
-    severityCounts: function (critical, high, medium, low) {
-      return [critical, high, medium, low].map(function (v) { return integer.format(num(v) || 0); }).join(" / ");
-    },
-
     /** "a, b" → ["a", "b"] (MultiComboBox selectedKeys from a form text) */
     splitList: function (text) {
       if (Array.isArray(text)) {
@@ -229,6 +200,38 @@ sap.ui.define([
     shortValue: function (text) {
       var t = String(text === undefined || text === null ? "" : text).replace(/\s+/g, " ");
       return t.length > 80 ? t.substring(0, 79) + "…" : t;
+    },
+
+    /** "in 12 days", "3 days ago" (days left of a certificate); "" if unknown. */
+    daysLeft: function (value) {
+      var n = num(value);
+      if (n === null) {
+        return "";
+      }
+      var bundle = this && this.getOwnerComponent ? this.getOwnerComponent().getModel("i18n").getResourceBundle() : null;
+      if (!bundle) {
+        return String(n);
+      }
+      return n >= 0 ? bundle.getText("daysLeft", [n]) : bundle.getText("daysAgo", [-n]);
+    },
+
+    /** "250 / 1,000" or "250 / ∞" (usage of a quota; 0 or less: unlimited). */
+    quota: function (used, limit) {
+      var l = num(limit);
+      return integer.format(num(used) || 0) + " / " + (l && l > 0 ? integer.format(l) : "∞");
+    },
+
+    /** Usage of a quota in percent (ProgressIndicator); 0 when unlimited. */
+    quotaPercent: function (used, limit) {
+      var l = num(limit);
+      return l && l > 0 ? Math.min(100, Math.round(100 * (num(used) || 0) / l)) : 0;
+    },
+
+    /** ProgressIndicator state of a quota: 80 % warns, 100 % is an error. */
+    quotaState: function (used, limit) {
+      var l = num(limit);
+      var share = l && l > 0 ? (num(used) || 0) / l : 0;
+      return share >= 1 ? "Error" : share >= 0.8 ? "Warning" : "Success";
     },
 
     /** Notification counter of the ShellBar: "" hides the badge. */

@@ -1,4 +1,4 @@
-<mvc:View controllerName="uim.applicationvulnerability.controller.App"
+<mvc:View controllerName="uim.destination.controller.App"
   xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f" xmlns:tnt="sap.tnt" displayBlock="true" height="100%">
   <tnt:ToolPage id="toolPage" sideExpanded="{= !${device>/system/phone} }">
     <tnt:header>
@@ -29,10 +29,9 @@
       <tnt:SideNavigation id="sideNavigation" itemSelect=".onNavItemSelect" selectedKey="{view>/navKey}">
         <tnt:NavigationList>
           <tnt:NavigationListItem key="overview" text="{i18n>navOverview}" icon="sap-icon://home"/>
-          <tnt:NavigationListItem key="applications" text="{i18n>navApplications}" icon="sap-icon://product"/>
-          <tnt:NavigationListItem key="findings" text="{i18n>navFindings}" icon="sap-icon://quality-issue"/>
-          <tnt:NavigationListItem key="advisories" text="{i18n>navAdvisories}" icon="sap-icon://document-text"/>
-          <tnt:NavigationListItem key="exceptions" text="{i18n>navExceptions}" icon="sap-icon://permission"/>
+          <tnt:NavigationListItem key="destinations" text="{i18n>navDestinations}" icon="sap-icon://connected"/>
+          <tnt:NavigationListItem key="fragments" text="{i18n>navFragments}" icon="sap-icon://puzzle"/>
+          <tnt:NavigationListItem key="certificates" text="{i18n>navCertificates}" icon="sap-icon://locked"/>
           <tnt:NavigationListItem key="admin" text="{i18n>navAdmin}" icon="sap-icon://key-user-settings"
             visible="{session>/isAdmin}"/>
         </tnt:NavigationList>

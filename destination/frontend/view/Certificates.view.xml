@@ -1,0 +1,68 @@
+<mvc:View controllerName="uim.destination.controller.Certificates"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="certificatesPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>certificatesHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <MessageStrip text="{i18n>focusHint}" type="Information" showIcon="true" showCloseButton="true" close=".onShowAll"
+        class="sapUiSmallMarginBottom" visible="{= !!${view>/focusCertificate} }"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="certificatesTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/certKind}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allKinds}"
+          width="10rem" items="{path: 'view>/lists/certificateKinds', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/certStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allValidities}"
+          width="11rem" items="{path: 'view>/lists/certificateStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="certificatesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noCertificates}"
+        sticky="ColumnHeaders,HeaderToolbar" itemPress=".onCertificateDetails"
+        items="{path: '/Certificates', parameters: {$orderby: 'name', $select: 'id,description,issuer,serialNumber,fingerprint,validFrom'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navCertificates}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createCertificate" text="{i18n>upload}" icon="sap-icon://upload" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="certificate"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="certificatesTable"/><core:CustomData key="dialog" value="certificate"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="certificatesTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colCertificate}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colKind}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="5rem"><Text text="{i18n>colFormat}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colSubject}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colValidity}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colValidTo}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colUsedBy}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Active">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <ObjectStatus text="{path: 'kind', formatter: '.enumText'}" icon="{path: 'kind', formatter: '.formatter.icon'}"/>
+            <Text text="{= %{format} ? %{format}.toUpperCase() : '' }"/>
+            <Text text="{subject}" wrapping="true"/>
+            <ObjectStatus text="{path: 'certificateStatus', formatter: '.enumText'}"
+              state="{path: 'certificateStatus', formatter: '.formatter.state'}" icon="{path: 'certificateStatus', formatter: '.formatter.icon'}"/>
+            <ObjectStatus title="{path: 'validTo', targetType: 'any', formatter: '.formatter.date'}"
+              text="{path: 'daysLeft', targetType: 'any', formatter: '.formatter.daysLeft'}"
+              state="{path: 'certificateStatus', formatter: '.formatter.state'}"/>
+            <ObjectNumber number="{path: 'usage', formatter: '.formatter.count'}" unit="{i18n>destinationsUnit}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

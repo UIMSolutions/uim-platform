@@ -1,10 +1,10 @@
 sap.ui.define([
-  "uim/applicationvulnerability/controller/BaseController",
+  "uim/destination/controller/BaseController",
   "sap/ui/core/Fragment",
   "sap/m/MessageToast",
-  "uim/applicationvulnerability/model/session",
-  "uim/applicationvulnerability/model/settings",
-  "uim/applicationvulnerability/model/notifications"
+  "uim/destination/model/session",
+  "uim/destination/model/settings",
+  "uim/destination/model/notifications"
 ], function (BaseController, Fragment, MessageToast, session, settings, notifications) {
   "use strict";
 
@@ -18,12 +18,12 @@ sap.ui.define([
    * the profile, the settings of this browser, the language (en, de), the
    * password and the sign-out.
    */
-  return BaseController.extend("uim.applicationvulnerability.controller.App", {
+  return BaseController.extend("uim.destination.controller.App", {
     onInit: function () {
       this.getView().addStyleClass(settings.densityClass(this.getModel("view").getProperty("/settings/density"),
         this.getOwnerComponent().getModel("device").getProperty("/support/touch")));
       // resolved via the module path, so the logo also shows when the app runs inside a test page
-      this.byId("shellBar").setHomeIcon(sap.ui.require.toUrl("uim/applicationvulnerability/css/logo.svg"));
+      this.byId("shellBar").setHomeIcon(sap.ui.require.toUrl("uim/destination/css/logo.svg"));
       this.getRouter().attachRouteMatched(this.onRouteMatched, this);
       this._searchRequest = 0;
     },
@@ -67,7 +67,7 @@ sap.ui.define([
     /** Load a fragment once (kept in this[field]) and resolve with it. */
     fragment: function (field, name) {
       if (!this[field]) {
-        this[field] = Fragment.load({ id: this.getView().getId(), name: "uim.applicationvulnerability.fragment." + name, controller: this })
+        this[field] = Fragment.load({ id: this.getView().getId(), name: "uim.destination.fragment." + name, controller: this })
           .then(function (control) {
             this.getView().addDependent(control);
             return control;
@@ -109,7 +109,7 @@ sap.ui.define([
       }.bind(this), SEARCH_DELAY);
     },
 
-    /** Hits of the backend (applications, components, advisories, findings, exceptions; users and roles for administrators). */
+    /** Hits of the backend (destinations, fragments, certificates; users, roles and tenants for administrators). */
     searchFor: function (term, top) {
       var request = ++this._searchRequest;
       var view = this.getModel("view");
@@ -158,7 +158,7 @@ sap.ui.define([
       }.bind(this));
     },
 
-    /** "Application", "Schwachstelle" … */
+    /** "Destination", "Zertifikat" … */
     hitTypeText: function (type) {
       return this.formatter.enumText.call(this, "hit_" + type);
     },
@@ -276,8 +276,8 @@ sap.ui.define([
     onHelp: function () {
       this.close("_userMenu");
       var view = this.getModel("view");
-      view.setProperty("/helpTopic", ({ overview: "start", applications: "applications", application: "applications",
-        findings: "findings", advisories: "advisories", exceptions: "exceptions", admin: "admin" })[view.getProperty("/page")]
+      view.setProperty("/helpTopic", ({ overview: "start", destinations: "destinations", destination: "destinations",
+        fragments: "fragments", certificates: "certificates", admin: "admin" })[view.getProperty("/page")]
         || "start");
       this.fragment("_helpDialog", "HelpDialog").then(function (dialog) { dialog.open(); });
     },
