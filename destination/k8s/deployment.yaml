@@ -31,6 +31,8 @@ spec:
         envFrom:
         - configMapRef:
             name: destination-config
+        - secretRef:
+            name: destination-secret
         livenessProbe:
           httpGet:
             path: /api/v1/health

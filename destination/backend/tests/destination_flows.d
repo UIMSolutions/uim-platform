@@ -3,20 +3,21 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// End-to-end flows through the composition root: applications,
-/// components and advisories; scans (new, resolved and reopened findings,
-/// risk); the remediation (status, assignee, false positives, exceptions
-/// with four eyes, expiry by the housekeeping); component imports; the
-/// scopes (Read / Scan / Remediate / Configure / Admin), the built-in
-/// login, the OData engine with scope enforcement, German messages,
-/// notifications, the central search, demo content and every storage
-/// backend (MongoDB only with DESTINATION_TEST_MONGO_URI).
-module destination_flows;
+/// End-to-end flows through the composition root: certificates, fragments
+/// and destinations (names per level, references, sealed write-only
+/// secrets, quotas); the lookup (instance preference, fragments, opened
+/// credentials, auth tokens of the token service, certificates); the
+/// connection check; import and export; tenants; the scopes (Read / Lookup
+/// / Manage / Admin), the built-in login, the OData engine with scope
+/// enforcement, German messages, notifications, the central search, demo
+/// content and every storage backend (MongoDB only with
+/// DESTINATION_TEST_MONGO_URI).
+module backend.tests.destination_flows;
 
 import std.algorithm : all, any, canFind, count, filter, map, sort;
 import std.conv : to;
 import std.array : array;
-import std.file : exists, rmdirRecurse, tempDir;
+import std.file : exists, readText, rmdirRecurse, tempDir;
 import std.path : buildPath;
 import std.process : environment;
 import std.string : startsWith;
@@ -26,17 +27,39 @@ import uim.platform.destination;
 @safe:
 
 private enum string secret = "0123456789abcdef0123456789abcdef";
+private enum string sealKey = "a secret key for the tests of the destination service";
+
+/// A remote landscape: an OAuth token service, an API answering 200, one
+/// answering 401, one answering 503 and an unreachable host.
+private ScriptedHttpGateway newLandscape() {
+  return new ScriptedHttpGateway((HttpExchange x) {
+    if (x.url.canFind("unreachable"))
+      return HttpOutcome(false, 0, "", "connection refused", 3);
+    if (x.url.canFind("/oauth/token")) {
+      if (!x.headers.get("Authorization", "").startsWith("Basic "))
+        return HttpOutcome(true, 401, `{"error":"invalid_client"}`, "", 2);
+      return HttpOutcome(true, 200, `{"access_token":"tok-123","token_type":"bearer","expires_in":3600}`, "", 2);
+    }
+    if (x.url.canFind("locked"))
+      return HttpOutcome(true, 401, "", "", 4);
+    if (x.url.canFind("broken"))
+      return HttpOutcome(true, 503, "", "", 4);
+    return HttpOutcome(true, 200, "{}", "", 12);
+  });
+}
 
 /// A container over the storage with the built-in login (fast hashing).
-private DstContainer newContainer(StorageSetup storage = StorageSetup.init, ManualClock clock = null) {
+private DstContainer newContainer(StorageSetup storage = StorageSetup.init, ManualClock clock = null,
+  IHttpGateway http = null) {
   Json[string] o;
   o["storage"] = "memory";
   o["authMode"] = "jwt";
   o["jwtSecret"] = secret;
+  o["secretKey"] = sealKey;
   o["passwordIterations"] = 1000;
   o["persistAuditLog"] = true;
   auto c = new DstContainer(loadDstConfig(o, "/nonexistent"), storage,
-    clock !is null ? clock : new ManualClock(nowStdTime()));
+    clock !is null ? clock : new ManualClock(nowStdTime()), http !is null ? http : newLandscape());
   c.audit.log = false;
   c.bootstrapTenant("t");
   return c;
@@ -54,298 +77,350 @@ private auto system() {
   return Caller.system;
 }
 
-/// The advisory catalog, a production Java shop (Log4j 2.14.1, Spring
-/// 5.3.15, a fixed Jackson) and a staging Node.js UI (lodash 4.17.15).
-private void setUpInventory(DstContainer c, Caller caller) {
+private DestinationInput http(string name, string url, string authentication = "NoAuthentication") {
+  DestinationInput i;
+  i.name = name;
+  i.url = url;
+  i.authentication = authentication;
+  return i;
+}
+
+/// Certificates, fragments and destinations: the shared setup of the flows.
+private void setUpDestinations(DstContainer c, Caller caller) {
   with (c.ports) {
-    advisories.loadCatalog(t, caller);
-    applications.create(createCommand(t, caller, "shop", ApplicationInput("Shop", "", "production", "critical", "java",
-        "acme/prod", "", "team-shop", [])));
-    applications.create(createCommand(t, caller, "ui", ApplicationInput("Storefront", "", "staging", "medium", "nodejs",
-        "", "", "", [])));
-    components.create(createCommand(t, caller, "log4j", ComponentInput("shop", "maven",
-        "org.apache.logging.log4j:log4j-core", "2.14.1", "Apache-2.0", true)));
-    components.create(createCommand(t, caller, "spring", ComponentInput("shop", "maven",
-        "org.springframework:spring-beans", "5.3.15", "Apache-2.0", true)));
-    components.create(createCommand(t, caller, "jackson", ComponentInput("shop", "maven",
-        "com.fasterxml.jackson.core:jackson-databind", "2.13.4.2", "Apache-2.0", false)));
-    components.create(createCommand(t, caller, "lodash", ComponentInput("ui", "npm", "lodash", "4.17.15", "MIT", true)));
+    CertificateInput trust;
+    trust.name = "erp.pem";
+    trust.kind = "truststore";
+    trust.content = demoServerCertificate;
+    certificates.create(createCommand(t, caller, "erp-trust", trust));
+    CertificateInput key;
+    key.name = "client.p12";
+    key.kind = "keystore";
+    key.format_ = "p12";
+    key.content = "TUlJS1pnSUJBekNDQ2l3R0NTcUdTSWIzRFFFSEFhQ0NDaDBFZ2dvWk1JSUtGVENDQks4R0NTcUc=";
+    key.password = "changeit";
+    key.validTo = "2099-12-31";
+    certificates.create(createCommand(t, caller, "client-key", key));
+
+    FragmentInput prod;
+    prod.name = "prod";
+    prod.url = "https://erp.prod.example.com/api";
+    prod.user = "PROD_USER";
+    prod.password = "prod password";
+    prod.properties = ["sap-client=300"];
+    fragments.create(createCommand(t, caller, "prod", prod));
+
+    auto erp = http("ERP", "https://erp.dev.example.com/api", "BasicAuthentication");
+    erp.user = "DEV_USER";
+    erp.password = "dev password";
+    erp.trustStoreId = "erp-trust";
+    erp.properties = ["sap-client=100", "URL.headers.X-Trace=on"];
+    destinations.create(createCommand(t, caller, "erp", erp));
+
+    auto instance = http("ERP", "https://erp.qa.example.com/api", "BasicAuthentication");
+    instance.user = "QA_USER";
+    instance.password = "qa password";
+    instance.level = "serviceInstance";
+    instance.serviceInstance = "wf-1";
+    destinations.create(createCommand(t, caller, "erp-wf", instance));
+
+    auto sf = http("SF", "https://api.example.com/odata", "OAuth2ClientCredentials");
+    sf.clientId = "cid";
+    sf.clientSecret = "client secret";
+    sf.tokenServiceUrl = "https://auth.example.com/oauth/token";
+    destinations.create(createCommand(t, caller, "sf", sf));
+
+    auto mtls = http("Partner", "https://partner.example.com", "ClientCertificateAuthentication");
+    mtls.keyStoreId = "client-key";
+    destinations.create(createCommand(t, caller, "partner", mtls));
   }
 }
 
-private Finding findingOf(DstContainer c, string application, string advisory) {
-  foreach (f; c.ports.findings.list(t, system))
-    if (f.applicationId.value == application && f.advisoryId.value == advisory)
-      return f;
-  return Finding.init;
-}
-
-private Finding[] activeOf(DstContainer c, string application) {
-  return c.ports.findings.list(t, system).filter!(f => f.applicationId.value == application && f.isActive).array;
-}
-
-/// Inventory → scan → upgrade → rescan → downgrade → rescan, on any storage.
-private void scanFlow(DstContainer c, ManualClock clock) {
-  setUpInventory(c, system);
+/// Maintenance and lookup, on any storage.
+private void maintenanceFlow(DstContainer c) {
+  setUpDestinations(c, system);
   with (c.ports) {
-    auto s = scanning.scan(t, AppId("shop"), ScanTrigger.manual, system);
-    assert(s.componentsScanned == 3 && s.newFindings == 5 && s.resolvedFindings == 0, scanRow(s, "").toString);
-    assert(s.criticalCount == 3 && s.mediumCount == 2 && s.riskScore == 34, scanRow(s, "").toString);
-    auto log4shell = findingOf(c, "shop", "CVE-2021-44228");
-    assert(!log4shell.isNull && log4shell.severity == Severity.critical && log4shell.cvssScore == 10.0);
-    assert(log4shell.installedVersion == "2.14.1" && log4shell.fixedVersion == "2.15.0" && log4shell.packageName.canFind("log4j"));
-    assert(log4shell.dueAt == plusDays(log4shell.firstDetectedAt, 7), "critical: 7 days");
-    assert(findingOf(c, "shop", "CVE-2020-36518").isNull, "jackson 2.13.4.2 is fixed");
-    assert(applications.get(t, AppId("shop"), system).lastScannedAt > 0);
-    auto risk = applications.risks(t)["shop"];
-    assert(risk.score == 34 && risk.highest == Severity.critical && risk.active == 5);
+    // secrets are sealed at rest and never part of the entity's readable fields
+    auto stored = c.store.get(cast(string) Collections.destinations, "t", "erp");
+    assert(stored["password"].get!string.startsWith("enc:v1:") && !stored.toString.canFind("dev password"));
+    auto cert = certificates.get(t, CertificateId("erp-trust"), system);
+    assert(cert.subject == "CN=erp.example.com, O=UIM Demo, C=DE" && cert.serialNumber == "1234", cert.subject);
+    assert(cert.content.startsWith("enc:v1:") && cert.fingerprint.startsWith("6D:92:3E"));
+    auto key = certificates.get(t, CertificateId("client-key"), system);
+    assert(key.validTo > 0 && key.fingerprint.length == 95 && key.password.startsWith("enc:v1:"));
 
-    // a second scan changes nothing
-    clock.advance(60);
-    s = scanning.scan(t, AppId("shop"), ScanTrigger.manual, system);
-    assert(s.newFindings == 0 && s.resolvedFindings == 0 && s.activeFindings == 5);
-
-    // upgrade Log4j: three of the four Log4j findings are resolved
-    components.update(updateCommand(t, system, "log4j", ComponentInput("", "", "", "2.17.0"), "version_"));
-    clock.advance(60);
-    s = scanning.scan(t, AppId("shop"), ScanTrigger.manual, system);
-    assert(s.resolvedFindings == 3 && s.activeFindings == 2 && s.riskScore == 12, scanRow(s, "").toString);
-    log4shell = findingOf(c, "shop", "CVE-2021-44228");
-    assert(log4shell.status == FindingStatus.resolved && log4shell.resolvedAt > 0);
-
-    // downgrade again: reopened, due anew
-    components.update(updateCommand(t, system, "log4j", ComponentInput("", "", "", "2.14.1"), "version_"));
-    clock.advance(86_400);
-    s = scanning.scan(t, AppId("shop"), ScanTrigger.manual, system);
-    assert(s.reopenedFindings == 3 && s.newFindings == 0 && s.activeFindings == 5);
-    log4shell = findingOf(c, "shop", "CVE-2021-44228");
-    assert(log4shell.status == FindingStatus.open && log4shell.resolvedAt == 0);
-    assert(log4shell.dueAt == plusDays(log4shell.lastSeenAt, 7), "the SLA starts again");
-
-    auto all = scanning.scanAll(t, system);
-    assert(all.applications == 2 && all.newFindings == 2 && all.activeFindings == 7, resultJson(all).toString);
-    assert(scanning.list(t, system).length == 6);
+    // the subaccount destination, with its truststore
+    auto r = lookup.find(LookupRequest(t, system, "ERP"));
+    assert(r.owner == "subaccount" && r.destinationId == "erp");
+    auto conf = r.toJson()["destinationConfiguration"];
+    assert(conf["URL"].get!string == "https://erp.dev.example.com/api" && conf["Password"].get!string == "dev password");
+    assert(conf["sap-client"].get!string == "100" && conf["TrustStoreLocation"].get!string == "erp.pem");
+    assert(r.authTokens.length == 1 && r.authTokens[0].httpHeaderValue == basicAuthorization("DEV_USER", "dev password"));
+    assert(r.certificates.length == 1 && r.certificates[0].content.canFind("BEGIN CERTIFICATE"));
+    // the instance's destination wins; a requested fragment overrides
+    assert(lookup.find(LookupRequest(t, system, "ERP", "wf-1")).toJson()["destinationConfiguration"]["User"].get!string
+        == "QA_USER");
+    auto p = lookup.find(LookupRequest(t, system, "ERP", "", "prod")).toJson();
+    assert(p["destinationConfiguration"]["URL"].get!string == "https://erp.prod.example.com/api");
+    assert(p["destinationConfiguration"]["sap-client"].get!string == "300" && p["fragments"][0].get!string == "prod");
+    assert(p["authTokens"][0]["value"].get!string == basicAuthorization("PROD_USER", "prod password")["Basic ".length .. $]);
+    assert(failsWith(DstErrorKind.notFound, () { lookup.find(LookupRequest(t, system, "erp")); }), "case sensitive");
+    assert(failsWith(DstErrorKind.notFound, () { lookup.find(LookupRequest(t, system, "ERP", "", "nope")); }));
+    // OAuth2 client credentials: the token of the token service
+    auto sf = lookup.find(LookupRequest(t, system, "SF"));
+    assert(sf.authTokens[0].value == "tok-123" && sf.authTokens[0].type == "Bearer" && sf.authTokens[0].expiresIn == 3600);
+    assert(sf.toJson()["destinationConfiguration"]["clientSecret"].get!string == "client secret");
+    // client certificate: the keystore with its password
+    auto partner = lookup.find(LookupRequest(t, system, "Partner"));
+    assert(partner.authTokens.length == 0 && partner.certificates[0].kind == "keystore");
+    assert(partner.certificates[0].password == "changeit");
+    assert(destinations.get(t, DestinationId("erp"), system).lookups == 2, "the instance destination counts its own");
+    assert(destinations.get(t, DestinationId("erp-wf"), system).lookups == 1);
   }
 }
 
 unittest {
-  auto clock = new ManualClock(nowStdTime());
-  scanFlow(newContainer(StorageSetup.init, clock), clock);
+  maintenanceFlow(newContainer());
 }
 
 /// Storage backends: the same flow on the JSON file and on SQLite (and MongoDB if configured).
 unittest {
-  auto dir = buildPath(tempDir, "uim-avr-flows-" ~ randomUUID.toString);
+  auto dir = buildPath(tempDir, "uim-dst-flows-" ~ randomUUID.toString);
   scope (exit)
     if (exists(dir))
       () @trusted { rmdirRecurse(dir); }();
-  auto clock = new ManualClock(nowStdTime());
-  scanFlow(newContainer(createStorage(StorageOptions("file", buildPath(dir, "data.json"))), clock), clock);
-  clock = new ManualClock(nowStdTime());
-  scanFlow(newContainer(createStorage(StorageOptions("sqlite", "", buildPath(dir, "data.db"))), clock), clock);
-  // a second process (CLI next to the server) sees the data
+  maintenanceFlow(newContainer(createStorage(StorageOptions("file", buildPath(dir, "data.json")))));
+  maintenanceFlow(newContainer(createStorage(StorageOptions("sqlite", "", buildPath(dir, "data.db")))));
+  // a second process (CLI next to the server) with the same key opens the secrets
   auto other = newContainer(createStorage(StorageOptions("database", "", buildPath(dir, "data.db"))));
-  assert(other.ports.applications.list(t, system).length == 2);
-  assert(other.ports.components.listOf(t, AppId("shop"), system).length == 3);
-  assert(other.ports.advisories.get(t, AdvisoryId("cve-2021-44228"), system).cvssScore == 10.0, "ids are canonical");
-  assert(activeOf(other, "shop").length == 5 && other.ports.scanning.list(t, system).length == 6);
+  assert(other.ports.destinations.list(t, system).length == 4);
+  assert(other.ports.lookup.find(LookupRequest(t, system, "SF")).toJson()["destinationConfiguration"]["clientSecret"]
+      .get!string == "client secret");
+
+  // without a configured key, persistent storages keep the key in a file next to the data
+  auto keyFile = buildPath(dir, "keys", "destination.key");
+  auto first = resolveMasterKey("", keyFile, true);
+  assert(first.generated && exists(keyFile) && first.key.length >= 32);
+  assert(resolveMasterKey("", keyFile, true).key == first.key && !resolveMasterKey("", keyFile, true).generated);
+  assert(new HmacSecretCipher(first.key).open(new HmacSecretCipher(first.key).seal("x")) == "x");
 
   auto mongoUri = () @trusted { return environment.get("DESTINATION_TEST_MONGO_URI", ""); }();
   if (mongoUri.length) {
     auto db = "uim_destination_test_" ~ randomUUID.toString[0 .. 8];
-    clock = new ManualClock(nowStdTime());
-    scanFlow(newContainer(createStorage(StorageOptions("mongodb", "", "", mongoUri, db)), clock), clock);
+    maintenanceFlow(newContainer(createStorage(StorageOptions("mongodb", "", "", mongoUri, db))));
   }
 }
 
-/// Inventory rules: unique names and packages, fixed attributes, advisory ids, cascades.
+/// Maintenance rules: names per level, references, write-only secrets, usage, quotas.
 unittest {
   auto c = newContainer();
-  setUpInventory(c, system);
+  setUpDestinations(c, system);
   with (c.ports) {
     assert(failsWith(DstErrorKind.conflict, () {
-        applications.create(createCommand(t, system, "", ApplicationInput("SHOP", "", "test")));
-      }), "application names are unique");
-    assert(failsWith(DstErrorKind.conflict, () {
-        components.create(createCommand(t, system, "", ComponentInput("shop", "maven", "org.springframework:spring-beans",
-          "5.3.18")));
-      }), "one component per package");
+        destinations.create(createCommand(t, system, "", http("erp", "https://x.example.com")));
+      }), "names are unique per level (case insensitive)");
+    auto other = http("ERP", "https://x.example.com");
+    other.level = "serviceInstance";
+    other.serviceInstance = "wf-2";
+    destinations.create(createCommand(t, system, "erp-wf2", other)); // another instance: fine
+    auto bad = http("Bad", "https://x.example.com");
+    bad.fragments = ["missing"];
+    assert(failsWith(DstErrorKind.notFound, () { destinations.create(createCommand(t, system, "", bad)); }));
+    bad.fragments = null;
+    bad.keyStoreId = "erp-trust";
+    assert(failsWith(DstErrorKind.invalid, () { destinations.create(createCommand(t, system, "", bad)); }),
+      "a truststore is no keystore");
+    bad.keyStoreId = "";
+    bad.properties = ["URL=https://y"];
+    assert(failsWith(DstErrorKind.invalid, () { destinations.create(createCommand(t, system, "", bad)); }), "reserved");
+    bad.properties = null;
+    bad.authentication = "BasicAuthentication";
+    assert(failsWith(DstErrorKind.invalid, () { destinations.create(createCommand(t, system, "", bad)); }),
+      "basic needs user and password");
+
+    // write-only secrets: "" keeps, a value replaces, a new authentication drops them
+    DestinationInput change;
+    change.description = "changed";
+    change.password = "";
+    destinations.update(updateCommand(t, system, "erp", change, "description", "password"));
+    assert(lookup.find(LookupRequest(t, system, "ERP")).toJson()["destinationConfiguration"]["Password"].get!string
+        == "dev password");
+    change.password = "rotated password";
+    destinations.update(updateCommand(t, system, "erp", change, "password"));
+    assert(lookup.find(LookupRequest(t, system, "ERP")).toJson()["destinationConfiguration"]["Password"].get!string
+        == "rotated password");
+    change.authentication = "NoAuthentication";
+    auto noAuth = destinations.update(updateCommand(t, system, "erp", change, "authentication"));
+    assert(noAuth.password.length == 0 && noAuth.user == "DEV_USER", "the unused password is removed");
+
+    // used fragments and certificates stay
+    auto withFragment = http("WithFragment", "https://x.example.com");
+    withFragment.fragments = ["prod"];
+    destinations.create(createCommand(t, system, "with-fragment", withFragment));
+    assert(failsWith(DstErrorKind.ruleViolation, () { fragments.remove(t, FragmentId("prod"), system); }));
+    assert(failsWith(DstErrorKind.ruleViolation, () { certificates.remove(t, CertificateId("client-key"), system); }));
+    destinations.remove(t, DestinationId("with-fragment"), system);
+    fragments.remove(t, FragmentId("prod"), system);
+    CertificateInput kind;
+    kind.kind = "truststore";
     assert(failsWith(DstErrorKind.invalid, () {
-        components.create(createCommand(t, system, "", ComponentInput("shop", "maven", "x:y", "latest")));
-      }), "versions start with a digit");
-    assert(failsWith(DstErrorKind.notFound, () {
-        components.create(createCommand(t, system, "", ComponentInput("ghost", "npm", "lodash", "1.0.0")));
-      }));
-    assert(failsWith(DstErrorKind.invalid, () {
-        components.update(updateCommand(t, system, "lodash", ComponentInput("", "", "underscore"), "name"));
-      }), "the package is fixed");
-    // advisories: canonical ids, severity from the score, ranges
-    auto a = advisories.create(createCommand(t, system, "cve-2026-12345", AdvisoryInput("Test", "", "", 7.1, "", "npm",
-        "left-pad", ">=1.0.0 <1.3.0", "1.3.0")));
-    assert(a.id.value == "CVE-2026-12345" && a.severity == Severity.high);
-    assert(failsWith(DstErrorKind.invalid, () {
-        advisories.create(createCommand(t, system, "log4shell", AdvisoryInput("x", "", "", 1, "", "npm", "x", "<1")));
-      }));
-    assert(failsWith(DstErrorKind.invalid, () {
-        advisories.create(createCommand(t, system, "CVE-2026-1111", AdvisoryInput("x", "", "", 1, "", "npm", "x", "~1")));
-      }), "invalid range");
-    assert(failsWith(DstErrorKind.conflict, () {
-        advisories.create(createCommand(t, system, "CVE-2021-44228", AdvisoryInput("x", "", "", 1, "", "npm", "x", "<1")));
-      }));
-    assert(advisories.loadCatalog(t, system) == 0, "the catalog is loaded once");
+        certificates.update(updateCommand(t, system, "client-key", kind, "kind"));
+      }), "the kind is fixed");
+    CertificateInput garbage;
+    garbage.name = "bad.pem";
+    garbage.content = "not a certificate";
+    assert(failsWith(DstErrorKind.invalid, () { certificates.create(createCommand(t, system, "", garbage)); }));
 
-    // cascades: a component takes its findings, an application everything
-    scanning.scan(t, AppId("shop"), ScanTrigger.manual, system);
-    scanning.scan(t, AppId("ui"), ScanTrigger.manual, system);
-    components.remove(t, ComponentId("spring"), system);
-    assert(findingOf(c, "shop", "CVE-2022-22965").isNull && activeOf(c, "shop").length == 4);
-    advisories.remove(t, AdvisoryId("cve-2021-45105"), system);
-    assert(activeOf(c, "shop").length == 3);
-    applications.remove(t, AppId("shop"), system);
-    assert(components.list(t, system).length == 1 && findings.list(t, system).all!(f => f.applicationId.value == "ui"));
-    assert(scanning.list(t, system).length == 1);
-  }
-  assert(c.audit.types.canFind("scan.completed") && c.audit.types.canFind("application.deleted"));
-}
-
-/// Remediation: status changes, false positives, exceptions with four eyes and expiry.
-unittest {
-  auto clock = new ManualClock(nowStdTime());
-  auto c = newContainer(StorageSetup.init, clock);
-  setUpInventory(c, system);
-  auto dev = as("dev", "Remediate");
-  auto mia = as("mia", "Configure");
-  with (c.ports) {
-    scanning.scan(t, AppId("shop"), ScanTrigger.manual, system);
-    auto spring = findingOf(c, "shop", "CVE-2022-22965");
-    auto f = findings.update(updateCommand(t, dev, spring.id.value, FindingInput("dev", "2030-01-31", "Sprint 12"),
-        "assignee", "dueAt", "note"));
-    assert(f.assignee == "dev" && isoDateText(f.dueAt) == "2030-01-31" && f.note == "Sprint 12");
-    f = findings.setStatus(t, spring.id, "IN_PROGRESS", "", dev);
-    assert(f.status == FindingStatus.inProgress && f.isActive);
-    assert(failsWith(DstErrorKind.ruleViolation, () { findings.setStatus(t, spring.id, "accepted", "", dev); }));
-    assert(failsWith(DstErrorKind.invalid, () {
-        findings.setStatus(t, findingOf(c, "shop", "CVE-2021-44228").id, "falsePositive", " ", dev);
-      }), "false positives need a note");
-    assert(failsWith(DstErrorKind.ruleViolation, () {
-        findings.create(createCommand(t, system, "", FindingInput("x")));
-      }), "scans create findings");
-
-    // a false positive survives scans; a manually resolved finding is reopened by the next scan
-    auto yaml = findingOf(c, "shop", "CVE-2021-45105");
-    findings.setStatus(t, yaml.id, "falsePositive", "No recursive lookups configured", dev);
-    auto other = findingOf(c, "shop", "CVE-2021-44832");
-    findings.setStatus(t, other.id, "resolved", "", dev);
-    auto s = scanning.scan(t, AppId("shop"), ScanTrigger.manual, system);
-    assert(s.reopenedFindings == 1 && s.activeFindings == 4);
-    assert(findings.get(t, yaml.id, system).status == FindingStatus.falsePositive);
-
-    // exceptions: requested, four eyes, accepted until expiry
-    auto log4shell = findingOf(c, "shop", "CVE-2021-44228");
-    auto expires = isoDateText(plusDays(clock.now, 30));
-    auto e = exceptions.create(createCommand(t, dev, "", ExceptionInput(log4shell.id.value,
-        "JNDI lookups are disabled by system property", expires)));
-    assert(e.status == ExceptionStatus.requested && e.applicationId == AppId("shop") && e.createdBy == UserId("dev"));
-    assert(failsWith(DstErrorKind.conflict, () {
-        exceptions.create(createCommand(t, dev, "", ExceptionInput(log4shell.id.value, "again", expires)));
-      }), "one open request per finding");
-    assert(failsWith(DstErrorKind.ruleViolation, () {
-        exceptions.create(createCommand(t, dev, "", ExceptionInput(yaml.id.value, "x", expires)));
-      }), "false positives need no exception");
-    assert(failsWith(DstErrorKind.ruleViolation, () {
-        exceptions.create(createCommand(t, dev, "", ExceptionInput(spring.id.value, "x", isoDateText(plusDays(clock.now, -1)))));
-      }), "expiry in the past");
-    assert(failsWith(DstErrorKind.ruleViolation, () {
-        exceptions.create(createCommand(t, dev, "", ExceptionInput(spring.id.value, "x", isoDateText(plusDays(clock.now, 400)))));
-      }), "at most maxExceptionDays");
-    assert(failsWith(DstErrorKind.forbidden, () { exceptions.decide(t, e.id, "approve", "", dev); }));
-    auto own = exceptions.create(createCommand(t, mia, "", ExceptionInput(spring.id.value, "Patched in the proxy",
-        expires)));
-    assert(failsWith(DstErrorKind.ruleViolation, () { exceptions.decide(t, own.id, "approve", "", mia); }),
-      "four eyes");
-    exceptions.decide(t, own.id, "reject", "Upgrade instead", as("boss", "Configure"));
-    assert(exceptions.get(t, own.id, system).status == ExceptionStatus.rejected);
-    assert(failsWith(DstErrorKind.ruleViolation, () { exceptions.decide(t, own.id, "approve", "", mia); }),
-      "decided once");
-
-    e = exceptions.decide(t, e.id, "approve", "Until the next release", mia);
-    assert(e.status == ExceptionStatus.approved && e.decidedBy == "mia" && e.decisionNote == "Until the next release");
-    auto accepted = findings.get(t, log4shell.id, system);
-    assert(accepted.status == FindingStatus.accepted && accepted.exceptionId == e.id && !accepted.isActive);
-    assert(failsWith(DstErrorKind.ruleViolation, () { findings.setStatus(t, log4shell.id, "open", "", dev); }));
-    assert(failsWith(DstErrorKind.ruleViolation, () {
-        exceptions.update(updateCommand(t, dev, e.id.value, ExceptionInput("", "changed"), "justification"));
-      }), "decided exceptions are fixed");
-    s = scanning.scan(t, AppId("shop"), ScanTrigger.manual, system);
-    assert(findings.get(t, log4shell.id, system).status == FindingStatus.accepted, "scans keep accepted findings");
-    assert(s.activeFindings == 3);
-
-    // expiry by the housekeeping: the finding is open again
-    clock.advance(31 * 86_400);
-    auto h = housekeeping.run(t, UserId("system"));
-    assert(h.expiredExceptions == 1 && h.reopenedFindings == 1, resultJson(h).toString);
-    assert(exceptions.get(t, e.id, system).status == ExceptionStatus.expired);
-    assert(findings.get(t, log4shell.id, system).status == FindingStatus.open);
-
-    // revocation
-    auto again = exceptions.create(createCommand(t, dev, "", ExceptionInput(log4shell.id.value, "Second try",
-        isoDateText(plusDays(clock.now, 10)))));
-    exceptions.decide(t, again.id, "approve", "", mia);
-    assert(failsWith(DstErrorKind.ruleViolation, () { exceptions.decide(t, again.id, "reject", "", mia); }));
-    exceptions.decide(t, again.id, "revoke", "Exploit published", mia);
-    assert(findings.get(t, log4shell.id, system).status == FindingStatus.open);
-    assert(statisticsRow(statistics.compute(t))["approvedExceptions"].get!long == 0);
-  }
-  assert(c.audit.types.canFind("exception.approved") && c.audit.types.canFind("exception.expired"));
-  assert(c.audit.types.canFind("finding.status"));
-}
-
-/// Component imports (SBOM): add, upgrade, replace, scan; bad lines change nothing.
-unittest {
-  auto c = newContainer();
-  setUpInventory(c, system);
-  with (c.ports) {
-    scanning.scan(t, AppId("ui"), ScanTrigger.manual, system);
-    assert(activeOf(c, "ui").length == 2, "lodash 4.17.15: two advisories");
-    auto r = components.importComponents(ImportCommand(t, as("ci", "Scan"), "ui", "npm", [
-        "lodash@4.17.21", "minimist@1.2.5", "npm:@babel/core@7.24.0", "", "lodash@4.17.21"
-      ]));
-    assert(r.updated == 1 && r.created == 2 && r.unchanged == 0 && r.scanId.length, resultJson(r).toString);
-    assert(r.newFindings == 1 && r.resolvedFindings == 2, resultJson(r).toString);
-    assert(scanning.get(t, ScanId(r.scanId), system).trigger == ScanTrigger.pipeline);
-    assert(failsWith(DstErrorKind.invalid, () {
-        components.importComponents(ImportCommand(t, system, "ui", "npm", ["express@4.18.2", "broken"]));
-      }));
-    assert(components.listOf(t, AppId("ui"), system).length == 3, "nothing imported");
-    r = components.importComponents(ImportCommand(t, system, "ui", "npm", ["lodash@4.17.21"], true, false));
-    assert(r.unchanged == 1 && r.removed == 2 && r.scanId.length == 0 && components.listOf(t, AppId("ui"), system).length == 1);
-    assert(findingOf(c, "ui", "CVE-2021-44906").isNull, "the findings of removed components go");
+    // scopes: Read reads, Lookup finds, Manage maintains
+    assert(destinations.list(t, as("vic", "Read")).length == 5);
+    assert(failsWith(DstErrorKind.forbidden, () { lookup.find(LookupRequest(t, as("vic", "Read"), "ERP")); }));
+    lookup.find(LookupRequest(t, as("app", "Lookup"), "ERP"));
     assert(failsWith(DstErrorKind.forbidden, () {
-        components.importComponents(ImportCommand(t, as("vic", "Read"), "ui", "npm", ["lodash@4.17.21"]));
+        destinations.create(createCommand(t, as("app", "Lookup"), "", http("New", "https://n.example.com")));
       }));
+    destinations.create(createCommand(t, as("mia", "Manage"), "", http("New", "https://n.example.com")));
+    // inactive destinations are not found
+    DestinationInput off;
+    off.status = "inactive";
+    destinations.update(updateCommand(t, system, "sf", off, "status"));
+    assert(failsWith(DstErrorKind.notFound, () { lookup.find(LookupRequest(t, system, "SF")); }));
+  }
+  assert(c.audit.types.canFind("lookup.done") && c.audit.types.canFind("destination.updated"));
+}
+
+/// Connection checks: reachable, refused, server error, unreachable, on-premise, token failures.
+unittest {
+  auto gw = newLandscape();
+  auto c = newContainer(StorageSetup.init, null, gw);
+  setUpDestinations(c, system);
+  with (c.ports) {
+    auto ok = destinations.checkConnection(t, DestinationId("erp"), system);
+    assert(ok.checkStatus == ConnectionStatus.ok && decodeMessage("en", ok.checkMessage).startsWith("Reachable: HTTP 200"));
+    auto sent = gw.sent[$ - 1];
+    assert(sent.headers["Authorization"] == basicAuthorization("DEV_USER", "dev password") && sent.headers["X-Trace"] == "on");
+    assert(sent.url == "https://erp.dev.example.com/api");
+    auto sf = destinations.checkConnection(t, DestinationId("sf"), system);
+    assert(sf.checkStatus == ConnectionStatus.ok && gw.sent[$ - 1].headers["Authorization"] == "Bearer tok-123");
+
+    void set(string id, string url) {
+      DestinationInput i;
+      i.url = url;
+      destinations.update(updateCommand(t, system, id, i, "url"));
+    }
+
+    set("partner", "https://locked.example.com");
+    assert(destinations.checkConnection(t, DestinationId("partner"), system).checkStatus == ConnectionStatus.warning);
+    set("partner", "https://broken.example.com");
+    assert(destinations.checkConnection(t, DestinationId("partner"), system).checkStatus == ConnectionStatus.failed);
+    set("partner", "https://unreachable.example.com");
+    auto down = destinations.checkConnection(t, DestinationId("partner"), system);
+    assert(down.checkStatus == ConnectionStatus.failed && decodeMessage("de", down.checkMessage).startsWith("Nicht erreichbar"));
+    // a change resets the result
+    set("partner", "https://partner.example.com");
+    assert(destinations.get(t, DestinationId("partner"), system).checkStatus == ConnectionStatus.unchecked);
+
+    auto rfc = http("RFC", "", "BasicAuthentication");
+    rfc.destinationType = "RFC";
+    rfc.proxyType = "OnPremise";
+    rfc.locationId = "WDF";
+    rfc.user = "u";
+    rfc.password = "p";
+    destinations.create(createCommand(t, system, "rfc", rfc));
+    auto sent0 = gw.sent.length;
+    assert(destinations.checkConnection(t, DestinationId("rfc"), system).checkStatus == ConnectionStatus.warning);
+    assert(gw.sent.length == sent0, "nothing is sent to on-premise systems");
+    assert(failsWith(DstErrorKind.forbidden, () { destinations.checkConnection(t, DestinationId("erp"), as("vic", "Read", "Lookup")); }));
+    // a failed check is a notification
+    set("partner", "https://unreachable.example.com");
+    destinations.checkConnection(t, DestinationId("partner"), system);
+    assert(notifications.list(t, as("vic", "Read"), "en").any!(n => n.kind == "failedCheck" && n.targetId == "partner"));
+  }
+  // switched off outbound connections: configuration only, no tokens
+  Json[string] o;
+  o["storage"] = "memory";
+  o["allowOutbound"] = false;
+  o["passwordIterations"] = 1000;
+  auto offline = new DstContainer(loadDstConfig(o, "/nonexistent"));
+  offline.audit.log = false;
+  setUpDestinations(offline, system);
+  auto r = offline.ports.destinations.checkConnection(t, DestinationId("sf"), system);
+  assert(r.checkStatus == ConnectionStatus.warning && decodeMessage("en", r.checkMessage).canFind("switched off"));
+  assert(offline.ports.lookup.find(LookupRequest(t, system, "SF")).authTokens[0].error.canFind("switched off"));
+}
+
+/// Import and export in the SAP BTP format.
+unittest {
+  auto c = newContainer();
+  setUpDestinations(c, system);
+  with (c.ports) {
+    auto exported = lookup.exportDestinations(t, as("app", "Lookup"));
+    assert(exported.length == 4 && !exported.toString.canFind("dev password"), "no secrets");
+    auto erp = exported.get!(Json[]).filter!(e => e["Name"].get!string == "ERP" && "InstanceId" !in e).front;
+    assert(erp["sap-client"].get!string == "100" && erp["TrustStoreLocation"].get!string == "erp.pem");
+
+    auto target = newContainer();
+    CertificateInput trust;
+    trust.name = "erp.pem";
+    trust.kind = "truststore";
+    trust.content = demoServerCertificate;
+    target.ports.certificates.create(createCommand(t, system, "", trust));
+    auto content = Json(exported.toString);
+    auto r = target.ports.lookup.importDestinations(t, content, false, system);
+    // basic and OAuth need their secrets and the keystore is missing: an export does not carry them
+    assert(r.created == 0 && r.failed == 4 && r.errors.length == 4, resultJson(r).toString);
+    assert(r.errors.canFind!(e => e.canFind("needs Password")) && r.errors.canFind!(e => e.canFind("client.p12")));
+    auto plain = parseJsonString(`[{"Name":"Reporting","Type":"TCP","URL":"db.example.com:5432"}]`);
+    assert(target.ports.lookup.importDestinations(t, plain, false, system).created == 1);
+    auto again = target.ports.lookup.importDestinations(t, plain, false, system);
+    assert(again.skipped == 1 && again.created == 0);
+    auto withSecret = parseJsonString(`[{"Name":"ERP","Type":"HTTP","URL":"https://erp.new.example.com",
+      "Authentication":"BasicAuthentication","User":"u","Password":"p","sap-client":"500"}]`);
+    auto updated = target.ports.lookup.importDestinations(t, withSecret, true, system);
+    assert(updated.created == 1, resultJson(updated).toString);
+    assert(target.ports.lookup.importDestinations(t, withSecret, true, system).updated == 1, "overwrite updates");
+    auto found = target.ports.lookup.find(LookupRequest(t, system, "ERP")).toJson()["destinationConfiguration"];
+    assert(found["URL"].get!string == "https://erp.new.example.com" && found["sap-client"].get!string == "500");
+    assert(failsWith(DstErrorKind.forbidden, () { target.ports.lookup.importDestinations(t, withSecret, true, as("app", "Lookup")); }));
+    assert(failsWith(DstErrorKind.invalid, () { target.ports.lookup.importDestinations(t, Json("{no json"), true, system); }));
   }
 }
 
-/// Scopes: Read reads, Scan scans, Remediate works on findings, Configure maintains.
+/// Multi tenancy: onboarding, plan quotas, suspension and offboarding.
 unittest {
   auto c = newContainer();
-  setUpInventory(c, system);
-  auto viewer = as("vic", "Read");
-  auto ci = as("ci", "Scan");
-  auto dev = as("dev", "Remediate");
+  c.bootstrapTenant("default");
+  auto provider = TenantId("default");
+  auto admin = as("root", "Admin");
   with (c.ports) {
-    assert(applications.list(t, viewer).length == 2 && advisories.list(t, viewer).length >= 15);
-    assert(failsWith(DstErrorKind.forbidden, () { scanning.scan(t, AppId("shop"), ScanTrigger.manual, viewer); }));
-    scanning.scan(t, AppId("shop"), ScanTrigger.manual, ci);
-    auto f = findingOf(c, "shop", "CVE-2022-22965");
-    assert(failsWith(DstErrorKind.forbidden, () { findings.setStatus(t, f.id, "inProgress", "", ci); }));
-    findings.setStatus(t, f.id, "inProgress", "", dev);
-    assert(failsWith(DstErrorKind.forbidden, () {
-        applications.update(updateCommand(t, dev, "shop", ApplicationInput("", "x"), "description"));
-      }));
-    assert(failsWith(DstErrorKind.forbidden, () { advisories.loadCatalog(t, dev); }));
-    applications.update(updateCommand(t, as("mia", "Configure"), "shop", ApplicationInput("", "x"), "description"));
-    assert(failsWith(DstErrorKind.forbidden, () { search.search(t, "x", 10, Caller.withScopes("nobody", [])); }));
+    TenantInput i;
+    i.name = "ACME";
+    i.plan = "free";
+    i.adminPassword = "acme admin password";
+    i.maxDestinations = 2;
+    tenants.create(createCommand(provider, admin, "acme", i));
+    assert(failsWith(DstErrorKind.forbidden, () { tenants.list(t, admin); }), "the registry lives in the provider tenant");
+    auto acme = TenantId("acme");
+    assert(users.listUsers(acme).length == 1 && roles.list(acme, system).length == 4);
+    assert(tenants.quotaOf(acme).destinations == 2 && tenants.quotaOf(acme).certificates == 5);
+    destinations.create(createCommand(acme, system, "a", http("A", "https://a.example.com")));
+    destinations.create(createCommand(acme, system, "b", http("B", "https://b.example.com")));
+    assert(failsWith(DstErrorKind.ruleViolation, () {
+        destinations.create(createCommand(acme, system, "c", http("C", "https://c.example.com")));
+      }), "quota");
+    assert(notifications.list(acme, as("acme-admin", "Admin"), "en").any!(n => n.kind == "quota"));
+    assert(statistics.compute(acme).destinationQuota == 2);
+    TenantInput suspend;
+    suspend.status = "suspended";
+    tenants.update(updateCommand(provider, admin, "acme", suspend, "status"));
+    assert(!tenants.isActive(acme) && statistics.compute(provider).suspendedTenants == 1);
+    LoginRequest login;
+    login.tenantId = acme;
+    login.username = "admin";
+    login.password = "acme admin password";
+    assert(failsWith(DstErrorKind.unauthorized, () { authentication.login(login); }) || failsWith(DstErrorKind.forbidden,
+        () { authentication.login(login); }), "suspended tenants cannot log in");
+    tenants.remove(provider, TenantEntryId("acme"), admin);
+    assert(destinations.list(acme, system).length == 0 && users.listUsers(acme).length == 0, "offboarded");
   }
 }
 
@@ -357,9 +432,9 @@ unittest {
   CreateUserRequest r;
   r.tenantId = t;
   r.actor = UserId("admin");
-  r.id = "dev";
-  r.password = "developer password";
-  r.roles = ["Developer"];
+  r.id = "app";
+  r.password = "consumer password";
+  r.roles = ["Consumer"];
   c.ports.users.createUser(r);
   r.id = "vic";
   r.password = "viewer password";
@@ -371,55 +446,54 @@ unittest {
 
   LoginRequest login;
   login.tenantId = t;
-  login.username = "dev";
-  login.password = "developer password";
+  login.username = "app";
+  login.password = "consumer password";
   auto ok = c.ports.authentication.login(login);
-  assert(ok.scopes == ["Read", "Scan", "Remediate"], ok.scopes.to!string);
+  assert(ok.scopes == ["Read", "Lookup"], ok.scopes.to!string);
   Json claims;
   assert((cast(Hs256TokenVerifier) c.security.verifier).verify(ok.token.accessToken, claims));
   auto ctx = resolveRequestContext("Bearer " ~ ok.token.accessToken, "", "", "default", c.security.verifier);
-  assert(ctx.authenticated && ctx.tenantId == "t" && ctx.userId == "dev" && ctx.hasScope("Remediate"));
+  assert(ctx.authenticated && ctx.tenantId == "t" && ctx.userId == "app" && ctx.hasScope("Lookup"));
 
   // the own profile and password
   UpdateProfileRequest profile;
   profile.tenantId = t;
-  profile.actor = UserId("dev");
+  profile.actor = UserId("app");
   profile.language = "de";
-  profile.displayName = "Dana Developer";
+  profile.displayName = "Integration App";
   auto me = c.ports.authentication.updateProfile(profile);
-  assert(me.language == "de" && me.displayName == "Dana Developer");
+  assert(me.language == "de" && me.displayName == "Integration App");
   ChangePasswordRequest pw;
   pw.tenantId = t;
-  pw.actor = UserId("dev");
+  pw.actor = UserId("app");
   pw.currentPassword = "wrong";
-  pw.newPassword = "a new developer password";
+  pw.newPassword = "a new consumer password";
   assert(failsWith(DstErrorKind.unauthorized, () { c.ports.authentication.changePassword(pw); }));
-  pw.currentPassword = "developer password";
+  pw.currentPassword = "consumer password";
   c.ports.authentication.changePassword(pw);
-  login.password = "a new developer password";
+  login.password = "a new consumer password";
   c.ports.authentication.login(login);
 
   login.password = "wrong";
   foreach (_; 0 .. 5)
     assert(failsWith(DstErrorKind.unauthorized, () { c.ports.authentication.login(login); }));
-  login.password = "a new developer password";
+  login.password = "a new consumer password";
   assert(failsWith(DstErrorKind.unauthorized, () { c.ports.authentication.login(login); }), "temporarily locked");
-  // the administrator sees the lock and the failed logins in the notifications
   auto admin = as("admin", "Admin");
   auto notes = c.ports.notifications.list(t, admin, "en");
-  assert(notes.any!(n => n.kind == "lockedUser" && n.targetId == "dev"), notes.map!(n => n.kind).array.to!string);
+  assert(notes.any!(n => n.kind == "lockedUser" && n.targetId == "app"), notes.map!(n => n.kind).array.to!string);
   assert(notes.any!(n => n.kind == "failedLogins"));
   assert(!c.ports.notifications.list(t, as("vic", "Read"), "en").any!(n => n.kind == "lockedUser"), "admins only");
-  c.ports.users.unlockUser(t, UserAccountId("dev"), UserId("admin"));
+  c.ports.users.unlockUser(t, UserAccountId("app"), UserId("admin"));
   c.ports.authentication.login(login);
   assert(failsWith(DstErrorKind.ruleViolation, () { c.ports.users.deleteUser(t, UserAccountId("admin"), UserId("admin")); }));
   UpdateUserRequest u;
   u.tenantId = t;
-  u.actor = UserId("dev");
+  u.actor = UserId("app");
   u.id = "admin";
   u.roles = ["Viewer"];
   assert(failsWith(DstErrorKind.ruleViolation, () { c.ports.users.updateUser(u); }), "last administrator");
-  assert(failsWith(DstErrorKind.ruleViolation, () { c.ports.roles.remove(t, RoleId("ScanOperator"), Caller.system); }));
+  assert(failsWith(DstErrorKind.ruleViolation, () { c.ports.roles.remove(t, RoleId("Consumer"), Caller.system); }));
   assert(c.audit.types.canFind("login.locked") && c.audit.types.canFind("user.unlocked"));
 }
 
@@ -427,7 +501,7 @@ unittest {
 unittest {
   auto c = newContainer();
   c.engine.enforceScopes = true;
-  setUpInventory(c, Caller.system);
+  setUpDestinations(c, Caller.system);
   RequestContext viewer;
   viewer.tenantId = "t";
   viewer.userId = "vic";
@@ -442,147 +516,101 @@ unittest {
     return 0;
   }
 
-  auto app = parseJsonString(`{"id":"billing","name":"Billing","environment":"production","criticality":"high",
-    "runtime":"java","labels":["finance"]}`);
-  assert(status(() { c.engine.create(viewer, "Applications", app); }) == 403);
+  auto body_ = parseJsonString(`{"id":"crm","name":"CRM","destinationType":"HTTP","url":"https://crm.example.com",
+    "authentication":"BasicAuthentication","user":"crm","password":"crm password",
+    "properties":["sap-client=100","ldap.basedn=dc=example,dc=com"]}`);
+  assert(status(() { c.engine.create(viewer, "Destinations", body_); }) == 403);
   RequestContext manager = viewer;
   manager.userId = "mia";
-  manager.scopes = ["Read", "Scan", "Remediate", "Configure"];
-  auto row = c.engine.create(manager, "Applications", app);
-  assert(row["riskLevel"].get!string == "none" && row["labelsText"].get!string == "finance", row.toString);
-  auto comp = c.engine.create(manager, "Components", parseJsonString(
-      `{"applicationId":"billing","ecosystem":"maven","name":"org.yaml:snakeyaml","version":"1.30","license":"Apache-2.0"}`));
-  assert(comp["packageUrl"].get!string == "pkg:maven/org.yaml/snakeyaml@1.30" && comp["activeFindings"].get!long == 0);
-  assert(status(() { c.engine.update(manager, "Components", comp["id"].get!string, Json(["name": Json("x:y")])); }) == 400,
-    "the package is fixed");
+  manager.scopes = ["Read", "Lookup", "Manage"];
+  auto row = c.engine.create(manager, "Destinations", body_);
+  assert(row["hasPassword"].get!bool && row["password"].type == Json.Type.null_ && !row.toString.canFind("crm password"));
+  assert(row["properties"].length == 2 && row["checkStatus"].get!string == "unchecked", row.toString);
+  auto listed = c.engine.query(viewer, "Destinations", ["$filter": "authentication eq 'BasicAuthentication'"]);
+  assert(listed.total == 3, listed.total.to!string);
+  auto certs = c.engine.query(viewer, "Certificates", null);
+  assert(certs.rows.all!(r => r["content"].type == Json.Type.null_));
+  assert(certs.rows.any!(r => r["name"].get!string == "erp.pem" && r["usage"].get!long == 1));
+
+  assert(status(() { c.engine.invoke(viewer, "FindDestination", Json(["name": Json("CRM")])); }) == 403);
+  auto found = c.engine.invoke(manager, "FindDestination", Json(["name": Json("CRM")]));
+  assert(found["configuration"].get!string.canFind("crm password") && found["owner"].get!string == "subaccount");
+  auto checked = c.engine.invoke(manager, "CheckConnection", Json(["id": Json("crm")]));
+  assert(checked["checkStatus"].get!string == "ok", checked.toString);
+  auto exported = c.engine.invoke(manager, "ExportDestinations", Json.emptyObject);
+  assert(exported["count"].get!long == 5);
+  auto imported = c.engine.invoke(manager, "ImportDestinations", Json(["content": Json(`[{"Name":"Plain","Type":"TCP","URL":"db:5432"}]`),
+      "overwrite": Json(false)]));
+  assert(imported["created"].get!long == 1, imported.toString);
   assert(status(() { c.engine.query(manager, "Users", null); }) == 403);
-
-  RequestContext ci = viewer;
-  ci.userId = "ci";
-  ci.scopes = ["Read", "Scan"];
-  auto scan = c.engine.invoke(ci, "RunScan", Json(["applicationId": Json("billing")]));
-  assert(scan["newFindings"].get!long == 1 && scan["applicationName"].get!string == "Billing", scan.toString);
-  comp = c.engine.read(viewer, "Components", comp["id"].get!string);
-  assert(comp["highestSeverity"].get!string == "critical" && comp["recommendedVersion"].get!string == "2.0", comp.toString);
-  auto imported = c.engine.invoke(ci, "ImportComponents", Json(["applicationId": Json("billing"),
-      "ecosystem": Json("maven"), "components": Json([Json("org.yaml:snakeyaml@2.2")])]));
-  assert(imported["updated"].get!long == 1 && imported["resolvedFindings"].get!long == 1, imported.toString);
-  c.engine.invoke(ci, "RunScan", Json(["applicationId": Json("shop")]));
-
-  auto page = c.engine.query(viewer, "Findings", ["$filter": "applicationId eq 'shop' and active eq true",
-      "$orderby": "cvssScore desc"]);
-  assert(page.total == 5 && page.rows[0]["advisoryId"].get!string == "CVE-2021-44228", page.rows[0].toString);
-  assert(page.rows[0]["exploited"].get!bool && page.rows[0]["applicationName"].get!string == "Shop");
-  assert(page.rows[0]["title"].get!string.startsWith("Log4Shell") && page.rows[0]["environment"].get!string == "production");
-  auto fid = page.rows[0]["id"].get!string;
-  assert(status(() { c.engine.create(manager, "Findings", Json(["note": Json("x")])); }) >= 400);
-  RequestContext dev = viewer;
-  dev.userId = "dev";
-  dev.scopes = ["Read", "Scan", "Remediate"];
-  auto patched = c.engine.update(dev, "Findings", fid, Json(["assignee": Json("dev"), "dueAt": Json("2030-06-30T23:59:59Z")]));
-  assert(patched["assignee"].get!string == "dev" && patched["dueAt"].get!string.startsWith("2030-06-30"), patched.toString);
-  assert(status(() { c.engine.invoke(viewer, "SetFindingStatus", Json(["id": Json(fid), "status": Json("inProgress")])); }) == 403);
-  auto progressed = c.engine.invoke(dev, "SetFindingStatus", Json(["id": Json(fid), "status": Json("inProgress")]));
-  assert(progressed["status"].get!string == "inProgress" && progressed["active"].get!bool);
-  auto requested = c.engine.create(dev, "Exceptions", parseJsonString(`{"findingId":"` ~ fid ~ `",
-    "justification":"WAF rule blocks JNDI strings","expiresAt":"` ~ isoTimeText(plusDays(nowStdTime(), 20)) ~ `"}`));
-  assert(requested["status"].get!string == "requested" && requested["severity"].get!string == "critical");
-  assert(requested["requestedBy"].get!string == "dev" && requested["packageName"].get!string.canFind("log4j"));
-  auto decided = c.engine.invoke(manager, "DecideException", Json(["id": requested["id"], "decision": Json("approve"),
-      "note": Json("ok")]));
-  assert(decided["status"].get!string == "approved" && decided["decidedBy"].get!string == "mia");
-  auto shop = c.engine.read(viewer, "Applications", "shop");
-  assert(shop["activeFindings"].get!long == 4 && shop["criticalCount"].get!long == 2 && shop["componentCount"].get!long == 3,
-    shop.toString);
-  auto advisory = c.engine.read(viewer, "Advisories", "CVE-2022-22965");
-  assert(advisory["affectedApplications"].get!long == 1 && advisory["cvssScore"].get!double == 9.8);
   auto stats = c.engine.read(viewer, "Statistics", "");
-  assert(stats["applications"].get!long == 3 && stats["acceptedFindings"].get!long == 1 && stats["scans"].get!long == 3,
-    stats.toString);
-  assert(stats["criticalFindings"].get!long == 2 && stats["changesLast24h"].get!long > 0, stats.toString);
+  assert(stats["destinations"].get!long == 6 && stats["certificates"].get!long == 2 && stats["lookups"].get!long == 1, stats.toString);
 
+  // German messages
   setDefaultLanguage("de");
   scope (exit)
     setDefaultLanguage("en");
   try {
-    c.engine.create(viewer, "Applications", app);
+    c.engine.create(manager, "Destinations", parseJsonString(`{"name":"X","url":"ftp://x"}`));
     assert(false);
-  } catch (EntitySetException ex)
-    assert(ex.msg == "Fehlende Berechtigung (Scope) 'Configure'", ex.msg);
-  try {
-    c.engine.read(viewer, "Findings", "nope");
-    assert(false);
-  } catch (EntitySetException ex)
-    assert(ex.status == 404 && ex.msg == "Befund 'nope' wurde nicht gefunden", ex.msg);
-  try {
-    c.engine.create(manager, "Applications", Json(["name": Json("SHOP")]));
-    assert(false);
-  } catch (EntitySetException ex)
-    assert(ex.status == 409 && ex.msg == "Anwendung mit dem Namen 'SHOP' existiert bereits", ex.msg);
-}
-
-/// Notifications: critical and overdue findings, exceptions, unscanned applications, changes of others; the search.
-unittest {
-  auto clock = new ManualClock(nowStdTime());
-  auto c = newContainer(StorageSetup.init, clock);
-  setUpInventory(c, as("mia", "Configure"));
-  with (c.ports) {
-    scanning.scan(t, AppId("shop"), ScanTrigger.manual, as("mia", "Configure"));
-    auto mine = notifications.list(t, as("mia", "Configure"), "en");
-    assert(!mine.any!(n => n.kind == "change"), "own changes are no news");
-    assert(mine.filter!(n => n.kind == "criticalFinding").array.length == 3);
-    auto critical = mine.filter!(n => n.kind == "criticalFinding" && n.title.startsWith("CVE-2021-44228")).array;
-    assert(critical.length == 1 && critical[0].priority == NotificationPriority.high && critical[0].parentId == "shop");
-    assert(critical[0].description.canFind("2.15.0"), critical[0].description);
-    auto others = notifications.list(t, as("vic", "Read"), "de");
-    assert(others.any!(n => n.kind == "change" && n.title == "Anwendung angelegt: Shop"), others.map!(n => n.title).array.to!string);
-    assert(others.any!(n => n.kind == "change" && n.title == "Scan abgeschlossen: Shop"));
-
-    auto log4shell = findingOf(c, "shop", "CVE-2021-44228");
-    exceptions.create(createCommand(t, as("dev", "Remediate"), "", ExceptionInput(log4shell.id.value, "Mitigated",
-        isoDateText(plusDays(clock.now, 60)))));
-    assert(notifications.list(t, as("mia", "Configure"), "en").any!(n => n.kind == "exceptionRequested"));
-    assert(!notifications.list(t, as("dev", "Remediate"), "en").any!(n => n.kind == "exceptionRequested"),
-      "for deciders only");
-
-    clock.advance(8 * 86_400);
-    auto later = notifications.list(t, as("vic", "Read"), "en");
-    auto overdue = later.filter!(n => n.kind == "overdueFinding").array;
-    assert(overdue.length == 3 && overdue.all!(n => n.priority == NotificationPriority.high), "production");
-    auto unscanned = later.filter!(n => n.kind == "unscannedApp").array;
-    assert(unscanned.length == 2 && unscanned.any!(n => n.targetId == "ui" && n.description.canFind("never")),
-      unscanned.map!(n => n.description).array.to!string);
-    assert(!later.any!(n => n.kind == "change"), "older than a day");
-
-    auto hits = search.search(t, "CVE-2021-44228", 10, as("vic", "Read"));
-    assert(hits.length >= 1 && hits[0].type == "advisory" && hits[0].id == "CVE-2021-44228", hits.to!string);
-    assert(hits.any!(h => h.type == "finding" && h.parentId == "shop"));
-    hits = search.search(t, "log4j", 20, as("vic", "Read"));
-    assert(hits.any!(h => h.type == "component" && h.id == "log4j") && hits.any!(h => h.type == "advisory"));
-    assert(search.search(t, "storefront", 10, as("vic", "Read"))[0].id == "ui");
-    assert(!search.search(t, "admin", 10, as("vic", "Read")).any!(h => h.type == "role"), "roles: admins only");
-    assert(search.search(t, "admin", 10, as("root", "Admin")).any!(h => h.type == "role" && h.id == "Administrator"));
-    assert(search.search(t, "  ", 10, as("vic", "Read")).length == 0);
+  } catch (EntitySetException e) {
+    assert(localizedMessage(e).canFind("ungültig") || e.msg.canFind("ungültig"), e.msg);
+  } catch (DestinationException e) {
+    assert(e.localized("de").canFind("ungültig"), e.localized("de"));
   }
 }
 
-/// Demo content and the capabilities.
+/// Notifications: expiring and expired certificates, changes of others; the search.
 unittest {
-  auto c = newContainer();
-  auto r = seedDemoData(c.ports, t, UserId("admin"));
-  assert(r.applications == 5 && r.components == 18 && r.advisories == advisoryCatalog.length + 1 && r.scans == 5,
-    resultJson(r).toString);
-  assert(r.findings == 15 && r.exceptions == 2, resultJson(r).toString);
-  assert(failsWith(DstErrorKind.ruleViolation, () { seedDemoData(c.ports, t, UserId("admin")); }));
+  auto clock = new ManualClock(parseIsoTime("2026-06-01"));
+  auto c = newContainer(StorageSetup.init, clock);
+  setUpDestinations(c, as("dana", "Manage"));
+  with (c.ports) {
+    CertificateInput soon;
+    soon.name = "soon.p12";
+    soon.format_ = "p12";
+    soon.content = "TUlJS1pnSUJBekNDQ2l3R0NTcUdTSWIzRFFFSEFhQ0NDaDBFZ2dvWk1JSUtGVENDQks4R0NTcUc=";
+    soon.validTo = "2026-06-10";
+    certificates.create(createCommand(t, system, "soon", soon));
+    soon.name = "old.p12";
+    soon.validTo = "2026-05-01";
+    certificates.create(createCommand(t, system, "old", soon));
+    auto notes = notifications.list(t, as("vic", "Read"), "de");
+    auto expiring = notes.filter!(n => n.kind == "certificateExpiring").array;
+    assert(expiring.length == 1 && expiring[0].title.canFind("läuft in 9 Tagen ab"), expiring.map!(n => n.title).array.to!string);
+    assert(notes.any!(n => n.kind == "certificateExpired" && n.targetId == "old"));
+    assert(notes.any!(n => n.kind == "change" && n.targetType == "destination"), "changes of others");
+    assert(!notifications.list(t, as("dana", "Read"), "en").any!(n => n.kind == "change" && n.title.canFind("Destination created")),
+      "not the own changes");
+    auto h = housekeeping.run(t, UserId("system"));
+    assert(h.expiringCertificates == 1 && h.expiredCertificates == 1);
+
+    auto hits = search.search(t, "erp", 10, as("vic", "Read"));
+    assert(hits.length >= 3 && hits[0].type == "destination" && hits[0].title == "ERP", hits.map!(x => x.title).array.to!string);
+    assert(search.search(t, "erp.example.com", 10, as("vic", "Read")).any!(x => x.type == "certificate"), "by subject");
+    assert(search.search(t, "dev password", 10, as("vic", "Read")).length == 0, "secrets are never searched");
+    assert(!search.search(t, "admin", 10, as("vic", "Read")).any!(x => x.type == "role"));
+    assert(search.search(t, "admin", 10, as("root", "Admin")).any!(x => x.type == "role"));
+  }
+}
+
+/// Demo content, the capabilities and the housekeeping of the audit log.
+unittest {
+  auto clock = new ManualClock(parseIsoTime("2026-06-01"));
+  auto c = newContainer(StorageSetup.init, clock);
+  auto r = seedDemoData(c.ports, t, UserId("demo"), clock.now);
+  assert(r.certificates == 4 && r.fragments == 2 && r.destinations == 10, resultJson(r).toString);
+  assert(failsWith(DstErrorKind.ruleViolation, () { seedDemoData(c.ports, t, UserId("demo"), clock.now); }));
   auto s = c.ports.statistics.compute(t);
-  assert(s.activeFindings == 10 && s.criticalFindings == 4 && s.highFindings == 3 && s.mediumFindings == 3,
-    statisticsRow(s).toString);
-  assert(s.resolvedFindings == 3 && s.acceptedFindings == 1 && s.falsePositives == 1 && s.riskScore == 61,
-    statisticsRow(s).toString);
-  assert(s.pendingExceptions == 1 && s.approvedExceptions == 1 && s.unscannedApplications == 1, statisticsRow(s).toString);
-  auto notes = c.ports.notifications.list(t, Caller.system("admin"), "en");
-  assert(notes.any!(n => n.kind == "criticalFinding") && notes.any!(n => n.kind == "exceptionExpiring"));
-  assert(notes.any!(n => n.kind == "exceptionRequested"));
-  auto caps = capabilitiesJson("memory", "jwt", DstPolicy.init);
-  assert(caps["severities"].length == 5 && caps["builtInRoles"].length == 5);
+  assert(s.destinations == 10 && s.inactiveDestinations == 1 && s.onPremiseDestinations == 1 && s.instanceDestinations == 1);
+  assert(s.expiringCertificates == 1 && s.expiredCertificates == 1 && s.keystores == 2 && s.truststores == 2);
+  // the instance destination with its fragment
+  auto wf = c.ports.lookup.find(LookupRequest(t, system, "S4HANA_Sales", "workflow-prod")).toJson();
+  assert(wf["destinationConfiguration"]["URL.queries.sap-language"].get!string == "DE");
+  assert(wf["owner"]["InstanceId"].get!string == "workflow-prod");
+  auto caps = capabilitiesJson("memory", "jwt", c.config.policy);
+  assert(caps["authentications"].length == 11 && caps["builtInRoles"].length == 4);
+  clock.advance(40 * 86_400);
+  auto h = c.ports.housekeeping.run(t, UserId("system"));
+  assert(h.logEntries > 0, resultJson(h).toString);
 }

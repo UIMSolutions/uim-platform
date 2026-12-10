@@ -31,6 +31,7 @@ ENV DESTINATION_HOST=0.0.0.0 \
     DESTINATION_STORAGE=sqlite \
     DESTINATION_DATABASE_FILE=/data/destination.db \
     DESTINATION_DATA_FILE=/data/destination.json \
+    DESTINATION_SECRET_KEY_FILE=/data/destination.key \
     DESTINATION_FRONTEND_DIR=/app/frontend \
     DESTINATION_AUTH_MODE=jwt
 VOLUME ["/data"]

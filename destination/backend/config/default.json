@@ -30,8 +30,11 @@
   "workerTenants": [
     "default"
   ],
-  "jobTimeoutMinutes": 60,
-  "longJobMinutes": 20,
-  "devSpaceAutoStopHours": 8,
-  "maxRunningDevSpaces": 2
+  "certificateWarningDays": 30,
+  "allowOutbound": true,
+  "connectionTimeoutMs": 5000,
+  "recheckHours": 0,
+  "tokenCacheSeconds": 300,
+  "secretKey": "",
+  "secretKeyFile": "data/destination.key"
 }

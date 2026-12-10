@@ -1,32 +1,28 @@
 {
   "xsappname": "uim-destination",
   "tenant-mode": "dedicated",
-  "description": "UIM Destination — software bill of materials, advisories, scans, findings and risk acceptances",
+  "description": "UIM Destination — destinations, fragments and certificates with the find API (auth tokens), connection checks, import and export",
   "scopes": [
-    { "name": "$XSAPPNAME.Read", "description": "Read applications, components, advisories, findings, scans, exceptions and the key figures" },
-    { "name": "$XSAPPNAME.Scan", "description": "Run scans and import components (CI/CD pipelines)" },
-    { "name": "$XSAPPNAME.Remediate", "description": "Change status, assignee and due date of findings, request exceptions (includes Scan)" },
-    { "name": "$XSAPPNAME.Configure", "description": "Maintain applications, components and advisories, decide exceptions, demo content and housekeeping (includes Remediate)" },
-    { "name": "$XSAPPNAME.Admin", "description": "Users and roles of the built-in login and the audit log" }
+    { "name": "$XSAPPNAME.Read", "description": "Read destinations (without secrets), fragments, certificates and the key figures" },
+    { "name": "$XSAPPNAME.Lookup", "description": "Find API (configuration with secrets, auth tokens, certificates) and export (includes Read)" },
+    { "name": "$XSAPPNAME.Manage", "description": "Maintain destinations, fragments and certificates, check connections, import, demo content and housekeeping (includes Lookup)" },
+    { "name": "$XSAPPNAME.Admin", "description": "Users and roles of the built-in login, the tenant registry and the audit log" }
   ],
-  "authorities": ["$XSAPPNAME.Read", "$XSAPPNAME.Scan"],
+  "authorities": ["$XSAPPNAME.Read", "$XSAPPNAME.Lookup"],
   "role-templates": [
     { "name": "Viewer", "description": "Read only", "scope-references": ["$XSAPPNAME.Read"] },
-    { "name": "ScanOperator", "description": "Run scans and import components (CI/CD pipelines)",
-      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Scan"] },
-    { "name": "Developer", "description": "Work on findings and request exceptions",
-      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Scan", "$XSAPPNAME.Remediate"] },
-    { "name": "SecurityManager", "description": "Maintain applications, components and advisories, decide exceptions",
-      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Scan", "$XSAPPNAME.Remediate", "$XSAPPNAME.Configure"] },
+    { "name": "Consumer", "description": "Applications that look up destinations",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Lookup"] },
+    { "name": "DestinationAdministrator", "description": "Maintain destinations, fragments and certificates",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Lookup", "$XSAPPNAME.Manage"] },
     { "name": "Administrator", "description": "Everything",
-      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Scan", "$XSAPPNAME.Remediate", "$XSAPPNAME.Configure", "$XSAPPNAME.Admin"] }
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Lookup", "$XSAPPNAME.Manage", "$XSAPPNAME.Admin"] }
   ],
   "role-collections": [
     { "name": "DestinationViewer", "role-template-references": ["$XSAPPNAME.Viewer"] },
-    { "name": "DestinationScanOperator", "role-template-references": ["$XSAPPNAME.ScanOperator"] },
-    { "name": "DestinationDeveloper", "role-template-references": ["$XSAPPNAME.Developer"] },
-    { "name": "DestinationSecurityManager", "role-template-references": ["$XSAPPNAME.SecurityManager"] },
-    { "name": "DestinationAdministrator", "role-template-references": ["$XSAPPNAME.Administrator"] }
+    { "name": "DestinationConsumer", "role-template-references": ["$XSAPPNAME.Consumer"] },
+    { "name": "DestinationAdministrator", "role-template-references": ["$XSAPPNAME.DestinationAdministrator"] },
+    { "name": "DestinationFullAdministrator", "role-template-references": ["$XSAPPNAME.Administrator"] }
   ],
-  "oauth2-configuration": { "redirect-uris": ["https://*.hana.ondemand.com/**", "http://localhost:5000/**"] }
+  "oauth2-configuration": { "redirect-uris": ["https://*.hana.ondemand.com/**", "https://*.cfapps.*.hana.ondemand.com/**", "http://localhost:5000/**"] }
 }

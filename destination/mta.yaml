@@ -1,7 +1,7 @@
 _schema-version: "3.3"
 ID: uim-destination
-version: 2.0.0
-description: UIM Destination Service — D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+version: 1.0.0
+description: UIM Destination Service — destinations, fragments and certificates with the find API; D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
 
 parameters:
   enable-parallel-deployments: true
@@ -91,7 +91,11 @@ resources:
   # Runtime overrides read from VCAP_SERVICES (credentials of the service named
   # "destination-config"), e.g.:
   #   cf update-user-provided-service destination-config \
-  #     -p '{"expiryWarningDays":14,"logRetentionDays":60,"defaultLanguage":"de"}'
+  #     -p '{"certificateWarningDays":14,"logRetentionDays":60,"defaultLanguage":"de",
+  #          "secretKey":"<openssl rand -base64 48>"}'
+  # secretKey (required with several instances or restarts on Cloud Foundry):
+  # the master key of the stored destination secrets; the same on every
+  # instance and kept forever (the local disk of an instance is not).
   - name: destination-config
     type: org.cloudfoundry.user-provided-service
     parameters:

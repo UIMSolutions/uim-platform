@@ -9,3 +9,10 @@ metadata:
 data:
   DESTINATION_HOST: "0.0.0.0"
   DESTINATION_PORT: "8094"
+  # mongodb: shared by every replica (file/sqlite need a writable volume)
+  DESTINATION_STORAGE: "mongodb"
+  DESTINATION_MONGO_DATABASE: "uim_destination"
+  DESTINATION_AUTH_MODE: "jwt"
+  DESTINATION_DEFAULT_TENANT: "default"
+  DESTINATION_ALLOW_OUTBOUND: "true"
+  DESTINATION_FRONTEND_DIR: "/app/frontend"
