@@ -9,6 +9,7 @@ public {
   import uim.platform.destination.infrastructure.security.authentication;
   import uim.platform.destination.infrastructure.security.passwords;
   import uim.platform.destination.infrastructure.security.random;
+  import uim.platform.destination.infrastructure.security.secrets;
   import uim.platform.destination.infrastructure.security.tenancy;
   import uim.platform.destination.infrastructure.security.tokens;
 }

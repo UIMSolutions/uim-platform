@@ -25,10 +25,13 @@ class DstContainer {
   HousekeepingMetrics metrics;
   ODataEngine engine; /// drives OData, REST, CLI and GUI
   SecuritySetup security; /// authentication mode, verifier and token issuer
+  ISecretCipher cipher; /// seals the secrets of destinations, fragments and certificates
+  MasterKey secretKey; /// where the key of the cipher came from
+  IHttpGateway http; /// connection checks and token services
 
   /// storage and clock may be injected (tests); defaults follow the
   /// configuration.
-  this(DstConfig config, StorageSetup storage = StorageSetup.init, IClock clock = null) {
+  this(DstConfig config, StorageSetup storage = StorageSetup.init, IClock clock = null, IHttpGateway http = null) {
     this.config = config;
     setDefaultLanguage(config.defaultLanguage);
     if (storage.store is null)
@@ -53,19 +56,17 @@ class DstContainer {
       return new T(repositories, this.clock, audit, unitOfWork, p, extra);
     }
 
-    auto deployments = wire!ManageDeploymentsUseCase();
-    auto pipelines = wire!ManagePipelinesUseCase();
-    auto jobs = wire!ManageJobsUseCase(deployments);
-    auto devSpaces = wire!ManageDevSpacesUseCase();
-    ports.projects = wire!ManageProjectsUseCase();
-    ports.templates = wire!ManageTemplatesUseCase();
-    ports.devSpaces = devSpaces;
-    ports.bindings = wire!ManageBindingsUseCase();
-    ports.generations = wire!ManageGenerationsUseCase();
-    ports.pipelines = pipelines;
-    ports.jobs = jobs;
-    ports.deployments = deployments;
-    ports.housekeeping = wire!HousekeepingUseCase(jobs, devSpaces, pipelines);
+    secretKey = resolveMasterKey(config.secretKey, config.secretKeyFile, config.storage.kind != "memory");
+    cipher = new HmacSecretCipher(secretKey.key);
+    this.http = http !is null ? http : config.policy.allowOutbound ? cast(IHttpGateway) new VibeHttpGateway
+      : new OfflineHttpGateway;
+    auto tokens = new TokenBroker(this.http, this.clock, p);
+    auto destinations = wire!ManageDestinationsUseCase(cipher, tokens, this.http);
+    ports.destinations = destinations;
+    ports.fragments = wire!ManageFragmentsUseCase(cipher, tokens);
+    ports.certificates = wire!ManageCertificatesUseCase(cipher);
+    ports.lookup = wire!LookupUseCase(destinations, cipher, tokens);
+    ports.housekeeping = wire!HousekeepingUseCase(destinations);
     auto access = wire!AccessUseCase(cast(IPasswordHasher) hasher, security.issuer);
     ports.authentication = access;
     ports.users = access;
@@ -79,15 +80,12 @@ class DstContainer {
 
     // one engine for all management adapters; the HTTP server switches on
     // scope enforcement (CLI and GUI are trusted local adapters)
-    engine = destinationEngine(ports, this.clock, config.maxPageSize);
+    engine = destinationEngine(ports, this.clock, config.maxPageSize, p);
   }
 
-  /// Built-in roles and the template catalog of a tenant (idempotent).
+  /// Built-in roles of a tenant (idempotent).
   void bootstrapTenant(string tenant) {
-    auto t = TenantId(tenant);
-    ports.roles.ensureBuiltInRoles(t);
-    if (ports.templates.list(t, Caller.system()).length == 0)
-      ports.templates.loadCatalog(t, Caller.system());
+    ports.roles.ensureBuiltInRoles(TenantId(tenant));
   }
 
   /// The tenants of the worker: the configured ones plus the active

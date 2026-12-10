@@ -8,4 +8,5 @@ module uim.platform.destination.ports.gateways;
 public {
   import uim.platform.destination.ports.gateways.clock;
   import uim.platform.destination.ports.gateways.credentials;
+  import uim.platform.destination.ports.gateways.remote;
 }

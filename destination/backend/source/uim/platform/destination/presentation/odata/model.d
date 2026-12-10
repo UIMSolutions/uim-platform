@@ -7,14 +7,13 @@
 /// OData v4 endpoint ($metadata incl. Fiori UI annotations), the REST API,
 /// the CLI and the GtkD GUI.
 ///
-/// Entity set scopes (read / write): projects, dev spaces, pipelines,
-/// bindings and generations Read / Develop; templates Read / Admin; build
-/// jobs and deployments are read only (actions); users, roles, the audit
-/// log and the tenants Admin. Running pipelines and reporting jobs
-/// (Develop), deploying (Deploy), release decisions and rollbacks (Release)
-/// are actions. Counts, durations, URLs and the names of referenced objects
-/// are computed. Times are Edm.DateTimeOffset; lists are string
-/// collections. Passwords are write-only.
+/// Entity set scopes (read / write): destinations, fragments and
+/// certificates Read / Manage; users, roles, the audit log and the tenants
+/// Admin. Connection checks and the import (Manage), the lookup and the
+/// export (Lookup) are actions. Secrets (passwords, client secrets,
+/// certificate contents) are write-only: rows show only whether one is set.
+/// Names of referenced objects, usage counts and certificate states are
+/// computed. Times are Edm.DateTimeOffset; lists are string collections.
 module uim.platform.destination.presentation.odata.model;
 
 import uim.platform.destination;
@@ -42,175 +41,98 @@ private ODataEntitySetDef listed(ODataEntitySetDef set, string name, string labe
 
 ODataServiceModel destinationModel() {
   auto m = new ODataServiceModel(odataNamespace, "DestinationService", "Destination");
-  // ── development ─────────────────────────────────────────────────────────
-  audited(listed(m.entitySet("Projects", "Project")
-      .property("id", Edm.string_, "Project", false)
+  // ── destinations ────────────────────────────────────────────────────────
+  audited(listed(listed(m.entitySet("Destinations", "Destination")
+      .property("id", Edm.string_, "Destination", false)
       .property("name", Edm.string_, "Name", false)
       .property("description", Edm.string_, "Description")
-      .property("projectType", Edm.string_, "Type")
-      .property("techStack", Edm.string_, "Tech Stack")
-      .property("templateId", Edm.string_, "Template")
-      .property("templateName", Edm.string_, "Template Name")
-      .property("repository", Edm.string_, "Repository")
-      .property("branch", Edm.string_, "Branch")
-      .property("version", Edm.string_, "Version")
-      .property("owner", Edm.string_, "Owner")
-      .property("status", Edm.string_, "Status"), "labels", "Labels")
-      .property("pipelineCount", Edm.int32, "Pipelines")
-      .property("bindingCount", Edm.int32, "Services")
-      .property("lastJobId", Edm.string_, "Last Build")
-      .property("lastJobStatus", Edm.string_, "Build Status")
-      .property("lastJobAt", Edm.dateTimeOffset, "Last Build At")
-      .property("productionVersion", Edm.string_, "In Production")
-      .property("pendingReleases", Edm.int32, "Pending Releases")
-      .computed("templateName", "pipelineCount", "bindingCount", "lastJobId", "lastJobStatus", "lastJobAt",
-        "productionVersion", "pendingReleases"))
+      .property("destinationType", Edm.string_, "Type")
+      .property("url", Edm.string_, "URL")
+      .property("proxyType", Edm.string_, "Proxy Type")
+      .property("locationId", Edm.string_, "Location ID")
+      .property("authentication", Edm.string_, "Authentication")
+      .property("user", Edm.string_, "User")
+      .property("password", Edm.string_, "Password")
+      .property("hasPassword", Edm.boolean, "Password Set")
+      .property("clientId", Edm.string_, "Client ID")
+      .property("clientSecret", Edm.string_, "Client Secret")
+      .property("hasClientSecret", Edm.boolean, "Client Secret Set")
+      .property("tokenServiceUrl", Edm.string_, "Token Service URL")
+      .property("tokenServiceUser", Edm.string_, "Token Service User")
+      .property("tokenServicePassword", Edm.string_, "Token Service Password")
+      .property("hasTokenServicePassword", Edm.boolean, "Token Service Password Set")
+      .property("keyStoreId", Edm.string_, "Keystore")
+      .property("keyStoreName", Edm.string_, "Keystore Name")
+      .property("trustStoreId", Edm.string_, "Truststore")
+      .property("trustStoreName", Edm.string_, "Truststore Name")
+      .property("level", Edm.string_, "Level")
+      .property("serviceInstance", Edm.string_, "Service Instance"), "fragments", "Fragments"), "properties",
+      "Additional Properties")
+      .property("fragmentNames", Edm.string_, "Fragment Names")
+      .property("status", Edm.string_, "Status")
+      .property("checkStatus", Edm.string_, "Check")
+      .property("checkMessage", Edm.string_, "Check Result")
+      .property("checkedAt", Edm.dateTimeOffset, "Checked At")
+      .property("lookups", Edm.int32, "Lookups")
+      .property("lastLookupAt", Edm.dateTimeOffset, "Last Lookup")
+      .computed("hasPassword", "hasClientSecret", "hasTokenServicePassword", "keyStoreName", "trustStoreName",
+        "fragmentNames", "checkStatus", "checkMessage", "checkedAt", "lookups", "lastLookupAt"))
     .writable()
-    .titled("Project", "Projects", "name", "techStack")
-    .columns("name", "techStack", "version", "owner", "status", "lastJobStatus", "productionVersion")
-    .filters("projectType", "techStack", "status", "owner")
-    .scopes(readScope, developScope);
-  audited(listed(listed(m.entitySet("Templates", "Template")
-      .property("id", Edm.string_, "Template", false)
+    .titled("Destination", "Destinations", "name", "url")
+    .columns("name", "destinationType", "url", "authentication", "proxyType", "status", "checkStatus", "lookups")
+    .filters("destinationType", "authentication", "proxyType", "level", "status", "checkStatus")
+    .scopes(readScope, manageScope);
+  audited(listed(m.entitySet("Fragments", "Fragment")
+      .property("id", Edm.string_, "Fragment", false)
       .property("name", Edm.string_, "Name", false)
       .property("description", Edm.string_, "Description")
-      .property("projectType", Edm.string_, "Type")
-      .property("techStack", Edm.string_, "Tech Stack")
-      .property("version", Edm.string_, "Version"), "stages", "Stages"), "services", "Services")
-      .property("builtIn", Edm.boolean, "Built-in")
-      .property("deprecated", Edm.boolean, "Deprecated")
-      .property("projectCount", Edm.int32, "Projects")
-      .computed("builtIn", "projectCount"))
+      .property("url", Edm.string_, "URL")
+      .property("proxyType", Edm.string_, "Proxy Type")
+      .property("locationId", Edm.string_, "Location ID")
+      .property("authentication", Edm.string_, "Authentication")
+      .property("user", Edm.string_, "User")
+      .property("password", Edm.string_, "Password")
+      .property("hasPassword", Edm.boolean, "Password Set")
+      .property("clientId", Edm.string_, "Client ID")
+      .property("clientSecret", Edm.string_, "Client Secret")
+      .property("hasClientSecret", Edm.boolean, "Client Secret Set")
+      .property("tokenServiceUrl", Edm.string_, "Token Service URL")
+      .property("tokenServiceUser", Edm.string_, "Token Service User")
+      .property("tokenServicePassword", Edm.string_, "Token Service Password")
+      .property("keyStoreId", Edm.string_, "Keystore")
+      .property("trustStoreId", Edm.string_, "Truststore"), "properties", "Additional Properties")
+      .property("overrides", Edm.string_, "Overrides")
+      .property("destinationCount", Edm.int32, "Destinations")
+      .computed("hasPassword", "hasClientSecret", "overrides", "destinationCount"))
     .writable()
-    .titled("Template", "Templates", "name", "techStack")
-    .columns("name", "projectType", "techStack", "stagesText", "servicesText", "deprecated", "projectCount")
-    .filters("projectType", "techStack", "deprecated", "builtIn")
-    .scopes(readScope, adminScope);
-  audited(listed(m.entitySet("DevSpaces", "DevSpace")
-      .property("id", Edm.string_, "Dev Space", false)
+    .titled("Fragment", "Destination Fragments", "name", "overrides")
+    .columns("name", "description", "overrides", "destinationCount")
+    .filters("authentication", "proxyType")
+    .scopes(readScope, manageScope);
+  audited(m.entitySet("Certificates", "Certificate")
+      .property("id", Edm.string_, "Certificate", false)
       .property("name", Edm.string_, "Name", false)
-      .property("projectId", Edm.string_, "Project")
-      .property("projectName", Edm.string_, "Project Name")
-      .property("owner", Edm.string_, "Owner")
+      .property("description", Edm.string_, "Description")
       .property("kind", Edm.string_, "Kind")
-      .property("size", Edm.string_, "Size")
-      .property("status", Edm.string_, "Status"), "extensions", "Extensions")
-      .property("builtInExtensions", Edm.string_, "Built-in Extensions")
-      .property("autoStop", Edm.boolean, "Auto-Stop")
-      .property("lastStartedAt", Edm.dateTimeOffset, "Started")
-      .property("lastStoppedAt", Edm.dateTimeOffset, "Stopped")
-      .property("url", Edm.string_, "URL")
-      .computed("projectName", "status", "builtInExtensions", "lastStartedAt", "lastStoppedAt", "url"))
+      .property("format", Edm.string_, "Format")
+      .property("content", Edm.string_, "Content")
+      .property("password", Edm.string_, "Password")
+      .property("hasPassword", Edm.boolean, "Password Set")
+      .property("subject", Edm.string_, "Subject")
+      .property("issuer", Edm.string_, "Issuer")
+      .property("serialNumber", Edm.string_, "Serial Number")
+      .property("fingerprint", Edm.string_, "SHA-256 Fingerprint")
+      .property("validFrom", Edm.dateTimeOffset, "Valid From")
+      .property("validTo", Edm.dateTimeOffset, "Valid To")
+      .property("certificateStatus", Edm.string_, "Validity")
+      .property("daysLeft", Edm.int32, "Days Left")
+      .property("usage", Edm.int32, "Used By")
+      .computed("hasPassword", "fingerprint", "certificateStatus", "daysLeft", "usage"))
     .writable()
-    .titled("Dev Space", "Dev Spaces", "name", "owner")
-    .columns("name", "owner", "kind", "size", "projectName", "status", "lastStartedAt")
-    .filters("owner", "kind", "status", "projectId")
-    .scopes(readScope, developScope);
-  audited(m.entitySet("Bindings", "Binding")
-      .property("id", Edm.string_, "Binding", false)
-      .property("projectId", Edm.string_, "Project", false)
-      .property("projectName", Edm.string_, "Project Name")
-      .property("service", Edm.string_, "Service")
-      .property("plan", Edm.string_, "Plan")
-      .property("instanceName", Edm.string_, "Instance")
-      .property("status", Edm.string_, "Status")
-      .property("description", Edm.string_, "Description")
-      .computed("projectName"))
-    .writable()
-    .titled("Service Binding", "Service Bindings", "instanceName", "service")
-    .columns("instanceName", "service", "plan", "projectName", "status")
-    .filters("projectId", "service", "status")
-    .scopes(readScope, developScope);
-  audited(m.entitySet("Generations", "Generation")
-      .property("id", Edm.string_, "Generation", false)
-      .property("projectId", Edm.string_, "Project", false)
-      .property("projectName", Edm.string_, "Project Name")
-      .property("generationType", Edm.string_, "Type")
-      .property("prompt", Edm.string_, "Prompt", false)
-      .property("status", Edm.string_, "Status")
-      .property("artifact", Edm.string_, "Artifact")
-      .property("result", Edm.string_, "Result")
-      .property("entities", Edm.string_, "Entities")
-      .property("tokens", Edm.int32, "Tokens")
-      .property("model", Edm.string_, "Model")
-      .computed("projectName", "status", "artifact", "result", "entities", "tokens", "model"))
-    .writable(true, false, true)
-    .titled("Generation", "Joule Generations", "generationType", "prompt")
-    .columns("createdAt", "projectName", "generationType", "entities", "status", "createdBy")
-    .filters("projectId", "generationType", "status")
-    .scopes(readScope, developScope);
-  // ── delivery ────────────────────────────────────────────────────────────
-  audited(listed(m.entitySet("Pipelines", "Pipeline")
-      .property("id", Edm.string_, "Pipeline", false)
-      .property("projectId", Edm.string_, "Project", false)
-      .property("projectName", Edm.string_, "Project Name")
-      .property("name", Edm.string_, "Name", false)
-      .property("branch", Edm.string_, "Branch")
-      .property("trigger", Edm.string_, "Trigger")
-      .property("intervalHours", Edm.int32, "Interval (h)"), "stages", "Stages")
-      .property("platform", Edm.string_, "Platform")
-      .property("landscape", Edm.string_, "Landscape")
-      .property("active", Edm.boolean, "Active")
-      .property("deploys", Edm.boolean, "Deploys")
-      .property("runs", Edm.int32, "Runs")
-      .property("lastRunAt", Edm.dateTimeOffset, "Last Run")
-      .property("lastJobId", Edm.string_, "Last Job")
-      .property("lastJobStatus", Edm.string_, "Last Status")
-      .property("running", Edm.boolean, "Running")
-      .computed("projectName", "deploys", "runs", "lastRunAt", "lastJobId", "lastJobStatus", "running"))
-    .writable()
-    .titled("Pipeline", "Pipelines", "name", "projectName")
-    .columns("name", "projectName", "branch", "trigger", "stagesText", "landscape", "lastJobStatus", "lastRunAt")
-    .filters("projectId", "trigger", "landscape", "active")
-    .scopes(readScope, developScope);
-  audited(listed(listed(m.entitySet("BuildJobs", "BuildJob")
-      .property("id", Edm.string_, "Build Job", false)
-      .property("pipelineId", Edm.string_, "Pipeline")
-      .property("pipelineName", Edm.string_, "Pipeline Name")
-      .property("projectId", Edm.string_, "Project")
-      .property("projectName", Edm.string_, "Project Name")
-      .property("number", Edm.int32, "Number")
-      .property("title", Edm.string_, "Build")
-      .property("trigger", Edm.string_, "Trigger")
-      .property("status", Edm.string_, "Status")
-      .property("branch", Edm.string_, "Branch")
-      .property("commitId", Edm.string_, "Commit")
-      .property("version", Edm.string_, "Version"), "stages", "Stages"), "passedStages", "Passed Stages")
-      .property("currentStage", Edm.string_, "Stage")
-      .property("progress", Edm.int32, "Progress (%)")
-      .property("startedAt", Edm.dateTimeOffset, "Started")
-      .property("finishedAt", Edm.dateTimeOffset, "Finished")
-      .property("durationSeconds", Edm.int32, "Duration (s)")
-      .property("message", Edm.string_, "Message")
-      .property("deploymentId", Edm.string_, "Deployment")
-      .computed("pipelineName", "projectName", "title", "progress", "durationSeconds"))
-    .writable(false, false, false)
-    .titled("Build Job", "Build Jobs", "title", "status")
-    .columns("startedAt", "title", "pipelineName", "status", "currentStage", "version", "durationSeconds", "createdBy")
-    .filters("projectId", "pipelineId", "status", "trigger")
-    .scopes(readScope, developScope);
-  audited(m.entitySet("Deployments", "Deployment")
-      .property("id", Edm.string_, "Deployment", false)
-      .property("projectId", Edm.string_, "Project")
-      .property("projectName", Edm.string_, "Project Name")
-      .property("jobId", Edm.string_, "Build Job")
-      .property("jobTitle", Edm.string_, "Build")
-      .property("platform", Edm.string_, "Platform")
-      .property("landscape", Edm.string_, "Landscape")
-      .property("version", Edm.string_, "Version")
-      .property("status", Edm.string_, "Status")
-      .property("url", Edm.string_, "URL")
-      .property("note", Edm.string_, "Note")
-      .property("requestedBy", Edm.string_, "Requested By")
-      .property("decidedBy", Edm.string_, "Decided By")
-      .property("decidedAt", Edm.dateTimeOffset, "Decided At")
-      .property("activatedAt", Edm.dateTimeOffset, "Activated At")
-      .computed("projectName", "jobTitle", "requestedBy"))
-    .writable(false, false, false)
-    .titled("Deployment", "Deployments", "projectName", "version")
-    .columns("createdAt", "projectName", "version", "landscape", "platform", "status", "requestedBy", "decidedBy")
-    .filters("projectId", "landscape", "platform", "status")
-    .scopes(readScope, deployScope);
+    .titled("Certificate", "Certificates", "name", "subject")
+    .columns("name", "kind", "format", "subject", "validTo", "certificateStatus", "usage")
+    .filters("kind", "format", "certificateStatus")
+    .scopes(readScope, manageScope);
   // ── multi tenancy ───────────────────────────────────────────────────────
   audited(m.entitySet("Tenants", "Tenant")
       .property("id", Edm.string_, "Tenant", false)
@@ -221,19 +143,19 @@ ODataServiceModel destinationModel() {
       .property("adminUser", Edm.string_, "Administrator")
       .property("adminPassword", Edm.string_, "Administrator Password")
       .property("contactEmail", Edm.string_, "Contact E-Mail")
-      .property("maxProjects", Edm.int32, "Max. Projects")
-      .property("maxDevSpaces", Edm.int32, "Max. Dev Spaces")
-      .property("maxGenerationsPerDay", Edm.int32, "Max. Generations / Day")
-      .property("projectQuota", Edm.int32, "Project Quota")
-      .property("devSpaceQuota", Edm.int32, "Dev Space Quota")
-      .property("generationQuota", Edm.int32, "Generation Quota")
-      .property("projects", Edm.int32, "Projects")
-      .property("devSpaces", Edm.int32, "Dev Spaces")
+      .property("maxDestinations", Edm.int32, "Max. Destinations")
+      .property("maxCertificates", Edm.int32, "Max. Certificates")
+      .property("maxFragments", Edm.int32, "Max. Fragments")
+      .property("destinationQuota", Edm.int32, "Destination Quota")
+      .property("certificateQuota", Edm.int32, "Certificate Quota")
+      .property("fragmentQuota", Edm.int32, "Fragment Quota")
+      .property("destinations", Edm.int32, "Destinations")
+      .property("certificates", Edm.int32, "Certificates")
       .property("users", Edm.int32, "Users")
-      .computed("projectQuota", "devSpaceQuota", "generationQuota", "projects", "devSpaces", "users"))
+      .computed("destinationQuota", "certificateQuota", "fragmentQuota", "destinations", "certificates", "users"))
     .writable()
     .titled("Tenant", "Tenants", "name", "id")
-    .columns("id", "name", "plan", "status", "projects", "users", "adminUser")
+    .columns("id", "name", "plan", "status", "destinations", "certificates", "users", "adminUser")
     .filters("plan", "status")
     .scopes(adminScope, adminScope);
   // ── identity and access management ──────────────────────────────────────
@@ -285,7 +207,7 @@ ODataServiceModel destinationModel() {
     .property("tenantId", Edm.string_, "Tenant", false);
   foreach (name; statisticNames)
     stats.property(name, Edm.int32, statisticLabel(name));
-  stats.titled("Statistics", "Statistics", "tenantId").scopes(readScope, releaseScope);
+  stats.titled("Statistics", "Statistics", "tenantId").scopes(readScope, manageScope);
 
   // ── result types ────────────────────────────────────────────────────────
   m.complexType("PurgeResult").property("entries", Edm.int32, "Entries");
@@ -295,37 +217,34 @@ ODataServiceModel destinationModel() {
   auto seed = m.complexType("SeedResult");
   foreach (name; seedResultNames)
     seed.property(name, Edm.int32);
-  m.complexType("CatalogResult").property("templates", Edm.int32, "Templates");
+  m.complexType("ImportResult").property("created", Edm.int32, "Created").property("updated", Edm.int32, "Updated")
+    .property("skipped", Edm.int32, "Skipped").property("failed", Edm.int32, "Failed")
+    .property("errors", Edm.string_, "Errors");
+  m.complexType("ExportResult").property("count", Edm.int32, "Destinations").property("content", Edm.string_, "Content");
+  m.complexType("LookupResult").property("destinationId", Edm.string_, "Destination")
+    .property("owner", Edm.string_, "Owner").property("fragments", Edm.string_, "Fragments")
+    .property("configuration", Edm.string_, "Configuration (JSON)")
+    .property("authTokens", Edm.string_, "Auth Tokens (JSON)")
+    .property("certificates", Edm.string_, "Certificates (JSON)")
+    .property("response", Edm.string_, "SAP BTP Response (JSON)");
   // ── actions ─────────────────────────────────────────────────────────────
-  m.action("RunPipeline", "BuildJob").parameter("pipelineId", Edm.string_, false).parameter("commitId")
-    .labelled("Run").requires(developScope);
-  m.action("ReportStage", "BuildJob").parameter("id", Edm.string_, false).parameter("outcome", Edm.string_, false)
-    .parameter("message").labelled("Report Stage").requires(developScope);
-  m.action("CancelJob", "BuildJob").parameter("id", Edm.string_, false).parameter("message").labelled("Cancel")
-    .requires(developScope);
-  m.action("DeployBuild", "Deployment").parameter("jobId", Edm.string_, false).parameter("platform")
-    .parameter("landscape").parameter("note").labelled("Deploy").requires(deployScope);
-  m.action("DecideDeployment", "Deployment").parameter("id", Edm.string_, false)
-    .parameter("decision", Edm.string_, false).parameter("note").labelled("Approve / Reject").requires(releaseScope);
-  m.action("RollbackDeployment", "Deployment").parameter("id", Edm.string_, false).parameter("note")
-    .labelled("Roll Back").requires(releaseScope);
-  m.action("StartDevSpace", "DevSpace").parameter("id", Edm.string_, false).labelled("Start").requires(developScope);
-  m.action("StopDevSpace", "DevSpace").parameter("id", Edm.string_, false).labelled("Stop").requires(developScope);
-  m.action("DecideGeneration", "Generation").parameter("id", Edm.string_, false)
-    .parameter("decision", Edm.string_, false).labelled("Apply / Discard").requires(developScope);
-  m.action("LoadTemplateCatalog", "CatalogResult").labelled("Load Template Catalog").requires(adminScope);
-  m.action("RunHousekeeping", "HousekeepingResult").labelled("Run Housekeeping").requires(releaseScope);
+  m.action("CheckConnection", "Destination").parameter("id", Edm.string_, false).labelled("Check Connection")
+    .requires(manageScope);
+  m.action("FindDestination", "LookupResult").parameter("name", Edm.string_, false).parameter("serviceInstance")
+    .parameter("fragment").parameter("userToken").labelled("Find Destination").requires(lookupScope);
+  m.action("ExportDestinations", "ExportResult").labelled("Export").requires(lookupScope);
+  m.action("ImportDestinations", "ImportResult").parameter("content", Edm.string_, false)
+    .parameter("overwrite", Edm.boolean).labelled("Import").requires(manageScope);
+  m.action("RunHousekeeping", "HousekeepingResult").labelled("Run Housekeeping").requires(manageScope);
   m.action("UnlockUser", "User").parameter("id", Edm.string_, false).labelled("Unlock").requires(adminScope);
   m.action("PurgeLogs", "PurgeResult").labelled("Purge Old Entries").requires(adminScope);
-  m.action("SeedDemoData", "SeedResult").labelled("Create Demo Content").requires(releaseScope);
+  m.action("SeedDemoData", "SeedResult").labelled("Create Demo Content").requires(manageScope);
   return m;
 }
 
 /// Members of the result types (API names).
-enum string[] seedResultNames = [
-    "templates", "projects", "pipelines", "jobs", "deployments", "devSpaces", "bindings", "generations"
-  ];
-enum string[] housekeepingResultNames = ["logEntries", "timedOutJobs", "stoppedDevSpaces", "scheduledRuns"];
+enum string[] seedResultNames = ["certificates", "fragments", "destinations"];
+enum string[] housekeepingResultNames = ["logEntries", "expiredCertificates", "expiringCertificates", "checkedDestinations"];
 /// "runningJobs" → "Running Jobs", "logEntriesLast24h" → "Log Entries (24 h)",
 /// "ratePercent" → "Rate (%)"
 string statisticLabel(string name) {
@@ -356,11 +275,11 @@ unittest {
 
   auto m = destinationModel();
   m.validate();
-  assert(m.has("BuildJobs") && m.find("Statistics").singleton && m.find("LogEntries").key == "id");
-  assert(m.find("Projects").propertyOf("lastJobStatus").computed && !m.find("Projects").propertyOf("version").computed);
-  assert(m.find("Generations").propertyOf("result").computed && !m.find("Generations").propertyOf("prompt").computed);
-  assert(m.findAction("RunPipeline").returnEdmType == "uim.destination.BuildJob");
-  assert(statisticLabel("jobsLast24h") == "Jobs (24 h)" && statisticLabel("successRatePercent") == "Success Rate (%)");
+  assert(m.has("Certificates") && m.find("Statistics").singleton && m.find("LogEntries").key == "id");
+  assert(m.find("Destinations").propertyOf("checkStatus").computed && !m.find("Destinations").propertyOf("password").computed);
+  assert(m.find("Certificates").propertyOf("fingerprint").computed && !m.find("Certificates").propertyOf("content").computed);
+  assert(m.findAction("CheckConnection").returnEdmType == "uim.destination.Destination");
+  assert(statisticLabel("lookupsLast24h") == "Lookups (24 h)" && statisticLabel("failedChecks") == "Failed Checks");
   string[] seed, housekeeping;
   static foreach (name; FieldNameTuple!SeedResult)
     seed ~= name;

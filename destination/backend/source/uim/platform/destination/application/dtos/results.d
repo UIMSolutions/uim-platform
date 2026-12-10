@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Results of the housekeeping, purge, catalog and demo operations.
+/// Results of the housekeeping, purge, import and demo operations.
 module uim.platform.destination.application.dtos.results;
 
 import uim.platform.destination;
@@ -19,9 +19,9 @@ struct PurgeResult {
 /// What one housekeeping run did (all counts).
 struct HousekeepingResult {
   long logEntries; /// audit log entries beyond the retention
-  long timedOutJobs; /// running jobs beyond jobTimeoutMinutes
-  long stoppedDevSpaces; /// idle dev spaces with auto-stop
-  long scheduledRuns; /// jobs of due scheduled pipelines
+  long expiredCertificates; /// certificates past their validity
+  long expiringCertificates; /// certificates within certificateWarningDays
+  long checkedDestinations; /// re-checked destinations (recheckHours)
 
   /// Add the counts of another run.
   void add(const HousekeepingResult other) @trusted {
@@ -31,20 +31,25 @@ struct HousekeepingResult {
       __traits(getMember, this, name) += __traits(getMember, other, name);
   }
 
+  /// Work done (certificate counts are findings, not work).
   long total() const {
-    return logEntries + timedOutJobs + stoppedDevSpaces + scheduledRuns;
+    return logEntries + checkedDestinations;
   }
 }
 
 struct SeedResult {
-  long templates;
-  long projects;
-  long pipelines;
-  long jobs;
-  long deployments;
-  long devSpaces;
-  long bindings;
-  long generations;
+  long certificates;
+  long fragments;
+  long destinations;
+}
+
+/// What an import did; errors: "<name>: <message>" per failed entry.
+struct ImportResult {
+  long created;
+  long updated;
+  long skipped;
+  long failed;
+  string[] errors;
 }
 
 /// A result as JSON: every member under its name (audit data, OData results).
@@ -70,7 +75,9 @@ Json resultJson(R)(const R r) @trusted {
 unittest {
   auto a = HousekeepingResult(1, 2);
   a.add(HousekeepingResult(0, 1, 3, 4));
-  assert(a.logEntries == 1 && a.timedOutJobs == 3 && a.stoppedDevSpaces == 3 && a.scheduledRuns == 4 && a.total == 11);
-  assert(resultJson(a)["scheduledRuns"].get!long == 4);
-  assert(resultJson(SeedResult(1, 2, 3))["pipelines"].get!long == 3);
+  assert(a.logEntries == 1 && a.expiredCertificates == 3 && a.expiringCertificates == 3 && a.checkedDestinations == 4);
+  assert(a.total == 5 && resultJson(a)["checkedDestinations"].get!long == 4);
+  assert(resultJson(SeedResult(1, 2, 3))["destinations"].get!long == 3);
+  auto i = resultJson(ImportResult(1, 0, 0, 1, ["x: invalid"]));
+  assert(i["failed"].get!long == 1 && i["errors"][0].get!string == "x: invalid");
 }

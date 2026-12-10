@@ -108,6 +108,14 @@ string[] textsOf(Json p, string key) @trusted {
   return values;
 }
 
+/// Lines (additional properties "key=value": values may contain commas):
+/// an array, or a text split at new lines only.
+string[] linesOf(Json p, string key) @trusted {
+  if (key in p && p[key].type == Json.Type.string)
+    return p[key].get!string.splitter('\n').map!(s => s.strip.idup).filter!(s => s.length > 0).array;
+  return textsOf(p, key);
+}
+
 /// The members of T present in the payload (PATCH semantics). Members
 /// ending in "_" are sent under their API name ("scope" → scope_).
 Changes!T changesOf(T)(Json p) @trusted {
@@ -119,6 +127,8 @@ Changes!T changesOf(T)(Json p) @trusted {
         alias M = typeof(__traits(getMember, c.values, name));
         static if (is(M == string))
           __traits(getMember, c.values, name) = textOrJsonOf(p, api);
+        else static if (is(M == string[]) && name == "properties")
+          __traits(getMember, c.values, name) = linesOf(p, api);
         else static if (is(M == string[]))
           __traits(getMember, c.values, name) = textsOf(p, api);
         else static if (is(M == bool))
@@ -234,14 +244,17 @@ string idParam(Json p, string name = "id") {
 
 ///
 unittest {
-  auto c = changesOf!ProjectInput(Json(["labels": Json("shop\nprod"), "name": Json("Shop"), "version": Json("2.0.0")]));
-  assert(c.has("labels") && c.values.labels == ["shop", "prod"] && c.has("name") && !c.has("owner"));
-  assert(c.has("version_") && c.values.version_ == "2.0.0", "D keywords: version_ is sent as version");
-  auto p = changesOf!PipelineInput(Json(["intervalHours": Json(6), "active": Json("no"), "stages": Json(["build"])]));
-  assert(p.values.intervalHours == 6 && !p.values.active && p.values.stages == ["build"]);
-  assert(failsWith(DstErrorKind.invalid, () { changesOf!PipelineInput(Json(["intervalHours": Json(1.5)])); }));
-  auto t = changesOf!TemplateInput(Json(["deprecated": Json(true)]));
-  assert(t.has("deprecated_") && t.values.deprecated_);
+  auto c = changesOf!DestinationInput(Json(["properties": Json("sap-client=100\nx=1"), "name": Json("ERP"),
+      "fragments": Json([Json("prod")])]));
+  assert(c.has("properties") && c.values.properties == ["sap-client=100", "x=1"] && c.has("name") && !c.has("url"));
+  assert(c.values.fragments == ["prod"]);
+  assert(changesOf!DestinationInput(Json(["properties": Json("ldap.basedn=dc=example,dc=com")])).values.properties
+      == ["ldap.basedn=dc=example,dc=com"], "commas stay in property values");
+  auto t = changesOf!TenantInput(Json(["maxDestinations": Json(25)]));
+  assert(t.values.maxDestinations == 25);
+  assert(failsWith(DstErrorKind.invalid, () { changesOf!TenantInput(Json(["maxDestinations": Json(1.5)])); }));
+  auto f = changesOf!CertificateInput(Json(["format": Json("p12")]));
+  assert(f.has("format_") && f.values.format_ == "p12", "D keywords: format_ is sent as format");
   assert(listOf(Json(["roles": Json("Viewer, Developer")]), "roles") == ["Viewer", "Developer"]);
   assert(failsWith(DstErrorKind.invalid, () { idParam(Json.emptyObject); }));
   assert(callerOf(RequestContext.local("t", "cli", "ada"), false).trusted);

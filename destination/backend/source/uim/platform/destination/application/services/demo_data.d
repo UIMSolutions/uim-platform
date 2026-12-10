@@ -4,121 +4,195 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Demo content of an empty tenant, created through the driving ports so
-/// every business rule applies: the template catalog, four projects (a CAP
-/// bookshop from a template with its bindings and CI pipeline, a Fiori
-/// sales app, a mobile app and an archived legacy API), pipelines to
-/// development, test and production, build jobs (succeeded, failed and one
-/// still running), deployments (development active and superseded, a
-/// production release awaiting a decision, a rollback), dev spaces (one
-/// running) and Joule generations (one applied).
+/// every business rule applies: four certificates (the truststore of an
+/// ERP host, a root CA, a client keystore that expires soon and an expired
+/// one), two fragments (production credentials, German language) and ten
+/// destinations covering every type (HTTP, RFC, MAIL, LDAP, TCP), the
+/// on-premise route, the common authentications (basic, OAuth2 client
+/// credentials, JWT bearer, client certificate), a service instance
+/// destination and an inactive one. No connection is checked.
 module uim.platform.destination.application.services.demo_data;
 
+import std.base64 : Base64;
 import uim.platform.destination;
 
 mixin(ShowModule!());
 
 @safe:
 
-SeedResult seedDemoData(DstPorts ports, TenantId t, UserId actor, long now = 0) {
+/// openssl req -x509 -newkey ec … -subj "/C=DE/O=UIM Demo/CN=erp.example.com" -days 3650
+enum string demoServerCertificate = "-----BEGIN CERTIFICATE-----
+MIIBtjCCAV2gAwIBAgICEjQwCgYIKoZIzj0EAwIwOjELMAkGA1UEBhMCREUxETAP
+BgNVBAoMCFVJTSBEZW1vMRgwFgYDVQQDDA9lcnAuZXhhbXBsZS5jb20wHhcNMjYx
+MjA5MjAyODExWhcNMzYxMjA2MjAyODExWjA6MQswCQYDVQQGEwJERTERMA8GA1UE
+CgwIVUlNIERlbW8xGDAWBgNVBAMMD2VycC5leGFtcGxlLmNvbTBZMBMGByqGSM49
+AgEGCCqGSM49AwEHA0IABLXjbUSiKKWMETaPlfG+1nmG1htZqwyfCvxb01VvqAQG
+zxRUspjfUq1zxPNEddrIGkkYHL/PlrR2oqva71EbPDijUzBRMB0GA1UdDgQWBBSA
+2zAi8Q4tOALEpoh+ilNLv2JzwTAfBgNVHSMEGDAWgBSA2zAi8Q4tOALEpoh+ilNL
+v2JzwTAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49BAMCA0cAMEQCIDBn/axWMTAM
+2Vh9L+0O3eDmuTc+VGDkxnQryV7OJ0t1AiApQO36E52MSLghCzzE4og+dk2eSUV1
+ixpVgrIPcsurDg==
+-----END CERTIFICATE-----
+";
+
+/// The demo root CA (valid until 2052).
+enum string demoRootCertificate = "-----BEGIN CERTIFICATE-----
+MIIB1TCCAXygAwIBAgIBATAKBggqhkjOPQQDAjBJMQswCQYDVQQGEwJERTERMA8G
+A1UECgwIVUlNIERlbW8xDDAKBgNVBAsMA1BLSTEZMBcGA1UEAwwQVUlNIERlbW8g
+Um9vdCBDQTAgFw0yNjEyMDkyMDI4MTdaGA8yMDUyMTIxMjIwMjgxN1owSTELMAkG
+A1UEBhMCREUxETAPBgNVBAoMCFVJTSBEZW1vMQwwCgYDVQQLDANQS0kxGTAXBgNV
+BAMMEFVJTSBEZW1vIFJvb3QgQ0EwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAAT7
+SC6vz3cBsUWMl0HcciUwy3IU+H9xR6umMfPidyKxRdyKvPebg9V8OznQlbUEEgEE
+gVn8+qA5VQgZfecpnX6go1MwUTAdBgNVHQ4EFgQU5Nna/VlXgt0mMKL/qFb2MlO0
+FsswHwYDVR0jBBgwFoAU5Nna/VlXgt0mMKL/qFb2MlO0FsswDwYDVR0TAQH/BAUw
+AwEB/zAKBggqhkjOPQQDAgNHADBEAiAftCNUn5NmaflG/uMqc93puGCd08+123Ow
+AZnChbwQZAIgCl/StsJFtP6UrTV4+p/KMAIMgVAaRP7BORrrgH0l9fI=
+-----END CERTIFICATE-----
+";
+
+SeedResult seedDemoData(DstPorts ports, TenantId t, UserId actor, long now = 0) @trusted {
   auto system = Caller.system(actor.value);
-  if (ports.projects.list(t, system).length > 0)
+  if (ports.destinations.list(t, system).length > 0)
     throw DstException.ruleViolation("rule.seedNotEmpty", t.value);
   if (now == 0)
     now = nowStdTime();
   SeedResult r;
-  auto anna = Caller.system("anna.dev");
-  auto tom = Caller.system("tom.ops");
+  auto admin = Caller.system("dana.admin");
 
-  // ── templates and projects ──────────────────────────────────────────────
-  r.templates = ports.templates.loadCatalog(t, system);
-  void project(string id, string name, string template_, string type, string stack, string owner, string description,
-    string version_) {
-    ports.projects.create(createCommand(t, anna, id, ProjectInput(name, description, type, stack, template_,
-        "https://github.com/acme/" ~ id, "main", version_, owner, "active", [])));
-    r.projects++;
+  // ── certificates ────────────────────────────────────────────────────────
+  void certificate(string id, string name, string description, string kind, string format, string content,
+    string password = "", string subject = "", long validTo = 0) {
+    CertificateInput i;
+    i.name = name;
+    i.description = description;
+    i.kind = kind;
+    i.format_ = format;
+    i.content = content;
+    i.password = password;
+    i.subject = subject;
+    i.issuer = subject.length ? "CN=UIM Demo Root CA, OU=PKI, O=UIM Demo, C=DE" : "";
+    i.validFrom = validTo ? isoTimeText(plusDays(validTo, -365)) : "";
+    i.validTo = validTo ? isoTimeText(validTo) : "";
+    ports.certificates.create(createCommand(t, admin, id, i));
+    r.certificates++;
   }
 
-  project("bookshop", "Bookshop", "cap-nodejs-fullstack", "", "", "team-books",
-    "Catalog, orders and reviews of the online bookshop", "1.3.0");
-  project("sales-orders", "Sales Orders", "fiori-elements-list-report", "", "", "team-sales",
-    "List report and object page of the sales orders", "2.0.1");
-  project("field-service", "Field Service App", "mdk-mobile", "", "", "team-mobile",
-    "Offline work orders for technicians", "0.9.0");
-  project("legacy-api", "Legacy Pricing API", "", "java", "spring-boot", "team-pricing",
-    "Pricing service of the old shop, replaced by the bookshop", "4.2.7");
-  r.bindings = ports.bindings.list(t, system).length;
-
-  // ── pipelines ───────────────────────────────────────────────────────────
-  PipelineId pipeline(string id, string projectId, string name, string trigger, string[] stages, string landscape,
-    long interval = 0) {
-    auto p = ports.pipelines.create(createCommand(t, anna, id, PipelineInput(projectId, name, "main", trigger,
-        interval, stages, "cloud-foundry", landscape, true)));
-    r.pipelines++;
-    return p.id;
+  string keystoreBytes(string label) {
+    return Base64.encode(cast(const(ubyte)[])("UIM demo keystore (not a real PKCS#12): " ~ label)).idup;
   }
 
-  auto ci = PipelineId(ports.pipelines.list(t, system).filter!(p => p.projectId.value == "bookshop").front.id.value);
-  auto release = pipeline("bookshop-release", "bookshop", "Release", "manual", ["build", "test", "deploy"], "production");
-  auto nightly = pipeline("bookshop-nightly", "bookshop", "Nightly test", "scheduled", ["build", "test", "deploy"],
-    "test", 24);
-  auto sales = PipelineId(ports.pipelines.list(t, system).filter!(p => p.projectId.value == "sales-orders").front.id.value);
+  certificate("erp-truststore", "erp-truststore.pem", "Server certificate of the S/4HANA hosts", "truststore", "pem",
+    demoServerCertificate);
+  certificate("uim-root-ca", "uim-root-ca.pem", "Root CA of the partner network", "truststore", "pem",
+    demoRootCertificate);
+  certificate("partner-client", "partner-client.p12", "Client certificate for the partner API (renewal pending)",
+    "keystore", "p12", keystoreBytes("partner-client"), "changeit", "CN=uim-client, O=UIM Demo, C=DE",
+    plusDays(now, 12));
+  certificate("legacy-client", "legacy-client.p12", "Client certificate of the retired pricing system", "keystore",
+    "p12", keystoreBytes("legacy-client"), "changeit", "CN=legacy-pricing, O=UIM Demo, C=DE", plusDays(now, -20));
 
-  // ── build jobs ──────────────────────────────────────────────────────────
-  BuildJob runAll(PipelineId id, string commit, Caller who) {
-    auto j = ports.pipelines.run(t, id, commit, PipelineTrigger.push, who);
-    r.jobs++;
-    foreach (_; j.stages)
-      j = ports.jobs.report(t, j.id, "passed", "ok", who);
-    return j;
+  // ── fragments ───────────────────────────────────────────────────────────
+  FragmentInput prod;
+  prod.name = "prod-credentials";
+  prod.description = "Production host and communication user";
+  prod.url = "https://s4.prod.example.com/sap/opu/odata/sap/API_SALES_ORDER_SRV";
+  prod.user = "S4_COMM_PROD";
+  prod.password = "Prod-Secret-2026";
+  prod.properties = ["sap-client=300"];
+  ports.fragments.create(createCommand(t, admin, "prod-credentials", prod));
+  FragmentInput german;
+  german.name = "german-language";
+  german.description = "Texts of the remote system in German";
+  german.properties = ["URL.queries.sap-language=DE"];
+  ports.fragments.create(createCommand(t, admin, "german-language", german));
+  r.fragments = 2;
+
+  // ── destinations ────────────────────────────────────────────────────────
+  void destination(string id, DestinationInput i) {
+    ports.destinations.create(createCommand(t, admin, id, i));
+    r.destinations++;
   }
 
-  // the bookshop is deployed to development twice (1.2.0 superseded by 1.3.0)
-  ports.projects.update(updateCommand(t, anna, "bookshop", ProjectInput("", "", "", "", "", "", "", "1.2.0"), "version_"));
-  runAll(ci, "4f2a9c1", anna);
-  ports.projects.update(updateCommand(t, anna, "bookshop", ProjectInput("", "", "", "", "", "", "", "1.3.0"), "version_"));
-  runAll(ci, "9b81d07", anna);
-  // the nightly test deployment is rolled back to the previous build
-  runAll(nightly, "4f2a9c1", tom);
-  auto nightlyNew = runAll(nightly, "9b81d07", tom);
-  ports.deployments.rollback(t, nightlyNew.deploymentId, "Regression in the order search", system);
-  // the production release waits for the release manager
-  runAll(release, "9b81d07", tom);
-  r.deployments = ports.deployments.list(t, system).length;
-  // a failed build of the sales app and one still running
-  auto failed = ports.pipelines.run(t, sales, "c0ffee1", PipelineTrigger.push, anna);
-  ports.jobs.report(t, failed.id, "passed", "compiled", anna);
-  ports.jobs.report(t, failed.id, "failed", "OPA5 journey 'Create order' failed: button 'Save' not found", anna);
-  r.jobs++;
-  auto fieldCi = ports.pipelines.list(t, system).filter!(p => p.projectId.value == "field-service").front.id;
-  ports.pipelines.run(t, fieldCi, "", PipelineTrigger.manual, tom);
-  r.jobs++;
-  r.pipelines = ports.pipelines.list(t, system).length;
-
-  // ── archive the legacy API ──────────────────────────────────────────────
-  ports.projects.update(updateCommand(t, system, "legacy-api", ProjectInput("", "", "", "", "", "", "", "", "",
-      "archived"), "status"));
-
-  // ── dev spaces ──────────────────────────────────────────────────────────
-  void space(string id, string name, string projectId, string owner, string kind, bool running) {
-    auto d = ports.devSpaces.create(createCommand(t, Caller.system(owner), id, DevSpaceInput(name, projectId, owner,
-        kind, "medium", [], true)));
-    if (running)
-      ports.devSpaces.start(t, d.id, Caller.system(owner));
-    r.devSpaces++;
+  DestinationInput d(string name, string type, string url, string authentication, string description) {
+    DestinationInput i;
+    i.name = name;
+    i.destinationType = type;
+    i.url = url;
+    i.authentication = authentication;
+    i.description = description;
+    return i;
   }
 
-  space("anna-bookshop", "Bookshop (Anna)", "bookshop", "anna.dev", "fullStack", true);
-  space("tom-mobile", "Field service (Tom)", "field-service", "tom.ops", "mobile", false);
-  space("sales-ui", "Sales orders UI", "sales-orders", actor.value, "fiori", false);
+  auto sales = d("S4HANA_Sales", "HTTP", "https://s4.dev.example.com/sap/opu/odata/sap/API_SALES_ORDER_SRV",
+    "BasicAuthentication", "Sales orders of the S/4HANA development system");
+  sales.user = "S4_COMM";
+  sales.password = "Dev-Secret-2026";
+  sales.trustStoreId = "erp-truststore";
+  sales.properties = ["sap-client=100", "WebIDEEnabled=true", "WebIDEUsage=odata_abap",
+    "HTML5.DynamicDestination=true"];
+  destination("s4hana-sales", sales);
 
-  // ── Joule ───────────────────────────────────────────────────────────────
-  auto model = ports.generations.create(createCommand(t, anna, "", GenerationInput("bookshop", "dataModel",
-      "Books with title, author, price and stock; Authors with name and date of birth; Reviews with book, rating and comment")));
-  ports.generations.decide(t, model.id, "apply", anna);
-  ports.generations.create(createCommand(t, anna, "", GenerationInput("bookshop", "sampleData",
-      "Books with title, author, price and stock")));
-  ports.generations.create(createCommand(t, anna, "", GenerationInput("sales-orders", "uiPage",
-      "Orders with customer, order date, net amount and status")));
-  r.generations = 3;
+  auto instance = d("S4HANA_Sales", "HTTP", "https://s4.qa.example.com/sap/opu/odata/sap/API_SALES_ORDER_SRV",
+    "BasicAuthentication", "The workflow instance reads the QA system");
+  instance.user = "S4_COMM_QA";
+  instance.password = "Qa-Secret-2026";
+  instance.level = "serviceInstance";
+  instance.serviceInstance = "workflow-prod";
+  instance.fragments = ["german-language"];
+  instance.properties = ["sap-client=200"];
+  destination("s4hana-sales-workflow", instance);
+
+  auto rfc = d("ERP_RFC", "RFC", "", "BasicAuthentication", "ECC 6.0 through the Cloud Connector in Walldorf");
+  rfc.proxyType = "OnPremise";
+  rfc.locationId = "WDF";
+  rfc.user = "RFC_USER";
+  rfc.password = "Rfc-Secret-2026";
+  rfc.properties = ["jco.client.ashost=erp.internal", "jco.client.sysnr=00", "jco.client.client=100",
+    "jco.destination.pool_capacity=5"];
+  destination("erp-rfc", rfc);
+
+  auto sf = d("SuccessFactors_API", "HTTP", "https://api.successfactors.example.com/odata/v2",
+    "OAuth2ClientCredentials", "Employee central (technical user)");
+  sf.clientId = "sf-integration";
+  sf.clientSecret = "Sf-Client-Secret-2026";
+  sf.tokenServiceUrl = "https://api.successfactors.example.com/oauth/token";
+  destination("successfactors-api", sf);
+
+  auto graph = d("Graph_OnBehalf", "HTTP", "https://graph.example.com/v1.0", "OAuth2JWTBearer",
+    "Calendar of the business user (principal propagation by token exchange)");
+  graph.clientId = "uim-graph";
+  graph.clientSecret = "Graph-Client-Secret-2026";
+  graph.tokenServiceUrl = "https://login.example.com/oauth2/v2.0/token";
+  destination("graph-onbehalf", graph);
+
+  auto partner = d("Partner_mTLS", "HTTP", "https://partner.example.com/api/v2", "ClientCertificateAuthentication",
+    "Order exchange with mutual TLS");
+  partner.keyStoreId = "partner-client";
+  partner.trustStoreId = "uim-root-ca";
+  partner.properties = ["URL.headers.X-Partner-Id=UIM-4711"];
+  destination("partner-mtls", partner);
+
+  auto ldap = d("Corporate_LDAP", "LDAP", "ldaps://ldap.example.com:636", "BasicAuthentication",
+    "User directory (read only)");
+  ldap.user = "cn=reader,dc=example,dc=com";
+  ldap.password = "Ldap-Secret-2026";
+  ldap.properties = ["ldap.basedn=dc=example,dc=com"];
+  destination("corporate-ldap", ldap);
+
+  auto smtp = d("SMTP_Relay", "MAIL", "", "BasicAuthentication", "Outbound mail");
+  smtp.user = "noreply@example.com";
+  smtp.password = "Smtp-Secret-2026";
+  smtp.properties = ["mail.transport.protocol=smtp", "mail.smtp.host=smtp.example.com", "mail.smtp.port=587",
+    "mail.smtp.starttls.enable=true"];
+  destination("smtp-relay", smtp);
+
+  destination("postgres-reporting", d("Postgres_Reporting", "TCP", "db.internal.example.com:5432",
+    "NoAuthentication", "Reporting database (TCP through the connectivity proxy)"));
+
+  auto legacy = d("Legacy_Pricing", "HTTP", "https://pricing.legacy.example.com/api", "ClientCertificateAuthentication",
+    "Retired pricing system");
+  legacy.keyStoreId = "legacy-client";
+  legacy.status = "inactive";
+  destination("legacy-pricing", legacy);
   return r;
 }

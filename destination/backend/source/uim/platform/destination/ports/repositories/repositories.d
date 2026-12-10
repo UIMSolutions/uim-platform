@@ -12,32 +12,16 @@ mixin(ShowModule!());
 
 @safe:
 
-interface IProjectRepository : IDstRepository!(Project, ProjectId) {
+/// Destinations reference their fragments ("fragments") and certificates
+/// ("keyStoreId", "trustStoreId").
+interface IDestinationRepository : IDstRepository!(Destination, DestinationId) {
 }
 
-/// Templates are referenced by projects ("templateId").
-interface ITemplateRepository : IDstRepository!(ProjectTemplate, TemplateId) {
+/// Fragments reference certificates ("keyStoreId", "trustStoreId").
+interface IFragmentRepository : IDstRepository!(DestinationFragment, FragmentId) {
 }
 
-/// Dev spaces reference their project ("projectId") and owner ("owner").
-interface IDevSpaceRepository : IDstRepository!(DevSpace, DevSpaceId) {
-}
-
-/// Pipelines, jobs, deployments, bindings and generations reference their
-/// project ("projectId"); jobs also their pipeline ("pipelineId").
-interface IPipelineRepository : IDstRepository!(Pipeline, PipelineId) {
-}
-
-interface IBuildJobRepository : IDstRepository!(BuildJob, BuildJobId) {
-}
-
-interface IDeploymentRepository : IDstRepository!(Deployment, DeploymentId) {
-}
-
-interface IBindingRepository : IDstRepository!(ServiceBinding, BindingId) {
-}
-
-interface IGenerationRepository : IDstRepository!(Generation, GenerationId) {
+interface ICertificateRepository : IDstRepository!(Certificate, CertificateId) {
 }
 
 /// The tenant registry (stored in the provider tenant).
@@ -63,14 +47,9 @@ interface ILogEntryRepository : IDstRepository!(LogEntry, LogEntryId) {
 
 /// All repositories (passed to the interactors as one bundle).
 struct DstRepositories {
-  IProjectRepository projects;
-  ITemplateRepository templates;
-  IDevSpaceRepository devSpaces;
-  IPipelineRepository pipelines;
-  IBuildJobRepository jobs;
-  IDeploymentRepository deployments;
-  IBindingRepository bindings;
-  IGenerationRepository generations;
+  IDestinationRepository destinations;
+  IFragmentRepository fragments;
+  ICertificateRepository certificates;
   ITenantEntryRepository tenants;
   IRoleRepository roles;
   IUserAccountRepository users;

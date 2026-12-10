@@ -23,7 +23,7 @@ Json capabilitiesJson(string storage, string securityMode, const DstPolicy polic
   Json quota(TenantPlan plan) {
     auto q = planQuota(plan);
     return Json([
-      "projects": Json(q.projects), "devSpaces": Json(q.devSpaces), "generationsPerDay": Json(q.generationsPerDay)
+      "destinations": Json(q.destinations), "certificates": Json(q.certificates), "fragments": Json(q.fragments)
     ]);
   }
 
@@ -33,24 +33,27 @@ Json capabilitiesJson(string storage, string securityMode, const DstPolicy polic
   j["security"] = securityMode;
   j["storages"] = texts(["memory", "file", "sqlite", "mongodb"]);
   j["languages"] = texts(supportedLanguages);
-  j["projectTypes"] = texts(domainEnumValues!ProjectType);
-  j["techStacks"] = texts(domainEnumValues!TechStack);
-  j["devSpaceKinds"] = texts(domainEnumValues!DevSpaceKind);
-  j["devSpaceSizes"] = texts(domainEnumValues!DevSpaceSize);
-  j["stages"] = texts(domainEnumValues!PipelineStage);
-  j["triggers"] = texts(domainEnumValues!PipelineTrigger);
-  j["jobStatuses"] = texts(domainEnumValues!JobStatus);
-  j["platforms"] = texts(domainEnumValues!Platform);
-  j["landscapes"] = texts(domainEnumValues!Landscape);
-  j["deploymentStatuses"] = texts(domainEnumValues!DeploymentStatus);
-  j["services"] = texts(domainEnumValues!ServiceKind);
-  j["generationTypes"] = texts(domainEnumValues!GenerationType);
+  j["destinationTypes"] = texts(domainEnumValues!DestinationType);
+  j["proxyTypes"] = texts(domainEnumValues!ProxyType);
+  j["authentications"] = texts(domainEnumValues!AuthenticationType);
+  auto byType = Json.emptyObject;
+  foreach (t; domainEnumValues!DestinationType)
+    byType[t] = texts(allowedAuthentications(cast(DestinationType) t).map!(a => cast(string) a).array);
+  j["authenticationsByType"] = byType;
+  auto needs = Json.emptyObject;
+  foreach (a; domainEnumValues!AuthenticationType)
+    needs[a] = texts(requiredAttributes(cast(AuthenticationType) a));
+  j["requiredAttributes"] = needs;
+  j["levels"] = texts(domainEnumValues!DestinationLevel);
+  j["connectionStatuses"] = texts(domainEnumValues!ConnectionStatus);
+  j["certificateKinds"] = texts(domainEnumValues!CertificateKind);
+  j["certificateFormats"] = texts(domainEnumValues!CertificateFormat);
+  j["certificateStatuses"] = texts(domainEnumValues!CertificateStatus);
   j["plans"] = texts(domainEnumValues!TenantPlan);
   j["logCategories"] = texts(domainEnumValues!LogCategory);
   j["kpis"] = texts(statisticNames);
   j["scopes"] = texts(knownScopes);
   j["builtInRoles"] = texts(builtInRoleDefinitions.map!(r => r.id).array);
-  j["catalogTemplates"] = templateCatalog.length;
   auto quotas = Json.emptyObject;
   foreach (plan; domainEnumValues!TenantPlan)
     quotas[plan] = quota(cast(TenantPlan) plan);
@@ -60,10 +63,11 @@ Json capabilitiesJson(string storage, string securityMode, const DstPolicy polic
   p["lockSeconds"] = policy.lockSeconds;
   p["minPasswordLength"] = policy.minPasswordLength;
   p["logRetentionDays"] = policy.logRetentionDays;
-  p["jobTimeoutMinutes"] = policy.jobTimeoutMinutes;
-  p["longJobMinutes"] = policy.longJobMinutes;
-  p["devSpaceAutoStopHours"] = policy.devSpaceAutoStopHours;
-  p["maxRunningDevSpaces"] = policy.maxRunningDevSpaces;
+  p["certificateWarningDays"] = policy.certificateWarningDays;
+  p["allowOutbound"] = policy.allowOutbound;
+  p["connectionTimeoutMs"] = policy.connectionTimeoutMs;
+  p["recheckHours"] = policy.recheckHours;
+  p["tokenCacheSeconds"] = policy.tokenCacheSeconds;
   p["providerTenant"] = policy.providerTenant;
   j["policy"] = p;
   return j;
@@ -72,7 +76,7 @@ Json capabilitiesJson(string storage, string securityMode, const DstPolicy polic
 ///
 unittest {
   auto j = capabilitiesJson("memory", "open", DstPolicy.init);
-  assert(j["landscapes"].length == 3 && j["scopes"].length == 5 && j["languages"].length == 2);
-  assert(j["techStacks"][0].get!string == "cap-nodejs" && j["planQuotas"]["free"]["projects"].get!long == 3);
-  assert(j["policy"]["jobTimeoutMinutes"].get!long == 60 && j["catalogTemplates"].get!long >= 6);
+  assert(j["destinationTypes"].length == 5 && j["scopes"].length == 4 && j["languages"].length == 2);
+  assert(j["authenticationsByType"]["TCP"].length == 1 && j["requiredAttributes"]["BasicAuthentication"].length == 2);
+  assert(j["planQuotas"]["free"]["destinations"].get!long == 10 && j["policy"]["certificateWarningDays"].get!long == 30);
 }

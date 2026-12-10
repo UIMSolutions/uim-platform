@@ -9,6 +9,7 @@ public {
   import uim.platform.destination.application.dtos.access;
   import uim.platform.destination.application.dtos.changes;
   import uim.platform.destination.application.dtos.inputs;
+  import uim.platform.destination.application.dtos.lookup;
   import uim.platform.destination.application.dtos.patch;
   import uim.platform.destination.application.dtos.results;
 }

@@ -21,10 +21,11 @@ struct DstPolicy {
   long lockSeconds = 900; /// duration of the temporary lock
   size_t minPasswordLength = 10;
   long logRetentionDays = 30; /// audit log entries are purged afterwards
-  long jobTimeoutMinutes = 60; /// running jobs fail afterwards
-  long longJobMinutes = 20; /// running jobs are reported afterwards
-  long devSpaceAutoStopHours = 8; /// running dev spaces with auto-stop stop afterwards (0 = never)
-  long maxRunningDevSpaces = 2; /// per user (0 = unlimited)
+  long certificateWarningDays = 30; /// certificates are reported as expiring within
+  bool allowOutbound = true; /// connection checks and token services reach remote systems
+  long connectionTimeoutMs = 5000; /// of a connection check or token request
+  long recheckHours = 0; /// housekeeping re-checks destinations checked longer ago (0 = never)
+  long tokenCacheSeconds = 300; /// tokens of the token services are reused (at most until they expire)
   string providerTenant = "default"; /// the tenant that holds the tenant registry
 }
 
@@ -112,20 +113,22 @@ abstract class DstInteractor {
 
   // ── references ─────────────────────────────────────────────────────────
 
-  protected Project projectOf(TenantId t, string id) {
-    return required(repos.projects.findById(t, ProjectId(id.strip)), "project", id.strip);
+  protected Certificate certificateOf(TenantId t, string id) {
+    return required(repos.certificates.findById(t, CertificateId(id.strip)), "certificate", id.strip);
   }
 
-  /// A project that is not archived.
-  protected Project activeProjectOf(TenantId t, string id) {
-    auto p = projectOf(t, id);
-    if (!p.isActive)
-      throw DstException.ruleViolation("rule.projectArchived", p.id.value);
-    return p;
+  /// A referenced certificate of the expected kind ("" → none).
+  protected CertificateId certificateRef(TenantId t, string id, CertificateKind kind) {
+    if (id.strip.length == 0)
+      return CertificateId.init;
+    auto c = certificateOf(t, id);
+    if (c.kind != kind)
+      throw DstException.invalid("error.certificateKind", c.name, cast(string) c.kind, cast(string) kind);
+    return c.id;
   }
 
-  protected Pipeline pipelineOf(TenantId t, string id) {
-    return required(repos.pipelines.findById(t, PipelineId(id.strip)), "pipeline", id.strip);
+  protected DestinationFragment fragmentOf(TenantId t, string id) {
+    return required(repos.fragments.findById(t, FragmentId(id.strip)), "fragment", id.strip);
   }
 
   // ── multi tenancy ──────────────────────────────────────────────────────
@@ -173,9 +176,9 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : DstInteractor, IManage
   }
 
   protected abstract IDstRepository!(TEntity, TId) store();
-  /// Catalog term of the resource ("application", "finding", …; messages)
+  /// Catalog term of the resource ("destination", "certificate", …; messages)
   protected abstract string term();
-  /// "application" (audit entries)
+  /// "destination" (audit entries)
   protected abstract string eventPrefix();
   protected abstract TInput toInput(const TEntity e);
   /// Map (parse, check references); creating = false for updates.
@@ -191,7 +194,7 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : DstInteractor, IManage
     return true;
   }
 
-  /// The scope that creates, changes and deletes (Remediate, Configure, Admin).
+  /// The scope that creates, changes and deletes (Manage, Admin).
   protected abstract string writeScope();
 
   /// May the caller create, change or delete the entity? Throws forbidden /
@@ -290,7 +293,7 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : DstInteractor, IManage
   }
 }
 
-/// Unique names (case insensitive) of projects, templates and roles.
+/// Unique names (case insensitive) of fragments, certificates and roles.
 void requireUniqueName(E)(E[] others, const E e, string term) {
   import std.uni : icmp;
 
@@ -307,11 +310,11 @@ unittest {
   assert(isoTimeText(end) == "2026-12-31T23:59:59Z" && validityText(end, true) == "2026-12-31");
   assert(validityText(validityTime("2026-01-01T08:30:00Z", "date")) == "2026-01-01T08:30:00Z");
   assert(validityTime("", "date") == 0);
-  Project x, y;
-  x.id = ProjectId("x");
-  x.name = "Book shop";
-  y.id = ProjectId("y");
-  y.name = "book SHOP";
-  assert(failsWith(DstErrorKind.conflict, () { requireUniqueName([x], y, "project"); }));
-  requireUniqueName([y], y, "project");
+  DestinationFragment x, y;
+  x.id = FragmentId("x");
+  x.name = "Prod-Credentials";
+  y.id = FragmentId("y");
+  y.name = "prod-credentials";
+  assert(failsWith(DstErrorKind.conflict, () { requireUniqueName([x], y, "fragment"); }));
+  requireUniqueName([y], y, "fragment");
 }

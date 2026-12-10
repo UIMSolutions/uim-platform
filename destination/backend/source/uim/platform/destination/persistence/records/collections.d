@@ -5,8 +5,8 @@
 *****************************************************************************************************************/
 /// Document collections. A record is a flat JSON object: the audit fields
 /// (id, tenantId, createdAt/By, updatedAt/By — std time) plus the entity
-/// attributes under their API names (references such as "projectId" or
-/// "pipelineId" can therefore be filtered without mapping).
+/// attributes under their API names (references such as "keyStoreId" can
+/// therefore be filtered without mapping). Secrets are stored sealed.
 module uim.platform.destination.persistence.records.collections;
 
 import uim.platform.destination;
@@ -16,14 +16,9 @@ mixin(ShowModule!());
 @safe:
 
 enum Collections : string {
-  projects = "dst.projects",
-  templates = "dst.templates",
-  devSpaces = "dst.devspaces",
-  pipelines = "dst.pipelines",
-  jobs = "dst.jobs",
-  deployments = "dst.deployments",
-  bindings = "dst.bindings",
-  generations = "dst.generations",
+  destinations = "dst.destinations",
+  fragments = "dst.fragments",
+  certificates = "dst.certificates",
   tenants = "dst.tenants",
   roles = "dst.roles",
   users = "dst.users",

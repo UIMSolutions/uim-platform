@@ -94,27 +94,27 @@ E recordToEntity(E, TId)(Json d) @trusted {
 
 ///
 unittest {
-  Pipeline a;
-  a.id = PipelineId("ci");
+  Destination a;
+  a.id = DestinationId("erp");
   a.tenantId = TenantId("t");
-  a.platform = Platform.kyma;
-  a.intervalHours = 6;
-  a.stages = ["build", "deploy"];
+  a.proxyType = ProxyType.onPremise;
+  a.lookups = 6;
+  a.properties = ["sap-client=100", "x=1"];
+  a.keyStoreId = CertificateId("c1");
   a.createdAt = 42L.toSysTime;
   auto doc = entityToRecord(a);
-  assert(doc["platform"].get!string == "kyma" && doc["intervalHours"].get!long == 6, doc.toString);
-  auto back = recordToEntity!(Pipeline, PipelineId)(doc);
-  assert(back.id == a.id && back.tenantId == a.tenantId && back.createdAt.toStdTime == 42 && back.stages == a.stages);
-  assert(back.platform == Platform.kyma && back.active);
-  Project p;
-  p.version_ = "2.1.0";
-  p.templateId = TemplateId("cap");
-  auto pd = entityToRecord(p);
-  assert(pd["version"].get!string == "2.1.0" && "version_" !in pd, "D keywords: version_ is stored as version");
-  auto pr = recordToEntity!(Project, ProjectId)(pd);
-  assert(pr.version_ == "2.1.0" && pr.templateId == TemplateId("cap"));
+  assert(doc["proxyType"].get!string == "OnPremise" && doc["lookups"].get!long == 6 && doc["keyStoreId"].get!string == "c1",
+    doc.toString);
+  auto back = recordToEntity!(Destination, DestinationId)(doc);
+  assert(back.id == a.id && back.tenantId == a.tenantId && back.createdAt.toStdTime == 42 && back.properties == a.properties);
+  assert(back.proxyType == ProxyType.onPremise && back.isActive && back.keyStoreId == CertificateId("c1"));
+  Certificate c;
+  c.format_ = CertificateFormat.p12;
+  auto cd = entityToRecord(c);
+  assert(cd["format"].get!string == "p12" && "format_" !in cd, "D keywords: format_ is stored as format");
+  assert(recordToEntity!(Certificate, CertificateId)(cd).format_ == CertificateFormat.p12);
   // tolerant reading: unknown enum values and missing members keep the defaults; doubles read as integers
-  auto bad = Json(["id": Json("x"), "status": Json("exploded"), "number": Json(3.0)]);
-  auto read = recordToEntity!(BuildJob, BuildJobId)(bad);
-  assert(read.status == JobStatus.running && read.number == 3 && read.trigger == PipelineTrigger.manual);
+  auto bad = Json(["id": Json("x"), "authentication": Json("Telepathy"), "lookups": Json(3.0)]);
+  auto read = recordToEntity!(Destination, DestinationId)(bad);
+  assert(read.authentication == AuthenticationType.noAuthentication && read.lookups == 3 && read.destinationType == DestinationType.http);
 }

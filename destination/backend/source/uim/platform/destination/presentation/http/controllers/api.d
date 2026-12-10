@@ -13,25 +13,20 @@
 ///   PUT    /<resource>/{id}      (also PATCH; partial update)
 ///   DELETE /<resource>/{id}                                             → 204
 ///
-///   resources: projects, templates, devspaces, bindings, generations,
-///   pipelines, jobs and deployments (read only: actions create them),
-///   tenants (provider tenant), users, roles, logs (read only)
+///   resources: destinations, fragments, certificates, tenants (provider
+///   tenant), users, roles, logs (read only)
 ///
-///   Delivery
-///   POST   /pipelines/{id}/run {commitId}                → 201 the build job (Develop)
-///   POST   /jobs/{id}/report {outcome: passed|failed, message}   (Develop)
-///   POST   /jobs/{id}/cancel {message}                   (Develop)
-///   POST   /jobs/{id}/deploy {platform, landscape, note} → 201 the deployment (Deploy)
-///   POST   /deployments/{id}/decision {decision: approve|reject, note}  (Release)
-///   POST   /deployments/{id}/rollback {note}             (Release)
-///   Development
-///   POST   /devspaces/{id}/start | /devspaces/{id}/stop  (Develop)
-///   POST   /generations/{id}/decision {decision: approve|reject}  (Develop)
-///   Children
-///   GET    /projects/{id}/pipelines | jobs | deployments | devspaces | bindings | generations
-///   GET    /pipelines/{id}/jobs;  /jobs/{id}/deployments
+///   Consumers (Lookup)
+///   GET    /find/{name}[?serviceInstance=…&fragment=…]   the SAP BTP "find a
+///          destination" answer: destinationConfiguration, authTokens,
+///          certificates (headers X-fragment-name, X-user-token also work)
+///   GET    /export                                       SAP BTP flat configurations
+///   Maintenance (Manage)
+///   POST   /destinations/{id}/check                      connection check
+///   POST   /import {content | destinations, overwrite}   SAP BTP flat configurations
+///   GET    /certificates/{id}/destinations               who uses a certificate
 ///   Operations
-///   POST   /templates/catalog | /logs/purge | /housekeeping | /demo-data
+///   POST   /logs/purge | /housekeeping | /demo-data
 ///   Header of the UI
 ///   GET    /notifications          → {count, resources} in the caller's language
 ///   GET    /search?q=…&top=…       → {count, resources}
@@ -53,9 +48,8 @@ mixin(ShowModule!());
 
 /// REST resource path → entity set.
 enum string[string] restResources = [
-    "projects": "Projects", "templates": "Templates", "devspaces": "DevSpaces", "bindings": "Bindings",
-    "generations": "Generations", "pipelines": "Pipelines", "jobs": "BuildJobs", "deployments": "Deployments",
-    "tenants": "Tenants", "users": "Users", "roles": "Roles", "logs": "LogEntries"
+    "destinations": "Destinations", "fragments": "Fragments", "certificates": "Certificates", "tenants": "Tenants",
+    "users": "Users", "roles": "Roles", "logs": "LogEntries"
   ];
 
 /// The state of one REST call.
@@ -114,19 +108,23 @@ class DstApiController {
     route(router, "POST", "/demo-data", (ref ApiCall c) => engine.invoke(c.ctx, "SeedDemoData", Json.emptyObject));
     route(router, "POST", "/logs/purge", (ref ApiCall c) => engine.invoke(c.ctx, "PurgeLogs", Json.emptyObject));
     route(router, "POST", "/housekeeping", (ref ApiCall c) => engine.invoke(c.ctx, "RunHousekeeping", Json.emptyObject));
-    route(router, "POST", "/templates/catalog", (ref ApiCall c) => engine.invoke(c.ctx, "LoadTemplateCatalog",
-      Json.emptyObject));
-    route(router, "POST", "/pipelines/:id/run", (ref ApiCall c) {
-      auto p = pick(c.body, "commitId");
-      p["pipelineId"] = c.param("id");
-      c.status = 201;
-      return engine.invoke(c.ctx, "RunPipeline", p);
+    route(router, "GET", "/find/:name", (ref ApiCall c) {
+      LookupRequest r;
+      r.tenantId = tenantOf(c.ctx);
+      r.caller = caller(c);
+      r.name = c.param("name");
+      r.serviceInstance = c.query("serviceInstance", c.header("X-service-instance"));
+      r.fragment = c.query("fragment", c.header("X-fragment-name"));
+      r.userToken = c.header("X-user-token");
+      return ports.lookup.find(r).toJson();
     });
-    route(router, "POST", "/jobs/:id/deploy", (ref ApiCall c) {
-      auto p = pick(c.body, "platform", "landscape", "note");
-      p["jobId"] = c.param("id");
-      c.status = 201;
-      return engine.invoke(c.ctx, "DeployBuild", p);
+    route(router, "GET", "/export", (ref ApiCall c) => ports.lookup.exportDestinations(tenantOf(c.ctx), caller(c)));
+    route(router, "POST", "/import", (ref ApiCall c) @trusted {
+      auto content = "content" in c.body ? c.body["content"] : "destinations" in c.body ? c.body["destinations"]
+        : Json.undefined;
+      if (content.type == Json.Type.undefined)
+        throw DstException.invalid("error.required", "@field.content");
+      return resultJson(ports.lookup.importDestinations(tenantOf(c.ctx), content, boolOf(c.body, "overwrite"), caller(c)));
     });
     // header of the UI
     route(router, "GET", "/notifications", (ref ApiCall c) => list(ports.notifications.list(tenantOf(c.ctx), caller(c),
@@ -140,23 +138,20 @@ class DstApiController {
       return list(ports.search.search(tenantOf(c.ctx), c.query("q"), top, caller(c)).map!(h => searchHitRow(h)).array);
     });
     // operations
-    operation(router, "jobs", "report", "ReportStage", "outcome", "message");
-    operation(router, "jobs", "cancel", "CancelJob", "message");
-    operation(router, "deployments", "decision", "DecideDeployment", "decision", "note");
-    operation(router, "deployments", "rollback", "RollbackDeployment", "note");
-    operation(router, "devspaces", "start", "StartDevSpace");
-    operation(router, "devspaces", "stop", "StopDevSpace");
-    operation(router, "generations", "decision", "DecideGeneration", "decision");
+    operation(router, "destinations", "check", "CheckConnection");
     operation(router, "users", "unlock", "UnlockUser");
     // children
-    children(router, "projects", "pipelines", "Pipelines", "projectId", "name");
-    children(router, "projects", "jobs", "BuildJobs", "projectId", "startedAt desc");
-    children(router, "projects", "deployments", "Deployments", "projectId", "createdAt desc");
-    children(router, "projects", "devspaces", "DevSpaces", "projectId", "name");
-    children(router, "projects", "bindings", "Bindings", "projectId", "name");
-    children(router, "projects", "generations", "Generations", "projectId", "createdAt desc");
-    children(router, "pipelines", "jobs", "BuildJobs", "pipelineId", "number desc");
-    children(router, "jobs", "deployments", "Deployments", "jobId", "createdAt desc");
+    route(router, "GET", "/certificates/:id/destinations", (ref ApiCall c) {
+      auto id = c.param("id");
+      if (!isValidId(id))
+        throw DstException.notFound("certificate", id);
+      engine.read(c.ctx, "Certificates", id); // 404 for unknown certificates
+      auto options = c.queryOptions;
+      options["$filter"] = "keyStoreId eq '" ~ id ~ "' or trustStoreId eq '" ~ id ~ "'";
+      if ("$orderby" !in options)
+        options["$orderby"] = "name";
+      return page(engine.query(c.ctx, "Destinations", options));
+    });
     // CRUD of every resource
     foreach (path, set; restResources)
       resource(router, path, set);
@@ -233,10 +228,9 @@ class DstApiController {
     j["security"] = security.mode;
     j["language"] = currentLanguage;
     j["resources"] = texts(restResources.keys.sort.array);
-    j["platforms"] = texts(domainEnumValues!Platform);
-    j["landscapes"] = texts(domainEnumValues!Landscape);
-    j["jobStatuses"] = texts(domainEnumValues!JobStatus);
-    j["deploymentStatuses"] = texts(domainEnumValues!DeploymentStatus);
+    j["destinationTypes"] = texts(domainEnumValues!DestinationType);
+    j["authentications"] = texts(domainEnumValues!AuthenticationType);
+    j["proxyTypes"] = texts(domainEnumValues!ProxyType);
     j["scopes"] = texts(knownScopes);
     j["kpis"] = texts(statisticNames);
     return j;

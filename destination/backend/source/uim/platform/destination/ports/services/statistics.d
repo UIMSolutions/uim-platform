@@ -14,32 +14,26 @@ mixin(ShowModule!());
 
 struct DstStatistics {
   TenantId tenantId;
-  long projects;
-  long activeProjects;
-  long archivedProjects;
-  long templates;
-  long devSpaces;
-  long runningDevSpaces;
-  long pipelines;
-  long activePipelines;
-  long buildJobs;
-  long runningJobs;
-  long jobsLast24h;
-  long failedJobsLast24h;
-  long successRatePercent; /// finished jobs of the last 30 days
-  long meanBuildSeconds; /// succeeded jobs of the last 30 days
-  long deployments;
-  long activeDeployments;
-  long productionDeployments; /// active in production
-  long pendingDeployments;
-  long rollbacks;
-  long bindings;
-  long generations;
-  long generationsLast24h;
-  long appliedGenerations;
-  long projectQuota; /// 0 = unlimited
-  long devSpaceQuota;
-  long generationQuota; /// per day
+  long destinations;
+  long activeDestinations;
+  long inactiveDestinations;
+  long httpDestinations;
+  long onPremiseDestinations;
+  long oauthDestinations;
+  long instanceDestinations; /// level serviceInstance
+  long checkedDestinations;
+  long failedChecks;
+  long fragments;
+  long certificates;
+  long keystores;
+  long truststores;
+  long expiringCertificates;
+  long expiredCertificates;
+  long lookups; /// sum of the lookup counters
+  long lookupsLast24h; /// destinations looked up in the last 24 hours
+  long destinationQuota; /// 0 = unlimited
+  long certificateQuota;
+  long fragmentQuota;
   long tenants; /// registered (provider tenant)
   long suspendedTenants;
   long users;

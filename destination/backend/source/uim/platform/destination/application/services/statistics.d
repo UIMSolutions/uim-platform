@@ -38,73 +38,49 @@ class DstStatisticsService : IDstStatisticsService {
     s.tenantId = t;
     auto now = clock.now;
     auto since = plusDays(now, -1);
-    auto month = plusDays(now, -30);
-    foreach (p; repos.projects.findAll(t)) {
-      s.projects++;
-      if (p.isActive)
-        s.activeProjects++;
+    foreach (d; repos.destinations.findAll(t)) {
+      s.destinations++;
+      if (d.isActive)
+        s.activeDestinations++;
       else
-        s.archivedProjects++;
+        s.inactiveDestinations++;
+      if (d.destinationType == DestinationType.http)
+        s.httpDestinations++;
+      if (d.proxyType == ProxyType.onPremise)
+        s.onPremiseDestinations++;
+      if (isOAuth2(d.authentication))
+        s.oauthDestinations++;
+      if (d.level == DestinationLevel.serviceInstance)
+        s.instanceDestinations++;
+      if (d.checkStatus != ConnectionStatus.unchecked)
+        s.checkedDestinations++;
+      if (d.checkStatus == ConnectionStatus.failed)
+        s.failedChecks++;
+      s.lookups += d.lookups;
+      if (d.lastLookupAt >= since)
+        s.lookupsLast24h++;
     }
-    s.templates = repos.templates.countAll(t);
-    foreach (d; repos.devSpaces.findAll(t)) {
-      s.devSpaces++;
-      if (d.isRunning)
-        s.runningDevSpaces++;
-    }
-    foreach (p; repos.pipelines.findAll(t)) {
-      s.pipelines++;
-      if (p.active)
-        s.activePipelines++;
-    }
-    long finished, succeeded, buildSeconds;
-    foreach (j; repos.jobs.findAll(t)) {
-      s.buildJobs++;
-      if (j.isRunning)
-        s.runningJobs++;
-      if (j.startedAt >= since) {
-        s.jobsLast24h++;
-        if (j.status == JobStatus.failed)
-          s.failedJobsLast24h++;
-      }
-      if (j.finishedAt >= month && (j.status == JobStatus.succeeded || j.status == JobStatus.failed)) {
-        finished++;
-        if (j.status == JobStatus.succeeded) {
-          succeeded++;
-          buildSeconds += j.durationMsAt(now) / 1000;
-        }
-      }
-    }
-    s.successRatePercent = finished ? succeeded * 100 / finished : 0;
-    s.meanBuildSeconds = succeeded ? buildSeconds / succeeded : 0;
-    foreach (d; repos.deployments.findAll(t)) {
-      s.deployments++;
-      if (d.isActive) {
-        s.activeDeployments++;
-        if (isProduction(d.landscape))
-          s.productionDeployments++;
-      }
-      if (d.isPending)
-        s.pendingDeployments++;
-      if (d.status == DeploymentStatus.rolledBack)
-        s.rollbacks++;
-    }
-    s.bindings = repos.bindings.countAll(t);
-    foreach (g; repos.generations.findAll(t)) {
-      s.generations++;
-      if (g.createdAt.toStdTime >= since)
-        s.generationsLast24h++;
-      if (g.status == GenerationStatus.applied)
-        s.appliedGenerations++;
+    s.fragments = repos.fragments.countAll(t);
+    foreach (c; repos.certificates.findAll(t)) {
+      s.certificates++;
+      if (c.kind == CertificateKind.keystore)
+        s.keystores++;
+      else
+        s.truststores++;
+      auto status = c.statusAt(now, policy.certificateWarningDays);
+      if (status == CertificateStatus.expired)
+        s.expiredCertificates++;
+      else if (status == CertificateStatus.expiring)
+        s.expiringCertificates++;
     }
     auto provider = TenantId(policy.providerTenant);
     if (t != provider) {
       auto entry = repos.tenants.findById(provider, TenantEntryId(t.value));
       if (!entry.isNull) {
         auto q = entry.quota;
-        s.projectQuota = q.projects;
-        s.devSpaceQuota = q.devSpaces;
-        s.generationQuota = q.generationsPerDay;
+        s.destinationQuota = q.destinations;
+        s.certificateQuota = q.certificates;
+        s.fragmentQuota = q.fragments;
       }
     } else
       foreach (e; repos.tenants.findAll(provider)) {
@@ -127,5 +103,5 @@ class DstStatisticsService : IDstStatisticsService {
 
 ///
 unittest {
-  assert(statisticNames.length == 34 && statisticNames[0] == "projects");
+  assert(statisticNames.length == 28 && statisticNames[0] == "destinations");
 }

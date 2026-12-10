@@ -100,10 +100,10 @@ unittest {
   setDefaultLanguage("de-DE");
   assert(currentLanguage == "de");
   setDefaultLanguage("en");
-  assert(localizedMessage(DstException.notFound("project", "q9")) == "Project 'q9' not found");
+  assert(localizedMessage(DstException.notFound("destination", "q9")) == "Destination 'q9' not found");
   setDefaultLanguage("de");
-  assert(localizedMessage(DstException.notFound("pipeline", "q9")) == "Pipeline 'q9' wurde nicht gefunden");
-  assert(localizedMessage(new Exception("Missing scope 'Release'")) == "Fehlende Berechtigung (Scope) 'Release'");
+  assert(localizedMessage(DstException.notFound("certificate", "q9")) == "Zertifikat 'q9' wurde nicht gefunden");
+  assert(localizedMessage(new Exception("Missing scope 'Manage'")) == "Fehlende Berechtigung (Scope) 'Manage'");
   setDefaultLanguage("en");
-  assert(translateFrameworkMessage("Missing scope 'Release'", "en") == "Missing scope 'Release'");
+  assert(translateFrameworkMessage("Missing scope 'Manage'", "en") == "Missing scope 'Manage'");
 }

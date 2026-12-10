@@ -9,7 +9,7 @@
 ///   built-in defaults → config/default.json → config/<UIM_PROFILE>.json
 ///   → DESTINATION_<KEY> environment variables (e.g. DESTINATION_PORT,
 ///     DESTINATION_STORAGE, DESTINATION_MONGO_URI, DESTINATION_JWT_SECRET,
-///     DESTINATION_AUTH_MODE)
+///     DESTINATION_SECRET_KEY, DESTINATION_AUTH_MODE, DESTINATION_ALLOW_OUTBOUND)
 ///   → Cloud Foundry (PORT, VCAP_APPLICATION, VCAP_SERVICES: credentials of
 ///     the user-provided service "destination-config"; a bound MongoDB service
 ///     provides the mongoUri)
@@ -45,8 +45,10 @@ struct DstConfig {
   string adminPassword; /// "" = generated and logged once
   uint passwordIterations = 120_000; /// PBKDF2 rounds
   bool persistAuditLog = true; /// audit trail also into the persistent audit log
+  string secretKey; /// master key of the secret cipher (>= 32 characters; "" = key file or random)
+  string secretKeyFile = "data/destination.key"; /// created on first start (persistent storages without secretKey)
   string frontendDir = "../frontend";
-  uint housekeepingIntervalSeconds = 300; /// job timeouts, dev space auto-stop, scheduled pipelines, log retention; 0 = only on demand
+  uint housekeepingIntervalSeconds = 300; /// certificate expiry, re-checks, log retention; 0 = only on demand
   string[] workerTenants = ["default"];
   DstPolicy policy;
   Json raw; /// the merged document (incl. "services" from VCAP_SERVICES)
@@ -55,7 +57,7 @@ struct DstConfig {
   /// Effective configuration with secrets masked.
   Json toMaskedJson() @trusted {
     auto j = raw.clone;
-    foreach (secret; ["jwtSecret", "adminPassword"])
+    foreach (secret; ["jwtSecret", "adminPassword", "secretKey"])
       if (secret in j && j[secret].type == Json.Type.string && j[secret].get!string.length)
         j[secret] = "***";
     if ("mongoUri" in j && j["mongoUri"].type == Json.Type.string)
@@ -105,10 +107,13 @@ Json defaultConfigJson() {
   j["lockSeconds"] = d.policy.lockSeconds;
   j["minPasswordLength"] = d.policy.minPasswordLength;
   j["logRetentionDays"] = d.policy.logRetentionDays;
-  j["jobTimeoutMinutes"] = d.policy.jobTimeoutMinutes;
-  j["longJobMinutes"] = d.policy.longJobMinutes;
-  j["devSpaceAutoStopHours"] = d.policy.devSpaceAutoStopHours;
-  j["maxRunningDevSpaces"] = d.policy.maxRunningDevSpaces;
+  j["certificateWarningDays"] = d.policy.certificateWarningDays;
+  j["allowOutbound"] = d.policy.allowOutbound;
+  j["connectionTimeoutMs"] = d.policy.connectionTimeoutMs;
+  j["recheckHours"] = d.policy.recheckHours;
+  j["tokenCacheSeconds"] = d.policy.tokenCacheSeconds;
+  j["secretKey"] = "";
+  j["secretKeyFile"] = d.secretKeyFile;
   j["persistAuditLog"] = d.persistAuditLog;
   j["frontendDir"] = d.frontendDir;
   j["housekeepingIntervalSeconds"] = d.housekeepingIntervalSeconds;
@@ -181,10 +186,13 @@ DstConfig loadDstConfig(Json[string] overrides = null, string configDir = "confi
   c.policy.lockSeconds = number(j, "lockSeconds", c.policy.lockSeconds);
   c.policy.minPasswordLength = cast(size_t) number(j, "minPasswordLength", c.policy.minPasswordLength);
   c.policy.logRetentionDays = number(j, "logRetentionDays", c.policy.logRetentionDays);
-  c.policy.jobTimeoutMinutes = number(j, "jobTimeoutMinutes", c.policy.jobTimeoutMinutes);
-  c.policy.longJobMinutes = number(j, "longJobMinutes", c.policy.longJobMinutes);
-  c.policy.devSpaceAutoStopHours = number(j, "devSpaceAutoStopHours", c.policy.devSpaceAutoStopHours);
-  c.policy.maxRunningDevSpaces = number(j, "maxRunningDevSpaces", c.policy.maxRunningDevSpaces);
+  c.policy.certificateWarningDays = number(j, "certificateWarningDays", c.policy.certificateWarningDays);
+  c.policy.allowOutbound = flag(j, "allowOutbound", c.policy.allowOutbound);
+  c.policy.connectionTimeoutMs = number(j, "connectionTimeoutMs", c.policy.connectionTimeoutMs);
+  c.policy.recheckHours = number(j, "recheckHours", c.policy.recheckHours);
+  c.policy.tokenCacheSeconds = number(j, "tokenCacheSeconds", c.policy.tokenCacheSeconds);
+  c.secretKey = text(j, "secretKey", "");
+  c.secretKeyFile = text(j, "secretKeyFile", c.secretKeyFile);
   c.policy.providerTenant = c.defaultTenant;
   c.persistAuditLog = flag(j, "persistAuditLog", c.persistAuditLog);
   c.frontendDir = text(j, "frontendDir", c.frontendDir);
@@ -215,13 +223,14 @@ void validateConfig(const DstConfig c) {
   enforce(isValidId(c.adminUser), "adminUser '" ~ c.adminUser ~ "' is not a valid user name");
   enforce(c.policy.minPasswordLength >= 8, "minPasswordLength must be at least 8");
   enforce(c.policy.logRetentionDays >= 1 && c.policy.logRetentionDays <= 3650, "logRetentionDays must be between 1 and 3650");
-  enforce(c.policy.jobTimeoutMinutes >= 1 && c.policy.jobTimeoutMinutes <= 1440,
-    "jobTimeoutMinutes must be between 1 and 1440");
-  enforce(c.policy.longJobMinutes >= 0 && c.policy.longJobMinutes <= 1440, "longJobMinutes must be between 0 and 1440");
-  enforce(c.policy.devSpaceAutoStopHours >= 0 && c.policy.devSpaceAutoStopHours <= 168,
-    "devSpaceAutoStopHours must be between 0 (never) and 168");
-  enforce(c.policy.maxRunningDevSpaces >= 0 && c.policy.maxRunningDevSpaces <= 100,
-    "maxRunningDevSpaces must be between 0 (unlimited) and 100");
+  enforce(c.policy.certificateWarningDays >= 1 && c.policy.certificateWarningDays <= 365,
+    "certificateWarningDays must be between 1 and 365");
+  enforce(c.policy.connectionTimeoutMs >= 100 && c.policy.connectionTimeoutMs <= 60_000,
+    "connectionTimeoutMs must be between 100 and 60000");
+  enforce(c.policy.recheckHours >= 0 && c.policy.recheckHours <= 720, "recheckHours must be between 0 (never) and 720");
+  enforce(c.policy.tokenCacheSeconds >= 0 && c.policy.tokenCacheSeconds <= 86_400,
+    "tokenCacheSeconds must be between 0 and 86400");
+  enforce(c.secretKey.length == 0 || c.secretKey.length >= 32, "secretKey must have at least 32 characters");
   enforce(c.housekeepingIntervalSeconds <= 86_400, "housekeepingIntervalSeconds must be between 0 and 86400");
 }
 
@@ -248,11 +257,11 @@ unittest {
   Json[string] o;
   o["storage"] = "database";
   o["port"] = 9001;
-  o["odataPath"] = "odata/v4/bc/";
+  o["odataPath"] = "odata/v4/dst/";
   o["defaultTenant"] = "provider";
   auto c = loadDstConfig(o, "/nonexistent");
-  assert(c.port == 9001 && c.storage.kind == "sqlite" && c.odataPath == "/odata/v4/bc");
-  assert(c.policy.providerTenant == "provider" && c.policy.jobTimeoutMinutes == 60);
+  assert(c.port == 9001 && c.storage.kind == "sqlite" && c.odataPath == "/odata/v4/dst");
+  assert(c.policy.providerTenant == "provider" && c.policy.certificateWarningDays == 30 && c.policy.allowOutbound);
   assert(c.authMode == "open" && c.defaultLanguage == "en");
   o["requireAuthentication"] = true;
   assert(loadDstConfig(o, "/nonexistent").authMode == "jwt");

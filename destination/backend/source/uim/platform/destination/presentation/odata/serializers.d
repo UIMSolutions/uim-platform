@@ -50,172 +50,109 @@ private void list(ref Json j, string name, const string[] values, string separat
   j[name ~ "Text"] = values.join(separator);
 }
 
-// ── development ───────────────────────────────────────────────────────────
+// ── destinations ──────────────────────────────────────────────────────────
 
-/// What a project row shows of its pipelines, jobs, bindings and deployments.
-struct ProjectFacts {
-  string templateName;
-  long pipelines;
-  long bindings;
-  BuildJob lastJob;
-  string productionVersion;
-  long pendingReleases;
+/// Names of the objects a destination row refers to.
+struct DestinationFacts {
+  string[string] certificates; /// id → name
+  string[string] fragments; /// id → name
 }
 
-Json projectRow(const Project p, const ProjectFacts f) {
-  auto j = auditRow(p);
-  j["name"] = p.name;
-  j["description"] = p.description;
-  j["projectType"] = cast(string) p.projectType;
-  j["techStack"] = cast(string) p.techStack;
-  j["templateId"] = textOrNull(p.templateId.value);
-  j["templateName"] = textOrNull(f.templateName);
-  j["repository"] = textOrNull(p.repository);
-  j["branch"] = p.branch;
-  j["version"] = p.version_;
-  j["owner"] = textOrNull(p.owner);
-  j["status"] = cast(string) p.status;
-  list(j, "labels", p.labels);
-  j["pipelineCount"] = f.pipelines;
-  j["bindingCount"] = f.bindings;
-  j["lastJobId"] = textOrNull(f.lastJob.id.value);
-  j["lastJobStatus"] = f.lastJob.isNull ? Json(null) : Json(cast(string) f.lastJob.status);
-  j["lastJobAt"] = isoTime(f.lastJob.startedAt);
-  j["productionVersion"] = textOrNull(f.productionVersion);
-  j["pendingReleases"] = f.pendingReleases;
-  return j;
-}
-
-Json templateRow(const ProjectTemplate t, long projects) {
-  auto j = auditRow(t);
-  j["name"] = t.name;
-  j["description"] = t.description;
-  j["projectType"] = cast(string) t.projectType;
-  j["techStack"] = cast(string) t.techStack;
-  j["version"] = t.version_;
-  list(j, "stages", t.stages, " → ");
-  list(j, "services", t.services);
-  j["builtIn"] = t.builtIn;
-  j["deprecated"] = t.deprecated_;
-  j["projectCount"] = projects;
-  return j;
-}
-
-Json devSpaceRow(const DevSpace d, string projectName, string tenant) {
+/// language: of the check message.
+Json destinationRow(const Destination d, const DestinationFacts f, string language) {
   auto j = auditRow(d);
   j["name"] = d.name;
-  j["projectId"] = textOrNull(d.projectId.value);
-  j["projectName"] = textOrNull(projectName);
-  j["owner"] = d.owner;
-  j["kind"] = cast(string) d.kind;
-  j["size"] = cast(string) d.size;
-  j["status"] = cast(string) d.status;
-  list(j, "extensions", d.extensions);
-  j["builtInExtensions"] = kindExtensions(d.kind).join(", ");
-  j["autoStop"] = d.autoStop;
-  j["lastStartedAt"] = isoTime(d.lastStartedAt);
-  j["lastStoppedAt"] = isoTime(d.lastStoppedAt);
-  j["url"] = d.isRunning ? Json("https://" ~ slugOf(tenant) ~ ".eu10.applicationstudio.cloud.sap/#ws-" ~ d.id.value)
-    : Json(null);
-  return j;
-}
-
-Json bindingRow(const ServiceBinding b, string projectName) {
-  auto j = auditRow(b);
-  j["projectId"] = b.projectId.value;
-  j["projectName"] = textOrNull(projectName);
-  j["service"] = cast(string) b.service;
-  j["plan"] = b.plan;
-  j["instanceName"] = b.instanceName;
-  j["status"] = cast(string) b.status;
-  j["description"] = textOrNull(b.description);
-  return j;
-}
-
-Json generationRow(const Generation g, string projectName) {
-  auto j = auditRow(g);
-  j["projectId"] = g.projectId.value;
-  j["projectName"] = textOrNull(projectName);
-  j["generationType"] = cast(string) g.generationType;
-  j["prompt"] = g.prompt;
-  j["status"] = cast(string) g.status;
-  j["artifact"] = textOrNull(g.artifact);
-  j["result"] = g.result;
-  j["entities"] = textOrNull(g.entities);
-  j["tokens"] = g.tokens;
-  j["model"] = g.model;
-  return j;
-}
-
-// ── delivery ──────────────────────────────────────────────────────────────
-
-Json pipelineRow(const Pipeline p, string projectName, const BuildJob last) {
-  auto j = auditRow(p);
-  j["projectId"] = p.projectId.value;
-  j["projectName"] = textOrNull(projectName);
-  j["name"] = p.name;
-  j["branch"] = p.branch;
-  j["trigger"] = cast(string) p.trigger;
-  j["intervalHours"] = p.intervalHours;
-  list(j, "stages", p.stages, " → ");
-  j["platform"] = cast(string) p.platform;
-  j["landscape"] = cast(string) p.landscape;
-  j["active"] = p.active;
-  j["deploys"] = p.deploys;
-  j["runs"] = p.runs;
-  j["lastRunAt"] = isoTime(p.lastRunAt);
-  j["lastJobId"] = textOrNull(last.id.value);
-  j["lastJobStatus"] = last.isNull ? Json(null) : Json(cast(string) last.status);
-  j["running"] = !last.isNull && last.isRunning;
-  return j;
-}
-
-/// "Bookshop #12"
-string jobTitle(string projectName, long number) {
-  return (projectName.length ? projectName : "?") ~ " #" ~ number.to!string;
-}
-
-Json jobRow(const BuildJob b, string projectName, string pipelineName, long now) {
-  auto j = auditRow(b);
-  j["pipelineId"] = b.pipelineId.value;
-  j["pipelineName"] = textOrNull(pipelineName);
-  j["projectId"] = b.projectId.value;
-  j["projectName"] = textOrNull(projectName);
-  j["number"] = b.number;
-  j["title"] = jobTitle(projectName, b.number);
-  j["trigger"] = cast(string) b.trigger;
-  j["status"] = cast(string) b.status;
-  j["branch"] = b.branch;
-  j["commitId"] = textOrNull(b.commitId);
-  j["version"] = b.version_;
-  list(j, "stages", b.stages, " → ");
-  list(j, "passedStages", b.passedStages, " → ");
-  j["currentStage"] = textOrNull(b.currentStage);
-  j["progress"] = b.progressPercent;
-  j["startedAt"] = isoTime(b.startedAt);
-  j["finishedAt"] = isoTime(b.finishedAt);
-  j["durationSeconds"] = b.durationMsAt(now) / 1000;
-  j["message"] = textOrNull(b.message);
-  j["deploymentId"] = textOrNull(b.deploymentId.value);
-  return j;
-}
-
-Json deploymentRow(const Deployment d, string projectName, string jobTitle_) {
-  auto j = auditRow(d);
-  j["projectId"] = d.projectId.value;
-  j["projectName"] = textOrNull(projectName);
-  j["jobId"] = textOrNull(d.jobId.value);
-  j["jobTitle"] = textOrNull(jobTitle_);
-  j["platform"] = cast(string) d.platform;
-  j["landscape"] = cast(string) d.landscape;
-  j["version"] = d.version_;
-  j["status"] = cast(string) d.status;
+  j["description"] = d.description;
+  j["destinationType"] = cast(string) d.destinationType;
   j["url"] = textOrNull(d.url);
-  j["note"] = textOrNull(d.note);
-  j["requestedBy"] = d.createdBy.value;
-  j["decidedBy"] = textOrNull(d.decidedBy);
-  j["decidedAt"] = isoTime(d.decidedAt);
-  j["activatedAt"] = isoTime(d.activatedAt);
+  j["proxyType"] = cast(string) d.proxyType;
+  j["locationId"] = textOrNull(d.locationId);
+  j["authentication"] = cast(string) d.authentication;
+  j["user"] = textOrNull(d.user);
+  j["password"] = Json(null); // write-only
+  j["hasPassword"] = d.password.length > 0;
+  j["clientId"] = textOrNull(d.clientId);
+  j["clientSecret"] = Json(null);
+  j["hasClientSecret"] = d.clientSecret.length > 0;
+  j["tokenServiceUrl"] = textOrNull(d.tokenServiceUrl);
+  j["tokenServiceUser"] = textOrNull(d.tokenServiceUser);
+  j["tokenServicePassword"] = Json(null);
+  j["hasTokenServicePassword"] = d.tokenServicePassword.length > 0;
+  j["keyStoreId"] = textOrNull(d.keyStoreId.value);
+  j["keyStoreName"] = textOrNull(f.certificates.get(d.keyStoreId.value, ""));
+  j["trustStoreId"] = textOrNull(d.trustStoreId.value);
+  j["trustStoreName"] = textOrNull(f.certificates.get(d.trustStoreId.value, ""));
+  j["level"] = cast(string) d.level;
+  j["serviceInstance"] = textOrNull(d.serviceInstance);
+  list(j, "fragments", d.fragments);
+  j["fragmentNames"] = d.fragments.map!(id => f.fragments.get(id, id)).join(", ");
+  list(j, "properties", d.properties, "\n");
+  j["status"] = cast(string) d.status;
+  j["checkStatus"] = cast(string) d.checkStatus;
+  j["checkMessage"] = textOrNull(decodeMessage(language, d.checkMessage));
+  j["checkedAt"] = isoTime(d.checkedAt);
+  j["lookups"] = d.lookups;
+  j["lastLookupAt"] = isoTime(d.lastLookupAt);
+  return j;
+}
+
+Json fragmentRow(const DestinationFragment f, long destinations) {
+  auto j = auditRow(f);
+  j["name"] = f.name;
+  j["description"] = f.description;
+  j["url"] = textOrNull(f.url);
+  j["proxyType"] = textOrNull(f.proxyType);
+  j["locationId"] = textOrNull(f.locationId);
+  j["authentication"] = textOrNull(f.authentication);
+  j["user"] = textOrNull(f.user);
+  j["password"] = Json(null);
+  j["hasPassword"] = f.password.length > 0;
+  j["clientId"] = textOrNull(f.clientId);
+  j["clientSecret"] = Json(null);
+  j["hasClientSecret"] = f.clientSecret.length > 0;
+  j["tokenServiceUrl"] = textOrNull(f.tokenServiceUrl);
+  j["tokenServiceUser"] = textOrNull(f.tokenServiceUser);
+  j["tokenServicePassword"] = Json(null);
+  j["keyStoreId"] = textOrNull(f.keyStoreId.value);
+  j["trustStoreId"] = textOrNull(f.trustStoreId.value);
+  list(j, "properties", f.properties, "\n");
+  j["overrides"] = f.overrides.join(", ");
+  j["destinationCount"] = destinations;
+  return j;
+}
+
+Json certificateRow(const Certificate c, long usage, long now, long warningDays) {
+  auto j = auditRow(c);
+  j["name"] = c.name;
+  j["description"] = c.description;
+  j["kind"] = cast(string) c.kind;
+  j["format"] = cast(string) c.format_;
+  j["content"] = Json(null); // write-only
+  j["password"] = Json(null);
+  j["hasPassword"] = c.password.length > 0;
+  j["subject"] = textOrNull(c.subject);
+  j["issuer"] = textOrNull(c.issuer);
+  j["serialNumber"] = textOrNull(c.serialNumber);
+  j["fingerprint"] = textOrNull(c.fingerprint);
+  j["validFrom"] = isoTime(c.validFrom);
+  j["validTo"] = isoTime(c.validTo);
+  j["certificateStatus"] = cast(string) c.statusAt(now, warningDays);
+  j["daysLeft"] = c.daysLeft(now);
+  j["usage"] = usage;
+  return j;
+}
+
+/// The lookup result as a row of the LookupResult type (JSON texts).
+Json lookupRow(const LookupResult r) @trusted {
+  auto full = r.toJson();
+  auto j = Json.emptyObject;
+  j["destinationId"] = r.destinationId;
+  j["owner"] = r.owner;
+  j["fragments"] = r.fragments.join(", ");
+  j["configuration"] = full["destinationConfiguration"].toPrettyString;
+  j["authTokens"] = full["authTokens"].toPrettyString;
+  j["certificates"] = full["certificates"].toPrettyString;
+  j["response"] = full.toPrettyString;
   return j;
 }
 
@@ -223,8 +160,8 @@ Json deploymentRow(const Deployment d, string projectName, string jobTitle_) {
 
 /// Usage of a tenant (rows of the registry).
 struct TenantUsage {
-  long projects;
-  long devSpaces;
+  long destinations;
+  long certificates;
   long users;
 }
 
@@ -238,14 +175,14 @@ Json tenantRow(const TenantEntry e, const TenantUsage usage) {
   j["adminUser"] = e.adminUser;
   j["adminPassword"] = Json(null); // write-only
   j["contactEmail"] = textOrNull(e.contactEmail);
-  j["maxProjects"] = e.maxProjects;
-  j["maxDevSpaces"] = e.maxDevSpaces;
-  j["maxGenerationsPerDay"] = e.maxGenerationsPerDay;
-  j["projectQuota"] = q.projects;
-  j["devSpaceQuota"] = q.devSpaces;
-  j["generationQuota"] = q.generationsPerDay;
-  j["projects"] = usage.projects;
-  j["devSpaces"] = usage.devSpaces;
+  j["maxDestinations"] = e.maxDestinations;
+  j["maxCertificates"] = e.maxCertificates;
+  j["maxFragments"] = e.maxFragments;
+  j["destinationQuota"] = q.destinations;
+  j["certificateQuota"] = q.certificates;
+  j["fragmentQuota"] = q.fragments;
+  j["destinations"] = usage.destinations;
+  j["certificates"] = usage.certificates;
   j["users"] = usage.users;
   return j;
 }
@@ -332,32 +269,28 @@ unittest {
   u.roles = ["Viewer"];
   auto ur = userRow(u, ["Read"], 0);
   assert(!ur.toString.canFind("pbkdf2") && ur["rolesText"].get!string == "Viewer" && ur["scopes"].length == 1);
-  Project p;
-  p.name = "Shop";
-  BuildJob last;
-  last.id = BuildJobId("j1");
-  last.status = JobStatus.failed;
-  auto pr = projectRow(p, ProjectFacts("", 2, 1, last, "1.0.0", 1));
-  assert(pr["lastJobStatus"].get!string == "failed" && pr["productionVersion"].get!string == "1.0.0");
-  assert(pr["templateId"].type == Json.Type.null_ && pr["version"].get!string == "1.0.0");
-  BuildJob j;
-  j.number = 7;
-  j.stages = ["build", "test"];
-  j.passedStages = ["build"];
-  j.startedAt = 10_000_000;
-  auto jr = jobRow(j, "Shop", "CI", 40_000_000);
-  assert(jr["title"].get!string == "Shop #7" && jr["progress"].get!long == 50 && jr["durationSeconds"].get!long == 3);
-  assert(jr["stagesText"].get!string == "build → test");
-  DevSpace d;
-  d.status = DevSpaceStatus.running;
-  d.id = DevSpaceId("ws1");
-  assert(devSpaceRow(d, "", "acme")["url"].get!string.canFind("#ws-ws1"));
+  Destination d;
+  d.name = "ERP";
+  d.password = "enc:v1:secret";
+  d.keyStoreId = CertificateId("c1");
+  d.fragments = ["f1"];
+  d.properties = ["a=1", "b=2"];
+  d.checkMessage = encodeMessage("check.refused", "401");
+  auto dr = destinationRow(d, DestinationFacts(["c1": "erp.p12"], ["f1": "prod"]), "de");
+  assert(dr["password"].type == Json.Type.null_ && dr["hasPassword"].get!bool && !dr.toString.canFind("enc:v1"));
+  assert(dr["keyStoreName"].get!string == "erp.p12" && dr["fragmentNames"].get!string == "prod");
+  assert(dr["propertiesText"].get!string == "a=1\nb=2" && dr["checkMessage"].get!string.startsWith("Erreichbar"));
+  Certificate c;
+  c.content = "enc:v1:pem";
+  c.validTo = parseIsoTime("2026-06-20");
+  auto cr = certificateRow(c, 2, parseIsoTime("2026-06-01"), 30);
+  assert(cr["content"].type == Json.Type.null_ && cr["certificateStatus"].get!string == "expiring" && cr["daysLeft"].get!long == 19);
+  DestinationFragment f;
+  f.url = "https://x";
+  assert(fragmentRow(f, 3)["overrides"].get!string == "url" && fragmentRow(f, 3)["destinationCount"].get!long == 3);
   TenantEntry e;
   e.plan = TenantPlan.free;
   auto tr = tenantRow(e, TenantUsage(2, 1, 3));
-  assert(tr["projectQuota"].get!long == 3 && tr["adminPassword"].type == Json.Type.null_ && tr["users"].get!long == 3);
-  Deployment dep;
-  dep.createdBy = UserId("tom");
-  assert(deploymentRow(dep, "Shop", "Shop #7")["requestedBy"].get!string == "tom");
-  assert(resultJson(SeedResult(1, 2, 3, 4))["jobs"].get!long == 4);
+  assert(tr["destinationQuota"].get!long == 10 && tr["adminPassword"].type == Json.Type.null_ && tr["users"].get!long == 3);
+  assert(resultJson(SeedResult(1, 2, 3))["destinations"].get!long == 3);
 }

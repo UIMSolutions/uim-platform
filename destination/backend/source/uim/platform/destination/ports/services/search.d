@@ -4,9 +4,8 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Driving port of the central search of the header: one term, hits over
-/// projects, templates, dev spaces, pipelines, build jobs, deployments,
-/// bindings and generations (users, roles and — in the provider tenant —
-/// tenants for administrators).
+/// destinations, fragments and certificates (users, roles and — in the
+/// provider tenant — tenants for administrators).
 module uim.platform.destination.ports.services.search;
 
 import uim.platform.destination;
@@ -16,11 +15,11 @@ mixin(ShowModule!());
 @safe:
 
 struct SearchHit {
-  string type; /// project | template | devSpace | pipeline | job | deployment | binding | generation | user | role | tenant
+  string type; /// destination | fragment | certificate | user | role | tenant
   string id;
   string title;
   string description;
-  string parentId; /// the project of a pipeline, job, deployment, binding or generation
+  string parentId; /// unused (kept for clients of other services)
   int score; /// higher first
 }
 

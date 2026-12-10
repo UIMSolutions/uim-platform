@@ -7,4 +7,5 @@ module uim.platform.destination.infrastructure.clients;
 
 public {
   import uim.platform.destination.infrastructure.clients.clock;
+  import uim.platform.destination.infrastructure.clients.http;
 }

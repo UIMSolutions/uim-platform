@@ -7,8 +7,8 @@ module uim.platform.destination.application.usecases;
 
 public {
   import uim.platform.destination.application.usecases.access;
-  import uim.platform.destination.application.usecases.development;
-  import uim.platform.destination.application.usecases.delivery;
+  import uim.platform.destination.application.usecases.destinations;
+  import uim.platform.destination.application.usecases.lookup;
   import uim.platform.destination.application.usecases.tenants;
   import uim.platform.destination.application.usecases.housekeeping;
   import uim.platform.destination.application.usecases.logging;

@@ -7,10 +7,10 @@ module uim.platform.destination.application.services;
 
 public {
   import uim.platform.destination.application.services.capabilities;
-  import uim.platform.destination.application.services.catalog;
   import uim.platform.destination.application.services.demo_data;
   import uim.platform.destination.application.services.notifications;
   import uim.platform.destination.application.services.search;
   import uim.platform.destination.application.services.statistics;
   import uim.platform.destination.application.services.support;
+  import uim.platform.destination.application.services.tokens;
 }

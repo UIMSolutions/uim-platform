@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 /// Generic driving port of a maintained resource (create, update, read,
 /// list, delete). Every call takes the caller, whose scopes the use case
-/// checks (Develop, Deploy, Release or Admin).
+/// checks (Manage or Admin).
 module uim.platform.destination.ports.usecases.resources;
 
 import uim.platform.destination;

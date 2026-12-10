@@ -18,14 +18,9 @@ private string repositoryClass(string name, string entity, string id, string col
     ~ " this(IDocumentStore store) { super(store, Collections." ~ collection ~ "); } }";
 }
 
-mixin(repositoryClass("Project", "Project", "ProjectId", "projects"));
-mixin(repositoryClass("Template", "ProjectTemplate", "TemplateId", "templates"));
-mixin(repositoryClass("DevSpace", "DevSpace", "DevSpaceId", "devSpaces"));
-mixin(repositoryClass("Pipeline", "Pipeline", "PipelineId", "pipelines"));
-mixin(repositoryClass("BuildJob", "BuildJob", "BuildJobId", "jobs"));
-mixin(repositoryClass("Deployment", "Deployment", "DeploymentId", "deployments"));
-mixin(repositoryClass("Binding", "ServiceBinding", "BindingId", "bindings"));
-mixin(repositoryClass("Generation", "Generation", "GenerationId", "generations"));
+mixin(repositoryClass("Destination", "Destination", "DestinationId", "destinations"));
+mixin(repositoryClass("Fragment", "DestinationFragment", "FragmentId", "fragments"));
+mixin(repositoryClass("Certificate", "Certificate", "CertificateId", "certificates"));
 mixin(repositoryClass("Role", "Role", "RoleId", "roles"));
 mixin(repositoryClass("UserAccount", "UserAccount", "UserAccountId", "users"));
 
@@ -75,14 +70,9 @@ class LogEntryRepository : DocumentRepository!(LogEntry, LogEntryId), ILogEntryR
 /// All repositories over one document store.
 DstRepositories createRepositories(IDocumentStore store) {
   DstRepositories r;
-  r.projects = new ProjectRepository(store);
-  r.templates = new TemplateRepository(store);
-  r.devSpaces = new DevSpaceRepository(store);
-  r.pipelines = new PipelineRepository(store);
-  r.jobs = new BuildJobRepository(store);
-  r.deployments = new DeploymentRepository(store);
-  r.bindings = new BindingRepository(store);
-  r.generations = new GenerationRepository(store);
+  r.destinations = new DestinationRepository(store);
+  r.fragments = new FragmentRepository(store);
+  r.certificates = new CertificateRepository(store);
   r.tenants = new TenantEntryRepository(store);
   r.roles = new RoleRepository(store);
   r.users = new UserAccountRepository(store);
@@ -106,18 +96,17 @@ unittest {
   assert(repos.logs.countSince(t, 20) == 2 && repos.logs.countSince(t, 0, true) == 1);
   assert(repos.logs.findSince(t, 20).map!(e => e.id.value).array == ["e2", "e1"], "newest first");
   assert(repos.logs.removeBefore(t, 25) == 2 && repos.logs.countAll(t) == 1);
-  BuildJob j;
-  j.id = BuildJobId("j");
-  j.tenantId = t;
-  j.pipelineId = PipelineId("ci");
-  j.projectId = ProjectId("shop");
-  j.stages = ["build", "test"];
-  repos.jobs.save(j);
-  assert(repos.jobs.findByReference(t, "pipelineId", "ci").length == 1);
-  assert(repos.jobs.findById(t, j.id).stages == ["build", "test"]);
-  Project p;
-  p.id = ProjectId("shop");
-  p.tenantId = t;
-  repos.projects.save(p);
-  assert(repos.tenants.purgeTenant(t) == 3 && repos.jobs.countAll(t) == 0 && repos.logs.countAll(t) == 0);
+  Destination d;
+  d.id = DestinationId("erp");
+  d.tenantId = t;
+  d.keyStoreId = CertificateId("c1");
+  d.fragments = ["f1", "f2"];
+  repos.destinations.save(d);
+  assert(repos.destinations.findByReference(t, "keyStoreId", "c1").length == 1);
+  assert(repos.destinations.findById(t, d.id).fragments == ["f1", "f2"]);
+  Certificate c;
+  c.id = CertificateId("c1");
+  c.tenantId = t;
+  repos.certificates.save(c);
+  assert(repos.tenants.purgeTenant(t) == 3 && repos.destinations.countAll(t) == 0 && repos.logs.countAll(t) == 0);
 }

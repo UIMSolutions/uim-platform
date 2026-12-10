@@ -21,7 +21,7 @@ CliApplication buildDstCli(DstContainer container, CliOutput output = null) {
   auto engine = container.engine;
   auto config = container.config;
   auto app = new CliApplication(cliProgram,
-    "Destination: projects, templates, dev spaces, pipelines, build jobs, deployments, Joule, tenants, users, roles and the audit log",
+    "Destination: destinations, fragments, certificates, lookups, import/export, tenants, users, roles and the audit log",
     output);
   app.defaultTenant = config.defaultTenant;
   app.defaultUser = "cli";
@@ -53,7 +53,7 @@ CliApplication buildDstCli(DstContainer container, CliOutput output = null) {
   }
 
   /// Filters of the --status / --action / --severity / … options.
-  enum string[string] filterAttributes = ["project": "projectId", "pipeline": "pipelineId"];
+  enum string[string] filterAttributes = ["type": "destinationType", "check": "checkStatus"];
   string[string] filtered(CliContext c, string[string] options, string[] names...) {
     string[] filters;
     foreach (n; names)
@@ -73,121 +73,84 @@ CliApplication buildDstCli(DstContainer container, CliOutput output = null) {
 
   app.command("seed", "", "Create the demo content in an empty tenant", (CliContext c) {
     auto r = invoke(c, "SeedDemoData", Json.emptyObject);
-    return c.done(r, format("Seeded tenant '%s': %d templates, %d projects, %d pipelines, %d jobs, %d deployments, %d dev spaces",
-      c.request.tenantId, r["templates"].get!long, r["projects"].get!long, r["pipelines"].get!long,
-      r["jobs"].get!long, r["deployments"].get!long, r["devSpaces"].get!long));
+    return c.done(r, format("Seeded tenant '%s': %d certificates, %d fragments, %d destinations", c.request.tenantId,
+      r["certificates"].get!long, r["fragments"].get!long, r["destinations"].get!long));
   }, []);
 
-  // ── development ─────────────────────────────────────────────────────────
-  app.command("projects", "[--status=<active|archived>] [--techStack=<stack>]", "List the projects",
-    (CliContext c) => listOf(c, "Projects", filtered(c, ["$orderby": "name"], "status", "techStack"), [
-      "id", "name", "techStack", "version", "owner", "status", "lastJobStatus", "productionVersion"
-    ]), ["status", "techStack"]);
-  app.command("templates", "", "List the project templates", (CliContext c) => listOf(c, "Templates", [
+  // ── destinations ────────────────────────────────────────────────────────
+  app.command("destinations", "[--type=<HTTP|RFC|MAIL|LDAP|TCP>] [--status=<active|inactive>] [--check=<status>]",
+    "List the destinations", (CliContext c) => listOf(c, "Destinations", filtered(c, ["$orderby": "name"], "type",
+      "status", "check"), [
+      "id", "name", "destinationType", "url", "authentication", "proxyType", "status", "checkStatus", "lookups"
+    ]), ["type", "status", "check"]);
+  app.command("fragments", "", "List the destination fragments", (CliContext c) => listOf(c, "Fragments", [
       "$orderby": "name"
-    ], ["id", "name", "projectType", "techStack", "version", "builtIn", "deprecated", "projectCount"]), []);
-  app.command("load-catalog", "", "Add the templates of the built-in catalog", (CliContext c) {
-    auto r = invoke(c, "LoadTemplateCatalog", Json.emptyObject);
-    return c.done(r, format("%d templates added", r["templates"].get!long));
-  }, []);
-  app.command("devspaces", "[--project=<id>] [--status=<status>]", "List the dev spaces", (CliContext c) =>
-    listOf(c, "DevSpaces", filtered(c, ["$orderby": "name"], "project", "status"), [
-      "id", "name", "projectName", "owner", "kind", "size", "status", "lastStartedAt"
-    ]), ["project", "status"]);
-
-  /// "<command> <dev space>" → StartDevSpace / StopDevSpace.
-  void devSpaceCommand(string command, string action, string description) {
-    app.command(command, "<dev space>", description, (CliContext c) {
-      auto r = invoke(c, action, Json(["id": Json(c.operand(0, "dev space"))]));
-      return c.done(r, format("dev space %s is %s", r["name"].get!string, r["status"].get!string));
-    }, []);
-  }
-
-  devSpaceCommand("start", "StartDevSpace", "Start a dev space");
-  devSpaceCommand("stop", "StopDevSpace", "Stop a dev space");
-
-  // ── delivery ────────────────────────────────────────────────────────────
-  app.command("pipelines", "[--project=<id>]", "List the CI/CD pipelines", (CliContext c) =>
-    listOf(c, "Pipelines", filtered(c, ["$orderby": "projectName,name"], "project"), [
-      "id", "projectName", "name", "trigger", "platform", "landscape", "active", "runs", "lastJobStatus"
-    ]), ["project"]);
-  app.command("run", "<pipeline> [--commit=<sha>]", "Run a pipeline", (CliContext c) {
-    auto r = invoke(c, "RunPipeline", Json(["pipelineId": Json(c.operand(0, "pipeline")),
-        "commitId": Json(c.args.opt("commit", ""))]));
-    return c.done(r, format("%s started (%s)", r["title"].get!string, r["id"].get!string));
-  }, ["commit"]);
-  app.command("jobs", "[--project=<id>] [--pipeline=<id>] [--status=<status>] [--top=<n>]",
-    "Show the build jobs (newest first)", (CliContext c) => listOf(c, "BuildJobs", filtered(c, [
-      "$orderby": "startedAt desc", "$top": c.args.opt("top", "20")
-    ], "project", "pipeline", "status"), [
-      "id", "title", "trigger", "status", "currentStage", "progress", "version", "durationSeconds"
-    ]), ["project", "pipeline", "status", "top"]);
-  app.command("report", "<job> <passed|failed> [--message=<text>]", "Report the outcome of the current stage",
+    ], ["id", "name", "overrides", "destinationCount"]), []);
+  app.command("certificates", "[--kind=<keystore|truststore>]", "List the certificates (validity, usage)",
+    (CliContext c) => listOf(c, "Certificates", filtered(c, ["$orderby": "name"], "kind"), [
+      "id", "name", "kind", "format", "subject", "validTo", "certificateStatus", "daysLeft", "usage"
+    ]), ["kind"]);
+  app.command("check", "<destination>", "Check the configuration and the connection of a destination",
     (CliContext c) {
-    auto r = invoke(c, "ReportStage", Json(["id": Json(c.operand(0, "job")), "outcome": Json(c.operand(1,
-      "outcome")), "message": Json(c.args.opt("message", ""))]));
-    return c.done(r, format("%s is %s (%s, %d%%)", r["title"].get!string, r["status"].get!string,
-      r["currentStage"].get!string, r["progress"].get!long));
-  }, ["message"]);
-  app.command("cancel", "<job> [--message=<text>]", "Cancel a running build job", (CliContext c) =>
-    show(c, invoke(c, "CancelJob", Json(["id": Json(c.operand(0, "job")), "message": Json(c.args.opt("message", ""))]))),
-    ["message"]);
-  app.command("deploy", "<job> [--platform=<platform>] [--landscape=<landscape>] [--note=<text>]",
-    "Deploy a succeeded build (production waits for a second approver)", (CliContext c) {
-    auto p = Json(["jobId": Json(c.operand(0, "job")), "note": Json(c.args.opt("note", ""))]);
-    foreach (n; ["platform", "landscape"])
-      if (c.args.has(n))
-        p[n] = c.args.opt(n);
-    auto r = invoke(c, "DeployBuild", p);
-    return c.done(r, format("%s %s to %s/%s is %s", r["projectName"].get!string, r["version"].get!string,
-      r["platform"].get!string, r["landscape"].get!string, r["status"].get!string));
-  }, ["platform", "landscape", "note"]);
-  app.command("deployments", "[--project=<id>] [--status=<status>]", "List the deployments (newest first)",
-    (CliContext c) => listOf(c, "Deployments", filtered(c, ["$orderby": "createdAt desc"], "project", "status"), [
-      "id", "projectName", "version", "platform", "landscape", "status", "requestedBy", "decidedBy"
-    ]), ["project", "status"]);
-
-  /// "<command> <deployment>" → DecideDeployment with a fixed decision.
-  void decisionCommand(string command, string decision, string description) {
-    app.command(command, "<deployment> [--note=<text>]", description, (CliContext c) {
-      auto r = invoke(c, "DecideDeployment", Json(["id": Json(c.operand(0, "deployment")), "decision": Json(decision),
-          "note": Json(c.args.opt("note", ""))]));
-      return c.done(r, format("deployment %s of %s %s is %s", r["id"].get!string, r["projectName"].get!string,
-        r["version"].get!string, r["status"].get!string));
-    }, ["note"]);
-  }
-
-  decisionCommand("approve", "approve", "Approve a pending production deployment (four eyes)");
-  decisionCommand("reject", "reject", "Reject a pending production deployment");
-  app.command("rollback", "<deployment> [--note=<text>]", "Re-activate the previous deployment of the target",
-    (CliContext c) => show(c, invoke(c, "RollbackDeployment", Json(["id": Json(c.operand(0, "deployment")),
-      "note": Json(c.args.opt("note", ""))]))), ["note"]);
-
-  // ── Joule ───────────────────────────────────────────────────────────────
-  app.command("generate", "<project> <data-model|service|ui|test> <prompt>",
-    "Let Joule generate a CAP artifact from a prompt", (CliContext c) {
-    auto row = translated!Json(() => engine.create(c.request, "Generations", Json(["projectId": Json(c.operand(0, "project")),
-        "generationType": Json(c.operand(1, "type")), "prompt": Json(c.operand(2, "prompt"))])));
-    if (row["status"].get!string == "failed")
-      return c.done(row, row["result"].get!string);
-    c.print(row["artifact"].get!string ~ "\n");
-    return c.done(row, format("generation %s: %s", row["id"].get!string, row["result"].get!string));
+    auto r = invoke(c, "CheckConnection", Json(["id": Json(c.operand(0, "destination"))]));
+    return c.done(r, format("%s: %s — %s", r["name"].get!string, r["checkStatus"].get!string,
+      r["checkMessage"].type == Json.Type.string ? r["checkMessage"].get!string : ""));
   }, []);
+  app.command("find", "<name> [--instance=<id>] [--fragment=<name>] [--user-token=<jwt>]",
+    "Look a destination up like a consuming application (credentials, auth tokens, certificates)", (CliContext c) {
+    auto p = Json(["name": Json(c.operand(0, "name"))]);
+    foreach (option, parameter; ["instance": "serviceInstance", "fragment": "fragment", "user-token": "userToken"])
+      if (c.args.has(option))
+        p[parameter] = c.args.opt(option);
+    auto r = invoke(c, "FindDestination", p);
+    c.print(r["response"].get!string ~ "\n");
+    return 0;
+  }, ["instance", "fragment", "user-token"]);
+  app.command("export", "[--file=<path>]", "Export the destinations (SAP BTP format, without secrets)",
+    (CliContext c) @trusted {
+    import std.file : write;
+
+    auto r = invoke(c, "ExportDestinations", Json.emptyObject);
+    if (!c.args.has("file")) {
+      c.print(r["content"].get!string ~ "\n");
+      return 0;
+    }
+    write(c.args.opt("file"), r["content"].get!string ~ "\n");
+    return c.done(Json(["count": r["count"], "file": Json(c.args.opt("file"))]), format("%d destinations exported to %s",
+      r["count"].get!long, c.args.opt("file")));
+  }, ["file"]);
+  app.command("import", "<file> [--overwrite]", "Import destinations of the SAP BTP format", (CliContext c) @trusted {
+    import std.file : readText;
+
+    auto file = c.operand(0, "file");
+    string content;
+    try
+      content = readText(file);
+    catch (Exception e) {
+      c.print("cannot read " ~ file ~ ": " ~ e.msg ~ "\n");
+      return 2;
+    }
+    auto r = invoke(c, "ImportDestinations", Json(["content": Json(content), "overwrite": Json(c.args.has("overwrite"))]));
+    if (r["errors"].get!string.length)
+      c.print(r["errors"].get!string ~ "\n");
+    return c.done(r, format("%d created, %d updated, %d skipped, %d failed", r["created"].get!long,
+      r["updated"].get!long, r["skipped"].get!long, r["failed"].get!long));
+  }, ["overwrite"]);
 
   // ── tenants ─────────────────────────────────────────────────────────────
   app.command("tenants", "", "List the tenants (provider tenant only)", (CliContext c) => listOf(c, "Tenants", [
       "$orderby": "id"
-    ], ["id", "name", "plan", "status", "projects", "projectQuota", "devSpaces", "users"]), []);
+    ], ["id", "name", "plan", "status", "destinations", "destinationQuota", "certificates", "users"]), []);
 
   // ── header ──────────────────────────────────────────────────────────────
-  app.command("notifications", "", "What needs attention (failed builds, pending releases, idle dev spaces, quotas)",
+  app.command("notifications", "", "What needs attention (expiring certificates, failed checks, quotas, locked users)",
     (CliContext c) {
     auto t = TenantId(c.request.tenantId);
     auto rows = translated!(Json[])(() => container.ports.notifications.list(t, Caller.system(c.request.actor),
       currentLanguage).map!(n => notificationRow(n)).array);
     return c.emit(Json(rows), TextTable.fromRows(rows, ["createdAt", "priority", "title", "description"]));
   }, []);
-  app.command("search", "<term>", "Search projects, templates, pipelines, jobs, deployments, dev spaces, users and roles",
+  app.command("search", "<term>", "Search destinations, fragments, certificates, users and roles",
     (CliContext c) {
     auto t = TenantId(c.request.tenantId);
     auto term = c.operand(0, "term");
@@ -195,7 +158,7 @@ CliApplication buildDstCli(DstContainer container, CliOutput output = null) {
       .map!(h => searchHitRow(h)).array);
     return c.emit(Json(rows), TextTable.fromRows(rows, ["type", "id", "title", "description"]));
   }, []);
-  app.command("housekeeping", "", "Time out hung jobs, stop idle dev spaces, run due pipelines, purge old log entries",
+  app.command("housekeeping", "", "Count expiring certificates, re-check due destinations, purge old log entries",
     (CliContext c) => show(c, invoke(c, "RunHousekeeping", Json.emptyObject)), []);
 
   app.command("logs", "[--severity=<info|warning|error>] [--category=<category>] [--top=<n>]",

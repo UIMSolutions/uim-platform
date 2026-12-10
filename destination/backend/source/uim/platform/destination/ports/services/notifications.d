@@ -4,11 +4,10 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Driving port of the notifications of the header: what needs attention
-/// (failed and long running builds, production releases awaiting a
-/// decision, own running dev spaces, quotas nearly used up, suspended
-/// tenants, locked users, failed logins) and what others changed recently.
-/// Computed on request, in the caller's language; the client keeps the read
-/// state.
+/// (expired and expiring certificates, failed connection checks, quotas
+/// nearly used up, suspended tenants, locked users, failed logins) and what
+/// others changed recently. Computed on request, in the caller's language;
+/// the client keeps the read state.
 module uim.platform.destination.ports.services.notifications;
 
 import uim.platform.destination;
@@ -19,17 +18,17 @@ mixin(ShowModule!());
 
 struct Notification {
   string id; /// stable: the same situation keeps its id (read state)
-  string kind; /// failedJob, longJob, pendingDeployment, devSpaceRunning, quota, suspendedTenant, change, lockedUser, failedLogins
+  string kind; /// certificateExpired, certificateExpiring, failedCheck, quota, suspendedTenant, change, lockedUser, failedLogins
   NotificationPriority priority = NotificationPriority.low;
   string title;
   string description;
   long createdAt; /// std time
-  string targetType; /// project | template | devSpace | pipeline | job | deployment | binding | generation | tenant | user | log | ""
+  string targetType; /// destination | fragment | certificate | tenant | user | log | ""
   string targetId;
-  string parentId; /// e.g. the project of a job
+  string parentId; /// unused (kept for clients of other services)
 }
 
 interface INotifications {
-  /// The notifications for the caller (Read; administrative ones: Admin), newest first.
+  /// The notifications for the caller (Read; administrative ones: Admin), most urgent and newest first.
   Notification[] list(TenantId t, const Caller caller, string language);
 }

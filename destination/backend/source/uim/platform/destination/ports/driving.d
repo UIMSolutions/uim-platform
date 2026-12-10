@@ -14,16 +14,11 @@ mixin(ShowModule!());
 @safe:
 
 struct DstPorts {
-  // development
-  IManageProjects projects;
-  IManageTemplates templates;
-  IManageDevSpaces devSpaces;
-  IManageBindings bindings;
-  IManageGenerations generations;
-  // delivery
-  IManagePipelines pipelines;
-  IManageJobs jobs;
-  IManageDeployments deployments;
+  // destinations
+  IManageDestinations destinations;
+  IManageFragments fragments;
+  IManageCertificates certificates;
+  IFindDestinations lookup;
   IHousekeeping housekeeping;
   // multi tenancy
   IManageTenants tenants;

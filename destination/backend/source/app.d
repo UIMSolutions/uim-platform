@@ -30,6 +30,11 @@ version (unittest) {
       container.bootstrapTenant(tenant);
     if (security.mode == "jwt")
       bootstrapLogin(container);
+    if (container.secretKey.generated)
+      logServiceEvent("warning", container.secretKey.source == "random"
+          ? "no secretKey configured: secrets are sealed with a random key of this process"
+          : "created the key file of the secret cipher: keep it with the data, secrets cannot be opened without it",
+        Json(["keyFile": Json(container.secretKey.source), "hint": Json("set DESTINATION_SECRET_KEY (>= 32 characters)")]));
 
     auto router = new URLRouter;
     new DstHealthController(config, container.storage.location, security.mode, container.metrics)

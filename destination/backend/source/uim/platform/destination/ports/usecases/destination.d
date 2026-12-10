@@ -3,9 +3,9 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Driving ports of the development (projects, templates, dev spaces,
-/// bindings, Joule), the delivery (pipelines, build jobs, deployments), the
-/// tenant registry and the housekeeping.
+/// Driving ports of the destinations, fragments and certificates, of the
+/// lookup (find, export, import), of the tenant registry and of the
+/// housekeeping.
 module uim.platform.destination.ports.usecases.destination;
 
 import uim.platform.destination;
@@ -14,58 +14,35 @@ mixin(ShowModule!());
 
 @safe:
 
-/// Projects (Develop; archiving: Release). A new project from a template
-/// gets the template's services bound and a CI pipeline with its stages.
-/// Deleting one removes its pipelines, jobs, deployments, bindings and
-/// generations; its dev spaces are detached.
-interface IManageProjects : IManageResource!(Project, ProjectId, ProjectInput) {
+/// Destinations (read: Read — never their secrets; write: Manage).
+/// Unique names per tenant, level and service instance; the referenced
+/// fragments and certificates must exist; quotas of the tenant's plan.
+interface IManageDestinations : IManageResource!(Destination, DestinationId, DestinationInput) {
+  /// Check the configuration and — for HTTP destinations on the internet —
+  /// the reachability of the URL (with a token of the token service for
+  /// OAuth2 flows); the result is stored with the destination (Manage).
+  Destination checkConnection(TenantId t, DestinationId id, const Caller caller);
 }
 
-/// Templates (read: Read, write: Admin).
-interface IManageTemplates : IManageResource!(ProjectTemplate, TemplateId, TemplateInput) {
-  /// Add the templates of the built-in catalog that are missing; returns the count.
-  size_t loadCatalog(TenantId t, const Caller caller);
+/// Fragments (read: Read; write: Manage); used fragments are not deleted.
+interface IManageFragments : IManageResource!(DestinationFragment, FragmentId, FragmentInput) {
 }
 
-/// Dev spaces (Develop; changes by the owner or an administrator).
-interface IManageDevSpaces : IManageResource!(DevSpace, DevSpaceId, DevSpaceInput) {
-  DevSpace start(TenantId t, DevSpaceId id, const Caller caller);
-  DevSpace stop(TenantId t, DevSpaceId id, const Caller caller);
+/// Certificates (read: Read — never their content; write: Manage). PEM and
+/// DER certificates are read on upload; used certificates are not deleted.
+interface IManageCertificates : IManageResource!(Certificate, CertificateId, CertificateInput) {
 }
 
-/// Service bindings of the projects (Develop).
-interface IManageBindings : IManageResource!(ServiceBinding, BindingId, BindingInput) {
-}
-
-/// Joule generations (Develop): create = generate; apply or discard.
-interface IManageGenerations : IManageResource!(Generation, GenerationId, GenerationInput) {
-  Generation decide(TenantId t, GenerationId id, string decision, const Caller caller);
-}
-
-/// Pipelines (Develop).
-interface IManagePipelines : IManageResource!(Pipeline, PipelineId, PipelineInput) {
-  /// Start a build job (Develop): the first stage runs.
-  BuildJob run(TenantId t, PipelineId id, string commitId, PipelineTrigger trigger, const Caller caller);
-}
-
-/// Build jobs (read only; runner reports and cancellation: Develop).
-interface IManageJobs {
-  BuildJob get(TenantId t, BuildJobId id, const Caller caller);
-  BuildJob[] list(TenantId t, const Caller caller);
-  /// The runner reports the current stage as passed or failed.
-  BuildJob report(TenantId t, BuildJobId id, string outcome, string message, const Caller caller);
-  BuildJob cancel(TenantId t, BuildJobId id, string message, const Caller caller);
-}
-
-/// Deployments (read: Read). Deploy a succeeded build (Deploy; production:
-/// pending until someone else with Release decides), decide, roll back
-/// (Release).
-interface IManageDeployments {
-  Deployment get(TenantId t, DeploymentId id, const Caller caller);
-  Deployment[] list(TenantId t, const Caller caller);
-  Deployment deploy(DeployCommand c);
-  Deployment decide(TenantId t, DeploymentId id, string decision, string note, const Caller caller);
-  Deployment rollback(TenantId t, DeploymentId id, string note, const Caller caller);
+/// What consuming applications call (Lookup).
+interface IFindDestinations {
+  /// The destination as SAP BTP returns it: the merged configuration with
+  /// credentials, auth tokens and certificates (Lookup).
+  LookupResult find(LookupRequest r);
+  /// The destinations in the SAP BTP export format, without secrets (Lookup).
+  Json exportDestinations(TenantId t, const Caller caller);
+  /// Import destinations of the SAP BTP format (Manage): new names are
+  /// created, existing ones updated with overwrite, else skipped.
+  ImportResult importDestinations(TenantId t, Json content, bool overwrite, const Caller caller);
 }
 
 /// The tenant registry (Admin of the provider tenant). Creating an entry
@@ -86,7 +63,7 @@ interface IManageTenants : IManageResource!(TenantEntry, TenantEntryId, TenantIn
 
 /// Periodic work of a tenant.
 interface IHousekeeping {
-  /// Fail build jobs beyond the timeout, stop idle dev spaces, run due
-  /// scheduled pipelines and purge the audit log beyond its retention.
+  /// Count expired and expiring certificates, re-check due destinations
+  /// and purge the audit log beyond its retention.
   HousekeepingResult run(TenantId t, UserId actor);
 }
