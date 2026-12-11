@@ -1,0 +1,103 @@
+_schema-version: "3.3"
+ID: uim-automation-pilot
+version: 1.0.0
+description: UIM Automation Pilot — catalogs of commands, executions with approvals, schedules and event triggers; D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  # ── D / vibe.d backend ────────────────────────────────────────────────────
+  # Users and BI tools go through the approuter (XSUAA); the health check is public.
+  - name: automation-pilot-srv
+    type: custom
+    path: backend
+    build-parameters:
+      builder: custom
+      commands:
+        - dub build --build=release --config=defaultRun --compiler=ldc2
+        - dub build --build=release --config=cli --compiler=ldc2
+        - rm -rf dist && mkdir -p dist/config
+        - cp build/uim-automation-pilot-platform-service build/uim-automation-pilot-cli dist/
+        - cp config/default.json dist/config/
+      build-result: dist
+    parameters:
+      buildpack: binary_buildpack
+      command: ./uim-automation-pilot-platform-service
+      memory: 256M
+      disk-quota: 512M
+      health-check-type: http
+      health-check-http-endpoint: /health
+    properties:
+      AUTOMATION_PILOT_HOST: 0.0.0.0
+      # The bound MongoDB service ("automation-pilot-mongodb") provides mongoUri;
+      # with several instances only mongodb is a shared storage.
+      AUTOMATION_PILOT_STORAGE: mongodb
+      AUTOMATION_PILOT_MONGO_DATABASE: uim_automation_pilot
+      AUTOMATION_PILOT_FRONTEND_DIR: ""
+      # authentication: the XSUAA binding below switches the service to xsuaa mode
+      AUTOMATION_PILOT_AUTH_MODE: open
+    provides:
+      - name: automation-pilot-srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: automation-pilot-xsuaa
+      - name: automation-pilot-mongodb
+      - name: automation-pilot-config
+
+  # ── Approuter (serves the Fiori app from resources/) ──────────────────────
+  - name: automation-pilot-approuter
+    type: approuter.nodejs
+    path: approuter
+    build-parameters:
+      builder: custom
+      commands:
+        - rm -rf resources
+        - cp -r ../frontend resources
+        - rm -rf resources/test resources/localService resources/node_modules resources/dist
+        - npm install --omit=dev
+    parameters:
+      memory: 256M
+      disk-quota: 512M
+      keep-existing-routes: true
+    requires:
+      - name: automation-pilot-xsuaa
+      - name: automation-pilot-srv-api
+        group: destinations
+        properties:
+          name: automation-pilot-srv
+          url: ~{srv-url}
+          forwardAuthToken: true
+          timeout: 60000
+
+resources:
+  - name: automation-pilot-xsuaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: approuter/xs-security.json
+      config:
+        xsappname: uim-automation-pilot-${space}
+
+  # A MongoDB instance (e.g. a user-provided service with {"uri": "mongodb://…"},
+  # tagged "mongodb"): cf cups automation-pilot-mongodb -p '{"uri":"mongodb://user:pw@host:27017"}' -t mongodb
+  - name: automation-pilot-mongodb
+    type: org.cloudfoundry.existing-service
+    parameters:
+      service-name: automation-pilot-mongodb
+
+  # Runtime overrides read from VCAP_SERVICES (credentials of the service named
+  # "automation-pilot-config"), e.g.:
+  #   cf update-user-provided-service automation-pilot-config \
+  #     -p '{"jwtSecret":"<openssl rand -base64 48>","allowOutboundHttp":true,
+  #          "executionRetentionDays":30,"defaultLanguage":"de"}'
+  # allowOutboundHttp: http steps send real requests (default: simulated).
+  # workerTenants: the tenants whose schedules and timeouts the housekeeping handles.
+  - name: automation-pilot-config
+    type: org.cloudfoundry.user-provided-service
+    parameters:
+      service-name: automation-pilot-config
+      config:
+        workerTenants: ["default"]

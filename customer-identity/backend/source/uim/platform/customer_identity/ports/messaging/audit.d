@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Outbound audit trail of the service (application.created, scan.completed, login.failed,
+/// Outbound audit trail of the service (customer.registered, provider.created, login.failed,
 /// user.created, …): written to the structured log and the persistent audit
 /// log. Entries carry ids, states and field names — never credentials.
 module uim.platform.customer_identity.ports.messaging.audit;
@@ -15,7 +15,7 @@ mixin(ShowModule!());
 @safe:
 
 interface IAuditTrail {
-  /// type: e.g. "scan.completed"; actor: who; subject: the resource id.
+  /// type: e.g. "customer.registered"; actor: who; subject: the resource id.
   void record(string type, TenantId t, UserId actor, string subject, Json data) nothrow;
 }
 

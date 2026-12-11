@@ -3,13 +3,16 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Customer Identity (in the style of SAP Customer Identity on SAP BTP): development
-/// projects scaffolded from templates, cloud dev spaces, CI/CD pipelines with
-/// build jobs, deployments to Cloud Foundry, Kyma or ABAP Cloud (production
-/// releases need a second person), BTP service bindings and Joule AI code
-/// generation — plus a tenant registry with onboarding, plans and quotas
-/// (multi tenancy), notifications, a central search, the built-in JWT login
-/// with users and roles (identity and access management) and an audit log.
+/// Customer Identity (in the style of SAP Customer Identity and Access
+/// Management / SAP Customer Data Cloud for B2C): customer registration
+/// with e-mail verification, password and social / federated logins
+/// (Google, Facebook, Apple, SAML, OIDC) with account linking, customer
+/// sessions, consent management (versioned statements, GDPR evidence,
+/// re-consent), customer activity, data export and erasure, screen sets
+/// and site policies — plus applications (client credentials), a tenant
+/// registry with onboarding, plans and quotas (multi tenancy),
+/// notifications, a central search, the built-in JWT login with users and
+/// roles (identity and access management) and an audit log.
 ///
 /// Layers (hexagonal / clean architecture):
 ///   domain → ports → application → persistence / infrastructure → presentation

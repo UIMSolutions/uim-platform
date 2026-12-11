@@ -1,8 +1,3 @@
-/****************************************************************************************************************
-* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
-* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-*****************************************************************************************************************/
 /// Driven ports of the aggregates.
 module uim.platform.customer_identity.ports.repositories.repositories;
 
@@ -12,26 +7,43 @@ mixin(ShowModule!());
 
 @safe:
 
-interface ICatalogRepository : ICidRepository!(Catalog, CatalogId) {
-}
-
-/// Commands reference their catalog ("catalogId").
-interface ICommandRepository : ICidRepository!(Command, CommandId) {
-}
-
-/// Input sets, schedules, triggers and executions reference their command ("commandId").
-interface IInputSetRepository : ICidRepository!(InputSet, InputSetId) {
-}
-
-interface IExecutionRepository : ICidRepository!(Execution, ExecutionId) {
-  /// Executions started at or after since (std time).
+interface ICustomerRepository : ICidRepository!(Customer, CustomerId) {
+  /// The customer with the e-mail address (lowercase), or Customer.init.
+  Customer findByEmail(TenantId t, string email);
+  /// Customers created at or after since (std time).
   size_t countSince(TenantId t, long since);
 }
 
-interface IScheduleRepository : ICidRepository!(Schedule, ScheduleId) {
+/// Sessions, identities, consent records and events reference their customer ("customerId").
+interface ICustomerSessionRepository : ICidRepository!(CustomerSession, CustomerSessionId) {
+  /// The session with the token hash, or CustomerSession.init.
+  CustomerSession findByTokenHash(TenantId t, string tokenHash);
 }
 
-interface ITriggerRepository : ICidRepository!(Trigger, TriggerId) {
+interface ISocialIdentityRepository : ICidRepository!(SocialIdentity, SocialIdentityId) {
+}
+
+interface IConsentStatementRepository : ICidRepository!(ConsentStatement, ConsentStatementId) {
+}
+
+/// Consent records also reference their statement ("statementId").
+interface IConsentRecordRepository : ICidRepository!(ConsentRecord, ConsentRecordId) {
+}
+
+interface ICustomerEventRepository : ICidRepository!(CustomerEvent, CustomerEventId) {
+  /// Events created at or after since, newest first.
+  CustomerEvent[] findSince(TenantId t, long since);
+  /// Entries created before the cut-off (std time) are removed; returns the count.
+  size_t removeBefore(TenantId t, long cutoff);
+}
+
+interface IIdentityProviderRepository : ICidRepository!(IdentityProvider, IdentityProviderId) {
+}
+
+interface IScreenSetRepository : ICidRepository!(ScreenSet, ScreenSetId) {
+}
+
+interface ISitePolicyRepository : ICidRepository!(SitePolicy, SitePolicyId) {
 }
 
 interface IServiceAccountRepository : ICidRepository!(ServiceAccount, ServiceAccountId) {
@@ -60,12 +72,15 @@ interface ILogEntryRepository : ICidRepository!(LogEntry, LogEntryId) {
 
 /// All repositories (passed to the interactors as one bundle).
 struct CidRepositories {
-  ICatalogRepository catalogs;
-  ICommandRepository commands;
-  IInputSetRepository inputSets;
-  IExecutionRepository executions;
-  IScheduleRepository schedules;
-  ITriggerRepository triggers;
+  ICustomerRepository customers;
+  ICustomerSessionRepository sessions;
+  ISocialIdentityRepository identities;
+  IConsentStatementRepository statements;
+  IConsentRecordRepository consents;
+  ICustomerEventRepository events;
+  IIdentityProviderRepository providers;
+  IScreenSetRepository screenSets;
+  ISitePolicyRepository policies;
   IServiceAccountRepository accounts;
   ITenantEntryRepository tenants;
   IRoleRepository roles;

@@ -7,7 +7,7 @@ module uim.platform.customer_identity.ports.usecases;
 
 public {
   import uim.platform.customer_identity.ports.usecases.access;
-  import uim.platform.customer_identity.ports.usecases.automation;
+  import uim.platform.customer_identity.ports.usecases.identity;
   import uim.platform.customer_identity.ports.usecases.logging;
   import uim.platform.customer_identity.ports.usecases.resources;
 }

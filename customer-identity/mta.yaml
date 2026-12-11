@@ -1,0 +1,103 @@
+_schema-version: "3.3"
+ID: uim-customer-identity
+version: 1.0.0
+description: UIM Customer Identity — catalogs of commands, executions with approvals, schedules and event triggers; D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  # ── D / vibe.d backend ────────────────────────────────────────────────────
+  # Users and BI tools go through the approuter (XSUAA); the health check is public.
+  - name: customer-identity-srv
+    type: custom
+    path: backend
+    build-parameters:
+      builder: custom
+      commands:
+        - dub build --build=release --config=defaultRun --compiler=ldc2
+        - dub build --build=release --config=cli --compiler=ldc2
+        - rm -rf dist && mkdir -p dist/config
+        - cp build/uim-customer-identity-platform-service build/uim-customer-identity-cli dist/
+        - cp config/default.json dist/config/
+      build-result: dist
+    parameters:
+      buildpack: binary_buildpack
+      command: ./uim-customer-identity-platform-service
+      memory: 256M
+      disk-quota: 512M
+      health-check-type: http
+      health-check-http-endpoint: /health
+    properties:
+      CUSTOMER_IDENTITY_HOST: 0.0.0.0
+      # The bound MongoDB service ("customer-identity-mongodb") provides mongoUri;
+      # with several instances only mongodb is a shared storage.
+      CUSTOMER_IDENTITY_STORAGE: mongodb
+      CUSTOMER_IDENTITY_MONGO_DATABASE: uim_customer_identity
+      CUSTOMER_IDENTITY_FRONTEND_DIR: ""
+      # authentication: the XSUAA binding below switches the service to xsuaa mode
+      CUSTOMER_IDENTITY_AUTH_MODE: open
+    provides:
+      - name: customer-identity-srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: customer-identity-xsuaa
+      - name: customer-identity-mongodb
+      - name: customer-identity-config
+
+  # ── Approuter (serves the Fiori app from resources/) ──────────────────────
+  - name: customer-identity-approuter
+    type: approuter.nodejs
+    path: approuter
+    build-parameters:
+      builder: custom
+      commands:
+        - rm -rf resources
+        - cp -r ../frontend resources
+        - rm -rf resources/test resources/localService resources/node_modules resources/dist
+        - npm install --omit=dev
+    parameters:
+      memory: 256M
+      disk-quota: 512M
+      keep-existing-routes: true
+    requires:
+      - name: customer-identity-xsuaa
+      - name: customer-identity-srv-api
+        group: destinations
+        properties:
+          name: customer-identity-srv
+          url: ~{srv-url}
+          forwardAuthToken: true
+          timeout: 60000
+
+resources:
+  - name: customer-identity-xsuaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: approuter/xs-security.json
+      config:
+        xsappname: uim-customer-identity-${space}
+
+  # A MongoDB instance (e.g. a user-provided service with {"uri": "mongodb://…"},
+  # tagged "mongodb"): cf cups customer-identity-mongodb -p '{"uri":"mongodb://user:pw@host:27017"}' -t mongodb
+  - name: customer-identity-mongodb
+    type: org.cloudfoundry.existing-service
+    parameters:
+      service-name: customer-identity-mongodb
+
+  # Runtime overrides read from VCAP_SERVICES (credentials of the service named
+  # "customer-identity-config"), e.g.:
+  #   cf update-user-provided-service customer-identity-config \
+  #     -p '{"jwtSecret":"<openssl rand -base64 48>","allowOutboundHttp":true,
+  #          "executionRetentionDays":30,"defaultLanguage":"de"}'
+  # allowOutboundHttp: http steps send real requests (default: simulated).
+  # workerTenants: the tenants whose schedules and timeouts the housekeeping handles.
+  - name: customer-identity-config
+    type: org.cloudfoundry.user-provided-service
+    parameters:
+      service-name: customer-identity-config
+      config:
+        workerTenants: ["default"]

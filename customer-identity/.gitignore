@@ -1,0 +1,15 @@
+.yamlink/
+# local data and secrets
+backend/data/*.json
+backend/data/*.db
+backend/data/*.key
+approuter/default-env.json
+approuter/node_modules/
+approuter/resources/
+frontend/node_modules/
+frontend/dist/
+# build output
+backend/build/
+backend/dist/
+*.a
+*.o

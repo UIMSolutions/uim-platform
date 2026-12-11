@@ -8,5 +8,5 @@ module uim.platform.customer_identity.ports.gateways;
 public {
   import uim.platform.customer_identity.ports.gateways.clock;
   import uim.platform.customer_identity.ports.gateways.credentials;
-  import uim.platform.customer_identity.ports.gateways.http;
+  import uim.platform.customer_identity.ports.gateways.secrets;
 }

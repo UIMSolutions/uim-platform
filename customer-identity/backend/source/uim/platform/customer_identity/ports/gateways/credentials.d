@@ -34,7 +34,7 @@ interface ITokenIssuer {
   IssuedToken issue(TenantId t, const UserAccount user, const string[] scopes);
 }
 
-/// Random secrets of the service accounts.
+/// Random secrets of the applications, session tokens and one-time codes.
 interface ISecretGenerator {
   /// A new random secret (URL safe text).
   string generate();

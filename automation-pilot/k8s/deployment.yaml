@@ -20,21 +20,24 @@ spec:
       - name: automation-pilot
         image: uim-platform/automation-pilot:latest
         ports:
-        - containerPort: 8110
+        - containerPort: 8137
           protocol: TCP
         envFrom:
         - configMapRef:
             name: automation-pilot-config
+        - secretRef:
+            name: automation-pilot-secret
+            optional: true
         livenessProbe:
           httpGet:
             path: /health
-            port: 8110
+            port: 8137
           initialDelaySeconds: 10
           periodSeconds: 30
         readinessProbe:
           httpGet:
             path: /health
-            port: 8110
+            port: 8137
           initialDelaySeconds: 5
           periodSeconds: 10
         resources:

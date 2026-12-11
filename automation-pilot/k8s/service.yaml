@@ -12,6 +12,6 @@ spec:
     app: automation-pilot
   ports:
   - name: http
-    port: 8110
-    targetPort: 8110
+    port: 8137
+    targetPort: 8137
     protocol: TCP

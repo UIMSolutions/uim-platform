@@ -1,0 +1,32 @@
+{
+  "xsappname": "uim-automation-pilot",
+  "tenant-mode": "dedicated",
+  "description": "UIM Automation Pilot — catalogs of commands, executions with approvals, schedules, event triggers and service accounts",
+  "scopes": [
+    { "name": "$XSAPPNAME.Read", "description": "See catalogs, commands, input sets, executions, schedules, triggers, service accounts and the key figures" },
+    { "name": "$XSAPPNAME.Execute", "description": "Run commands, approve or reject waiting steps (four eyes), cancel and retry executions, publish events, pause and resume schedules (includes Read)" },
+    { "name": "$XSAPPNAME.Design", "description": "Maintain catalogs, commands, input sets, schedules and triggers; copy, export and import content (includes Execute)" },
+    { "name": "$XSAPPNAME.Configure", "description": "Service accounts and their secrets, the built-in catalog, deleting executions, demo content and housekeeping (includes Design)" },
+    { "name": "$XSAPPNAME.Admin", "description": "Users and roles of the built-in login, the tenant registry and the audit log" }
+  ],
+  "authorities": ["$XSAPPNAME.Read", "$XSAPPNAME.Execute"],
+  "role-templates": [
+    { "name": "Viewer", "description": "Read only", "scope-references": ["$XSAPPNAME.Read"] },
+    { "name": "Operator", "description": "Run commands, approve, cancel and retry",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Execute"] },
+    { "name": "Developer", "description": "Design catalogs, commands, schedules and triggers",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Execute", "$XSAPPNAME.Design"] },
+    { "name": "AutomationManager", "description": "Everything of the automation, incl. service accounts and housekeeping",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Execute", "$XSAPPNAME.Design", "$XSAPPNAME.Configure"] },
+    { "name": "Administrator", "description": "Everything",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Execute", "$XSAPPNAME.Design", "$XSAPPNAME.Configure", "$XSAPPNAME.Admin"] }
+  ],
+  "role-collections": [
+    { "name": "AutomationPilotViewer", "role-template-references": ["$XSAPPNAME.Viewer"] },
+    { "name": "AutomationPilotOperator", "role-template-references": ["$XSAPPNAME.Operator"] },
+    { "name": "AutomationPilotDeveloper", "role-template-references": ["$XSAPPNAME.Developer"] },
+    { "name": "AutomationPilotManager", "role-template-references": ["$XSAPPNAME.AutomationManager"] },
+    { "name": "AutomationPilotAdministrator", "role-template-references": ["$XSAPPNAME.Administrator"] }
+  ],
+  "oauth2-configuration": { "redirect-uris": ["https://*.hana.ondemand.com/**", "https://*.cfapps.*.hana.ondemand.com/**", "http://localhost:5000/**"] }
+}
