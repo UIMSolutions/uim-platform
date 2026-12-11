@@ -100,9 +100,9 @@ unittest {
   setDefaultLanguage("de-DE");
   assert(currentLanguage == "de");
   setDefaultLanguage("en");
-  assert(localizedMessage(CidException.notFound("command", "q9")) == "Command 'q9' not found");
+  assert(localizedMessage(CidException.notFound("customer", "q9")) == "Customer 'q9' not found");
   setDefaultLanguage("de");
-  assert(localizedMessage(CidException.notFound("execution", "q9")) == "Ausführung 'q9' wurde nicht gefunden");
+  assert(localizedMessage(CidException.notFound("provider", "q9")) == "Identitätsanbieter 'q9' wurde nicht gefunden");
   assert(localizedMessage(new Exception("Missing scope 'Release'")) == "Fehlende Berechtigung (Scope) 'Release'");
   setDefaultLanguage("en");
   assert(translateFrameworkMessage("Missing scope 'Release'", "en") == "Missing scope 'Release'");

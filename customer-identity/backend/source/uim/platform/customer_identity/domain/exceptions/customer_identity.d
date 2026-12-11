@@ -8,7 +8,7 @@
 /// driving adapters render it in the language of the caller (localized) and
 /// translate the kind into their protocol (HTTP status, OData error, CLI exit
 /// code, GUI dialog).
-module uim.platform.customer_identity.domain.exceptions.automation_pilot;
+module uim.platform.customer_identity.domain.exceptions.customer_identity;
 
 import uim.platform.customer_identity;
 
@@ -47,7 +47,7 @@ class CustomerIdentityException : Exception {
     return new CustomerIdentityException(CidErrorKind.invalid, key, args);
   }
 
-  /// "<Term> '<id>' not found" — term: catalog term key ("command", "execution", …).
+  /// "<Term> '<id>' not found" — term: catalog term key ("customer", "provider", …).
   static CustomerIdentityException notFound(string term, string id) {
     return new CustomerIdentityException(CidErrorKind.notFound, "error.notFound", ["@term." ~ term, id]);
   }
@@ -105,10 +105,10 @@ void requireRange(long value, long min, long max, string field) {
 
 ///
 unittest {
-  auto e = CidException.notFound("command", "restart-app");
-  assert(e.msg == "Command 'restart-app' not found", e.msg);
+  auto e = CidException.notFound("customer", "ada");
+  assert(e.msg == "Customer 'ada' not found", e.msg);
   assert(e.localized("de") == "Befehl 'restart-app' wurde nicht gefunden", e.localized("de"));
-  assert(failsWith(CidErrorKind.notFound, () { throw CidException.notFound("execution", "x"); }));
+  assert(failsWith(CidErrorKind.notFound, () { throw CidException.notFound("session", "x"); }));
   assert(!failsWith(CidErrorKind.conflict, () {}));
   assert(failsWith(CidErrorKind.invalid, () { requireText(" ", "name"); }));
   assert(failsWith(CidErrorKind.invalid, () { requireMaxLength("abc", 2, "name"); }));

@@ -13,26 +13,31 @@
 ///   PUT    /<resource>/{id}      (also PATCH; partial update)
 ///   DELETE /<resource>/{id}                                             → 204
 ///
-///   resources: catalogs, commands, inputsets, executions (read and
-///   delete: actions start them), schedules, triggers, accounts, tenants
-///   (provider tenant), users, roles, logs (read only)
+///   resources: customers, identities (link and unlink), sessions,
+///   consents and events (read: actions change them), statements,
+///   providers, screensets, policies, applications, tenants (provider
+///   tenant), users, roles, logs (read only)
 ///
-///   Operation
-///   POST   /commands/{id}/execute {inputSetId, input, note} → 201 the execution (Execute)
-///          input: {"key": "value"}, ["key=value"] or "key=value\n…"
-///   POST   /executions/{id}/decision {decision: approve|reject, note}  (Execute)
-///   POST   /executions/{id}/cancel {note} | /executions/{id}/retry      (Execute)
-///   POST   /events {type, source, data: {…}}  → 202 the started executions (Execute)
-///   POST   /schedules/{id}/pause | /schedules/{id}/resume               (Execute)
-///   Content
-///   POST   /commands/{id}/copy {newId, catalogId}  → 201 the copy     (Design)
-///   GET    /catalogs/{id}/export                    → content document (Design)
-///   POST   /catalogs/import  (content document)     → 201 the catalog  (Design)
-///   POST   /catalogs/builtin                                           (Configure)
-///   POST   /accounts/{id}/secret                    → the new secret   (Configure)
+///   Customer flows (Authenticate; the client defaults to the HTTP request)
+///   POST   /flows/register {email, password, firstName, …, consents: [ids]}  → 201
+///   POST   /flows/verify {email, code}  |  /flows/verification {email}
+///   POST   /flows/login {email, password}  → {token, sessionId, pendingConsents, …}
+///   POST   /flows/social-login {providerId, externalId, claims: {…}}
+///   POST   /flows/session {token}  |  /flows/logout {token}
+///   POST   /flows/password-reset {email}  |  /flows/password-reset/complete {email, code, newPassword}
+///   POST   /flows/password {token, currentPassword, newPassword}
+///   POST   /flows/consent {token, statementId, grant}
+///   Customer care (Support) and data protection (Manage)
+///   POST   /customers/{id}/lock {reason} | unlock | verify | password-reset
+///   POST   /customers/{id}/revoke-sessions {reason}  |  /sessions/{id}/revoke {reason}
+///   POST   /customers/{id}/consents/grant | withdraw {statementId, note}
+///   GET    /customers/{id}/export  → all data of the customer (Manage)
+///   Configuration (Configure)
+///   POST   /screensets/{id}/publish  |  /policies/{id}/activate
+///   POST   /applications/{id}/secret  → the new secret
 ///   Children
-///   GET    /catalogs/{id}/commands;  /commands/{id}/executions | inputsets | schedules | triggers
-///   GET    /schedules/{id}/executions;  /triggers/{id}/executions
+///   GET    /customers/{id}/identities | sessions | consents | events
+///   GET    /providers/{id}/identities;  /statements/{id}/consents
 ///   Operations
 ///   POST   /logs/purge | /housekeeping | /demo-data
 ///   Header of the UI
@@ -56,8 +61,9 @@ mixin(ShowModule!());
 
 /// REST resource path → entity set.
 enum string[string] restResources = [
-    "catalogs": "Catalogs", "commands": "Commands", "inputsets": "InputSets", "executions": "Executions",
-    "schedules": "Schedules", "triggers": "Triggers", "accounts": "ServiceAccounts", "tenants": "Tenants",
+    "customers": "Customers", "identities": "Identities", "sessions": "Sessions", "consents": "Consents",
+    "events": "CustomerEvents", "statements": "ConsentStatements", "providers": "IdentityProviders",
+    "screensets": "ScreenSets", "policies": "SitePolicies", "applications": "ServiceAccounts", "tenants": "Tenants",
     "users": "Users", "roles": "Roles", "logs": "LogEntries"
   ];
 
@@ -117,33 +123,25 @@ class CidApiController {
     route(router, "POST", "/demo-data", (ref ApiCall c) => engine.invoke(c.ctx, "SeedDemoData", Json.emptyObject));
     route(router, "POST", "/logs/purge", (ref ApiCall c) => engine.invoke(c.ctx, "PurgeLogs", Json.emptyObject));
     route(router, "POST", "/housekeeping", (ref ApiCall c) => engine.invoke(c.ctx, "RunHousekeeping", Json.emptyObject));
-    route(router, "POST", "/catalogs/builtin", (ref ApiCall c) => engine.invoke(c.ctx, "LoadBuiltInCatalog",
-      Json.emptyObject));
-    route(router, "POST", "/catalogs/import", (ref ApiCall c) {
-      c.status = 201;
-      return engine.invoke(c.ctx, "ImportCatalog", Json(["content": Json(c.body.toString)]));
-    });
-    route(router, "GET", "/catalogs/:id/export", (ref ApiCall c) @trusted {
-      auto r = engine.invoke(c.ctx, "ExportCatalog", Json(["id": Json(c.param("id"))]));
+    // customer flows
+    flow(router, "register", "RegisterCustomer", 201, "email", "password", "firstName", "lastName", "phone", "locale",
+      "country", "birthDate", "profileData", "consents");
+    flow(router, "verify", "VerifyEmail", 200, "email", "code");
+    flow(router, "verification", "SendVerification", 200, "email");
+    flow(router, "login", "LoginCustomer", 200, "email", "password");
+    flow(router, "social-login", "SocialLogin", 200, "providerId", "externalId", "claims");
+    flow(router, "session", "ValidateSession", 200, "token");
+    flow(router, "logout", "LogoutCustomer", 200, "token");
+    flow(router, "password-reset", "RequestPasswordReset", 200, "email");
+    flow(router, "password-reset/complete", "CompletePasswordReset", 200, "email", "code", "newPassword");
+    flow(router, "password", "ChangeCustomerPassword", 200, "token", "currentPassword", "newPassword");
+    flow(router, "consent", "DecideOwnConsent", 200, "token", "statementId", "grant");
+    route(router, "GET", "/customers/:id/export", (ref ApiCall c) @trusted {
+      auto r = engine.invoke(c.ctx, "ExportCustomer", Json(["id": Json(c.param("id"))]));
       return parseJsonString(r["content"].get!string);
     });
-    route(router, "POST", "/commands/:id/execute", (ref ApiCall c) {
-      auto p = pick(c.body, "inputSetId", "note");
-      p["commandId"] = c.param("id");
-      auto lines = inputLines(c.body, "input");
-      if (lines.length)
-        p["input"] = lines.join("\n");
-      c.status = 201;
-      return engine.invoke(c.ctx, "ExecuteCommand", p);
-    });
-    route(router, "POST", "/events", (ref ApiCall c) {
-      auto p = pick(c.body, "source");
-      p["eventType"] = "type" in c.body && c.body["type"].type == Json.Type.string ? c.body["type"] : Json("");
-      if ("data" in c.body)
-        p["data"] = c.body["data"].type == Json.Type.string ? c.body["data"] : Json(c.body["data"].toString);
-      c.status = 202;
-      return engine.invoke(c.ctx, "PublishEvent", p);
-    });
+    consentDecision(router, "grant", "GrantConsent");
+    consentDecision(router, "withdraw", "WithdrawConsent");
     // header of the UI
     route(router, "GET", "/notifications", (ref ApiCall c) => list(ports.notifications.list(tenantOf(c.ctx), caller(c),
       currentLanguage).map!(n => notificationRow(n)).array));
@@ -156,22 +154,23 @@ class CidApiController {
       return list(ports.search.search(tenantOf(c.ctx), c.query("q"), top, caller(c)).map!(h => searchHitRow(h)).array);
     });
     // operations
-    operation(router, "executions", "decision", "DecideExecution", "decision", "note");
-    operation(router, "executions", "cancel", "CancelExecution", "note");
-    operation(router, "executions", "retry", "RetryExecution", 201);
-    operation(router, "commands", "copy", "CopyCommand", 201, "newId", "catalogId");
-    operation(router, "schedules", "pause", "PauseSchedule");
-    operation(router, "schedules", "resume", "ResumeSchedule");
-    operation(router, "accounts", "secret", "RotateSecret");
+    operation(router, "customers", "lock", "LockCustomer", "reason");
+    operation(router, "customers", "unlock", "UnlockCustomer");
+    operation(router, "customers", "verify", "VerifyCustomer");
+    operation(router, "customers", "password-reset", "SendPasswordReset");
+    operation(router, "customers", "revoke-sessions", "RevokeCustomerSessions", "reason");
+    operation(router, "sessions", "revoke", "RevokeSession", "reason");
+    operation(router, "screensets", "publish", "PublishScreenSet");
+    operation(router, "policies", "activate", "ActivatePolicy");
+    operation(router, "applications", "secret", "RotateSecret");
     operation(router, "users", "unlock", "UnlockUser");
     // children
-    children(router, "catalogs", "commands", "Commands", "catalogId", "name");
-    children(router, "commands", "executions", "Executions", "commandId", "startedAt desc");
-    children(router, "commands", "inputsets", "InputSets", "commandId", "name");
-    children(router, "commands", "schedules", "Schedules", "commandId", "name");
-    children(router, "commands", "triggers", "Triggers", "commandId", "name");
-    children(router, "schedules", "executions", "Executions", "scheduleId", "startedAt desc");
-    children(router, "triggers", "executions", "Executions", "triggerId", "startedAt desc");
+    children(router, "customers", "identities", "Identities", "customerId", "createdAt");
+    children(router, "customers", "sessions", "Sessions", "customerId", "startedAt desc");
+    children(router, "customers", "consents", "Consents", "customerId", "statementId");
+    children(router, "customers", "events", "CustomerEvents", "customerId", "createdAt desc");
+    children(router, "providers", "identities", "Identities", "providerId", "createdAt");
+    children(router, "statements", "consents", "Consents", "statementId", "createdAt");
     // CRUD of every resource
     foreach (path, set; restResources)
       resource(router, path, set);
@@ -206,6 +205,36 @@ class CidApiController {
     route(router, "POST", "/" ~ path ~ "/:id/" ~ verb, (ref ApiCall c) {
       auto p = pick(c.body, names);
       p["id"] = c.param("id");
+      c.status = status;
+      return engine.invoke(c.ctx, action, p);
+    });
+  }
+
+  /// POST /customers/{id}/consents/<verb> {statementId, note}
+  protected void consentDecision(URLRouter router, string verb, string action) {
+    route(router, "POST", "/customers/:id/consents/" ~ verb, (ref ApiCall c) {
+      auto p = pick(c.body, "statementId", "note");
+      p["customerId"] = c.param("id");
+      return engine.invoke(c.ctx, action, p);
+    });
+  }
+
+  /// POST /flows/<path> → action(picked body members, the client of the request).
+  protected void flow(URLRouter router, string path, string action, int status, string[] members...) {
+    auto names = members.dup ~ ["ipAddress", "userAgent", "device"];
+    route(router, "POST", "/flows/" ~ path, (ref ApiCall c) @trusted {
+      auto p = pick(c.body, names);
+      if ("ipAddress" !in p)
+        p["ipAddress"] = c.header("X-Forwarded-For").length ? c.header("X-Forwarded-For").split(",")[0].strip
+          : c.req.clientAddress.toAddressString;
+      if ("userAgent" !in p)
+        p["userAgent"] = c.header("User-Agent");
+      if ("consents" in p && p["consents"].type == Json.Type.array)
+        p["consents"] = textsOf(p, "consents").join(",");
+      if ("claims" in p && p["claims"].type == Json.Type.object)
+        p["claims"] = p["claims"].toString;
+      if ("profileData" in p && p["profileData"].type == Json.Type.object)
+        p["profileData"] = p["profileData"].toString;
       c.status = status;
       return engine.invoke(c.ctx, action, p);
     });
@@ -248,8 +277,10 @@ class CidApiController {
     j["security"] = security.mode;
     j["language"] = currentLanguage;
     j["resources"] = texts(restResources.keys.sort.array);
-    j["stepKinds"] = texts(domainEnumValues!StepKind);
-    j["executionStatuses"] = texts(domainEnumValues!ExecutionStatus);
+    j["customerStatuses"] = texts(domainEnumValues!CustomerStatus);
+    j["providerTypes"] = texts(domainEnumValues!IdentityProviderType);
+    j["consentTypes"] = texts(domainEnumValues!ConsentType);
+    j["customerActions"] = texts(domainEnumValues!CustomerAction);
     j["scopes"] = texts(knownScopes);
     j["kpis"] = texts(statisticNames);
     return j;

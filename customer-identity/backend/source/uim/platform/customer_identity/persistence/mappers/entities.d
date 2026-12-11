@@ -94,28 +94,26 @@ E recordToEntity(E, TId)(Json d) @trusted {
 
 ///
 unittest {
-  Schedule a;
-  a.id = ScheduleId("nightly");
+  Customer a;
+  a.id = CustomerId("ada");
   a.tenantId = TenantId("t");
-  a.kind = ScheduleKind.once;
-  a.runs = 6;
-  a.input = ["app=shop", "region=eu10"];
+  a.status = CustomerStatus.locked;
+  a.failedLogins = 6;
+  a.segments = ["vip", "eu"];
+  a.emailVerified = true;
   a.createdAt = 42L.toSysTime;
   auto doc = entityToRecord(a);
-  assert(doc["kind"].get!string == "once" && doc["runs"].get!long == 6, doc.toString);
-  auto back = recordToEntity!(Schedule, ScheduleId)(doc);
-  assert(back.id == a.id && back.tenantId == a.tenantId && back.createdAt.toStdTime == 42 && back.input == a.input);
-  assert(back.kind == ScheduleKind.once && back.isActive);
-  Command c;
+  assert(doc["status"].get!string == "locked" && doc["failedLogins"].get!long == 6, doc.toString);
+  auto back = recordToEntity!(Customer, CustomerId)(doc);
+  assert(back.id == a.id && back.tenantId == a.tenantId && back.createdAt.toStdTime == 42 && back.segments == a.segments);
+  assert(back.status == CustomerStatus.locked && back.emailVerified);
+  ConsentStatement c;
   c.version_ = "2.1.0";
-  c.deprecated_ = true;
   auto cd = entityToRecord(c);
-  assert(cd["version"].get!string == "2.1.0" && "version_" !in cd && cd["deprecated"].get!bool,
-    "D keywords: version_ is stored as version");
-  auto cr = recordToEntity!(Command, CommandId)(cd);
-  assert(cr.version_ == "2.1.0" && cr.deprecated_);
+  assert(cd["version"].get!string == "2.1.0" && "version_" !in cd, "D keywords: version_ is stored as version");
+  assert(recordToEntity!(ConsentStatement, ConsentStatementId)(cd).version_ == "2.1.0");
   // tolerant reading: unknown enum values and missing members keep the defaults; doubles read as integers
-  auto bad = Json(["id": Json("x"), "status": Json("exploded"), "currentStep": Json(3.0)]);
-  auto read = recordToEntity!(Execution, ExecutionId)(bad);
-  assert(read.status == ExecutionStatus.running && read.currentStep == 3 && read.trigger == ExecutionTrigger.manual);
+  auto bad = Json(["id": Json("x"), "status": Json("exploded"), "loginCount": Json(3.0)]);
+  auto read = recordToEntity!(Customer, CustomerId)(bad);
+  assert(read.status == Customer.init.status && read.loginCount == 3 && read.source == Customer.init.source);
 }

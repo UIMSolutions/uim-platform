@@ -5,8 +5,8 @@
 *****************************************************************************************************************/
 /// Document collections. A record is a flat JSON object: the audit fields
 /// (id, tenantId, createdAt/By, updatedAt/By — std time) plus the entity
-/// attributes under their API names (references such as "commandId" or
-/// "catalogId" can therefore be filtered without mapping).
+/// attributes under their API names (references such as "customerId" or
+/// "providerId" can therefore be filtered without mapping).
 module uim.platform.customer_identity.persistence.records.collections;
 
 import uim.platform.customer_identity;
@@ -16,12 +16,15 @@ mixin(ShowModule!());
 @safe:
 
 enum Collections : string {
-  catalogs = "cid.catalogs",
-  commands = "cid.commands",
-  inputSets = "cid.inputsets",
-  executions = "cid.executions",
-  schedules = "cid.schedules",
-  triggers = "cid.triggers",
+  customers = "cid.customers",
+  sessions = "cid.sessions",
+  identities = "cid.identities",
+  statements = "cid.statements",
+  consents = "cid.consents",
+  events = "cid.events",
+  providers = "cid.providers",
+  screenSets = "cid.screensets",
+  policies = "cid.policies",
   accounts = "cid.accounts",
   tenants = "cid.tenants",
   roles = "cid.roles",

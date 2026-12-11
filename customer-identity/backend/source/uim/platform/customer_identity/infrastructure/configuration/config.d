@@ -46,9 +46,10 @@ struct CidConfig {
   uint passwordIterations = 120_000; /// PBKDF2 rounds
   bool persistAuditLog = true; /// audit trail also into the persistent audit log
   string frontendDir = "../frontend";
-  uint housekeepingIntervalSeconds = 60; /// execution timeouts, due schedules, retention; 0 = only on demand
-  bool allowOutboundHttp; /// http steps send real requests (default: simulated)
-  uint httpTimeoutSeconds = 30; /// of a real http step request
+  uint housekeepingIntervalSeconds = 300; /// expired sessions, pending registrations, retention; 0 = only on demand
+  string secretKey; /// master key of the secret cipher (>= 32 characters; "" = key file or random)
+  string secretKeyFile = "data/customer-identity.key"; /// created on first start (persistent storages without secretKey)
+  string messenger = "log"; /// how one-time codes reach customers: log (outbox in the service log) | memory (tests)
   string[] workerTenants = ["default"];
   CidPolicy policy;
   Json raw; /// the merged document (incl. "services" from VCAP_SERVICES)
@@ -57,7 +58,7 @@ struct CidConfig {
   /// Effective configuration with secrets masked.
   Json toMaskedJson() @trusted {
     auto j = raw.clone;
-    foreach (secret; ["jwtSecret", "adminPassword"])
+    foreach (secret; ["jwtSecret", "adminPassword", "secretKey"])
       if (secret in j && j[secret].type == Json.Type.string && j[secret].get!string.length)
         j[secret] = "***";
     if ("mongoUri" in j && j["mongoUri"].type == Json.Type.string)
@@ -107,10 +108,12 @@ Json defaultConfigJson() {
   j["lockSeconds"] = d.policy.lockSeconds;
   j["minPasswordLength"] = d.policy.minPasswordLength;
   j["logRetentionDays"] = d.policy.logRetentionDays;
-  j["executionRetentionDays"] = d.policy.executionRetentionDays;
+  j["sessionRetentionDays"] = d.policy.sessionRetentionDays;
   j["accountExpiryWarningDays"] = d.policy.accountExpiryWarningDays;
-  j["allowOutboundHttp"] = d.allowOutboundHttp;
-  j["httpTimeoutSeconds"] = d.httpTimeoutSeconds;
+  j["revealCodes"] = d.policy.revealCodes;
+  j["secretKey"] = "";
+  j["secretKeyFile"] = d.secretKeyFile;
+  j["messenger"] = d.messenger;
   j["persistAuditLog"] = d.persistAuditLog;
   j["frontendDir"] = d.frontendDir;
   j["housekeepingIntervalSeconds"] = d.housekeepingIntervalSeconds;
@@ -183,10 +186,12 @@ CidConfig loadCidConfig(Json[string] overrides = null, string configDir = "confi
   c.policy.lockSeconds = number(j, "lockSeconds", c.policy.lockSeconds);
   c.policy.minPasswordLength = cast(size_t) number(j, "minPasswordLength", c.policy.minPasswordLength);
   c.policy.logRetentionDays = number(j, "logRetentionDays", c.policy.logRetentionDays);
-  c.policy.executionRetentionDays = number(j, "executionRetentionDays", c.policy.executionRetentionDays);
+  c.policy.sessionRetentionDays = number(j, "sessionRetentionDays", c.policy.sessionRetentionDays);
   c.policy.accountExpiryWarningDays = number(j, "accountExpiryWarningDays", c.policy.accountExpiryWarningDays);
-  c.allowOutboundHttp = flag(j, "allowOutboundHttp", c.allowOutboundHttp);
-  c.httpTimeoutSeconds = cast(uint) number(j, "httpTimeoutSeconds", c.httpTimeoutSeconds);
+  c.policy.revealCodes = flag(j, "revealCodes", c.policy.revealCodes);
+  c.secretKey = text(j, "secretKey", "");
+  c.secretKeyFile = text(j, "secretKeyFile", c.secretKeyFile);
+  c.messenger = text(j, "messenger", c.messenger).strip.toLower;
   c.policy.providerTenant = c.defaultTenant;
   c.persistAuditLog = flag(j, "persistAuditLog", c.persistAuditLog);
   c.frontendDir = text(j, "frontendDir", c.frontendDir);
@@ -217,11 +222,12 @@ void validateConfig(const CidConfig c) {
   enforce(isValidId(c.adminUser), "adminUser '" ~ c.adminUser ~ "' is not a valid user name");
   enforce(c.policy.minPasswordLength >= 8, "minPasswordLength must be at least 8");
   enforce(c.policy.logRetentionDays >= 1 && c.policy.logRetentionDays <= 3650, "logRetentionDays must be between 1 and 3650");
-  enforce(c.policy.executionRetentionDays >= 0 && c.policy.executionRetentionDays <= 3650,
-    "executionRetentionDays must be between 0 (never) and 3650");
+  enforce(c.policy.sessionRetentionDays >= 0 && c.policy.sessionRetentionDays <= 3650,
+    "sessionRetentionDays must be between 0 (never) and 3650");
+  enforce(c.secretKey.length == 0 || c.secretKey.length >= 32, "secretKey must have at least 32 characters");
+  enforce(["log", "memory"].canFind(c.messenger), "messenger must be 'log' or 'memory', not '" ~ c.messenger ~ "'");
   enforce(c.policy.accountExpiryWarningDays >= 0 && c.policy.accountExpiryWarningDays <= 365,
     "accountExpiryWarningDays must be between 0 and 365");
-  enforce(c.httpTimeoutSeconds >= 1 && c.httpTimeoutSeconds <= 300, "httpTimeoutSeconds must be between 1 and 300");
   enforce(c.housekeepingIntervalSeconds <= 86_400, "housekeepingIntervalSeconds must be between 0 and 86400");
 }
 
@@ -252,7 +258,7 @@ unittest {
   o["defaultTenant"] = "provider";
   auto c = loadCidConfig(o, "/nonexistent");
   assert(c.port == 9001 && c.storage.kind == "sqlite" && c.odataPath == "/odata/v4/bc");
-  assert(c.policy.providerTenant == "provider" && c.policy.executionRetentionDays == 90 && !c.allowOutboundHttp);
+  assert(c.policy.providerTenant == "provider" && c.policy.sessionRetentionDays == 30 && !c.policy.revealCodes);
   assert(c.authMode == "open" && c.defaultLanguage == "en");
   o["requireAuthentication"] = true;
   assert(loadCidConfig(o, "/nonexistent").authMode == "jwt");

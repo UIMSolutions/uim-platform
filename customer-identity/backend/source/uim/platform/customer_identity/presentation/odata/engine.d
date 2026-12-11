@@ -61,22 +61,20 @@ class CidODataEngine : ODataEngine {
   }
 
   override Json create(const RequestContext ctx, string setName, Json payload) {
-    return translated!Json(() => super.create(ctx, setName, definitionTexts(setName, payload)));
+    return translated!Json(() => super.create(ctx, setName, jsonTexts(payload)));
   }
 
   override Json update(const RequestContext ctx, string setName, string key, Json payload) {
-    return translated!Json(() => super.update(ctx, setName, key, definitionTexts(setName, payload)));
+    return translated!Json(() => super.update(ctx, setName, key, jsonTexts(payload)));
   }
 
-  /// The definition of a command may be sent as JSON arrays (REST clients)
-  /// or as their text (the UI): the model declares the text.
-  static Json definitionTexts(string setName, Json payload) @trusted {
-    if (setName != "Commands" || payload.type != Json.Type.object)
+  /// The custom profile data of a customer may be sent as a JSON object
+  /// (REST clients) or as its text (the UI): the model declares the text.
+  static Json jsonTexts(Json payload) @trusted {
+    if (payload.type != Json.Type.object || "profileData" !in payload || payload["profileData"].type != Json.Type.object)
       return payload;
     auto p = payload.clone;
-    foreach (k; ["parameters", "steps", "outputs"])
-      if (k in p && (p[k].type == Json.Type.array || p[k].type == Json.Type.object))
-        p[k] = p[k].toString;
+    p["profileData"] = p["profileData"].toString;
     return p;
   }
 
@@ -123,51 +121,100 @@ ODataEngine customerIdentityEngine(CidPorts ports, IClock clock, size_t maxPageS
     return names;
   }
 
-  string[string] commandNames(TenantId t) {
-    return namesOf(ports.commands.list(t, system));
+  string[string] emailsOf(TenantId t) {
+    string[string] emails;
+    foreach (c; ports.customers.list(t, system))
+      emails[c.id.value] = c.email;
+    return emails;
   }
 
   // ── row builders with derived facts ─────────────────────────────────────
-  Json[] catalogRows(TenantId t, Catalog[] items) {
-    long[string] commands;
-    foreach (c; ports.commands.list(t, system))
-      commands[c.catalogId]++;
-    return items.map!(c => catalogRow(c, commands.get(c.id.value, 0))).array;
-  }
-
-  Json[] commandRows(TenantId t, Command[] items) {
-    auto catalogs = namesOf(ports.catalogs.list(t, system));
-    CommandFacts[string] facts;
-    foreach (c; items)
-      facts[c.id.value] = CommandFacts(catalogs.get(c.catalogId, ""));
-    foreach (e; ports.executions.list(t, system))
-      if (auto f = e.commandId.value in facts) {
-        f.executions++;
-        if (f.last.isNull || e.startedAt > f.last.startedAt)
-          f.last = e;
-      }
-    return items.map!(c => commandRow(c, facts[c.id.value])).array;
-  }
-
-  Json[] inputSetRows(TenantId t, InputSet[] items) {
-    auto commands = commandNames(t);
-    return items.map!(x => inputSetRow(x, commands.get(x.commandId, ""))).array;
-  }
-
-  Json[] executionRows(TenantId t, Execution[] items) {
-    auto commands = commandNames(t);
+  Json[] customerRows(TenantId t, Customer[] items) {
     auto at = clock.now;
-    return items.map!(e => executionRow(e, commands.get(e.commandId.value, ""), at)).array;
+    CustomerFacts[string] facts;
+    foreach (c; items)
+      facts[c.id.value] = CustomerFacts.init;
+    foreach (i; ports.identities.list(t, system))
+      if (auto f = i.customerId.value in facts)
+        f.identities++;
+    foreach (x; ports.sessions.list(t, system))
+      if (auto f = x.customerId.value in facts)
+        if (x.isActiveAt(at))
+          f.activeSessions++;
+    foreach (r; ports.consents.list(t, system))
+      if (auto f = r.customerId.value in facts)
+        if (r.status == ConsentStatus.granted)
+          f.consents++;
+    return items.map!(c => customerRow(c, facts[c.id.value], at)).array;
   }
 
-  Json[] scheduleRows(TenantId t, Schedule[] items) {
-    auto commands = commandNames(t);
-    return items.map!(x => scheduleRow(x, commands.get(x.commandId, ""))).array;
+  Json[] sessionRows(TenantId t, CustomerSession[] items) {
+    auto emails = emailsOf(t);
+    auto at = clock.now;
+    return items.map!(x => sessionRow(x, emails.get(x.customerId.value, ""), at)).array;
   }
 
-  Json[] triggerRows(TenantId t, Trigger[] items) {
-    auto commands = commandNames(t);
-    return items.map!(x => triggerRow(x, commands.get(x.commandId, ""))).array;
+  Json[] identityRows(TenantId t, SocialIdentity[] items) {
+    auto emails = emailsOf(t);
+    auto providers = namesOf(ports.providers.list(t, system));
+    return items.map!(i => identityRow(i, emails.get(i.customerId.value, ""), providers.get(i.providerId, ""))).array;
+  }
+
+  Json[] consentRows(TenantId t, ConsentRecord[] items) {
+    auto emails = emailsOf(t);
+    ConsentStatement[string] statements;
+    foreach (st; ports.statements.list(t, system))
+      statements[st.id.value] = st;
+    auto at = clock.now;
+    return items.map!(r => consentRow(r, emails.get(r.customerId.value, ""), statements.get(r.statementId,
+        ConsentStatement.init), at)).array;
+  }
+
+  Json[] eventRows(TenantId t, CustomerEvent[] items) {
+    auto emails = emailsOf(t);
+    return items.map!(e => customerEventRow(e, emails.get(e.customerId.value, ""))).array;
+  }
+
+  Json[] statementRows(TenantId t, ConsentStatement[] items) {
+    StatementFacts[string] facts;
+    ConsentStatement[string] byId;
+    foreach (st; items) {
+      facts[st.id.value] = StatementFacts.init;
+      byId[st.id.value] = st;
+    }
+    auto at = clock.now;
+    foreach (r; ports.consents.list(t, system))
+      if (auto f = r.statementId in facts)
+        final switch (consentStateOf(byId[r.statementId], r, at)) {
+        case ConsentState.granted:
+          f.granted++;
+          break;
+        case ConsentState.outdated:
+        case ConsentState.expired:
+          f.outdated++;
+          break;
+        case ConsentState.withdrawn:
+          f.withdrawn++;
+          break;
+        case ConsentState.missing:
+          break;
+        }
+    return items.map!(st => statementRow(st, facts[st.id.value])).array;
+  }
+
+  Json[] providerRows(TenantId t, IdentityProvider[] items) {
+    long[string] linked;
+    foreach (i; ports.identities.list(t, system))
+      linked[i.providerId]++;
+    return items.map!(p => providerRow(p, linked.get(p.id.value, 0))).array;
+  }
+
+  Json[] screenSetRows(TenantId t, ScreenSet[] items) {
+    return items.map!(x => screenSetRow(x)).array;
+  }
+
+  Json[] policyRows(TenantId t, SitePolicy[] items) {
+    return items.map!(x => policyRow(x)).array;
   }
 
   Json[] accountRows(TenantId t, ServiceAccount[] items) {
@@ -178,8 +225,8 @@ ODataEngine customerIdentityEngine(CidPorts ports, IClock clock, size_t maxPageS
   Json[] tenantRows(TenantId t, TenantEntry[] items) {
     return items.map!((e) {
       auto tenant = TenantId(e.id.value);
-      return tenantRow(e, TenantUsage(ports.commands.list(tenant, system).count!(c => !c.builtIn),
-        ports.executions.list(tenant, system).length, ports.users.listUsers(tenant).length));
+      return tenantRow(e, TenantUsage(ports.customers.list(tenant, system).length,
+        ports.providers.list(tenant, system).length, ports.users.listUsers(tenant).length));
     }).array;
   }
 
@@ -196,16 +243,20 @@ ODataEngine customerIdentityEngine(CidPorts ports, IClock clock, size_t maxPageS
   }
 
   // ── entity sets ─────────────────────────────────────────────────────────
-  engine.provide("Catalogs", resourceProvider(
-      cast(IManageResource!(Catalog, CatalogId, CatalogInput)) ports.catalogs, &catalogRows));
-  engine.provide("Commands", resourceProvider(
-      cast(IManageResource!(Command, CommandId, CommandInput)) ports.commands, &commandRows));
-  engine.provide("InputSets", resourceProvider(
-      cast(IManageResource!(InputSet, InputSetId, InputSetInput)) ports.inputSets, &inputSetRows));
-  engine.provide("Schedules", resourceProvider(
-      cast(IManageResource!(Schedule, ScheduleId, ScheduleInput)) ports.schedules, &scheduleRows));
-  engine.provide("Triggers", resourceProvider(
-      cast(IManageResource!(Trigger, TriggerId, TriggerInput)) ports.triggers, &triggerRows));
+  engine.provide("Customers", resourceProvider(
+      cast(IManageResource!(Customer, CustomerId, CustomerInput)) ports.customers, &customerRows));
+  engine.provide("Identities", resourceProvider(
+      cast(IManageResource!(SocialIdentity, SocialIdentityId, IdentityLinkInput)) ports.identities, &identityRows));
+  engine.provide("ConsentStatements", resourceProvider(
+      cast(IManageResource!(ConsentStatement, ConsentStatementId, ConsentStatementInput)) ports.statements,
+      &statementRows));
+  engine.provide("IdentityProviders", resourceProvider(
+      cast(IManageResource!(IdentityProvider, IdentityProviderId, IdentityProviderInput)) ports.providers,
+      &providerRows));
+  engine.provide("ScreenSets", resourceProvider(
+      cast(IManageResource!(ScreenSet, ScreenSetId, ScreenSetInput)) ports.screenSets, &screenSetRows));
+  engine.provide("SitePolicies", resourceProvider(
+      cast(IManageResource!(SitePolicy, SitePolicyId, SitePolicyInput)) ports.policies, &policyRows));
   // service accounts: the secret is created with the account and shown once
   auto accounts = new DelegateEntitySetProvider;
   accounts.onList = (const RequestContext ctx) => accountRows(tenantOf(ctx), ports.accounts.list(tenantOf(ctx),
@@ -230,16 +281,19 @@ ODataEngine customerIdentityEngine(CidPorts ports, IClock clock, size_t maxPageS
       cast(IManageResource!(TenantEntry, TenantEntryId, TenantInput)) ports.tenants, &tenantRows));
   engine.provide("Roles", resourceProvider(cast(IManageResource!(Role, RoleId, RoleInput)) ports.roles, &roleRows));
 
-  auto executions = new DelegateEntitySetProvider;
-  executions.onList = (const RequestContext ctx) => executionRows(tenantOf(ctx), ports.executions.list(tenantOf(ctx),
-      caller(ctx)));
-  executions.onGet = (const RequestContext ctx, string key) => executionRows(tenantOf(ctx), [
-    ports.executions.get(tenantOf(ctx), ExecutionId(key), caller(ctx))
-  ])[0];
-  executions.onRemove = (const RequestContext ctx, string key) {
-    ports.executions.remove(tenantOf(ctx), ExecutionId(key), caller(ctx));
-  };
-  engine.provide("Executions", new PortProvider(executions));
+  /// A read-only provider over list/get of a port.
+  PortProvider readProvider(TEntity, TId, P, R)(P port, R rows) {
+    auto p = new DelegateEntitySetProvider;
+    p.onList = (const RequestContext ctx) => rows(tenantOf(ctx), port.list(tenantOf(ctx), caller(ctx)));
+    p.onGet = (const RequestContext ctx, string key) => rows(tenantOf(ctx), [
+      port.get(tenantOf(ctx), TId(key), caller(ctx))
+    ])[0];
+    return new PortProvider(p);
+  }
+
+  engine.provide("Sessions", readProvider!(CustomerSession, CustomerSessionId)(ports.sessions, &sessionRows));
+  engine.provide("Consents", readProvider!(ConsentRecord, ConsentRecordId)(ports.consents, &consentRows));
+  engine.provide("CustomerEvents", readProvider!(CustomerEvent, CustomerEventId)(ports.events, &eventRows));
 
   auto users = new DelegateEntitySetProvider;
   users.onList = (const RequestContext ctx) {
@@ -276,47 +330,127 @@ ODataEngine customerIdentityEngine(CidPorts ports, IClock clock, size_t maxPageS
     return rows(tenantOf(ctx), [e])[0];
   }
 
-  action("ExecuteCommand", (ctx, p) {
-    ExecuteCommand c;
-    c.tenantId = tenantOf(ctx);
-    c.caller = caller(ctx);
-    c.commandId = idParam(p, "commandId");
-    c.inputSetId = textOf(p, "inputSetId");
-    c.input = inputLines(p, "input");
-    c.note = textOf(p, "note");
-    return one(&executionRows, ctx, ports.executions.execute(c));
-  });
-  action("DecideExecution", (ctx, p) => one(&executionRows, ctx, ports.executions.decide(tenantOf(ctx),
-      ExecutionId(idParam(p)), idParam(p, "decision"), textOf(p, "note"), caller(ctx))));
-  action("CancelExecution", (ctx, p) => one(&executionRows, ctx, ports.executions.cancel(tenantOf(ctx),
-      ExecutionId(idParam(p)), textOf(p, "note"), caller(ctx))));
-  action("RetryExecution", (ctx, p) => one(&executionRows, ctx, ports.executions.retry(tenantOf(ctx),
-      ExecutionId(idParam(p)), caller(ctx))));
-  action("PublishEvent", (ctx, p) {
-    auto started = ports.executions.publish(tenantOf(ctx), AutomationEvent(idParam(p, "eventType"), textOf(p,
-      "source"), eventData(p, "data")), caller(ctx));
+  Json flowJson(const SessionResult r) {
+    auto j = Json.emptyObject;
+    j["customerId"] = r.customer.id.value;
+    j["email"] = r.customer.email;
+    j["status"] = cast(string) r.customer.status;
+    j["sessionId"] = textOrNull(r.session.id.value);
+    j["token"] = textOrNull(r.token);
+    j["expiresAt"] = isoTime(r.session.expiresAt);
+    j["pendingConsents"] = r.pendingConsents.join(",");
+    j["registered"] = r.registered;
+    j["linked"] = r.linked;
+    j["verificationRequired"] = false;
+    j["code"] = Json(null);
+    return j;
+  }
+
+  Json codeJson(const CodeResult r) {
     return Json([
-      "executions": Json(started.length), "executionIds": Json(started.map!(e => e.id.value).join(","))
+      "customerId": textOrNull(r.customerId), "sent": Json(r.sent), "code": textOrNull(r.code),
+      "expiresAt": isoTime(r.expiresAt)
     ]);
+  }
+
+  // customer flows
+  action("RegisterCustomer", (ctx, p) {
+    RegistrationRequest r;
+    r.tenantId = tenantOf(ctx);
+    r.caller = caller(ctx);
+    r.email = textOf(p, "email");
+    r.password = textOf(p, "password");
+    r.firstName = textOf(p, "firstName");
+    r.lastName = textOf(p, "lastName");
+    r.phone = textOf(p, "phone");
+    r.locale = textOf(p, "locale");
+    r.country = textOf(p, "country");
+    r.birthDate = textOf(p, "birthDate");
+    r.profileData = textOrJsonOf(p, "profileData");
+    r.consents = listOf(p, "consents");
+    r.client = clientOf(p);
+    auto result = ports.flows.register(r);
+    auto j = flowJson(SessionResult(result.customer));
+    j["registered"] = true;
+    j["verificationRequired"] = result.verificationRequired;
+    j["code"] = textOrNull(result.verificationCode);
+    return j;
   });
-  action("CopyCommand", (ctx, p) => one(&commandRows, ctx, ports.commands.copy(tenantOf(ctx), CommandId(idParam(p)),
-      textOf(p, "newId"), textOf(p, "catalogId"), caller(ctx))));
-  action("ExportCatalog", (ctx, p) => Json(["content": Json(ports.catalogs.exportCatalog(tenantOf(ctx),
-      CatalogId(idParam(p)), caller(ctx)).toPrettyString)]));
-  action("ImportCatalog", (ctx, p) => one(&catalogRows, ctx, ports.catalogs.importCatalog(tenantOf(ctx),
-      contentOf(p, "content"), caller(ctx))));
-  action("PauseSchedule", (ctx, p) => one(&scheduleRows, ctx, ports.schedules.pause(tenantOf(ctx),
-      ScheduleId(idParam(p)), caller(ctx))));
-  action("ResumeSchedule", (ctx, p) => one(&scheduleRows, ctx, ports.schedules.resume(tenantOf(ctx),
-      ScheduleId(idParam(p)), caller(ctx))));
+  action("VerifyEmail", (ctx, p) => one(&customerRows, ctx, ports.flows.verifyEmail(tenantOf(ctx), idParam(p,
+      "email"), idParam(p, "code"), caller(ctx), clientOf(p))));
+  action("SendVerification", (ctx, p) => codeJson(ports.flows.sendVerification(tenantOf(ctx), idParam(p, "email"),
+      caller(ctx))));
+  action("LoginCustomer", (ctx, p) {
+    CustomerLoginRequest r;
+    r.tenantId = tenantOf(ctx);
+    r.caller = caller(ctx);
+    r.email = textOf(p, "email");
+    r.password = textOf(p, "password");
+    r.client = clientOf(p);
+    return flowJson(ports.flows.login(r));
+  });
+  action("SocialLogin", (ctx, p) {
+    SocialLoginRequest r;
+    r.tenantId = tenantOf(ctx);
+    r.caller = caller(ctx);
+    r.providerId = idParam(p, "providerId");
+    r.externalId = idParam(p, "externalId");
+    r.claims = claimsOf(p, "claims");
+    r.client = clientOf(p);
+    return flowJson(ports.flows.socialLogin(r));
+  });
+  action("ValidateSession", (ctx, p) {
+    auto j = flowJson(ports.flows.validateSession(tenantOf(ctx), idParam(p, "token"), caller(ctx)));
+    j["token"] = Json(null); // the caller has it
+    return j;
+  });
+  action("LogoutCustomer", (ctx, p) {
+    ports.flows.logout(tenantOf(ctx), idParam(p, "token"), caller(ctx), clientOf(p));
+    return Json(["count": Json(1)]);
+  });
+  action("RequestPasswordReset", (ctx, p) => codeJson(ports.flows.requestPasswordReset(tenantOf(ctx), idParam(p,
+      "email"), caller(ctx))));
+  action("CompletePasswordReset", (ctx, p) => one(&customerRows, ctx, ports.flows.completePasswordReset(tenantOf(ctx),
+      idParam(p, "email"), idParam(p, "code"), textOf(p, "newPassword"), caller(ctx), clientOf(p))));
+  action("ChangeCustomerPassword", (ctx, p) => one(&customerRows, ctx, ports.flows.changePassword(tenantOf(ctx),
+      idParam(p, "token"), textOf(p, "currentPassword"), textOf(p, "newPassword"), caller(ctx), clientOf(p))));
+  action("DecideOwnConsent", (ctx, p) => one(&consentRows, ctx, ports.flows.decideConsent(tenantOf(ctx),
+      idParam(p, "token"), idParam(p, "statementId"), boolOf(p, "grant", true), caller(ctx), clientOf(p))));
+
+  // customer care and data protection
+  action("LockCustomer", (ctx, p) => one(&customerRows, ctx, ports.customers.lock(tenantOf(ctx),
+      CustomerId(idParam(p)), textOf(p, "reason"), caller(ctx))));
+  action("UnlockCustomer", (ctx, p) => one(&customerRows, ctx, ports.customers.unlock(tenantOf(ctx),
+      CustomerId(idParam(p)), caller(ctx))));
+  action("VerifyCustomer", (ctx, p) => one(&customerRows, ctx, ports.customers.markVerified(tenantOf(ctx),
+      CustomerId(idParam(p)), caller(ctx))));
+  action("SendPasswordReset", (ctx, p) => codeJson(ports.customers.sendPasswordReset(tenantOf(ctx),
+      CustomerId(idParam(p)), caller(ctx))));
+  action("RevokeCustomerSessions", (ctx, p) => Json(["count": Json(ports.customers.revokeSessions(tenantOf(ctx),
+      CustomerId(idParam(p)), textOf(p, "reason"), caller(ctx)))]));
+  action("RevokeSession", (ctx, p) => one(&sessionRows, ctx, ports.sessions.revoke(tenantOf(ctx),
+      CustomerSessionId(idParam(p)), textOf(p, "reason"), caller(ctx))));
+  Json decide(const RequestContext ctx, Json p, bool grant) {
+    return one(&consentRows, ctx, ports.consents.decide(ConsentDecision(tenantOf(ctx), caller(ctx),
+        idParam(p, "customerId"), idParam(p, "statementId"), grant, ConsentSource.support, textOf(p, "note"))));
+  }
+
+  action("GrantConsent", (ctx, p) => decide(ctx, p, true));
+  action("WithdrawConsent", (ctx, p) => decide(ctx, p, false));
+  action("ExportCustomer", (ctx, p) => Json(["content": Json(ports.customers.exportData(tenantOf(ctx),
+      CustomerId(idParam(p)), caller(ctx)).toPrettyString)]));
+
+  // configuration
+  action("PublishScreenSet", (ctx, p) => one(&screenSetRows, ctx, ports.screenSets.publish(tenantOf(ctx),
+      ScreenSetId(idParam(p)), caller(ctx))));
+  action("ActivatePolicy", (ctx, p) => one(&policyRows, ctx, ports.policies.activate(tenantOf(ctx),
+      SitePolicyId(idParam(p)), caller(ctx))));
   action("RotateSecret", (ctx, p) {
     auto t = tenantOf(ctx);
     auto id = ServiceAccountId(idParam(p));
     auto secret = ports.accounts.rotateSecret(t, id, caller(ctx));
     return accountRow(ports.accounts.get(t, id, caller(ctx)), clock.now, secret);
   });
-  action("LoadBuiltInCatalog", (ctx, p) => Json(["commands": Json(ports.catalogs.loadBuiltIn(tenantOf(ctx),
-      caller(ctx)))]));
   action("RunHousekeeping", (ctx, p) => resultJson(ports.housekeeping.run(tenantOf(ctx), actorOf(ctx))));
   action("UnlockUser", (ctx, p) => userRowOf(tenantOf(ctx), ports.users.unlockUser(tenantOf(ctx),
       UserAccountId(idParam(p)), actorOf(ctx))));

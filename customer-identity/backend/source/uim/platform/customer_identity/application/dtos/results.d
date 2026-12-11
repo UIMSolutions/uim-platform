@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Results of the housekeeping, purge, catalog and demo operations.
+/// Results of the housekeeping, purge and demo operations.
 module uim.platform.customer_identity.application.dtos.results;
 
 import uim.platform.customer_identity;
@@ -18,10 +18,11 @@ struct PurgeResult {
 
 /// What one housekeeping run did (all counts).
 struct HousekeepingResult {
+  long expiredSessions; /// active sessions beyond their lifetime
+  long purgedSessions; /// sessions that ended more than 30 days ago
+  long removedPendingCustomers; /// unverified customers beyond the policy's pendingDays
+  long customerEvents; /// customer activity beyond the policy's retention
   long logEntries; /// audit log entries beyond the retention
-  long timedOutExecutions; /// running or waiting executions beyond their deadline
-  long scheduledRuns; /// executions of due schedules
-  long purgedExecutions; /// finished executions beyond the retention
 
   /// Add the counts of another run.
   void add(const HousekeepingResult other) @trusted {
@@ -32,18 +33,19 @@ struct HousekeepingResult {
   }
 
   long total() const {
-    return logEntries + timedOutExecutions + scheduledRuns + purgedExecutions;
+    return expiredSessions + purgedSessions + removedPendingCustomers + customerEvents + logEntries;
   }
 }
 
 struct SeedResult {
-  long catalogs;
-  long commands;
-  long inputSets;
-  long executions;
-  long schedules;
-  long triggers;
-  long accounts;
+  long statements;
+  long providers;
+  long screenSets;
+  long customers;
+  long identities;
+  long consents;
+  long sessions;
+  long applications;
 }
 
 /// A result as JSON: every member under its name (audit data, OData results).
@@ -68,8 +70,8 @@ Json resultJson(R)(const R r) @trusted {
 ///
 unittest {
   auto a = HousekeepingResult(1, 2);
-  a.add(HousekeepingResult(0, 1, 3, 4));
-  assert(a.logEntries == 1 && a.timedOutExecutions == 3 && a.scheduledRuns == 3 && a.purgedExecutions == 4 && a.total == 11);
-  assert(resultJson(a)["purgedExecutions"].get!long == 4);
-  assert(resultJson(SeedResult(1, 2, 3))["inputSets"].get!long == 3);
+  a.add(HousekeepingResult(0, 1, 3, 4, 5));
+  assert(a.expiredSessions == 1 && a.purgedSessions == 3 && a.removedPendingCustomers == 3 && a.logEntries == 5);
+  assert(a.total == 16 && resultJson(a)["customerEvents"].get!long == 4);
+  assert(resultJson(SeedResult(1, 2, 3))["screenSets"].get!long == 3);
 }

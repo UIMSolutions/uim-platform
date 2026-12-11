@@ -1,8 +1,3 @@
-/****************************************************************************************************************
-* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
-* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-*****************************************************************************************************************/
 /// The complete set of driving ports — what every adapter (REST, OData,
 /// CLI, GUI, the housekeeping worker) may call.
 module uim.platform.customer_identity.ports.driving;
@@ -14,13 +9,18 @@ mixin(ShowModule!());
 @safe:
 
 struct CidPorts {
-  // automation
-  IManageCatalogs catalogs;
-  IManageCommands commands;
-  IManageInputSets inputSets;
-  IManageExecutions executions;
-  IManageSchedules schedules;
-  IManageTriggers triggers;
+  // customer identity
+  ICustomerFlows flows;
+  IManageCustomers customers;
+  IManageSessions sessions;
+  IManageIdentities identities;
+  IManageConsents consents;
+  ICustomerEvents events;
+  // configuration
+  IManageStatements statements;
+  IManageProviders providers;
+  IManageScreenSets screenSets;
+  IManagePolicies policies;
   IManageAccounts accounts;
   IHousekeeping housekeeping;
   // multi tenancy

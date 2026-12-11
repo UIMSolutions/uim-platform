@@ -137,7 +137,7 @@ bool isValidLocale(string locale) pure {
   auto l = locale.strip;
   if (l.length < 2 || l.length > 16)
     return false;
-  auto sep = l.indexOfAny("-_");
+  auto sep = std.string.indexOfAny(l, "-_");
   auto language = sep >= 0 ? l[0 .. sep] : l;
   if (language.length < 2 || language.length > 3 || !language.all!(c => c >= 'a' && c <= 'z'))
     return false;

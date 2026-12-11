@@ -14,62 +14,95 @@ mixin(ShowModule!());
 
 @safe:
 
-struct CatalogInput {
+/// A customer maintained by customer care (Manage). password: write-only
+/// (empty keeps the stored one); status locked is set by the lock action.
+struct CustomerInput {
+  string email;
+  string firstName;
+  string lastName;
+  string phone;
+  string locale = "en";
+  string country;
+  string birthDate;
+  string gender = "unspecified";
+  string[] segments;
+  string profileData;
+  string status = "active";
+  bool emailVerified;
+  string password;
+}
+
+/// Link a social or federated identity to a customer (Manage).
+struct IdentityLinkInput {
+  string customerId;
+  string providerId;
+  string externalId;
+  string email;
+  string displayName;
+}
+
+struct ConsentStatementInput {
   string name;
   string description;
+  string consentType = "termsOfService";
+  string legalBasis = "consent";
   string version_ = "1.0.0";
-  string[] labels;
-}
-
-/// parameters, steps, outputs: the JSON texts of the definition (see
-/// domain.services.definitions).
-struct CommandInput {
-  string catalogId;
-  string name;
-  string description;
-  string version_ = "1.0.0";
-  string parameters = "[]";
-  string steps = "[]";
-  string outputs = "[]";
-  long timeoutSeconds = 600;
-  string[] labels;
-  bool deprecated_;
-}
-
-/// values: "key=value" lines; a masked value keeps the stored one.
-struct InputSetInput {
-  string name;
-  string description;
-  string commandId;
-  string[] values;
-  string[] sensitiveKeys;
-}
-
-/// runAt: ISO timestamp of a once schedule.
-struct ScheduleInput {
-  string name;
-  string description;
-  string commandId;
-  string inputSetId;
-  string[] input;
-  string kind = "recurring";
-  string cron = "0 6 * * *";
-  string runAt;
-}
-
-struct TriggerInput {
-  string name;
-  string description;
-  string eventType;
-  string source;
-  string condition;
-  string commandId;
-  string inputSetId;
-  string[] inputMapping;
+  string documentUrl;
+  string text;
+  bool required;
   bool active = true;
+  long validDays;
 }
 
-/// expiresAt: ISO date or timestamp ("" = never).
+/// clientSecret: write-only (empty keeps the stored one).
+struct IdentityProviderInput {
+  string name;
+  string description;
+  string providerType = "oidc";
+  string clientId;
+  string clientSecret;
+  string issuerUrl;
+  string metadataUrl;
+  string redirectUri;
+  string[] scopes;
+  string[] attributeMapping;
+  string status = "inactive";
+  bool allowRegistration = true;
+  bool linkByEmail = true;
+  string buttonText;
+}
+
+struct ScreenSetInput {
+  string name;
+  string description;
+  string flow = "login";
+  string html;
+  string css;
+  string[] locales;
+  string version_ = "1.0.0";
+}
+
+struct SitePolicyInput {
+  string name;
+  string description;
+  long passwordMinLength = 10;
+  string passwordStrength = "medium";
+  bool emailVerificationRequired = true;
+  long verificationHours = 72;
+  bool mfaRequired;
+  string mfaMethod = "none";
+  long sessionMinutes = 1440;
+  long maxLoginAttempts = 5;
+  long lockoutMinutes = 15;
+  bool captchaEnabled;
+  bool socialLoginEnabled = true;
+  bool registrationOpen = true;
+  long minimumAge = 16;
+  long pendingDays = 7;
+  long eventRetentionDays = 365;
+}
+
+/// An application (service account); expiresAt: ISO date or timestamp ("" = never).
 struct AccountInput {
   string name;
   string description;
@@ -88,24 +121,9 @@ struct TenantInput {
   string adminUser = "admin";
   string adminPassword;
   string contactEmail;
-  long maxCommands;
-  long maxExecutionsPerDay;
-  long maxSchedules;
-}
-
-/// Execute a command: input values ("key=value") over those of the input
-/// set; trigger, scheduleId, triggerId are set by the worker and triggers.
-struct ExecuteCommand {
-  TenantId tenantId;
-  Caller caller;
-  string commandId;
-  string inputSetId;
-  string[] input;
-  string note;
-  ExecutionTrigger trigger = ExecutionTrigger.manual;
-  string scheduleId;
-  string triggerId;
-  string retryOf;
+  long maxCustomers;
+  long maxIdentityProviders;
+  long maxApplications;
 }
 
 struct RoleInput {

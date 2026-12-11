@@ -1,14 +1,9 @@
-/****************************************************************************************************************
-* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
-* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-*****************************************************************************************************************/
-/// The central search of the header (ISearch): one term over the catalogs,
-/// commands (name, id, labels, step names), input sets, executions (id,
-/// command, note, message), schedules, triggers (event type) and service
-/// accounts — and, for administrators, users, roles and (in the provider
-/// tenant) tenants. Case insensitive; exact and prefix
-/// matches of names rank first.
+/// The central search of the header (ISearch): one term over the customers
+/// (e-mail, name, phone, id, segments), linked identities (external id,
+/// provider e-mail), identity providers, screen sets, site policies,
+/// consent statements and applications — and, for administrators, users,
+/// roles and (in the provider tenant) tenants. Case insensitive; exact and
+/// prefix matches of names rank first.
 module uim.platform.customer_identity.application.services.search;
 
 import std.uni : toLower;
@@ -59,39 +54,28 @@ class SearchService : ISearch {
         hits ~= SearchHit(type, id, title, description, parent, score);
     }
 
-    string[string] commandNames;
-    foreach (c; repos.commands.findAll(t))
-      commandNames[c.id.value] = c.name;
-    string command(string id) {
-      return commandNames.get(id, id);
+    string[string] emails;
+    foreach (c; repos.customers.findAll(t)) {
+      emails[c.id.value] = c.email;
+      hit("customer", c.id.value, c.fullName, c.email ~ " · " ~ cast(string) c.status, "", max(matchScore(term,
+          c.email, c.id.value, c.phone, c.segments.join(" ")), matchScore(term, c.fullName, c.id.value),
+          matchScore(term, c.lastName, c.id.value)));
     }
-
-    foreach (c; repos.catalogs.findAll(t))
-      hit("catalog", c.id.value, c.name, c.version_ ~ (c.description.length ? " · " ~ c.description : ""), "",
-        matchScore(term, c.name, c.id.value, c.description, c.labels.join(" ")));
-    foreach (c; repos.commands.findAll(t)) {
-      string stepNames;
-      try
-        stepNames = c.definition.steps.map!(x => x.name).join(" ");
-      catch (CustomerIdentityException) {
-      }
-      hit("command", c.id.value, c.name, c.catalogId ~ " · " ~ c.version_ ~ (c.description.length ? " · "
-          ~ c.description : ""), c.catalogId, matchScore(term, c.name, c.id.value, c.description, c.labels.join(" "),
-          stepNames));
-    }
-    foreach (x; repos.inputSets.findAll(t))
-      hit("inputSet", x.id.value, x.name, command(x.commandId), x.commandId, matchScore(term, x.name, x.id.value,
-          x.description, x.commandId));
-    foreach (e; repos.executions.findAll(t))
-      hit("execution", e.id.value, command(e.commandId.value) ~ " · " ~ isoTimeText(e.startedAt),
-        cast(string) e.status ~ " · " ~ e.createdBy.value ~ (e.message.length ? " · " ~ e.message : ""),
-        e.commandId.value, matchScore(term, e.id.value, e.id.value, e.note, e.message) / 2);
-    foreach (x; repos.schedules.findAll(t))
-      hit("schedule", x.id.value, x.name, command(x.commandId) ~ " · " ~ (x.kind == ScheduleKind.recurring ? x.cron
-          : isoTimeText(x.runAt)), x.commandId, matchScore(term, x.name, x.id.value, x.description, x.commandId));
-    foreach (x; repos.triggers.findAll(t))
-      hit("trigger", x.id.value, x.name, x.eventType ~ " → " ~ command(x.commandId), x.commandId, matchScore(term,
-          x.name, x.id.value, x.description, x.eventType, x.commandId));
+    foreach (x; repos.identities.findAll(t))
+      hit("identity", x.id.value, x.providerId ~ " · " ~ x.externalId, emails.get(x.customerId.value,
+          x.customerId.value), x.customerId.value, matchScore(term, x.externalId, x.id.value, x.email, x.displayName) / 2);
+    foreach (p; repos.providers.findAll(t))
+      hit("provider", p.id.value, p.name, cast(string) p.providerType ~ " · " ~ cast(string) p.status, "",
+        matchScore(term, p.name, p.id.value, p.description, p.clientId, p.issuerUrl));
+    foreach (s; repos.screenSets.findAll(t))
+      hit("screenSet", s.id.value, s.name, cast(string) s.flow ~ " · " ~ s.version_ ~ " · " ~ cast(string) s.status, "",
+        matchScore(term, s.name, s.id.value, s.description, cast(string) s.flow));
+    foreach (p; repos.policies.findAll(t))
+      hit("policy", p.id.value, p.name, p.active ? "active" : p.description, "", matchScore(term, p.name, p.id.value,
+          p.description));
+    foreach (s; repos.statements.findAll(t))
+      hit("statement", s.id.value, s.name, cast(string) s.consentType ~ " · " ~ s.version_, "", matchScore(term, s.name,
+          s.id.value, s.description, cast(string) s.consentType));
     foreach (a; repos.accounts.findAll(t))
       hit("account", a.id.value, a.name, a.id.value ~ " · " ~ a.scopes.join(", "), "", matchScore(term, a.name,
           a.id.value, a.description));
@@ -116,7 +100,7 @@ class SearchService : ISearch {
 
 ///
 unittest {
-  assert(matchScore("restart app", "Restart App", "x") == 100 && matchScore("rest", "Restart App", "x") == 80);
-  assert(matchScore("app", "Restart App", "x") == 60 && matchScore("c12", "Checkout", "c12") == 40);
-  assert(matchScore("team", "x", "y", "owned by team ops") == 20 && matchScore("zzz", "x", "y") == 0);
+  assert(matchScore("ada lovelace", "Ada Lovelace", "x") == 100 && matchScore("ada", "Ada Lovelace", "x") == 80);
+  assert(matchScore("love", "Ada Lovelace", "x") == 60 && matchScore("c12", "Bob", "c12") == 40);
+  assert(matchScore("vip", "x", "y", "vip newsletter") == 20 && matchScore("zzz", "x", "y") == 0);
 }

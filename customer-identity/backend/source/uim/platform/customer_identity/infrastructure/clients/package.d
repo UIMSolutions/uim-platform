@@ -7,5 +7,5 @@ module uim.platform.customer_identity.infrastructure.clients;
 
 public {
   import uim.platform.customer_identity.infrastructure.clients.clock;
-  import uim.platform.customer_identity.infrastructure.clients.http;
+  import uim.platform.customer_identity.infrastructure.clients.messenger;
 }

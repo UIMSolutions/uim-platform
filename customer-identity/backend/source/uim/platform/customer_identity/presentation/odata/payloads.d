@@ -224,27 +224,8 @@ string[] listOf(Json p, string key) @trusted {
   return textsOf(p, key);
 }
 
-/// Input values of an action: "key=value" lines in a text (one per line),
-/// an array of such lines or a JSON object {key: value}.
-string[] inputLines(Json p, string key) @trusted {
-  if (key !in p)
-    return null;
-  auto v = p[key];
-  string[] lines;
-  if (v.type == Json.Type.string)
-    return v.get!string.splitter('\n').map!(s => s.strip.idup).filter!(s => s.length > 0).array;
-  if (v.type == Json.Type.array)
-    foreach (item; v.get!(Json[]))
-      if (item.type == Json.Type.string && item.get!string.strip.length)
-        lines ~= item.get!string.strip;
-  if (v.type == Json.Type.object)
-    foreach (string k, x; v)
-      lines ~= k ~ "=" ~ (x.type == Json.Type.string ? x.get!string : x.toString);
-  return lines;
-}
-
-/// Event data: a JSON object (or its text) of scalar values.
-string[string] eventData(Json p, string key) @trusted {
+/// Claims of a social login: a JSON object (or its text) of scalar values.
+string[string] claimsOf(Json p, string key) @trusted {
   string[string] data;
   if (key !in p || p[key].type == Json.Type.null_)
     return data;
@@ -255,25 +236,23 @@ string[string] eventData(Json p, string key) @trusted {
     try
       v = parseJsonString(v.get!string);
     catch (Exception)
-      throw CidException.invalid("error.jsonObject", "@field.data");
+      throw CidException.invalid("error.jsonObject", "@field." ~ key);
   }
   if (v.type != Json.Type.object)
-    throw CidException.invalid("error.jsonObject", "@field.data");
+    throw CidException.invalid("error.jsonObject", "@field." ~ key);
   foreach (string k, x; v)
     data[k] = x.type == Json.Type.string ? x.get!string : x.toString;
   return data;
 }
 
-/// A content document: a JSON object or its text.
-Json contentOf(Json p, string key) @trusted {
-  auto v = p[key];
-  if (v.type == Json.Type.string) {
-    try
-      return parseJsonString(v.get!string);
-    catch (Exception)
-      throw CidException.invalid("error.requestJson");
-  }
-  return v;
+/// The client of a customer flow: sent by the site (ipAddress, userAgent,
+/// device), else what the transport knows (REST: the HTTP request).
+ClientInfo clientOf(Json p, ClientInfo fallback = ClientInfo.init) {
+  ClientInfo c;
+  c.ipAddress = has(p, "ipAddress") ? textOf(p, "ipAddress") : fallback.ipAddress;
+  c.userAgent = has(p, "userAgent") ? textOf(p, "userAgent") : fallback.userAgent;
+  c.device = has(p, "device") ? textOf(p, "device") : fallback.device;
+  return c;
 }
 
 /// A required parameter of an action.
@@ -286,18 +265,21 @@ string idParam(Json p, string name = "id") {
 
 ///
 unittest {
-  auto c = changesOf!CatalogInput(Json(["labels": Json("shop\nprod"), "name": Json("Ops"), "version": Json("2.0.0")]));
-  assert(c.has("labels") && c.values.labels == ["shop", "prod"] && c.has("name") && !c.has("description"));
+  auto c = changesOf!ConsentStatementInput(Json(["name": Json("Terms"), "version": Json("2.0.0"),
+      "required": Json("yes")]));
+  assert(c.has("name") && c.values.required && !c.has("description"));
   assert(c.has("version_") && c.values.version_ == "2.0.0", "D keywords: version_ is sent as version");
-  auto p = changesOf!CommandInput(Json(["timeoutSeconds": Json(60), "deprecated": Json("no"),
-      "steps": Json([Json(["name": Json("a"), "kind": Json("echo")])])]));
-  assert(p.values.timeoutSeconds == 60 && !p.values.deprecated_ && p.values.steps.canFind(`"kind":"echo"`));
-  assert(failsWith(CidErrorKind.invalid, () { changesOf!CommandInput(Json(["timeoutSeconds": Json(1.5)])); }));
-  assert(inputLines(Json(["input": Json("a=1\n b = 2 \n")]), "input") == ["a=1", "b = 2"]);
-  assert(inputLines(Json(["input": Json(["x": Json(3)])]), "input") == ["x=3"]);
-  assert(eventData(Json(["data": Json(`{"severity":"HIGH","n":2}`)]), "data") == ["severity": "HIGH", "n": "2"]);
-  assert(failsWith(CidErrorKind.invalid, () { eventData(Json(["data": Json("[1]")]), "data"); }));
-  assert(listOf(Json(["roles": Json("Viewer, Developer")]), "roles") == ["Viewer", "Developer"]);
+  auto p = changesOf!IdentityProviderInput(Json(["scopes": Json("openid, email"),
+      "attributeMapping": Json([Json("firstName=given_name")])]));
+  assert(p.values.scopes == ["openid", "email"] && p.values.attributeMapping == ["firstName=given_name"]);
+  assert(failsWith(CidErrorKind.invalid, () { changesOf!SitePolicyInput(Json(["sessionMinutes": Json(1.5)])); }));
+  assert(claimsOf(Json(["claims": Json(`{"email":"a@b.c","email_verified":true}`)]), "claims") == [
+      "email": "a@b.c", "email_verified": "true"
+    ]);
+  assert(failsWith(CidErrorKind.invalid, () { claimsOf(Json(["claims": Json("[1]")]), "claims"); }));
+  auto client = clientOf(Json(["device": Json("iPhone")]), ClientInfo("10.0.0.1", "curl"));
+  assert(client.ipAddress == "10.0.0.1" && client.device == "iPhone");
+  assert(listOf(Json(["roles": Json("Viewer, SupportAgent")]), "roles") == ["Viewer", "SupportAgent"]);
   assert(failsWith(CidErrorKind.invalid, () { idParam(Json.emptyObject); }));
   assert(callerOf(RequestContext.local("t", "cli", "ada"), false).trusted);
 }

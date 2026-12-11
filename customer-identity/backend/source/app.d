@@ -30,6 +30,14 @@ version (unittest) {
       container.bootstrapTenant(tenant);
     if (security.mode == "jwt")
       bootstrapLogin(container);
+    if (container.secretKey.generated)
+      logServiceEvent("warning", container.secretKey.source == "random"
+          ? "no secretKey configured: client secrets are sealed with a random key of this process"
+          : "a new secret key file was created: back it up, the client secrets cannot be read without it",
+        Json(["keyFile": Json(container.secretKey.source), "hint": Json("set CUSTOMER_IDENTITY_SECRET_KEY (>= 32 characters)")]));
+    if (config.policy.revealCodes)
+      logServiceEvent("warning", "revealCodes is on: verification and reset codes are returned to the callers",
+        Json(["hint": Json("development and tests only")]));
 
     auto router = new URLRouter;
     new CidHealthController(config, container.storage.location, security.mode, container.metrics)
@@ -73,7 +81,7 @@ version (unittest) {
     return runApplication();
   }
 
-  /// The default tenant and the worker tenants get the built-in roles.
+  /// The default tenant and the worker tenants get the built-in roles and the default site policy.
   string[] tenantsToBootstrap(const CidConfig config) {
     string[] tenants = [config.defaultTenant];
     foreach (t; config.workerTenants)

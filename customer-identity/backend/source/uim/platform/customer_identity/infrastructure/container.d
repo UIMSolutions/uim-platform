@@ -25,10 +25,14 @@ class CidContainer {
   HousekeepingMetrics metrics;
   ODataEngine engine; /// drives OData, REST, CLI and GUI
   SecuritySetup security; /// authentication mode, verifier and token issuer
+  ISecretCipher cipher; /// seals the client secrets of the identity providers
+  MasterKey secretKey; /// where the key of the cipher came from
+  ICustomerMessenger messenger; /// delivers verification and reset codes
 
   /// storage and clock may be injected (tests); defaults follow the
   /// configuration.
-  this(CidConfig config, StorageSetup storage = StorageSetup.init, IClock clock = null) {
+  this(CidConfig config, StorageSetup storage = StorageSetup.init, IClock clock = null,
+    ICustomerMessenger messenger = null) {
     this.config = config;
     setDefaultLanguage(config.defaultLanguage);
     if (storage.store is null)
@@ -45,7 +49,14 @@ class CidContainer {
 
     // security (token verification and issuing, password hashing)
     security = configureSecurity(config);
-    auto hasher = new Pbkdf2PasswordHasher(config.passwordIterations);
+    auto hasher = cast(IPasswordHasher) new Pbkdf2PasswordHasher(config.passwordIterations);
+    auto random = cast(ISecretGenerator) new RandomSecretGenerator;
+    secretKey = resolveMasterKey(config.secretKey, config.secretKeyFile, config.storage.kind != "memory");
+    cipher = new HmacSecretCipher(secretKey.key);
+    if (messenger is null)
+      messenger = config.messenger == "memory" ? cast(ICustomerMessenger) new MemoryCustomerMessenger
+        : cast(ICustomerMessenger) new LogCustomerMessenger;
+    this.messenger = messenger;
 
     // application
     auto p = config.policy;
@@ -53,26 +64,27 @@ class CidContainer {
       return new T(repositories, this.clock, audit, unitOfWork, p, extra);
     }
 
-    IHttpGateway http = config.allowOutboundHttp ? cast(IHttpGateway) new VibeHttpGateway(config.httpTimeoutSeconds)
-      : cast(IHttpGateway) new SimulatedHttpGateway;
-    auto commands = wire!ManageCommandsUseCase();
-    auto executions = wire!ManageExecutionsUseCase(http);
-    auto schedules = wire!ManageSchedulesUseCase();
-    ports.catalogs = wire!ManageCatalogsUseCase(commands);
-    ports.commands = commands;
-    ports.inputSets = wire!ManageInputSetsUseCase();
-    ports.executions = executions;
-    ports.schedules = schedules;
-    ports.triggers = wire!ManageTriggersUseCase();
-    ports.accounts = wire!ManageAccountsUseCase(cast(IPasswordHasher) hasher, security.issuer,
-      cast(ISecretGenerator) new RandomSecretGenerator);
-    ports.housekeeping = wire!HousekeepingUseCase(executions, schedules);
-    auto access = wire!AccessUseCase(cast(IPasswordHasher) hasher, security.issuer);
+    auto consents = wire!ManageConsentsUseCase();
+    auto policies = wire!ManagePoliciesUseCase();
+    ports.flows = wire!CustomerFlowsUseCase(hasher, random, messenger, consents);
+    ports.customers = wire!ManageCustomersUseCase(hasher, random, messenger);
+    ports.sessions = wire!ManageSessionsUseCase();
+    ports.identities = wire!ManageIdentitiesUseCase();
+    ports.consents = consents;
+    ports.events = wire!CustomerEventsUseCase();
+    ports.statements = wire!ManageStatementsUseCase();
+    ports.providers = wire!ManageProvidersUseCase(cipher);
+    ports.screenSets = wire!ManageScreenSetsUseCase();
+    ports.policies = policies;
+    ports.accounts = wire!ManageAccountsUseCase(hasher, security.issuer, random);
+    ports.housekeeping = wire!HousekeepingUseCase();
+    auto access = wire!AccessUseCase(hasher, security.issuer);
     ports.authentication = access;
     ports.users = access;
     auto roles = wire!ManageRolesUseCase();
     ports.roles = roles;
-    ports.tenants = wire!ManageTenantsUseCase(cast(IManageRoles) roles, cast(IManageUsers) access);
+    ports.tenants = wire!ManageTenantsUseCase(cast(IManageRoles) roles, cast(IManageUsers) access,
+      cast(IManagePolicies) policies);
     ports.auditLog = wire!AuditLogUseCase();
     ports.statistics = new CidStatisticsService(repositories, this.clock, p);
     ports.notifications = new NotificationService(repositories, this.clock, p);
@@ -83,11 +95,11 @@ class CidContainer {
     engine = customerIdentityEngine(ports, this.clock, config.maxPageSize);
   }
 
-  /// Built-in roles and the built-in catalogs of a tenant (idempotent).
+  /// Built-in roles and the default site policy of a tenant (idempotent).
   void bootstrapTenant(string tenant) {
     auto t = TenantId(tenant);
     ports.roles.ensureBuiltInRoles(t);
-    ports.catalogs.loadBuiltIn(t, Caller.system());
+    ports.policies.ensureDefault(t);
   }
 
   /// The tenants of the worker: the configured ones plus the active

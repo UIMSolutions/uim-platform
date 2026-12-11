@@ -7,7 +7,6 @@ module uim.platform.customer_identity.application.services;
 
 public {
   import uim.platform.customer_identity.application.services.capabilities;
-  import uim.platform.customer_identity.application.services.catalog;
   import uim.platform.customer_identity.application.services.demo_data;
   import uim.platform.customer_identity.application.services.notifications;
   import uim.platform.customer_identity.application.services.search;

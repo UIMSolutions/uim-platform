@@ -50,132 +50,193 @@ private void list(ref Json j, string name, const string[] values, string separat
   j[name ~ "Text"] = values.join(separator);
 }
 
-// ── content ───────────────────────────────────────────────────────────────
+// ── customers ─────────────────────────────────────────────────────────────
 
-Json catalogRow(const Catalog c, long commands) {
+/// What a customer row shows of the customer's identities, sessions and consents.
+struct CustomerFacts {
+  long identities;
+  long activeSessions;
+  long consents;
+}
+
+Json customerRow(const Customer c, const CustomerFacts f, long now) {
   auto j = auditRow(c);
-  j["name"] = c.name;
-  j["description"] = c.description;
-  j["version"] = c.version_;
-  list(j, "labels", c.labels);
-  j["builtIn"] = c.builtIn;
-  j["commandCount"] = commands;
+  j["email"] = c.email;
+  j["firstName"] = c.firstName;
+  j["lastName"] = c.lastName;
+  j["fullName"] = c.fullName;
+  j["phone"] = textOrNull(c.phone);
+  j["locale"] = c.locale;
+  j["country"] = textOrNull(c.country);
+  j["birthDate"] = textOrNull(c.birthDate);
+  j["gender"] = cast(string) c.gender;
+  list(j, "segments", c.segments);
+  j["profileData"] = textOrNull(c.profileData);
+  j["status"] = cast(string) c.status;
+  j["source"] = cast(string) c.source;
+  j["emailVerified"] = c.emailVerified;
+  j["emailVerifiedAt"] = isoTime(c.emailVerifiedAt);
+  j["password"] = Json(null); // write-only
+  j["hasPassword"] = c.hasPassword;
+  j["passwordChangedAt"] = isoTime(c.passwordChangedAt);
+  j["failedLogins"] = c.failedLogins;
+  j["temporarilyLocked"] = c.isTemporarilyLockedAt(now);
+  j["lockedUntil"] = isoTime(c.isTemporarilyLockedAt(now) ? c.lockedUntil : 0);
+  j["lockReason"] = textOrNull(c.lockReason);
+  j["lastLoginAt"] = isoTime(c.lastLoginAt);
+  j["lastLoginIp"] = textOrNull(c.lastLoginIp);
+  j["loginCount"] = c.loginCount;
+  j["identityCount"] = f.identities;
+  j["activeSessions"] = f.activeSessions;
+  j["consentCount"] = f.consents;
   return j;
 }
 
-/// What a command row shows of its catalog and executions.
-struct CommandFacts {
-  string catalogName;
-  long executions;
-  Execution last;
-}
-
-Json commandRow(const Command c, const CommandFacts f) {
-  auto j = auditRow(c);
-  j["catalogId"] = c.catalogId;
-  j["catalogName"] = textOrNull(f.catalogName);
-  j["name"] = c.name;
-  j["description"] = c.description;
-  j["version"] = c.version_;
-  j["parameters"] = c.parameters;
-  j["steps"] = c.steps;
-  j["outputs"] = c.outputs;
-  j["timeoutSeconds"] = c.timeoutSeconds;
-  list(j, "labels", c.labels);
-  j["deprecated"] = c.deprecated_;
-  j["builtIn"] = c.builtIn;
-  CommandDefinition d;
-  try
-    d = c.definition;
-  catch (CustomerIdentityException) {
-  }
-  j["parametersText"] = d.parameters.map!(p => p.key ~ (p.required ? "*" : "")).join(", ");
-  j["stepsText"] = d.steps.map!(s => s.name).join(" → ");
-  j["stepCount"] = d.steps.length;
-  j["hasApproval"] = d.hasApproval;
-  j["executionCount"] = f.executions;
-  j["lastExecutionId"] = textOrNull(f.last.id.value);
-  j["lastExecutionStatus"] = f.last.isNull ? Json(null) : Json(cast(string) f.last.status);
-  j["lastExecutionAt"] = isoTime(f.last.startedAt);
-  return j;
-}
-
-Json inputSetRow(const InputSet s, string commandName) {
+Json sessionRow(const CustomerSession s, string customerEmail, long now) {
   auto j = auditRow(s);
-  j["name"] = s.name;
-  j["description"] = s.description;
-  j["commandId"] = s.commandId;
-  j["commandName"] = textOrNull(commandName);
-  list(j, "values", s.maskedValues, "\n");
-  list(j, "sensitiveKeys", s.sensitiveKeys);
+  j["customerId"] = s.customerId.value;
+  j["customerEmail"] = textOrNull(customerEmail);
+  j["method"] = cast(string) s.method;
+  j["providerId"] = textOrNull(s.providerId);
+  j["ipAddress"] = textOrNull(s.ipAddress);
+  j["userAgent"] = textOrNull(s.userAgent);
+  j["device"] = textOrNull(s.device);
+  j["startedAt"] = isoTime(s.startedAt);
+  j["expiresAt"] = isoTime(s.expiresAt);
+  j["lastSeenAt"] = isoTime(s.lastSeenAt);
+  j["endedAt"] = isoTime(s.endedAt);
+  j["status"] = cast(string)(s.status == SessionStatus.active && !s.isActiveAt(now) ? SessionStatus.expired : s.status);
+  j["endReason"] = textOrNull(s.endReason);
+  j["active"] = s.isActiveAt(now);
   return j;
 }
 
-// ── operation ─────────────────────────────────────────────────────────────
+Json identityRow(const SocialIdentity i, string customerEmail, string providerName) {
+  auto j = auditRow(i);
+  j["customerId"] = i.customerId.value;
+  j["customerEmail"] = textOrNull(customerEmail);
+  j["providerId"] = i.providerId;
+  j["providerName"] = textOrNull(providerName);
+  j["providerType"] = cast(string) i.providerType;
+  j["externalId"] = i.externalId;
+  j["email"] = textOrNull(i.email);
+  j["displayName"] = textOrNull(i.displayName);
+  j["linkedAt"] = isoTime(i.linkedAt);
+  j["lastLoginAt"] = isoTime(i.lastLoginAt);
+  j["logins"] = i.logins;
+  return j;
+}
 
-Json executionRow(const Execution e, string commandName, long now) {
+/// statement: the current statement of the record (ConsentStatement.init if deleted).
+Json consentRow(const ConsentRecord r, string customerEmail, const ConsentStatement statement, long now) {
+  auto j = auditRow(r);
+  j["customerId"] = r.customerId.value;
+  j["customerEmail"] = textOrNull(customerEmail);
+  j["statementId"] = r.statementId;
+  j["statementName"] = textOrNull(statement.name);
+  j["consentType"] = statement.isNull ? Json(null) : Json(cast(string) statement.consentType);
+  j["statementVersion"] = r.statementVersion;
+  j["currentVersion"] = textOrNull(statement.version_);
+  j["status"] = cast(string) r.status;
+  j["state"] = cast(string)(statement.isNull ? (r.status == ConsentStatus.withdrawn ? ConsentState.withdrawn
+      : ConsentState.granted) : consentStateOf(statement, r, now));
+  j["source"] = cast(string) r.source;
+  j["grantedAt"] = isoTime(r.grantedAt);
+  j["withdrawnAt"] = isoTime(r.withdrawnAt);
+  j["expiresAt"] = isoTime(r.expiresAt);
+  j["ipAddress"] = textOrNull(r.ipAddress);
+  j["locale"] = textOrNull(r.locale);
+  j["note"] = textOrNull(r.note);
+  return j;
+}
+
+Json customerEventRow(const CustomerEvent e, string customerEmail) {
   auto j = auditRow(e);
-  j["commandId"] = e.commandId.value;
-  j["commandName"] = textOrNull(commandName.length ? commandName : e.commandName);
-  j["catalogId"] = textOrNull(e.catalogId);
-  j["commandVersion"] = e.commandVersion;
-  j["status"] = cast(string) e.status;
-  j["trigger"] = cast(string) e.trigger;
-  list(j, "input", e.input, "\n");
-  list(j, "outputs", e.outputs, "\n");
-  j["stepRuns"] = e.stepRuns;
-  j["currentStep"] = e.currentStep;
-  j["waitingStep"] = textOrNull(e.waitingStep);
-  j["progress"] = e.progressPercent;
-  j["message"] = textOrNull(e.message);
-  j["startedAt"] = isoTime(e.startedAt);
-  j["finishedAt"] = isoTime(e.finishedAt);
-  j["deadline"] = isoTime(e.deadline);
-  j["durationMs"] = e.durationMsAt(now);
-  j["startedBy"] = e.createdBy.value;
-  j["inputSetId"] = textOrNull(e.inputSetId);
-  j["scheduleId"] = textOrNull(e.scheduleId);
-  j["triggerId"] = textOrNull(e.triggerId);
-  j["retryOf"] = textOrNull(e.retryOf);
-  j["note"] = textOrNull(e.note);
+  j["customerId"] = e.customerId.value;
+  j["customerEmail"] = textOrNull(customerEmail);
+  j["action"] = cast(string) e.action;
+  j["success"] = e.success;
+  j["ipAddress"] = textOrNull(e.ipAddress);
+  j["userAgent"] = textOrNull(e.userAgent);
+  j["details"] = textOrNull(e.details);
   return j;
 }
 
-Json scheduleRow(const Schedule s, string commandName) {
+// ── configuration ─────────────────────────────────────────────────────────
+
+/// Consents of a statement by state.
+struct StatementFacts {
+  long granted;
+  long outdated;
+  long withdrawn;
+}
+
+Json statementRow(const ConsentStatement s, const StatementFacts f) {
   auto j = auditRow(s);
   j["name"] = s.name;
   j["description"] = s.description;
-  j["commandId"] = s.commandId;
-  j["commandName"] = textOrNull(commandName);
-  j["inputSetId"] = textOrNull(s.inputSetId);
-  list(j, "input", s.input, "\n");
-  j["kind"] = cast(string) s.kind;
-  j["cron"] = textOrNull(s.kind == ScheduleKind.recurring ? s.cron : "");
-  j["runAt"] = s.runAt > 0 ? Json(isoTimeText(s.runAt)) : Json(null);
-  j["status"] = cast(string) s.status;
-  j["nextRunAt"] = isoTime(s.isActive ? s.nextRunAt : 0);
-  j["lastRunAt"] = isoTime(s.lastRunAt);
-  j["lastExecutionId"] = textOrNull(s.lastExecutionId);
-  j["lastStatus"] = textOrNull(s.lastStatus);
-  j["runs"] = s.runs;
+  j["consentType"] = cast(string) s.consentType;
+  j["legalBasis"] = cast(string) s.legalBasis;
+  j["version"] = s.version_;
+  j["documentUrl"] = textOrNull(s.documentUrl);
+  j["text"] = s.text;
+  j["required"] = s.required;
+  j["active"] = s.active;
+  j["validDays"] = s.validDays;
+  j["granted"] = f.granted;
+  j["outdated"] = f.outdated;
+  j["withdrawn"] = f.withdrawn;
   return j;
 }
 
-Json triggerRow(const Trigger t, string commandName) {
-  auto j = auditRow(t);
-  j["name"] = t.name;
-  j["description"] = t.description;
-  j["eventType"] = t.eventType;
-  j["source"] = textOrNull(t.source);
-  j["condition"] = textOrNull(t.condition);
-  j["commandId"] = t.commandId;
-  j["commandName"] = textOrNull(commandName);
-  j["inputSetId"] = textOrNull(t.inputSetId);
-  list(j, "inputMapping", t.inputMapping, "\n");
-  j["active"] = t.active;
-  j["fired"] = t.fired;
-  j["lastFiredAt"] = isoTime(t.lastFiredAt);
-  j["lastExecutionId"] = textOrNull(t.lastExecutionId);
+Json providerRow(const IdentityProvider p, long linkedIdentities) {
+  auto j = auditRow(p);
+  j["name"] = p.name;
+  j["description"] = p.description;
+  j["providerType"] = cast(string) p.providerType;
+  j["clientId"] = textOrNull(p.clientId);
+  j["clientSecret"] = Json(null); // write-only
+  j["secretHint"] = p.secretHint.length ? Json("…" ~ p.secretHint) : Json(null);
+  j["issuerUrl"] = textOrNull(p.issuerUrl);
+  j["metadataUrl"] = textOrNull(p.metadataUrl);
+  j["redirectUri"] = textOrNull(p.redirectUri);
+  list(j, "scopes", p.scopes);
+  list(j, "attributeMapping", p.attributeMapping, "\n");
+  j["status"] = cast(string) p.status;
+  j["allowRegistration"] = p.allowRegistration;
+  j["linkByEmail"] = p.linkByEmail;
+  j["buttonText"] = textOrNull(p.buttonText);
+  j["logins"] = p.logins;
+  j["lastLoginAt"] = isoTime(p.lastLoginAt);
+  j["linkedIdentities"] = linkedIdentities;
+  return j;
+}
+
+Json screenSetRow(const ScreenSet s) {
+  auto j = auditRow(s);
+  j["name"] = s.name;
+  j["description"] = s.description;
+  j["flow"] = cast(string) s.flow;
+  j["html"] = s.html;
+  j["css"] = s.css;
+  list(j, "locales", s.locales);
+  j["version"] = s.version_;
+  j["status"] = cast(string) s.status;
+  j["publishedAt"] = isoTime(s.publishedAt);
+  j["publishedBy"] = textOrNull(s.publishedBy);
+  j["revision"] = s.revision;
+  return j;
+}
+
+Json policyRow(const SitePolicy p) @trusted {
+  auto j = auditRow(p);
+  static foreach (name; FieldNameTuple!SitePolicyInput) {
+    static if (is(typeof(__traits(getMember, p, name)) == enum))
+      j[name] = cast(string) __traits(getMember, p, name);
+    else
+      j[name] = __traits(getMember, p, name);
+  }
+  j["active"] = p.active;
   return j;
 }
 
@@ -199,8 +260,8 @@ Json accountRow(const ServiceAccount a, long now, string secret = "") {
 
 /// Usage of a tenant (rows of the registry).
 struct TenantUsage {
-  long commands;
-  long executions;
+  long customers;
+  long providers;
   long users;
 }
 
@@ -214,14 +275,14 @@ Json tenantRow(const TenantEntry e, const TenantUsage usage) {
   j["adminUser"] = e.adminUser;
   j["adminPassword"] = Json(null); // write-only
   j["contactEmail"] = textOrNull(e.contactEmail);
-  j["maxCommands"] = e.maxCommands;
-  j["maxExecutionsPerDay"] = e.maxExecutionsPerDay;
-  j["maxSchedules"] = e.maxSchedules;
-  j["commandQuota"] = q.commands;
-  j["executionQuota"] = q.executionsPerDay;
-  j["scheduleQuota"] = q.schedules;
-  j["commands"] = usage.commands;
-  j["executions"] = usage.executions;
+  j["maxCustomers"] = e.maxCustomers;
+  j["maxIdentityProviders"] = e.maxIdentityProviders;
+  j["maxApplications"] = e.maxApplications;
+  j["customerQuota"] = q.customers;
+  j["providerQuota"] = q.identityProviders;
+  j["applicationQuota"] = q.applications;
+  j["customers"] = usage.customers;
+  j["providers"] = usage.providers;
   j["users"] = usage.users;
   return j;
 }
@@ -308,27 +369,38 @@ unittest {
   u.roles = ["Viewer"];
   auto ur = userRow(u, ["Read"], 0);
   assert(!ur.toString.canFind("pbkdf2") && ur["rolesText"].get!string == "Viewer" && ur["scopes"].length == 1);
-  Command c;
-  c.name = "Restart";
-  c.parameters = `[{"key":"app","required":true}]`;
-  c.steps = `[{"name":"stop","kind":"echo"},{"name":"ok","kind":"approval"}]`;
-  Execution last;
-  last.id = ExecutionId("e1");
-  last.status = ExecutionStatus.failed;
-  auto cr = commandRow(c, CommandFacts("Ops", 3, last));
-  assert(cr["lastExecutionStatus"].get!string == "failed" && cr["stepsText"].get!string == "stop → ok");
-  assert(cr["hasApproval"].get!bool && cr["parametersText"].get!string == "app*" && cr["executionCount"].get!long == 3);
-  Execution x;
-  x.startedAt = 10_000_000;
-  x.finishedAt = 40_000_000;
-  x.input = ["app=shop", "token=" ~ maskedValue];
-  x.status = ExecutionStatus.succeeded;
-  auto xr = executionRow(x, "Restart", 0);
-  assert(xr["durationMs"].get!long == 3000 && xr["progress"].get!long == 100 && xr["input"].length == 2);
-  InputSet s;
-  s.values = ["token=geheim"];
-  s.sensitiveKeys = ["token"];
-  assert(!inputSetRow(s, "")["valuesText"].get!string.canFind("geheim"));
+  Customer c;
+  c.email = "ada@example.com";
+  c.firstName = "Ada";
+  c.lastName = "Lovelace";
+  c.passwordHash = "pbkdf2-sha256$1$x$y";
+  c.verificationHash = "0123abcd";
+  c.lockedUntil = 100;
+  c.segments = ["vip"];
+  auto cr = customerRow(c, CustomerFacts(1, 2, 3), 50);
+  assert(!cr.toString.canFind("pbkdf2") && !cr.toString.canFind("0123abcd") && cr["hasPassword"].get!bool);
+  assert(cr["temporarilyLocked"].get!bool && cr["fullName"].get!string == "Ada Lovelace" && cr["segmentsText"].get!string == "vip");
+  assert(customerRow(c, CustomerFacts.init, 200)["lockedUntil"].type == Json.Type.null_);
+  CustomerSession s;
+  s.tokenHash = "deadbeef";
+  s.expiresAt = 10;
+  auto sr = sessionRow(s, "ada@example.com", 20);
+  assert(!sr.toString.canFind("deadbeef") && sr["status"].get!string == "expired" && !sr["active"].get!bool);
+  IdentityProvider p;
+  p.clientSecret = "enc:v1:abc";
+  p.secretHint = "wxyz";
+  auto pr = providerRow(p, 4);
+  assert(!pr.toString.canFind("enc:v1") && pr["secretHint"].get!string == "…wxyz" && pr["linkedIdentities"].get!long == 4);
+  ConsentStatement st;
+  st.id = ConsentStatementId("terms");
+  st.name = "Terms";
+  st.version_ = "2.0.0";
+  ConsentRecord r;
+  r.statementId = "terms";
+  r.statementVersion = "1.0.0";
+  auto rr = consentRow(r, "", st, 0);
+  assert(rr["state"].get!string == "outdated" && rr["currentVersion"].get!string == "2.0.0");
+  assert(policyRow(defaultSitePolicy())["passwordStrength"].get!string == "medium");
   ServiceAccount a;
   a.secretHash = "pbkdf2$secret";
   a.secretHint = "abcd";
@@ -337,6 +409,6 @@ unittest {
   TenantEntry e;
   e.plan = TenantPlan.free;
   auto tr = tenantRow(e, TenantUsage(2, 1, 3));
-  assert(tr["commandQuota"].get!long == 10 && tr["adminPassword"].type == Json.Type.null_ && tr["users"].get!long == 3);
-  assert(resultJson(SeedResult(1, 2, 3, 4))["executions"].get!long == 4);
+  assert(tr["customerQuota"].get!long == 1000 && tr["adminPassword"].type == Json.Type.null_ && tr["users"].get!long == 3);
+  assert(resultJson(SeedResult(1, 2, 3, 4))["customers"].get!long == 4);
 }

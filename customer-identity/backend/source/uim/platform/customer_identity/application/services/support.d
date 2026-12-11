@@ -17,12 +17,13 @@ mixin(ShowModule!());
 
 /// Business limits and switches of the interactors (from the configuration).
 struct CidPolicy {
-  int maxFailedLogins = 5; /// failed logins before a temporary lock
-  long lockSeconds = 900; /// duration of the temporary lock
-  size_t minPasswordLength = 10;
+  int maxFailedLogins = 5; /// failed logins of users before a temporary lock
+  long lockSeconds = 900; /// duration of the temporary lock of users
+  size_t minPasswordLength = 10; /// passwords of users (customers: the site policy)
   long logRetentionDays = 30; /// audit log entries are purged afterwards
-  long executionRetentionDays = 90; /// finished executions are purged afterwards (0 = never)
-  long accountExpiryWarningDays = 14; /// expiring service accounts are notified
+  long sessionRetentionDays = 30; /// ended customer sessions are purged afterwards
+  long accountExpiryWarningDays = 14; /// expiring applications are notified
+  bool revealCodes; /// return verification and reset codes to the caller (development, tests)
   string providerTenant = "default"; /// the tenant that holds the tenant registry
 }
 
@@ -110,27 +111,52 @@ abstract class CidInteractor {
 
   // ── references ─────────────────────────────────────────────────────────
 
-  protected Catalog catalogOf(TenantId t, string id) {
-    return required(repos.catalogs.findById(t, CatalogId(id.strip)), "catalog", id.strip);
+  protected Customer customerOf(TenantId t, string id) {
+    return required(repos.customers.findById(t, CustomerId(id.strip)), "customer", id.strip);
   }
 
-  protected Command commandOf(TenantId t, string id) {
-    return required(repos.commands.findById(t, CommandId(id.strip)), "command", id.strip);
+  protected ConsentStatement statementOf(TenantId t, string id) {
+    return required(repos.statements.findById(t, ConsentStatementId(id.strip)), "statement", id.strip);
   }
 
-  protected InputSet inputSetOf(TenantId t, string id) {
-    return required(repos.inputSets.findById(t, InputSetId(id.strip)), "inputSet", id.strip);
+  protected IdentityProvider providerOf(TenantId t, string id) {
+    return required(repos.providers.findById(t, IdentityProviderId(id.strip)), "provider", id.strip);
   }
 
-  /// An input set that belongs to the command ("" = none).
-  protected string inputSetFor(TenantId t, string inputSetId, string commandId) {
-    auto id = inputSetId.strip;
-    if (id.length == 0)
-      return "";
-    auto s = inputSetOf(t, id);
-    if (s.commandId != commandId.strip)
-      throw CidException.ruleViolation("rule.inputSetCommand", id, s.commandId);
-    return id;
+  /// The active site policy of the tenant (the built-in default if none).
+  protected SitePolicy activePolicyOf(TenantId t) {
+    foreach (p; repos.policies.findAll(t))
+      if (p.active)
+        return p;
+    return defaultSitePolicy();
+  }
+
+  // ── customer activity ──────────────────────────────────────────────────
+
+  /// Record an entry of the customer's activity.
+  protected void recordEvent(TenantId t, CustomerId customer, CustomerAction action, UserId actor, ClientInfo client,
+    string details = "", bool success = true) {
+    CustomerEvent e;
+    stampCreated!(CustomerEvent, CustomerEventId)(e, t, actor, newResourceId(), nextTime);
+    e.customerId = customer;
+    e.action = action;
+    e.success = success;
+    e.ipAddress = client.ipAddress.length > 64 ? client.ipAddress[0 .. 64] : client.ipAddress;
+    e.userAgent = client.userAgent.length > 512 ? client.userAgent[0 .. 512] : client.userAgent;
+    e.details = details.length > 2000 ? details[0 .. 2000] : details;
+    repos.events.save(e);
+  }
+
+  /// End the active sessions of a customer; returns the count.
+  protected size_t endSessions(TenantId t, CustomerId customer, SessionStatus how, string reason) {
+    size_t n;
+    auto at = now;
+    foreach (s; repos.sessions.findByReference(t, "customerId", customer.value))
+      if (s.end(how, at, reason)) {
+        repos.sessions.save(s);
+        n++;
+      }
+    return n;
   }
 
   // ── multi tenancy ──────────────────────────────────────────────────────
@@ -147,6 +173,24 @@ abstract class CidInteractor {
     auto e = tenantEntryOf(t);
     return e.isNull ? TenantQuota.init : e.quota;
   }
+}
+
+/// SHA-256 (hex) of a session token or one-time code: only the digest is stored.
+string tokenDigest(string token) @trusted {
+  import std.digest.sha : sha256Of;
+  import std.digest : toHexString, LetterCase;
+
+  return toHexString!(LetterCase.lower)(sha256Of(token)).idup;
+}
+
+/// Constant time comparison of two digests.
+bool digestEquals(string a, string b) pure {
+  if (a.length != b.length || a.length == 0)
+    return false;
+  ubyte diff;
+  foreach (i; 0 .. a.length)
+    diff |= a[i] ^ b[i];
+  return diff == 0;
 }
 
 /// ISO date or timestamp → std time; a date as end of validity means the
@@ -178,9 +222,9 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : CidInteractor, IManage
   }
 
   protected abstract ICidRepository!(TEntity, TId) store();
-  /// Catalog term of the resource ("application", "finding", …; messages)
+  /// Catalog term of the resource ("customer", "provider", …; messages)
   protected abstract string term();
-  /// "application" (audit entries)
+  /// "customer" (audit entries)
   protected abstract string eventPrefix();
   protected abstract TInput toInput(const TEntity e);
   /// Map (parse, check references); creating = false for updates.
@@ -196,7 +240,7 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : CidInteractor, IManage
     return true;
   }
 
-  /// The scope that creates, changes and deletes (Remediate, Configure, Admin).
+  /// The scope that creates, changes and deletes (Manage, Configure, Admin).
   protected abstract string writeScope();
 
   /// May the caller create, change or delete the entity? Throws forbidden /
@@ -295,7 +339,7 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : CidInteractor, IManage
   }
 }
 
-/// Unique names (case insensitive) of catalogs, commands, roles, ….
+/// Unique names (case insensitive) of providers, screen sets, policies, ….
 void requireUniqueName(E)(E[] others, const E e, string term) {
   import std.uni : icmp;
 
@@ -312,11 +356,13 @@ unittest {
   assert(isoTimeText(end) == "2026-12-31T23:59:59Z" && validityText(end, true) == "2026-12-31");
   assert(validityText(validityTime("2026-01-01T08:30:00Z", "date")) == "2026-01-01T08:30:00Z");
   assert(validityTime("", "date") == 0);
-  Catalog x, y;
-  x.id = CatalogId("x");
-  x.name = "CF operations";
-  y.id = CatalogId("y");
-  y.name = "cf OPERATIONS";
-  assert(failsWith(CidErrorKind.conflict, () { requireUniqueName([x], y, "catalog"); }));
-  requireUniqueName([y], y, "catalog");
+  IdentityProvider x, y;
+  x.id = IdentityProviderId("x");
+  x.name = "Google";
+  y.id = IdentityProviderId("y");
+  y.name = "GOOGLE";
+  assert(failsWith(CidErrorKind.conflict, () { requireUniqueName([x], y, "provider"); }));
+  requireUniqueName([y], y, "provider");
+  assert(tokenDigest("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  assert(digestEquals("ab", "ab") && !digestEquals("ab", "ac") && !digestEquals("", ""));
 }

@@ -6,8 +6,9 @@
 /// Multi tenancy: the tenant registry, kept in the provider tenant and
 /// maintained by its administrators (Admin).
 ///
-///   onboard   create an entry: the tenant gets the built-in roles and its
-///             first administrator (adminUser / adminPassword)
+///   onboard   create an entry: the tenant gets the built-in roles, the
+///             default site policy and its first administrator
+///             (adminUser / adminPassword)
 ///   change    name, plan, quotas; status suspended locks the tenant out
 ///             (login and every call), active resumes it
 ///   offboard  delete the entry: every record of the tenant is removed
@@ -24,12 +25,14 @@ mixin(ShowModule!());
 class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, TenantInput), IManageTenants {
   protected IManageRoles roles;
   protected IManageUsers users;
+  protected IManagePolicies policies;
 
   this(CidRepositories repos, IClock clock, IAuditTrail audit, ICidUnitOfWork unitOfWork, CidPolicy policy,
-    IManageRoles roles, IManageUsers users) {
+    IManageRoles roles, IManageUsers users, IManagePolicies policies) {
     super(repos, clock, audit, unitOfWork, policy);
     this.roles = roles;
     this.users = users;
+    this.policies = policies;
   }
 
   protected override ICidRepository!(TenantEntry, TenantEntryId) store() {
@@ -54,7 +57,7 @@ class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, Ten
 
   protected override TenantInput toInput(const TenantEntry e) {
     return TenantInput(e.name, e.description, cast(string) e.plan, cast(string) e.status, e.adminUser, "",
-      e.contactEmail, e.maxCommands, e.maxExecutionsPerDay, e.maxSchedules);
+      e.contactEmail, e.maxCustomers, e.maxIdentityProviders, e.maxApplications);
   }
 
   protected override void fromInput(TenantId t, ref TenantEntry e, TenantInput i, bool creating, const Caller caller) {
@@ -64,9 +67,9 @@ class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, Ten
     e.status = parseDomainEnumOr!TenantStatus(i.status, TenantStatus.active, "status");
     e.adminUser = i.adminUser.strip.length ? i.adminUser.strip : "admin";
     e.contactEmail = i.contactEmail.strip;
-    e.maxCommands = i.maxCommands;
-    e.maxExecutionsPerDay = i.maxExecutionsPerDay;
-    e.maxSchedules = i.maxSchedules;
+    e.maxCustomers = i.maxCustomers;
+    e.maxIdentityProviders = i.maxIdentityProviders;
+    e.maxApplications = i.maxApplications;
     if (creating) {
       if (e.id.value == policy.providerTenant)
         throw CidException.ruleViolation("rule.providerTenant", policy.providerTenant);
@@ -83,10 +86,11 @@ class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, Ten
       throw CidException.forbidden("rule.providerOnly", policy.providerTenant);
   }
 
-  /// Onboarding: built-in roles and the first administrator.
+  /// Onboarding: built-in roles, the default site policy and the first administrator.
   protected override void afterCreate(TenantId t, ref TenantEntry e, const Caller caller) {
     auto tenant = TenantId(e.id.value);
     roles.ensureBuiltInRoles(tenant);
+    policies.ensureDefault(tenant);
     auto password = pendingPassword;
     pendingPassword = "";
     if (users.listUsers(tenant).length > 0)

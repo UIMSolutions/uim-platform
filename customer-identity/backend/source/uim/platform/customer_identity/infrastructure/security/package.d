@@ -9,6 +9,7 @@ public {
   import uim.platform.customer_identity.infrastructure.security.authentication;
   import uim.platform.customer_identity.infrastructure.security.passwords;
   import uim.platform.customer_identity.infrastructure.security.random;
+  import uim.platform.customer_identity.infrastructure.security.secrets;
   import uim.platform.customer_identity.infrastructure.security.tenancy;
   import uim.platform.customer_identity.infrastructure.security.tokens;
 }

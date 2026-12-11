@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Driving port of the central search of the header: one term, hits over
-/// catalogs, commands, input sets, executions, schedules, triggers and
-/// service accounts (users, roles and — in the provider tenant — tenants
-/// for administrators).
+/// customers (e-mail, name, phone, id), identity providers, screen sets,
+/// site policies, consent statements, linked identities and applications
+/// (users, roles and — in the provider tenant — tenants for administrators).
 module uim.platform.customer_identity.ports.services.search;
 
 import uim.platform.customer_identity;
@@ -16,11 +16,11 @@ mixin(ShowModule!());
 @safe:
 
 struct SearchHit {
-  string type; /// catalog | command | inputSet | execution | schedule | trigger | account | user | role | tenant
+  string type; /// customer | identity | statement | provider | screenSet | policy | account | user | role | tenant
   string id;
   string title;
   string description;
-  string parentId; /// the command of an execution, input set, schedule or trigger
+  string parentId; /// the customer of a linked identity
   int score; /// higher first
 }
 

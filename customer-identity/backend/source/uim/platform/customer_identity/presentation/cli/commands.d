@@ -21,7 +21,7 @@ CliApplication buildCidCli(CidContainer container, CliOutput output = null) {
   auto engine = container.engine;
   auto config = container.config;
   auto app = new CliApplication(cliProgram,
-    "Customer Identity: catalogs, commands, executions, schedules, triggers, service accounts, tenants, users, roles and the audit log",
+    "Customer Identity: customers, sessions, consents, identity providers, screen sets, site policies, applications, tenants, users, roles and the audit log",
     output);
   app.defaultTenant = config.defaultTenant;
   app.defaultUser = "cli";
@@ -53,7 +53,7 @@ CliApplication buildCidCli(CidContainer container, CliOutput output = null) {
   }
 
   /// Filters of the --status / --action / --severity / … options.
-  enum string[string] filterAttributes = ["catalog": "catalogId", "command": "commandId"];
+  enum string[string] filterAttributes = ["customer": "customerId", "provider": "providerId", "statement": "statementId"];
   string[string] filtered(CliContext c, string[string] options, string[] names...) {
     string[] filters;
     foreach (n; names)
@@ -71,144 +71,124 @@ CliApplication buildCidCli(CidContainer container, CliOutput output = null) {
     return c.emit(row, TextTable.keyValue(row, set.propertyNames, (string n) => set.labelOf(n)));
   }, []);
 
-  app.command("seed", "", "Create the demo content in a tenant without custom commands", (CliContext c) {
+  app.command("seed", "", "Create the demo content in a tenant without customers", (CliContext c) {
     auto r = invoke(c, "SeedDemoData", Json.emptyObject);
-    return c.done(r, format("Seeded tenant '%s': %d catalogs, %d commands, %d input sets, %d executions, %d schedules, %d triggers",
-      c.request.tenantId, r["catalogs"].get!long, r["commands"].get!long, r["inputSets"].get!long,
-      r["executions"].get!long, r["schedules"].get!long, r["triggers"].get!long));
+    return c.done(r, format("Seeded tenant '%s': %d consent statements, %d identity providers, %d screen sets, "
+      ~ "%d customers, %d linked identities, %d consents, %d sessions, %d applications", c.request.tenantId,
+      r["statements"].get!long, r["providers"].get!long, r["screenSets"].get!long, r["customers"].get!long,
+      r["identities"].get!long, r["consents"].get!long, r["sessions"].get!long, r["applications"].get!long));
   }, []);
 
-  // ── content ─────────────────────────────────────────────────────────────
-  app.command("catalogs", "", "List the catalogs", (CliContext c) => listOf(c, "Catalogs", ["$orderby": "name"], [
-      "id", "name", "version", "builtIn", "commandCount"
-    ]), []);
-  app.command("load-catalog", "", "Add the missing built-in catalogs and commands", (CliContext c) {
-    auto r = invoke(c, "LoadBuiltInCatalog", Json.emptyObject);
-    return c.done(r, format("%d commands added", r["commands"].get!long));
+  // ── customers ───────────────────────────────────────────────────────────
+  string customerLine(Json r) {
+    return format("customer %s <%s>: %s", r["id"].get!string, r["email"].get!string, r["status"].get!string);
+  }
+
+  app.command("customers", "[--status=<status>] [--country=<code>] [--top=<n>]", "List the customers",
+    (CliContext c) => listOf(c, "Customers", filtered(c, ["$orderby": "email", "$top": c.args.opt("top", "100")],
+      "status", "country"), ["id", "email", "fullName", "country", "status", "emailVerified", "lastLoginAt"]),
+    ["status", "country", "top"]);
+  app.command("customer", "<customer>", "Show a customer with the state of every consent", (CliContext c) {
+    auto id = c.operand(0, "customer");
+    auto row = translated!Json(() => engine.read(c.request, "Customers", id));
+    auto consents = engine.query(c.request, "Consents", ["$filter": eq("customerId", id)]).rows;
+    c.emit(row, TextTable.keyValue(row, ["id", "email", "fullName", "status", "emailVerified", "source", "country",
+        "locale", "segmentsText", "loginCount", "lastLoginAt", "activeSessions", "identityCount"]));
+    if (!c.json && consents.length)
+      c.print(TextTable.fromRows(consents, ["statementName", "statementVersion", "state", "grantedAt"]).render);
+    return 0;
   }, []);
-  app.command("export", "<catalog>", "Print a catalog with its commands as a content document", (CliContext c) {
-    auto r = invoke(c, "ExportCatalog", Json(["id": Json(c.operand(0, "catalog"))]));
+  app.command("register", "<email> <password> [--first=<name>] [--last=<name>] [--consents=<id,id>]",
+    "Register a customer as the site would (Authenticate)", (CliContext c) {
+    auto r = invoke(c, "RegisterCustomer", Json(["email": Json(c.operand(0, "email")),
+        "password": Json(c.operand(1, "password")), "firstName": Json(c.args.opt("first", "")),
+        "lastName": Json(c.args.opt("last", "")), "consents": Json(c.args.opt("consents", "terms,privacy")),
+        "ipAddress": Json("127.0.0.1"), "userAgent": Json(cliProgram)]));
+    return c.done(r, format("customer %s registered (%s)%s", r["customerId"].get!string, r["status"].get!string,
+      r["code"].type == Json.Type.string ? ", verification code " ~ r["code"].get!string : ""));
+  }, ["first", "last", "consents"]);
+  app.command("login", "<email> <password>", "Log a customer in (Authenticate): prints the session token",
+    (CliContext c) {
+    auto r = invoke(c, "LoginCustomer", Json(["email": Json(c.operand(0, "email")),
+        "password": Json(c.operand(1, "password")), "ipAddress": Json("127.0.0.1"), "userAgent": Json(cliProgram)]));
+    return c.done(r, r["token"].get!string);
+  }, []);
+  void careCommand(string command, string action, string description, bool withReason = false) {
+    app.command(command, "<customer>" ~ (withReason ? " [--reason=<text>]" : ""), description, (CliContext c) {
+      auto p = Json(["id": Json(c.operand(0, "customer"))]);
+      if (withReason)
+        p["reason"] = c.args.opt("reason", "");
+      auto r = invoke(c, action, p);
+      return c.done(r, "id" in r ? customerLine(r) : r.toString);
+    }, withReason ? ["reason"] : []);
+  }
+
+  careCommand("lock", "LockCustomer", "Lock a customer and end the sessions (Support)", true);
+  careCommand("unlock-customer", "UnlockCustomer", "Unlock a customer (Support)");
+  careCommand("verify", "VerifyCustomer", "Confirm the e-mail address of a customer (Support)");
+  careCommand("reset", "SendPasswordReset", "Send a password reset code to a customer (Support)");
+  careCommand("revoke", "RevokeCustomerSessions", "End every session of a customer (Support)", true);
+  app.command("export", "<customer>", "Print all data of a customer (right of access)", (CliContext c) @trusted {
+    auto r = invoke(c, "ExportCustomer", Json(["id": Json(c.operand(0, "customer"))]));
     c.print(r["content"].get!string ~ "\n");
     return 0;
   }, []);
-  app.command("import", "<file>", "Create or replace a catalog from a content document", (CliContext c) @trusted {
-    import std.file : readText;
-
-    string text;
-    try
-      text = readText(c.operand(0, "file"));
-    catch (Exception e)
-      throw CidException.invalid("error.invalidValue", "file", c.operand(0, "file"), e.msg);
-    auto r = invoke(c, "ImportCatalog", Json(["content": Json(text)]));
-    return c.done(r, format("catalog %s imported", r["id"].get!string));
+  app.command("erase", "<customer>", "Erase a customer with all data (right to erasure)", (CliContext c) {
+    auto id = c.operand(0, "customer");
+    translated!void(() { engine.remove(c.request, "Customers", id); });
+    return c.done(Json(["id": Json(id)]), "customer " ~ id ~ " erased");
   }, []);
-  app.command("commands", "[--catalog=<id>] [--builtIn=<true|false>]", "List the commands", (CliContext c) =>
-    listOf(c, "Commands", filtered(c, ["$orderby": "name"], "catalog", "builtIn"), [
-      "id", "name", "catalogId", "version", "stepsText", "hasApproval", "lastExecutionStatus"
-    ]), ["catalog", "builtIn"]);
-  app.command("copy", "<command> [--id=<new id>] [--catalog=<id>]", "Copy a command (also a built-in one)",
-    (CliContext c) => show(c, invoke(c, "CopyCommand", Json(["id": Json(c.operand(0, "command")),
-      "newId": Json(c.args.opt("id", "")), "catalogId": Json(c.args.opt("catalog", ""))]))), ["id", "catalog"]);
-  app.command("inputsets", "[--command=<id>]", "List the input sets (sensitive values masked)", (CliContext c) =>
-    listOf(c, "InputSets", filtered(c, ["$orderby": "name"], "command"), [
-      "id", "name", "commandId", "valuesText"
-    ]), ["command"]);
+  app.command("sessions", "[--customer=<id>] [--status=<status>]", "List the customer sessions (newest first)",
+    (CliContext c) => listOf(c, "Sessions", filtered(c, ["$orderby": "startedAt desc", "$top": "100"], "customer",
+      "status"), ["id", "customerEmail", "method", "device", "ipAddress", "status", "startedAt"]),
+    ["customer", "status"]);
+  app.command("activity", "[--customer=<id>] [--top=<n>]", "Show the customer activity (newest first)",
+    (CliContext c) => listOf(c, "CustomerEvents", filtered(c, ["$orderby": "createdAt desc",
+      "$top": c.args.opt("top", "30")], "customer"), ["createdAt", "customerEmail", "action", "success", "ipAddress",
+      "details"]), ["customer", "top"]);
+  app.command("consents", "[--customer=<id>] [--statement=<id>] [--state=<state>]", "List the consent records",
+    (CliContext c) => listOf(c, "Consents", filtered(c, ["$orderby": "statementId"], "customer", "statement", "state"),
+      ["customerEmail", "statementName", "statementVersion", "state", "source", "grantedAt", "withdrawnAt"]),
+    ["customer", "statement", "state"]);
 
-  // ── operation ───────────────────────────────────────────────────────────
-  string executionLine(Json r) {
-    auto line = format("execution %s of %s: %s", r["id"].get!string, r["commandId"].get!string, r["status"].get!string);
-    if (r["message"].type == Json.Type.string)
-      line ~= " (" ~ r["message"].get!string ~ ")";
-    if (r["outputsText"].get!string.length)
-      line ~= "\n" ~ r["outputsText"].get!string;
-    return line;
-  }
-
-  app.command("execute", "<command> [key=value …] [--inputs=<input set>] [--note=<text>]",
-    "Execute a command with input values", (CliContext c) {
-    string[] lines;
-    foreach (i; 1 .. c.operands.length)
-      lines ~= c.operands[i];
-    auto r = invoke(c, "ExecuteCommand", Json(["commandId": Json(c.operand(0, "command")),
-        "inputSetId": Json(c.args.opt("inputs", "")), "input": Json(lines.join("\n")),
-        "note": Json(c.args.opt("note", ""))]));
-    return c.done(r, executionLine(r));
-  }, ["inputs", "note"]);
-  app.command("executions", "[--command=<id>] [--status=<status>] [--top=<n>]", "Show the executions (newest first)",
-    (CliContext c) => listOf(c, "Executions", filtered(c, [
-      "$orderby": "startedAt desc", "$top": c.args.opt("top", "30")
-    ], "command", "status"), ["startedAt", "id", "commandId", "status", "trigger", "startedBy", "durationMs"]),
-    ["command", "status", "top"]);
-  app.command("steps", "<execution>", "Show the steps of an execution", (CliContext c) @trusted {
-    auto r = translated!Json(() => engine.read(c.request, "Executions", c.operand(0, "execution")));
-    Json[] rows;
-    foreach (run; parseJsonString(r["stepRuns"].get!string))
-      rows ~= Json(["name": run["name"], "kind": run["kind"], "status": run["status"], "attempts": run["attempts"],
-          "message": run["message"]]);
-    return c.emit(Json(rows), TextTable.fromRows(rows, ["name", "kind", "status", "attempts", "message"]));
-  }, []);
-
-  /// "<command> <execution>" → DecideExecution with a fixed decision.
-  void decisionCommand(string command, string decision, string description) {
-    app.command(command, "<execution> [--note=<text>]", description, (CliContext c) {
-      auto r = invoke(c, "DecideExecution", Json(["id": Json(c.operand(0, "execution")), "decision": Json(decision),
-          "note": Json(c.args.opt("note", ""))]));
-      return c.done(r, executionLine(r));
-    }, ["note"]);
-  }
-
-  decisionCommand("approve", "approve", "Approve the waiting step of an execution (four eyes)");
-  decisionCommand("reject", "reject", "Reject the waiting step of an execution");
-  app.command("cancel", "<execution> [--note=<text>]", "Cancel a waiting execution", (CliContext c) {
-    auto r = invoke(c, "CancelExecution", Json(["id": Json(c.operand(0, "execution")),
-        "note": Json(c.args.opt("note", ""))]));
-    return c.done(r, executionLine(r));
-  }, ["note"]);
-  app.command("retry", "<execution>", "Retry a failed, cancelled or timed out execution", (CliContext c) {
-    auto r = invoke(c, "RetryExecution", Json(["id": Json(c.operand(0, "execution"))]));
-    return c.done(r, executionLine(r));
-  }, []);
-  app.command("publish", "<event type> [key=value …] [--source=<source>]",
-    "Publish an event: matching triggers execute their commands", (CliContext c) {
-    auto data = Json.emptyObject;
-    foreach (k, v; parseKeyValues(c.operands.length > 1 ? c.operands[1 .. $] : null, "data"))
-      data[k] = v;
-    auto r = invoke(c, "PublishEvent", Json(["eventType": Json(c.operand(0, "event type")),
-        "source": Json(c.args.opt("source", "cli")), "data": Json(data.toString)]));
-    return c.done(r, format("%d executions started %s", r["executions"].get!long, r["executionIds"].get!string));
-  }, ["source"]);
-  app.command("schedules", "", "List the schedules", (CliContext c) => listOf(c, "Schedules", ["$orderby": "name"], [
-      "id", "name", "commandId", "kind", "cron", "status", "nextRunAt", "lastStatus"
-    ]), []);
-  app.command("pause", "<schedule>", "Pause a schedule", (CliContext c) =>
-    show(c, invoke(c, "PauseSchedule", Json(["id": Json(c.operand(0, "schedule"))]))), []);
-  app.command("resume", "<schedule>", "Resume a schedule", (CliContext c) =>
-    show(c, invoke(c, "ResumeSchedule", Json(["id": Json(c.operand(0, "schedule"))]))), []);
-  app.command("triggers", "", "List the triggers", (CliContext c) => listOf(c, "Triggers", ["$orderby": "name"], [
-      "id", "name", "eventType", "commandId", "active", "fired", "lastFiredAt"
-    ]), []);
-  app.command("accounts", "", "List the service accounts", (CliContext c) => listOf(c, "ServiceAccounts", [
-      "$orderby": "id"
-    ], ["id", "name", "scopesText", "status", "expiresAt", "lastUsedAt"]), []);
-  app.command("secret", "<account>", "Create a new secret for a service account (shown once)", (CliContext c) {
-    auto r = invoke(c, "RotateSecret", Json(["id": Json(c.operand(0, "account"))]));
+  // ── configuration ───────────────────────────────────────────────────────
+  app.command("statements", "", "List the consent statements", (CliContext c) => listOf(c, "ConsentStatements", [
+      "$orderby": "name"
+    ], ["id", "name", "consentType", "version", "required", "active", "granted", "outdated"]), []);
+  app.command("providers", "", "List the identity providers", (CliContext c) => listOf(c, "IdentityProviders", [
+      "$orderby": "name"
+    ], ["id", "name", "providerType", "status", "allowRegistration", "linkedIdentities", "lastLoginAt"]), []);
+  app.command("screensets", "", "List the screen sets", (CliContext c) => listOf(c, "ScreenSets", [
+      "$orderby": "name"
+    ], ["id", "name", "flow", "version", "status", "publishedAt"]), []);
+  app.command("publish", "<screen set>", "Publish a screen set", (CliContext c) =>
+    show(c, invoke(c, "PublishScreenSet", Json(["id": Json(c.operand(0, "screen set"))]))), []);
+  app.command("policies", "", "List the site policies", (CliContext c) => listOf(c, "SitePolicies", [
+      "$orderby": "name"
+    ], ["id", "name", "active", "passwordMinLength", "passwordStrength", "mfaRequired", "sessionMinutes"]), []);
+  app.command("activate", "<policy>", "Activate a site policy", (CliContext c) =>
+    show(c, invoke(c, "ActivatePolicy", Json(["id": Json(c.operand(0, "policy"))]))), []);
+  app.command("applications", "", "List the applications (client credentials)", (CliContext c) => listOf(c,
+      "ServiceAccounts", ["$orderby": "id"], ["id", "name", "scopesText", "status", "expiresAt", "lastUsedAt"]), []);
+  app.command("secret", "<application>", "Create a new secret for an application (shown once)", (CliContext c) {
+    auto r = invoke(c, "RotateSecret", Json(["id": Json(c.operand(0, "application"))]));
     return c.done(r, r["secret"].get!string);
   }, []);
 
   // ── tenants ─────────────────────────────────────────────────────────────
   app.command("tenants", "", "List the tenants (provider tenant only)", (CliContext c) => listOf(c, "Tenants", [
       "$orderby": "id"
-    ], ["id", "name", "plan", "status", "commands", "commandQuota", "executions", "users"]), []);
+    ], ["id", "name", "plan", "status", "customers", "customerQuota", "providers", "users"]), []);
 
   // ── header ──────────────────────────────────────────────────────────────
-  app.command("notifications", "", "What needs attention (failed executions, approvals, failed schedules, quotas)",
+  app.command("notifications", "", "What needs attention (locked customers, failed logins, outdated consents, quotas)",
     (CliContext c) {
     auto t = TenantId(c.request.tenantId);
     auto rows = translated!(Json[])(() => container.ports.notifications.list(t, Caller.system(c.request.actor),
       currentLanguage).map!(n => notificationRow(n)).array);
     return c.emit(Json(rows), TextTable.fromRows(rows, ["createdAt", "priority", "title", "description"]));
   }, []);
-  app.command("search", "<term>", "Search catalogs, commands, executions, schedules, triggers, accounts, users and roles",
+  app.command("search", "<term>", "Search customers, identities, providers, screen sets, policies, statements, applications, users and roles",
     (CliContext c) {
     auto t = TenantId(c.request.tenantId);
     auto term = c.operand(0, "term");
@@ -216,7 +196,7 @@ CliApplication buildCidCli(CidContainer container, CliOutput output = null) {
       .map!(h => searchHitRow(h)).array);
     return c.emit(Json(rows), TextTable.fromRows(rows, ["type", "id", "title", "description"]));
   }, []);
-  app.command("housekeeping", "", "Time out executions, run due schedules, purge old executions and log entries",
+  app.command("housekeeping", "", "Expire sessions, remove unverified registrations, purge old activity and log entries",
     (CliContext c) => show(c, invoke(c, "RunHousekeeping", Json.emptyObject)), []);
 
   app.command("logs", "[--severity=<info|warning|error>] [--category=<category>] [--top=<n>]",

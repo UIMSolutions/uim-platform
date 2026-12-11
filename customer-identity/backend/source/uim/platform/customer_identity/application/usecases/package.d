@@ -7,8 +7,9 @@ module uim.platform.customer_identity.application.usecases;
 
 public {
   import uim.platform.customer_identity.application.usecases.access;
-  import uim.platform.customer_identity.application.usecases.automation;
-  import uim.platform.customer_identity.application.usecases.executions;
+  import uim.platform.customer_identity.application.usecases.customers;
+  import uim.platform.customer_identity.application.usecases.flows;
+  import uim.platform.customer_identity.application.usecases.configuration;
   import uim.platform.customer_identity.application.usecases.tenants;
   import uim.platform.customer_identity.application.usecases.housekeeping;
   import uim.platform.customer_identity.application.usecases.logging;

@@ -1,8 +1,3 @@
-/****************************************************************************************************************
-* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
-* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-*****************************************************************************************************************/
 /// KPIs of a tenant (overview page, CLI "stats").
 module uim.platform.customer_identity.application.services.statistics;
 
@@ -38,57 +33,75 @@ class CidStatisticsService : ICidStatisticsService {
     s.tenantId = t;
     auto now = clock.now;
     auto since = plusDays(now, -1);
-    auto month = plusDays(now, -30);
-    s.catalogs = repos.catalogs.countAll(t);
-    foreach (c; repos.commands.findAll(t)) {
-      s.commands++;
-      if (!c.builtIn)
-        s.customCommands++;
-    }
-    s.inputSets = repos.inputSets.countAll(t);
-    long finished, succeeded, durationMs;
-    foreach (e; repos.executions.findAll(t)) {
-      s.executions++;
-      if (e.status == ExecutionStatus.running)
-        s.runningExecutions++;
-      if (e.isWaiting)
-        s.waitingExecutions++;
-      if (e.startedAt >= since) {
-        s.executionsLast24h++;
-        if (e.status == ExecutionStatus.succeeded)
-          s.succeededLast24h++;
-        else if (e.isFinished)
-          s.failedLast24h++;
+    long verified;
+    auto customers = repos.customers.findAll(t);
+    foreach (c; customers) {
+      s.customers++;
+      final switch (c.status) {
+      case CustomerStatus.active:
+        if (c.isTemporarilyLockedAt(now))
+          s.lockedCustomers++;
+        else
+          s.activeCustomers++;
+        break;
+      case CustomerStatus.pending:
+        s.pendingCustomers++;
+        break;
+      case CustomerStatus.locked:
+        s.lockedCustomers++;
+        break;
+      case CustomerStatus.disabled:
+        s.disabledCustomers++;
+        break;
       }
-      if (e.isFinished && e.finishedAt >= month && e.status != ExecutionStatus.cancelled) {
-        finished++;
-        if (e.status == ExecutionStatus.succeeded) {
-          succeeded++;
-          durationMs += e.durationMsAt(now);
-        }
-      }
+      if (c.emailVerified)
+        verified++;
     }
-    s.successRatePercent = finished ? succeeded * 100 / finished : 0;
-    s.meanDurationMs = succeeded ? durationMs / succeeded : 0;
-    foreach (x; repos.schedules.findAll(t)) {
-      s.schedules++;
-      if (x.isActive)
-        s.activeSchedules++;
+    s.verifiedPercent = s.customers ? verified * 100 / s.customers : 0;
+    s.registrationsLast24h = repos.customers.countSince(t, since);
+    foreach (e; repos.events.findSince(t, since)) {
+      if (e.action == CustomerAction.loginSucceeded)
+        s.loginsLast24h++;
+      else if (e.action == CustomerAction.loginFailed)
+        s.failedLoginsLast24h++;
     }
-    foreach (x; repos.triggers.findAll(t)) {
-      s.triggers++;
-      if (x.active)
-        s.activeTriggers++;
+    foreach (x; repos.sessions.findAll(t))
+      if (x.isActiveAt(now))
+        s.activeSessions++;
+    s.socialIdentities = repos.identities.countAll(t);
+    auto statements = repos.statements.findAll(t);
+    s.consentStatements = statements.length;
+    ConsentRecord[][string] byCustomer;
+    foreach (r; repos.consents.findAll(t)) {
+      if (r.status == ConsentStatus.granted)
+        s.grantedConsents++;
+      else
+        s.withdrawnConsents++;
+      byCustomer[r.customerId.value] ~= r;
     }
-    s.accounts = repos.accounts.countAll(t);
+    if (statements.any!(x => x.required && x.active))
+      foreach (c; customers)
+        if (pendingConsents(statements, byCustomer.get(c.id.value, null), now).length)
+          s.pendingConsents++;
+    foreach (p; repos.providers.findAll(t)) {
+      s.identityProviders++;
+      if (p.isActive)
+        s.activeIdentityProviders++;
+    }
+    foreach (x; repos.screenSets.findAll(t)) {
+      s.screenSets++;
+      if (x.isPublished)
+        s.publishedScreenSets++;
+    }
+    s.applications = repos.accounts.countAll(t);
     auto provider = TenantId(policy.providerTenant);
     if (t != provider) {
       auto entry = repos.tenants.findById(provider, TenantEntryId(t.value));
       if (!entry.isNull) {
         auto q = entry.quota;
-        s.commandQuota = q.commands;
-        s.executionQuota = q.executionsPerDay;
-        s.scheduleQuota = q.schedules;
+        s.customerQuota = q.customers;
+        s.identityProviderQuota = q.identityProviders;
+        s.applicationQuota = q.applications;
       }
     } else
       foreach (e; repos.tenants.findAll(provider)) {
@@ -111,5 +124,5 @@ class CidStatisticsService : ICidStatisticsService {
 
 ///
 unittest {
-  assert(statisticNames.length == 28 && statisticNames[0] == "catalogs");
+  assert(statisticNames.length == 31 && statisticNames[0] == "customers");
 }

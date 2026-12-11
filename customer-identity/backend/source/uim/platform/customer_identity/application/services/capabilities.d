@@ -1,8 +1,3 @@
-/****************************************************************************************************************
-* Copyright: © 2018-2026 Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-* License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
-* Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
-*****************************************************************************************************************/
 /// What the service supports (GET /capabilities, CLI "capabilities").
 module uim.platform.customer_identity.application.services.capabilities;
 
@@ -23,7 +18,8 @@ Json capabilitiesJson(string storage, string securityMode, const CidPolicy polic
   Json quota(TenantPlan plan) {
     auto q = planQuota(plan);
     return Json([
-      "commands": Json(q.commands), "executionsPerDay": Json(q.executionsPerDay), "schedules": Json(q.schedules)
+      "customers": Json(q.customers), "identityProviders": Json(q.identityProviders),
+      "applications": Json(q.applications)
     ]);
   }
 
@@ -33,23 +29,22 @@ Json capabilitiesJson(string storage, string securityMode, const CidPolicy polic
   j["security"] = securityMode;
   j["storages"] = texts(["memory", "file", "sqlite", "mongodb"]);
   j["languages"] = texts(supportedLanguages);
-  j["stepKinds"] = texts(domainEnumValues!StepKind);
-  j["parameterTypes"] = texts(domainEnumValues!ParameterType);
-  j["errorPolicies"] = texts(domainEnumValues!ErrorPolicy);
-  j["executionStatuses"] = texts(domainEnumValues!ExecutionStatus);
-  j["stepStatuses"] = texts(domainEnumValues!StepStatus);
-  j["executionTriggers"] = texts(domainEnumValues!ExecutionTrigger);
-  j["scheduleKinds"] = texts(domainEnumValues!ScheduleKind);
-  j["httpMethods"] = texts(httpMethods);
+  j["customerStatuses"] = texts(domainEnumValues!CustomerStatus);
+  j["registrationSources"] = texts(domainEnumValues!RegistrationSource);
+  j["providerTypes"] = texts(domainEnumValues!IdentityProviderType);
+  j["consentTypes"] = texts(domainEnumValues!ConsentType);
+  j["legalBases"] = texts(domainEnumValues!LegalBasis);
+  j["screenSetFlows"] = texts(domainEnumValues!ScreenSetFlow);
+  j["passwordStrengths"] = texts(domainEnumValues!PasswordStrength);
+  j["mfaMethods"] = texts(domainEnumValues!MfaMethod);
+  j["customerActions"] = texts(domainEnumValues!CustomerAction);
+  j["mappableAttributes"] = texts(mappableAttributes);
   j["accountScopes"] = texts(accountScopes);
-  j["maxCallDepth"] = maxCallDepth;
   j["plans"] = texts(domainEnumValues!TenantPlan);
   j["logCategories"] = texts(domainEnumValues!LogCategory);
   j["kpis"] = texts(statisticNames);
   j["scopes"] = texts(knownScopes);
   j["builtInRoles"] = texts(builtInRoleDefinitions.map!(r => r.id).array);
-  j["builtInCatalogs"] = builtInCatalogs.length;
-  j["builtInCommands"] = builtInCatalogs.map!(c => c.commands.length).sum;
   auto quotas = Json.emptyObject;
   foreach (plan; domainEnumValues!TenantPlan)
     quotas[plan] = quota(cast(TenantPlan) plan);
@@ -59,8 +54,9 @@ Json capabilitiesJson(string storage, string securityMode, const CidPolicy polic
   p["lockSeconds"] = policy.lockSeconds;
   p["minPasswordLength"] = policy.minPasswordLength;
   p["logRetentionDays"] = policy.logRetentionDays;
-  p["executionRetentionDays"] = policy.executionRetentionDays;
+  p["sessionRetentionDays"] = policy.sessionRetentionDays;
   p["accountExpiryWarningDays"] = policy.accountExpiryWarningDays;
+  p["revealCodes"] = policy.revealCodes;
   p["providerTenant"] = policy.providerTenant;
   j["policy"] = p;
   return j;
@@ -69,7 +65,7 @@ Json capabilitiesJson(string storage, string securityMode, const CidPolicy polic
 ///
 unittest {
   auto j = capabilitiesJson("memory", "open", CidPolicy.init);
-  assert(j["stepKinds"].length == 6 && j["scopes"].length == 5 && j["languages"].length == 2);
-  assert(j["planQuotas"]["free"]["commands"].get!long == 10 && j["accountScopes"].length == 4);
-  assert(j["policy"]["executionRetentionDays"].get!long == 90 && j["builtInCommands"].get!long == 8);
+  assert(j["providerTypes"].length == 8 && j["scopes"].length == 6 && j["languages"].length == 2);
+  assert(j["planQuotas"]["free"]["customers"].get!long == 1000 && j["accountScopes"].length == 4);
+  assert(j["policy"]["sessionRetentionDays"].get!long == 30 && j["customerActions"].length == 19);
 }
