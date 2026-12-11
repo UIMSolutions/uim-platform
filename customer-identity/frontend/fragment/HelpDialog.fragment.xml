@@ -1,0 +1,65 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Dialog id="helpDialog" title="{i18n>helpTitle}" contentWidth="58rem" contentHeight="32rem" resizable="true"
+    draggable="true" icon="sap-icon://sys-help">
+    <IconTabBar id="helpTabs" selectedKey="{view>/helpTopic}" expandable="false" stretchContentHeight="true"
+      applyContentPadding="true">
+      <items>
+        <IconTabFilter key="start" text="{i18n>helpStart}" icon="sap-icon://begin">
+          <ScrollContainer height="100%" vertical="true">
+            <FormattedText htmlText="{i18n>helpStartText}"/>
+          </ScrollContainer>
+        </IconTabFilter>
+        <IconTabFilter key="content" text="{i18n>helpContent}" icon="sap-icon://process">
+          <ScrollContainer height="100%" vertical="true">
+            <FormattedText htmlText="{i18n>helpContentText}"/>
+          </ScrollContainer>
+        </IconTabFilter>
+        <IconTabFilter key="executions" text="{i18n>helpExecutions}" icon="sap-icon://activity-2">
+          <ScrollContainer height="100%" vertical="true">
+            <FormattedText htmlText="{i18n>helpExecutionsText}"/>
+          </ScrollContainer>
+        </IconTabFilter>
+        <IconTabFilter key="expressions" text="{i18n>helpExpressions}" icon="sap-icon://syntax">
+          <ScrollContainer height="100%" vertical="true">
+            <FormattedText htmlText="{i18n>helpExpressionsText}"/>
+          </ScrollContainer>
+        </IconTabFilter>
+        <IconTabFilter key="schedules" text="{i18n>helpSchedules}" icon="sap-icon://appointment-2">
+          <ScrollContainer height="100%" vertical="true">
+            <FormattedText htmlText="{i18n>helpSchedulesText}"/>
+          </ScrollContainer>
+        </IconTabFilter>
+        <IconTabFilter key="accounts" text="{i18n>helpAccounts}" icon="sap-icon://key">
+          <ScrollContainer height="100%" vertical="true">
+            <FormattedText htmlText="{i18n>helpAccountsText}"/>
+          </ScrollContainer>
+        </IconTabFilter>
+        <IconTabFilter key="admin" text="{i18n>helpAccess}" icon="sap-icon://key-user-settings">
+          <ScrollContainer height="100%" vertical="true">
+            <FormattedText htmlText="{i18n>helpAccessText}"/>
+          </ScrollContainer>
+        </IconTabFilter>
+        <IconTabFilter key="tenants" text="{i18n>helpTenants}" icon="sap-icon://building">
+          <ScrollContainer height="100%" vertical="true">
+            <FormattedText htmlText="{i18n>helpTenantsText}"/>
+          </ScrollContainer>
+        </IconTabFilter>
+        <IconTabFilter key="header" text="{i18n>helpHeader}" icon="sap-icon://header">
+          <ScrollContainer height="100%" vertical="true">
+            <FormattedText htmlText="{i18n>helpHeaderText}"/>
+          </ScrollContainer>
+        </IconTabFilter>
+        <IconTabFilter key="about" text="{i18n>helpAbout}" icon="sap-icon://hint">
+          <VBox class="sapUiSmallMargin">
+            <Title text="{i18n>appTitle}" level="H3"/>
+            <ObjectAttribute title="{i18n>version}" text="{= ${view>/version} || '—' }"/>
+            <ObjectAttribute title="{i18n>security}" text="{path: 'session>/mode', formatter: '.modeText'}"/>
+            <ObjectAttribute title="{i18n>loginTenant}" text="{session>/tenant}"/>
+            <FormattedText htmlText="{i18n>helpAboutText}" class="sapUiSmallMarginTop"/>
+          </VBox>
+        </IconTabFilter>
+      </items>
+    </IconTabBar>
+    <endButton><Button text="{i18n>close}" press=".onCloseHelp"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

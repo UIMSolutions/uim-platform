@@ -1,0 +1,191 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "uim.customeridentity",
+    "type": "application",
+    "i18n": {
+      "bundleName": "uim.customeridentity.i18n.i18n",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": ""
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/customer-identity/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0",
+          "localUri": "localService/metadata.xml"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://process"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "uim.customeridentity.view.App",
+      "type": "XML",
+      "id": "root"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {},
+        "sap.ui.unified": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "uim.customeridentity.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": ""
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "uim.customeridentity.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true,
+        "bypassed": {
+          "target": "overview"
+        }
+      },
+      "routes": [
+        {
+          "name": "overview",
+          "pattern": "",
+          "target": "overview"
+        },
+        {
+          "name": "catalogs",
+          "pattern": "catalogs",
+          "target": "catalogs"
+        },
+        {
+          "name": "commands",
+          "pattern": "commands",
+          "target": "commands"
+        },
+        {
+          "name": "command",
+          "pattern": "commands/{id}/:tab:",
+          "target": "command"
+        },
+        {
+          "name": "executions",
+          "pattern": "executions",
+          "target": "executions"
+        },
+        {
+          "name": "execution",
+          "pattern": "executions/{id}",
+          "target": "execution"
+        },
+        {
+          "name": "schedules",
+          "pattern": "schedules/:tab:",
+          "target": "schedules"
+        },
+        {
+          "name": "accounts",
+          "pattern": "accounts",
+          "target": "accounts"
+        },
+        {
+          "name": "admin",
+          "pattern": "admin/:tab:",
+          "target": "admin"
+        }
+      ],
+      "targets": {
+        "overview": {
+          "id": "overview",
+          "name": "Overview",
+          "level": 1
+        },
+        "catalogs": {
+          "id": "catalogs",
+          "name": "Catalogs",
+          "level": 2
+        },
+        "commands": {
+          "id": "commands",
+          "name": "Commands",
+          "level": 2
+        },
+        "command": {
+          "id": "command",
+          "name": "CommandDetail",
+          "level": 3
+        },
+        "executions": {
+          "id": "executions",
+          "name": "Executions",
+          "level": 2
+        },
+        "execution": {
+          "id": "execution",
+          "name": "ExecutionDetail",
+          "level": 3
+        },
+        "schedules": {
+          "id": "schedules",
+          "name": "Schedules",
+          "level": 2
+        },
+        "accounts": {
+          "id": "accounts",
+          "name": "Accounts",
+          "level": 2
+        },
+        "admin": {
+          "id": "admin",
+          "name": "Admin",
+          "level": 2
+        }
+      }
+    }
+  }
+}

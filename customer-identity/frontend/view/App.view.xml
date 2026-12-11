@@ -1,0 +1,51 @@
+<mvc:View controllerName="uim.customeridentity.controller.App"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f" xmlns:tnt="sap.tnt" displayBlock="true" height="100%">
+  <tnt:ToolPage id="toolPage" sideExpanded="{= !${device>/system/phone} }">
+    <tnt:header>
+      <f:ShellBar id="shellBar" title="{i18n>appTitle}" secondTitle="{view>/pageTitle}"
+        homeIconTooltip="{i18n>home}" homeIconPressed=".onHome" showMenuButton="true" menuButtonPressed=".onMenuPressed"
+        showNotifications="true" notificationsNumber="{path: 'view>/notifications/unread', formatter: '.formatter.badge'}"
+        notificationsPressed=".onNotificationsPressed" avatarPressed=".onAvatarPressed">
+        <f:searchManager>
+          <f:SearchManager id="searchManager" placeholder="{i18n>searchPlaceholder}" enableSuggestions="true"
+            suggest=".onSearchSuggest" search=".onSearch"
+            suggestionItems="{path: 'view>/search/hits', templateShareable: false}">
+            <f:suggestionItems>
+              <SuggestionItem key="{view>key}" text="{view>title}" description="{view>typeText}" icon="{view>icon}"/>
+            </f:suggestionItems>
+          </f:SearchManager>
+        </f:searchManager>
+        <f:additionalContent>
+          <OverflowToolbarButton id="helpButton" icon="sap-icon://sys-help" text="{i18n>help}" tooltip="{i18n>helpTooltip}"
+            type="Transparent" press=".onHelp"/>
+        </f:additionalContent>
+        <f:profile>
+          <Avatar id="avatar" initials="{session>/initials}" displaySize="XS"
+            tooltip="{= ${session>/displayName} || ${i18n>openMode} }"/>
+        </f:profile>
+      </f:ShellBar>
+    </tnt:header>
+    <tnt:sideContent>
+      <tnt:SideNavigation id="sideNavigation" itemSelect=".onNavItemSelect" selectedKey="{view>/navKey}">
+        <tnt:NavigationList>
+          <tnt:NavigationListItem key="overview" text="{i18n>navOverview}" icon="sap-icon://home"/>
+          <tnt:NavigationListItem key="catalogs" text="{i18n>navCatalogs}" icon="sap-icon://course-book"/>
+          <tnt:NavigationListItem key="commands" text="{i18n>navCommands}" icon="sap-icon://process"/>
+          <tnt:NavigationListItem key="executions" text="{i18n>navExecutions}" icon="sap-icon://activity-2"/>
+          <tnt:NavigationListItem key="schedules" text="{i18n>navSchedules}" icon="sap-icon://appointment-2"/>
+          <tnt:NavigationListItem key="accounts" text="{i18n>navAccounts}" icon="sap-icon://key"/>
+          <tnt:NavigationListItem key="admin" text="{i18n>navAdmin}" icon="sap-icon://key-user-settings"
+            visible="{session>/isAdmin}"/>
+        </tnt:NavigationList>
+        <tnt:fixedItem>
+          <tnt:NavigationList>
+            <tnt:NavigationListItem key="help" text="{i18n>help}" icon="sap-icon://sys-help" selectable="false"/>
+          </tnt:NavigationList>
+        </tnt:fixedItem>
+      </tnt:SideNavigation>
+    </tnt:sideContent>
+    <tnt:mainContents>
+      <App id="app" busy="{view>/busy}" busyIndicatorDelay="300"/>
+    </tnt:mainContents>
+  </tnt:ToolPage>
+</mvc:View>
