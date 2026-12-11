@@ -1,0 +1,73 @@
+<mvc:View controllerName="uim.automationpilot.controller.Executions"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="executionsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>executionsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="executionsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/exeCommand}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allCommands}"
+          width="14rem" items="{path: '/Commands', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/exeStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="10rem" items="{path: 'view>/lists/executionStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/exeTrigger}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTriggers}"
+          width="10rem" items="{path: 'view>/lists/executionTriggers', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="executionsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+        noDataText="{i18n>noExecutions}" itemPress=".onOpenExecution" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Executions', parameters: {$orderby: 'startedAt desc', $select: 'id,commandId,progress,waitingStep,retryOf'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navExecutions}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>approve}" icon="sap-icon://accept" type="Accept" press=".onRowDecision" visible="{session>/canExecute}">
+              <customData><core:CustomData key="decision" value="approve"/></customData>
+            </Button>
+            <Button text="{i18n>reject}" icon="sap-icon://decline" type="Reject" press=".onRowDecision" visible="{session>/canExecute}">
+              <customData><core:CustomData key="decision" value="reject"/></customData>
+            </Button>
+            <Button text="{i18n>cancelExecution}" icon="sap-icon://sys-cancel" press=".onRowCancel" visible="{session>/canExecute}"/>
+            <Button text="{i18n>retry}" icon="sap-icon://refresh" press=".onRowRetry" visible="{session>/canExecute}"/>
+            <Button text="{i18n>publishEvent}" icon="sap-icon://flag" press=".onOpenEvent" visible="{session>/canExecute}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+              <customData><core:CustomData key="table" value="executionsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="11rem"><Text text="{i18n>colStarted}"/></Column>
+          <Column><Text text="{i18n>colCommand}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colProgress}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colTrigger}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colStartedBy}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colDuration}"/></Column>
+          <Column minScreenWidth="1440px" demandPopin="true" popinDisplay="Inline"><Text text="{i18n>colMessage}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <Text text="{path: 'startedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <ObjectIdentifier title="{commandName}" text="{= %{waitingStep} ? ${i18n>waitingFor} + ' ' + %{waitingStep} : '' }"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <ProgressIndicator percentValue="{path: 'progress', targetType: 'any'}" displayValue="{path: 'progress', targetType: 'any', formatter: '.formatter.percentText'}"
+              state="{path: 'status', formatter: '.formatter.progressState'}" showValue="true"/>
+            <ObjectStatus text="{path: 'trigger', formatter: '.enumText'}" icon="{path: 'trigger', formatter: '.formatter.icon'}"/>
+            <Text text="{startedBy}"/>
+            <Text text="{path: 'durationMs', targetType: 'any', formatter: '.formatter.duration'}"/>
+            <Text text="{message}" wrapping="true"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

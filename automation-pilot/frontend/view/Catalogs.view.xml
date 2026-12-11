@@ -1,0 +1,56 @@
+<mvc:View controllerName="uim.automationpilot.controller.Catalogs"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="catalogsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>catalogsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <Table id="catalogsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+        noDataText="{i18n>noCatalogs}" itemPress=".onOpenCatalog" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Catalogs', parameters: {$orderby: 'name', $select: 'id,description,updatedAt,updatedBy'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navCatalogs}" level="H3"/>
+            <ToolbarSpacer/>
+            <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
+              <customData><core:CustomData key="table" value="catalogsTable"/></customData>
+            </SearchField>
+            <Button id="createCatalog" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canDesign}">
+              <customData><core:CustomData key="dialog" value="catalog"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDesign}">
+              <customData><core:CustomData key="table" value="catalogsTable"/><core:CustomData key="dialog" value="catalog"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDesign}">
+              <customData><core:CustomData key="table" value="catalogsTable"/></customData>
+            </Button>
+            <Button text="{i18n>exportCatalog}" icon="sap-icon://download" press=".onExportSelected" visible="{session>/canDesign}"/>
+            <Button text="{i18n>importCatalog}" icon="sap-icon://upload" press=".onOpenDialog" visible="{session>/canDesign}">
+              <customData><core:CustomData key="dialog" value="import"/></customData>
+            </Button>
+            <Button text="{i18n>loadBuiltIn}" icon="sap-icon://course-book" press=".onLoadBuiltIn" visible="{session>/canConfigure}"/>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colCatalog}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="6rem"><Text text="{i18n>colVersion}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLabels}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="7rem"><Text text="{i18n>colOrigin}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colCommands}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <Text text="{version}"/>
+            <Text text="{labelsText}"/>
+            <ObjectStatus text="{= %{builtIn} ? ${i18n>builtIn} : ${i18n>custom} }"
+              icon="{= %{builtIn} ? 'sap-icon://locked' : 'sap-icon://edit' }" state="{= %{builtIn} ? 'Information' : 'None' }"/>
+            <Text text="{path: 'commandCount', formatter: '.formatter.count'}"/>
+            <Text text="{parts: [{path: 'updatedBy'}, {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

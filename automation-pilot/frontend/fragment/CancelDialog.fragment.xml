@@ -1,0 +1,11 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{parts: ['i18n>cancelTitle', 'view>/form/cancel/number'], formatter: '.formatText'}" contentWidth="30rem" draggable="true"
+    type="Message" state="Warning">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colNote}"/>
+      <TextArea value="{view>/form/cancel/note}" rows="2"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>cancelExecution}" type="Reject" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>close}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

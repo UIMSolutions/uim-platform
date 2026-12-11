@@ -1,0 +1,16 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{i18n>publishEvent}" contentWidth="38rem" draggable="true" resizable="true" icon="sap-icon://flag">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3">
+      <Label text="{i18n>colEventType}" required="true"/>
+      <Input value="{view>/form/event/eventType}" placeholder="alert.app.down"/>
+      <Label text="{i18n>colSource}"/>
+      <Input value="{view>/form/event/source}" placeholder="monitoring"/>
+      <Label text="{i18n>colData}"/>
+      <TextArea value="{view>/form/event/data}" rows="6" growing="true" class="aplCode"/>
+      <Label text=""/>
+      <Text text="{i18n>eventHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>publish}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

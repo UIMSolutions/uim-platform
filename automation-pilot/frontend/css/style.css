@@ -1,0 +1,10 @@
+/* Automation Pilot — small additions to SAP Fiori 3 */
+.aplKpiTile { margin: 0 1rem 1rem 0; }
+.aplLoginLogo { margin-bottom: 0.25rem; }
+.aplMono, .aplMono .sapMText, .aplMono .sapMObjStatusText, .aplMono textarea {
+  font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+.aplNotifications .sapMNLI { border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); }
+.aplMono .sapMObjStatusText, .aplMono.sapMText { white-space: normal; overflow-wrap: anywhere; }
+.aplCode textarea { font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 0.8125rem; }
+.aplSecret { font-family: "72Mono", "SFMono-Regular", Consolas, monospace; font-size: 1rem; padding: 0.5rem; }

@@ -1,0 +1,37 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="executeDialog" title="{parts: ['i18n>executeTitle', 'view>/form/execute/number'], formatter: '.formatText'}"
+    contentWidth="44rem" draggable="true" resizable="true" icon="sap-icon://media-play">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3">
+      <Label text="{i18n>colInputSet}"/>
+      <Select id="executeInputSet" selectedKey="{view>/form/execute/inputSetId}" forceSelection="false" width="100%"
+        items="{path: '/InputSets', parameters: {$orderby: 'name', $select: 'id,name,commandId'}, templateShareable: false, suspended: true}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>sectionInput}"/>
+      <TextArea value="{view>/form/execute/input}" rows="6" growing="true" growingMaxLines="16" class="aplCode"
+        placeholder="key=value"/>
+      <Label text=""/>
+      <Text text="{i18n>executeHint}"/>
+      <Label text="{i18n>colNote}"/>
+      <Input value="{view>/form/execute/note}"/>
+    </form:SimpleForm>
+    <Table items="{path: 'view>/form/execute/parameters', templateShareable: false}" noDataText="{i18n>noInputs}" class="sapUiSmallMarginBeginEnd">
+      <columns>
+        <Column width="10rem"><Text text="{i18n>colKey}"/></Column>
+        <Column width="6rem"><Text text="{i18n>colType}"/></Column>
+        <Column width="6rem"><Text text="{i18n>colRequired}"/></Column>
+        <Column><Text text="{i18n>colDescription}"/></Column>
+      </columns>
+      <items>
+        <ColumnListItem>
+          <Text text="{view>key}" class="aplMono"/>
+          <ObjectStatus text="{view>type}" icon="{= ${view>type} === 'secret' ? 'sap-icon://locked' : '' }"/>
+          <Text text="{= ${view>required} ? ${i18n>yes} : '' }"/>
+          <Text text="{view>description}"/>
+        </ColumnListItem>
+      </items>
+    </Table>
+    <beginButton><Button id="executeRun" text="{i18n>execute}" type="Emphasized" icon="sap-icon://media-play" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

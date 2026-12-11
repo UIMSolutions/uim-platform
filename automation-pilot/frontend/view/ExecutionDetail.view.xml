@@ -1,0 +1,128 @@
+<mvc:View controllerName="uim.automationpilot.controller.ExecutionDetail"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="executionPage" showHeader="false">
+    <content>
+      <ObjectHeader id="executionHeader" title="{commandName}" icon="{path: 'status', formatter: '.formatter.icon'}"
+        number="{path: 'durationMs', targetType: 'any', formatter: '.formatter.duration'}" responsive="true"
+        backgroundDesign="Solid" class="sapUiResponsivePadding--header">
+        <statuses>
+          <ObjectStatus title="{i18n>colStatus}" text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+            icon="{path: 'status', formatter: '.formatter.icon'}"/>
+          <ObjectStatus title="{i18n>colTrigger}" text="{path: 'trigger', formatter: '.enumText'}" icon="{path: 'trigger', formatter: '.formatter.icon'}"/>
+        </statuses>
+        <attributes>
+          <ObjectAttribute title="{i18n>colCommand}" text="{commandId} ({commandVersion})" active="true" press=".onOpenCommand"/>
+          <ObjectAttribute title="{i18n>colStarted}" text="{path: 'startedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+          <ObjectAttribute title="{i18n>colStartedBy}" text="{startedBy}"/>
+          <ObjectAttribute title="{i18n>colMessage}" text="{message}" visible="{= !!%{message} }"/>
+        </attributes>
+      </ObjectHeader>
+      <VBox class="sapUiSmallMarginBeginEnd sapUiTinyMarginTop">
+        <ProgressIndicator percentValue="{path: 'progress', targetType: 'any'}" displayValue="{path: 'progress', targetType: 'any', formatter: '.formatter.percentText'}"
+          state="{path: 'status', formatter: '.formatter.progressState'}" showValue="true"/>
+        <MessageStrip text="{parts: ['i18n>waitingHint', 'waitingStep', 'message'], formatter: '.formatText'}" type="Warning" showIcon="true"
+          visible="{= %{status} === 'waiting' }"/>
+      </VBox>
+      <OverflowToolbar class="sapUiTinyMarginTop">
+        <Button icon="sap-icon://nav-back" tooltip="{i18n>back}" press=".onNavBack"/>
+        <ToolbarSpacer/>
+        <Button id="detailApprove" text="{i18n>approve}" icon="sap-icon://accept" type="Accept" press=".onDecision"
+          visible="{= ${session>/canExecute} &amp;&amp; %{status} === 'waiting' }">
+          <customData><core:CustomData key="decision" value="approve"/></customData>
+        </Button>
+        <Button id="detailReject" text="{i18n>reject}" icon="sap-icon://decline" type="Reject" press=".onDecision"
+          visible="{= ${session>/canExecute} &amp;&amp; %{status} === 'waiting' }">
+          <customData><core:CustomData key="decision" value="reject"/></customData>
+        </Button>
+        <Button text="{i18n>cancelExecution}" icon="sap-icon://sys-cancel" press=".onCancel"
+          visible="{= ${session>/canExecute} &amp;&amp; (%{status} === 'waiting' || %{status} === 'running') }"/>
+        <Button id="detailRetry" text="{i18n>retry}" icon="sap-icon://refresh" press=".onRetry"
+          visible="{= ${session>/canExecute} &amp;&amp; (%{status} === 'failed' || %{status} === 'cancelled' || %{status} === 'timedOut') }"/>
+        <Button text="{i18n>runAgain}" icon="sap-icon://media-play" press=".onRunAgain" visible="{session>/canExecute}"/>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteExecution"
+          visible="{= ${session>/canConfigure} &amp;&amp; %{status} !== 'waiting' &amp;&amp; %{status} !== 'running' }"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefreshDetail"/>
+      </OverflowToolbar>
+      <IconTabBar id="executionTabs" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="steps" icon="sap-icon://workflow-tasks" text="{i18n>tabSteps}">
+            <Table id="stepRunsTable" items="{path: 'view>/stepRuns'}" noDataText="{i18n>noStepRuns}">
+              <columns>
+                <Column width="3rem"><Text text="#"/></Column>
+                <Column width="12rem"><Text text="{i18n>colStep}"/></Column>
+                <Column width="8rem"><Text text="{i18n>colKind}"/></Column>
+                <Column width="9rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colAttempts}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colDuration}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colOutput}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <Text text="{view>index}"/>
+                  <ObjectIdentifier title="{view>name}" text="{view>message}"/>
+                  <ObjectStatus text="{path: 'view>kind', formatter: '.enumText'}" icon="{path: 'view>kind', formatter: '.formatter.icon'}"/>
+                  <ObjectStatus text="{view>statusText}" state="{path: 'view>status', formatter: '.formatter.state'}"
+                    icon="{path: 'view>status', formatter: '.formatter.icon'}"/>
+                  <Text text="{view>attempts}"/>
+                  <Text text="{view>duration}"/>
+                  <Text text="{view>outputText}" class="aplMono" wrapping="true" renderWhitespace="true"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="data" icon="sap-icon://list" text="{i18n>tabInputOutput}">
+            <HBox wrap="Wrap">
+              <VBox width="28rem" class="sapUiMediumMarginEnd">
+                <Title text="{i18n>sectionInput}" level="H4"/>
+                <Table items="{path: 'view>/executionInput'}" noDataText="{i18n>noInput}">
+                  <columns>
+                    <Column width="40%"><Text text="{i18n>colKey}"/></Column>
+                    <Column><Text text="{i18n>colValue}"/></Column>
+                  </columns>
+                  <items>
+                    <ColumnListItem>
+                      <Text text="{view>key}" class="aplMono"/>
+                      <Text text="{view>value}" class="aplMono" wrapping="true"/>
+                    </ColumnListItem>
+                  </items>
+                </Table>
+              </VBox>
+              <VBox width="28rem">
+                <Title text="{i18n>sectionOutputs}" level="H4"/>
+                <Table items="{path: 'view>/executionOutputs'}" noDataText="{i18n>noOutputs}">
+                  <columns>
+                    <Column width="40%"><Text text="{i18n>colKey}"/></Column>
+                    <Column><Text text="{i18n>colValue}"/></Column>
+                  </columns>
+                  <items>
+                    <ColumnListItem>
+                      <Text text="{view>key}" class="aplMono"/>
+                      <Text text="{view>value}" class="aplMono" wrapping="true"/>
+                    </ColumnListItem>
+                  </items>
+                </Table>
+              </VBox>
+            </HBox>
+          </IconTabFilter>
+          <IconTabFilter key="details" icon="sap-icon://hint" text="{i18n>tabDetails}">
+            <form:SimpleForm layout="ResponsiveGridLayout" labelSpanL="3" labelSpanM="4" columnsL="2" columnsXL="2" editable="false">
+              <core:Title text="{i18n>sectionRun}"/>
+              <Label text="{i18n>colId}"/><Text text="{id}" class="aplMono"/>
+              <Label text="{i18n>colCatalog}"/><Text text="{= %{catalogId} || '—' }"/>
+              <Label text="{i18n>colStarted}"/><Text text="{path: 'startedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+              <Label text="{i18n>colFinished}"/><Text text="{path: 'finishedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+              <Label text="{i18n>colDeadline}"/><Text text="{path: 'deadline', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+              <Label text="{i18n>colNote}"/><Text text="{= %{note} || '—' }"/>
+              <core:Title text="{i18n>sectionOrigin}"/>
+              <Label text="{i18n>colInputSet}"/><Text text="{= %{inputSetId} || '—' }"/>
+              <Label text="{i18n>colSchedule}"/><Text text="{= %{scheduleId} || '—' }"/>
+              <Label text="{i18n>colTriggerId}"/><Text text="{= %{triggerId} || '—' }"/>
+              <Label text="{i18n>colRetryOf}"/>
+              <Link text="{= %{retryOf} || '—' }" enabled="{= !!%{retryOf} }" press=".onOpenRetried"/>
+            </form:SimpleForm>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

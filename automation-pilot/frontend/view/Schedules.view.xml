@@ -1,0 +1,123 @@
+<mvc:View controllerName="uim.automationpilot.controller.Schedules"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="schedulesPage" showHeader="false">
+    <content>
+      <IconTabBar id="automationTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false"
+        class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- schedules -->
+          <IconTabFilter key="schedules" icon="sap-icon://appointment-2" text="{i18n>tabSchedules}">
+            <MessageStrip text="{i18n>schedulesHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="schedulesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noSchedules}"
+              sticky="ColumnHeaders,HeaderToolbar" itemPress=".onOpenLastExecution"
+              items="{path: '/Schedules', parameters: {$orderby: 'name', $select: 'id,commandId,runAt,lastExecutionId,description,runs'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Select selectedKey="{view>/schStatus}" change=".onScheduleFilter" width="10rem">
+                    <core:Item key="" text="{i18n>allStates}"/>
+                    <core:Item key="active" text="{i18n>enum_active}"/>
+                    <core:Item key="paused" text="{i18n>enum_paused}"/>
+                    <core:Item key="completed" text="{i18n>enum_completed}"/>
+                  </Select>
+                  <ToolbarSpacer/>
+                  <Button id="createSchedule" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+                    visible="{session>/canDesign}">
+                    <customData><core:CustomData key="dialog" value="schedule"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDesign}">
+                    <customData><core:CustomData key="table" value="schedulesTable"/><core:CustomData key="dialog" value="schedule"/></customData>
+                  </Button>
+                  <Button text="{i18n>pause}" icon="sap-icon://pause" press=".onScheduleAction" visible="{session>/canExecute}">
+                    <customData><core:CustomData key="action" value="PauseSchedule"/></customData>
+                  </Button>
+                  <Button text="{i18n>resume}" icon="sap-icon://media-play" press=".onScheduleAction" visible="{session>/canExecute}">
+                    <customData><core:CustomData key="action" value="ResumeSchedule"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDesign}">
+                    <customData><core:CustomData key="table" value="schedulesTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colSchedule}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colCommand}"/></Column>
+                <Column width="12rem"><Text text="{i18n>colWhen}"/></Column>
+                <Column width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colNextRun}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colLastRun}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colLastStatus}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="5rem"><Text text="{i18n>colRuns}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="{= %{lastExecutionId} ? 'Navigation' : 'Inactive' }">
+                  <ObjectIdentifier title="{name}" text="{description}"/>
+                  <Link text="{commandName}" press=".onOpenCommand"/>
+                  <ObjectStatus text="{= %{kind} === 'once' ? %{runAt} : %{cron} }" icon="{path: 'kind', formatter: '.formatter.icon'}" class="aplMono"
+                    tooltip="{path: 'kind', formatter: '.enumText'}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{path: 'nextRunAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+                  <Text text="{path: 'lastRunAt', targetType: 'any', formatter: '.lastText'}"/>
+                  <ObjectStatus text="{path: 'lastStatus', formatter: '.enumText'}" state="{path: 'lastStatus', formatter: '.formatter.state'}"/>
+                  <Text text="{path: 'runs', formatter: '.formatter.count'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- triggers -->
+          <IconTabFilter key="triggers" icon="sap-icon://flag" text="{i18n>tabTriggers}">
+            <MessageStrip text="{i18n>triggersHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="triggersTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noTriggers}"
+              sticky="ColumnHeaders,HeaderToolbar" itemPress=".onOpenLastExecution"
+              items="{path: '/Triggers', parameters: {$orderby: 'name', $select: 'id,commandId,lastExecutionId,description,source,inputMappingText'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button id="createTrigger" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+                    visible="{session>/canDesign}">
+                    <customData><core:CustomData key="dialog" value="trigger"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDesign}">
+                    <customData><core:CustomData key="table" value="triggersTable"/><core:CustomData key="dialog" value="trigger"/></customData>
+                  </Button>
+                  <Button text="{i18n>activate}" icon="sap-icon://status-positive" press=".onTriggerActive" visible="{session>/canDesign}">
+                    <customData><core:CustomData key="active" value="true"/></customData>
+                  </Button>
+                  <Button text="{i18n>deactivate}" icon="sap-icon://status-inactive" press=".onTriggerActive" visible="{session>/canDesign}">
+                    <customData><core:CustomData key="active" value="false"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDesign}">
+                    <customData><core:CustomData key="table" value="triggersTable"/></customData>
+                  </Button>
+                  <Button id="publishEvent" text="{i18n>publishEvent}" icon="sap-icon://flag" press=".onOpenEvent" visible="{session>/canExecute}"/>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colTriggerName}"/></Column>
+                <Column width="14rem"><Text text="{i18n>colEventType}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCondition}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colCommand}"/></Column>
+                <Column width="7rem"><Text text="{i18n>colActive}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="5rem"><Text text="{i18n>colFired}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colLastFired}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="{= %{lastExecutionId} ? 'Navigation' : 'Inactive' }">
+                  <ObjectIdentifier title="{name}" text="{description}"/>
+                  <ObjectIdentifier title="{eventType}" text="{source}" class="aplMono"/>
+                  <Text text="{condition}" class="aplMono" wrapping="true"/>
+                  <Link text="{commandName}" press=".onOpenCommand"/>
+                  <ObjectStatus text="{= %{active} ? ${i18n>enum_active} : ${i18n>enum_paused} }" state="{= %{active} ? 'Success' : 'Warning' }"/>
+                  <Text text="{path: 'fired', formatter: '.formatter.count'}"/>
+                  <Text text="{path: 'lastFiredAt', targetType: 'any', formatter: '.lastText'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

@@ -1,0 +1,72 @@
+<mvc:View controllerName="uim.automationpilot.controller.Commands"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="commandsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>commandsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="commandsTable"/></customData>
+        </SearchField>
+        <ComboBox id="commandsCatalogFilter" selectedKey="{view>/cmdCatalog}" selectionChange=".onFilter" change=".onFilter"
+          placeholder="{i18n>allCatalogs}" width="14rem" items="{path: '/Catalogs', parameters: {$orderby: 'name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <Select selectedKey="{view>/cmdBuiltIn}" change=".onFilter" width="10rem">
+          <core:Item key="" text="{i18n>allOrigins}"/>
+          <core:Item key="true" text="{i18n>builtIn}"/>
+          <core:Item key="false" text="{i18n>custom}"/>
+        </Select>
+        <Select selectedKey="{view>/cmdApproval}" change=".onFilter" width="12rem">
+          <core:Item key="" text="{i18n>allApprovals}"/>
+          <core:Item key="true" text="{i18n>withApproval}"/>
+          <core:Item key="false" text="{i18n>withoutApproval}"/>
+        </Select>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="commandsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+        noDataText="{i18n>noCommands}" itemPress=".onOpenCommand" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Commands', parameters: {$orderby: 'catalogName,name', $select: 'id,description,catalogId,builtIn,deprecated,stepCount,executionCount'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navCommands}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="executeCommand" text="{i18n>execute}" icon="sap-icon://media-play" type="Emphasized" press=".onRowExecute"
+              visible="{session>/canExecute}">
+              <customData><core:CustomData key="table" value="commandsTable"/></customData>
+            </Button>
+            <Button id="createCommand" text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canDesign}">
+              <customData><core:CustomData key="dialog" value="command"/></customData>
+            </Button>
+            <Button text="{i18n>copy}" icon="sap-icon://copy" press=".onCopySelected" visible="{session>/canDesign}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDesign}">
+              <customData><core:CustomData key="table" value="commandsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colCommand}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="12rem"><Text text="{i18n>colCatalog}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="5rem"><Text text="{i18n>colVersion}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colSteps}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="7rem"><Text text="{i18n>colApproval}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colLastStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colLastRun}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <ObjectStatus text="{catalogName}" icon="{= %{builtIn} ? 'sap-icon://locked' : '' }"/>
+            <Text text="{version}"/>
+            <Text text="{stepsText}" class="aplMono"/>
+            <ObjectStatus text="{= %{hasApproval} ? ${i18n>yes} : '' }" icon="{= %{hasApproval} ? 'sap-icon://approvals' : '' }"
+              state="{= %{hasApproval} ? 'Warning' : 'None' }"/>
+            <ObjectStatus text="{path: 'lastExecutionStatus', formatter: '.enumText'}" state="{path: 'lastExecutionStatus', formatter: '.formatter.state'}"
+              icon="{path: 'lastExecutionStatus', formatter: '.formatter.icon'}"/>
+            <Text text="{path: 'lastExecutionAt', targetType: 'any', formatter: '.lastText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

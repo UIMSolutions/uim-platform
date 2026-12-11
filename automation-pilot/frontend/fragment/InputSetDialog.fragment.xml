@@ -1,0 +1,25 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/inputSet/edit} ? ${i18n>editInputSet} : ${i18n>createInputSet} }" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colCommand}" required="true"/>
+      <Select selectedKey="{view>/form/inputSet/commandId}" enabled="{= !%{view>/form/inputSet/edit} }" forceSelection="false" width="100%"
+        items="{path: '/Commands', parameters: {$orderby: 'name', $select: 'id,name,catalogName'}, templateShareable: false}">
+        <core:Item key="{id}" text="{parts: ['name', 'catalogName'], formatter: '.nameWithParent'}"/>
+      </Select>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/inputSet/id}" enabled="{= !%{view>/form/inputSet/edit} }" placeholder="{i18n>idFromName}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/inputSet/name}"/>
+      <Label text="{i18n>colValues}"/>
+      <TextArea value="{view>/form/inputSet/values}" rows="6" growing="true" class="aplCode" placeholder="region=eu10&#10;app=..."/>
+      <Label text="{i18n>colSensitiveKeys}"/>
+      <Input value="{view>/form/inputSet/sensitiveKeys}" placeholder="token, password"/>
+      <Label text=""/>
+      <Text text="{i18n>inputSetDialogHint}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/inputSet/description}" rows="2"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

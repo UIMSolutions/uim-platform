@@ -1,0 +1,34 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/trigger/edit} ? ${i18n>editTrigger} : ${i18n>createTrigger} }" contentWidth="42rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/trigger/name}"/>
+      <Label text="{i18n>colEventType}" required="true"/>
+      <Input value="{view>/form/trigger/eventType}" class="aplMono" placeholder="alert.app.*"/>
+      <Label text="{i18n>colSource}"/>
+      <Input value="{view>/form/trigger/source}" placeholder="{i18n>anySource}"/>
+      <Label text="{i18n>colCondition}"/>
+      <Input value="{view>/form/trigger/condition}" class="aplMono" placeholder="$(.event.data.severity) == HIGH"/>
+      <Label text="{i18n>colCommand}" required="true"/>
+      <Select selectedKey="{view>/form/trigger/commandId}" enabled="{= !%{view>/form/trigger/edit} }" forceSelection="false" width="100%"
+        items="{path: '/Commands', parameters: {$orderby: 'name', $select: 'id,name,catalogName'}, templateShareable: false}">
+        <core:Item key="{id}" text="{parts: ['name', 'catalogName'], formatter: '.nameWithParent'}"/>
+      </Select>
+      <Label text="{i18n>colInputSet}"/>
+      <Select selectedKey="{view>/form/trigger/inputSetId}" forceSelection="false" width="100%"
+        items="{path: '/InputSets', parameters: {$orderby: 'name', $select: 'id,name,commandName'}, templateShareable: false}">
+        <core:Item key="{id}" text="{parts: ['name', 'commandName'], formatter: '.nameWithParent'}"/>
+      </Select>
+      <Label text="{i18n>colInputMapping}"/>
+      <TextArea value="{view>/form/trigger/inputMapping}" rows="4" growing="true" class="aplCode" placeholder="app=$(.event.data.app)"/>
+      <Label text=""/>
+      <Text text="{i18n>triggerDialogHint}"/>
+      <Label text="{i18n>colActive}"/>
+      <Switch state="{view>/form/trigger/active}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/trigger/description}" rows="2"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

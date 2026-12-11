@@ -1,0 +1,37 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/command/edit} ? ${i18n>editCommand} : ${i18n>createCommand} }" contentWidth="52rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3">
+      <core:Title text="{i18n>sectionGeneral}"/>
+      <Label text="{i18n>colCatalog}" required="true"/>
+      <Select selectedKey="{view>/form/command/catalogId}" enabled="{= !%{view>/form/command/edit} }" forceSelection="false" width="100%"
+        items="{path: '/Catalogs', parameters: {$orderby: 'name', $filter: 'builtIn eq false', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/command/id}" enabled="{= !%{view>/form/command/edit} }" placeholder="{i18n>idFromName}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/command/name}"/>
+      <Label text="{i18n>colVersion}"/>
+      <Input value="{view>/form/command/version}" placeholder="1.0.0"/>
+      <Label text="{i18n>colTimeout}"/>
+      <Input value="{view>/form/command/timeoutSeconds}" type="Number" placeholder="600"/>
+      <Label text="{i18n>colLabels}"/>
+      <Input value="{view>/form/command/labels}" placeholder="{i18n>labelsPlaceholder}"/>
+      <Label text="{i18n>deprecated}"/>
+      <Switch state="{view>/form/command/deprecated}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/command/description}" rows="2"/>
+      <core:Title text="{i18n>tabDefinition}"/>
+      <Label text=""/>
+      <FormattedText htmlText="{i18n>definitionHint}"/>
+      <Label text="{i18n>sectionInputs}"/>
+      <TextArea value="{view>/form/command/parameters}" rows="5" growing="true" growingMaxLines="14" class="aplCode" placeholder="[]"/>
+      <Label text="{i18n>sectionSteps}" required="true"/>
+      <TextArea value="{view>/form/command/steps}" rows="8" growing="true" growingMaxLines="24" class="aplCode" placeholder="[]"/>
+      <Label text="{i18n>sectionOutputs}"/>
+      <TextArea value="{view>/form/command/outputs}" rows="4" growing="true" growingMaxLines="12" class="aplCode" placeholder="[]"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

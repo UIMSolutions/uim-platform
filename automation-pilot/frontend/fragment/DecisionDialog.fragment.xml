@@ -1,0 +1,22 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{parts: ['i18n>decisionTitle', 'view>/form/decision/number'], formatter: '.formatText'}" contentWidth="34rem" draggable="true"
+    icon="sap-icon://approvals">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colMessage}"/>
+      <Text text="{view>/form/decision/message}"/>
+      <Label text="{i18n>decision}" required="true"/>
+      <SegmentedButton selectedKey="{view>/form/decision/decision}">
+        <items>
+          <SegmentedButtonItem key="approve" text="{i18n>approve}" icon="sap-icon://accept"/>
+          <SegmentedButtonItem key="reject" text="{i18n>reject}" icon="sap-icon://decline"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>colNote}"/>
+      <TextArea value="{view>/form/decision/note}" rows="2"/>
+      <Label text=""/>
+      <Text text="{i18n>fourEyesHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>decide}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

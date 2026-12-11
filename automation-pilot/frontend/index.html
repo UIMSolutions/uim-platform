@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Automation Pilot</title>
+  <link rel="icon" href="css/logo.svg" type="image/svg+xml">
+  <script>
+    // UI language and theme before UI5 starts: the user's choice (user menu, profile, settings), else the defaults
+    (function () {
+      var config = { theme: "sap_fiori_3" }, language, settings;
+      try {
+        language = window.localStorage.getItem("uim.automationpilot.language");
+        settings = JSON.parse(window.localStorage.getItem("uim.automationpilot.settings") || "null");
+      } catch (e) { /* private mode */ }
+      if (language === "en" || language === "de") {
+        config.language = language;
+        document.documentElement.lang = language;
+      }
+      if (settings && /^sap_(fiori_3|horizon)(_dark|_hcb)?$/.test(settings.theme)) {
+        config.theme = settings.theme;
+      }
+      window["sap-ui-config"] = config;
+    }());
+  </script>
+  <script id="sap-ui-bootstrap"
+    src="https://sdk.openui5.org/1.120.21/resources/sap-ui-core.js"
+    data-sap-ui-resource-roots='{ "uim.automationpilot": "./" }'
+    data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"
+    data-sap-ui-compat-version="edge"
+    data-sap-ui-async="true"
+    data-sap-ui-frame-options="trusted"></script>
+</head>
+<body class="sapUiBody" id="content">
+  <div data-sap-ui-component data-name="uim.automationpilot" data-id="container" data-settings='{"id": "automationpilot"}' style="height: 100%"></div>
+</body>
+</html>
