@@ -37,7 +37,15 @@ string randomToken(size_t bytes = 32) @trusted {
   return Base64URLNoPadding.encode(secureRandomBytes(bytes)).idup;
 }
 
+/// Secrets of the service accounts (32 random bytes).
+class RandomSecretGenerator : ISecretGenerator {
+  string generate() {
+    return randomToken(32);
+  }
+}
+
 ///
 unittest {
+  assert(new RandomSecretGenerator().generate().length == 43);
   assert(secureRandomBytes(16).length == 16 && randomToken(12).length == 16 && randomToken() != randomToken());
 }

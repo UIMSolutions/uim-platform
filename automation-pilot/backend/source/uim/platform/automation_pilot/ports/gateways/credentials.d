@@ -33,3 +33,9 @@ interface ITokenIssuer {
   /// A signed access token (JWT) for the user with the given scopes and roles.
   IssuedToken issue(TenantId t, const UserAccount user, const string[] scopes);
 }
+
+/// Random secrets of the service accounts.
+interface ISecretGenerator {
+  /// A new random secret (URL safe text).
+  string generate();
+}

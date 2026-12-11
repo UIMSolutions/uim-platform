@@ -12,32 +12,29 @@ mixin(ShowModule!());
 
 @safe:
 
-interface IProjectRepository : IAplRepository!(Project, ProjectId) {
+interface ICatalogRepository : IAplRepository!(Catalog, CatalogId) {
 }
 
-/// Templates are referenced by projects ("templateId").
-interface ITemplateRepository : IAplRepository!(ProjectTemplate, TemplateId) {
+/// Commands reference their catalog ("catalogId").
+interface ICommandRepository : IAplRepository!(Command, CommandId) {
 }
 
-/// Dev spaces reference their project ("projectId") and owner ("owner").
-interface IDevSpaceRepository : IAplRepository!(DevSpace, DevSpaceId) {
+/// Input sets, schedules, triggers and executions reference their command ("commandId").
+interface IInputSetRepository : IAplRepository!(InputSet, InputSetId) {
 }
 
-/// Pipelines, jobs, deployments, bindings and generations reference their
-/// project ("projectId"); jobs also their pipeline ("pipelineId").
-interface IPipelineRepository : IAplRepository!(Pipeline, PipelineId) {
+interface IExecutionRepository : IAplRepository!(Execution, ExecutionId) {
+  /// Executions started at or after since (std time).
+  size_t countSince(TenantId t, long since);
 }
 
-interface IBuildJobRepository : IAplRepository!(BuildJob, BuildJobId) {
+interface IScheduleRepository : IAplRepository!(Schedule, ScheduleId) {
 }
 
-interface IDeploymentRepository : IAplRepository!(Deployment, DeploymentId) {
+interface ITriggerRepository : IAplRepository!(Trigger, TriggerId) {
 }
 
-interface IBindingRepository : IAplRepository!(ServiceBinding, BindingId) {
-}
-
-interface IGenerationRepository : IAplRepository!(Generation, GenerationId) {
+interface IServiceAccountRepository : IAplRepository!(ServiceAccount, ServiceAccountId) {
 }
 
 /// The tenant registry (stored in the provider tenant).
@@ -63,14 +60,13 @@ interface ILogEntryRepository : IAplRepository!(LogEntry, LogEntryId) {
 
 /// All repositories (passed to the interactors as one bundle).
 struct AplRepositories {
-  IProjectRepository projects;
-  ITemplateRepository templates;
-  IDevSpaceRepository devSpaces;
-  IPipelineRepository pipelines;
-  IBuildJobRepository jobs;
-  IDeploymentRepository deployments;
-  IBindingRepository bindings;
-  IGenerationRepository generations;
+  ICatalogRepository catalogs;
+  ICommandRepository commands;
+  IInputSetRepository inputSets;
+  IExecutionRepository executions;
+  IScheduleRepository schedules;
+  ITriggerRepository triggers;
+  IServiceAccountRepository accounts;
   ITenantEntryRepository tenants;
   IRoleRepository roles;
   IUserAccountRepository users;

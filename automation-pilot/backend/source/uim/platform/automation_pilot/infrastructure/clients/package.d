@@ -7,4 +7,5 @@ module uim.platform.automation_pilot.infrastructure.clients;
 
 public {
   import uim.platform.automation_pilot.infrastructure.clients.clock;
+  import uim.platform.automation_pilot.infrastructure.clients.http;
 }

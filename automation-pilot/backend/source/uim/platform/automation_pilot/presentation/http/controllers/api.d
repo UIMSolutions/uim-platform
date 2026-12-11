@@ -13,25 +13,28 @@
 ///   PUT    /<resource>/{id}      (also PATCH; partial update)
 ///   DELETE /<resource>/{id}                                             → 204
 ///
-///   resources: projects, templates, devspaces, bindings, generations,
-///   pipelines, jobs and deployments (read only: actions create them),
-///   tenants (provider tenant), users, roles, logs (read only)
+///   resources: catalogs, commands, inputsets, executions (read and
+///   delete: actions start them), schedules, triggers, accounts, tenants
+///   (provider tenant), users, roles, logs (read only)
 ///
-///   Delivery
-///   POST   /pipelines/{id}/run {commitId}                → 201 the build job (Develop)
-///   POST   /jobs/{id}/report {outcome: passed|failed, message}   (Develop)
-///   POST   /jobs/{id}/cancel {message}                   (Develop)
-///   POST   /jobs/{id}/deploy {platform, landscape, note} → 201 the deployment (Deploy)
-///   POST   /deployments/{id}/decision {decision: approve|reject, note}  (Release)
-///   POST   /deployments/{id}/rollback {note}             (Release)
-///   Development
-///   POST   /devspaces/{id}/start | /devspaces/{id}/stop  (Develop)
-///   POST   /generations/{id}/decision {decision: approve|reject}  (Develop)
+///   Operation
+///   POST   /commands/{id}/execute {inputSetId, input, note} → 201 the execution (Execute)
+///          input: {"key": "value"}, ["key=value"] or "key=value\n…"
+///   POST   /executions/{id}/decision {decision: approve|reject, note}  (Execute)
+///   POST   /executions/{id}/cancel {note} | /executions/{id}/retry      (Execute)
+///   POST   /events {type, source, data: {…}}  → 202 the started executions (Execute)
+///   POST   /schedules/{id}/pause | /schedules/{id}/resume               (Execute)
+///   Content
+///   POST   /commands/{id}/copy {newId, catalogId}  → 201 the copy     (Design)
+///   GET    /catalogs/{id}/export                    → content document (Design)
+///   POST   /catalogs/import  (content document)     → 201 the catalog  (Design)
+///   POST   /catalogs/builtin                                           (Configure)
+///   POST   /accounts/{id}/secret                    → the new secret   (Configure)
 ///   Children
-///   GET    /projects/{id}/pipelines | jobs | deployments | devspaces | bindings | generations
-///   GET    /pipelines/{id}/jobs;  /jobs/{id}/deployments
+///   GET    /catalogs/{id}/commands;  /commands/{id}/executions | inputsets | schedules | triggers
+///   GET    /schedules/{id}/executions;  /triggers/{id}/executions
 ///   Operations
-///   POST   /templates/catalog | /logs/purge | /housekeeping | /demo-data
+///   POST   /logs/purge | /housekeeping | /demo-data
 ///   Header of the UI
 ///   GET    /notifications          → {count, resources} in the caller's language
 ///   GET    /search?q=…&top=…       → {count, resources}
@@ -53,9 +56,9 @@ mixin(ShowModule!());
 
 /// REST resource path → entity set.
 enum string[string] restResources = [
-    "projects": "Projects", "templates": "Templates", "devspaces": "DevSpaces", "bindings": "Bindings",
-    "generations": "Generations", "pipelines": "Pipelines", "jobs": "BuildJobs", "deployments": "Deployments",
-    "tenants": "Tenants", "users": "Users", "roles": "Roles", "logs": "LogEntries"
+    "catalogs": "Catalogs", "commands": "Commands", "inputsets": "InputSets", "executions": "Executions",
+    "schedules": "Schedules", "triggers": "Triggers", "accounts": "ServiceAccounts", "tenants": "Tenants",
+    "users": "Users", "roles": "Roles", "logs": "LogEntries"
   ];
 
 /// The state of one REST call.
@@ -114,19 +117,32 @@ class AplApiController {
     route(router, "POST", "/demo-data", (ref ApiCall c) => engine.invoke(c.ctx, "SeedDemoData", Json.emptyObject));
     route(router, "POST", "/logs/purge", (ref ApiCall c) => engine.invoke(c.ctx, "PurgeLogs", Json.emptyObject));
     route(router, "POST", "/housekeeping", (ref ApiCall c) => engine.invoke(c.ctx, "RunHousekeeping", Json.emptyObject));
-    route(router, "POST", "/templates/catalog", (ref ApiCall c) => engine.invoke(c.ctx, "LoadTemplateCatalog",
+    route(router, "POST", "/catalogs/builtin", (ref ApiCall c) => engine.invoke(c.ctx, "LoadBuiltInCatalog",
       Json.emptyObject));
-    route(router, "POST", "/pipelines/:id/run", (ref ApiCall c) {
-      auto p = pick(c.body, "commitId");
-      p["pipelineId"] = c.param("id");
+    route(router, "POST", "/catalogs/import", (ref ApiCall c) {
       c.status = 201;
-      return engine.invoke(c.ctx, "RunPipeline", p);
+      return engine.invoke(c.ctx, "ImportCatalog", Json(["content": Json(c.body.toString)]));
     });
-    route(router, "POST", "/jobs/:id/deploy", (ref ApiCall c) {
-      auto p = pick(c.body, "platform", "landscape", "note");
-      p["jobId"] = c.param("id");
+    route(router, "GET", "/catalogs/:id/export", (ref ApiCall c) @trusted {
+      auto r = engine.invoke(c.ctx, "ExportCatalog", Json(["id": Json(c.param("id"))]));
+      return parseJsonString(r["content"].get!string);
+    });
+    route(router, "POST", "/commands/:id/execute", (ref ApiCall c) {
+      auto p = pick(c.body, "inputSetId", "note");
+      p["commandId"] = c.param("id");
+      auto lines = inputLines(c.body, "input");
+      if (lines.length)
+        p["input"] = lines.join("\n");
       c.status = 201;
-      return engine.invoke(c.ctx, "DeployBuild", p);
+      return engine.invoke(c.ctx, "ExecuteCommand", p);
+    });
+    route(router, "POST", "/events", (ref ApiCall c) {
+      auto p = pick(c.body, "source");
+      p["eventType"] = "type" in c.body && c.body["type"].type == Json.Type.string ? c.body["type"] : Json("");
+      if ("data" in c.body)
+        p["data"] = c.body["data"].type == Json.Type.string ? c.body["data"] : Json(c.body["data"].toString);
+      c.status = 202;
+      return engine.invoke(c.ctx, "PublishEvent", p);
     });
     // header of the UI
     route(router, "GET", "/notifications", (ref ApiCall c) => list(ports.notifications.list(tenantOf(c.ctx), caller(c),
@@ -140,23 +156,22 @@ class AplApiController {
       return list(ports.search.search(tenantOf(c.ctx), c.query("q"), top, caller(c)).map!(h => searchHitRow(h)).array);
     });
     // operations
-    operation(router, "jobs", "report", "ReportStage", "outcome", "message");
-    operation(router, "jobs", "cancel", "CancelJob", "message");
-    operation(router, "deployments", "decision", "DecideDeployment", "decision", "note");
-    operation(router, "deployments", "rollback", "RollbackDeployment", "note");
-    operation(router, "devspaces", "start", "StartDevSpace");
-    operation(router, "devspaces", "stop", "StopDevSpace");
-    operation(router, "generations", "decision", "DecideGeneration", "decision");
+    operation(router, "executions", "decision", "DecideExecution", "decision", "note");
+    operation(router, "executions", "cancel", "CancelExecution", "note");
+    operation(router, "executions", "retry", "RetryExecution", 201);
+    operation(router, "commands", "copy", "CopyCommand", 201, "newId", "catalogId");
+    operation(router, "schedules", "pause", "PauseSchedule");
+    operation(router, "schedules", "resume", "ResumeSchedule");
+    operation(router, "accounts", "secret", "RotateSecret");
     operation(router, "users", "unlock", "UnlockUser");
     // children
-    children(router, "projects", "pipelines", "Pipelines", "projectId", "name");
-    children(router, "projects", "jobs", "BuildJobs", "projectId", "startedAt desc");
-    children(router, "projects", "deployments", "Deployments", "projectId", "createdAt desc");
-    children(router, "projects", "devspaces", "DevSpaces", "projectId", "name");
-    children(router, "projects", "bindings", "Bindings", "projectId", "name");
-    children(router, "projects", "generations", "Generations", "projectId", "createdAt desc");
-    children(router, "pipelines", "jobs", "BuildJobs", "pipelineId", "number desc");
-    children(router, "jobs", "deployments", "Deployments", "jobId", "createdAt desc");
+    children(router, "catalogs", "commands", "Commands", "catalogId", "name");
+    children(router, "commands", "executions", "Executions", "commandId", "startedAt desc");
+    children(router, "commands", "inputsets", "InputSets", "commandId", "name");
+    children(router, "commands", "schedules", "Schedules", "commandId", "name");
+    children(router, "commands", "triggers", "Triggers", "commandId", "name");
+    children(router, "schedules", "executions", "Executions", "scheduleId", "startedAt desc");
+    children(router, "triggers", "executions", "Executions", "triggerId", "startedAt desc");
     // CRUD of every resource
     foreach (path, set; restResources)
       resource(router, path, set);
@@ -233,10 +248,8 @@ class AplApiController {
     j["security"] = security.mode;
     j["language"] = currentLanguage;
     j["resources"] = texts(restResources.keys.sort.array);
-    j["platforms"] = texts(domainEnumValues!Platform);
-    j["landscapes"] = texts(domainEnumValues!Landscape);
-    j["jobStatuses"] = texts(domainEnumValues!JobStatus);
-    j["deploymentStatuses"] = texts(domainEnumValues!DeploymentStatus);
+    j["stepKinds"] = texts(domainEnumValues!StepKind);
+    j["executionStatuses"] = texts(domainEnumValues!ExecutionStatus);
     j["scopes"] = texts(knownScopes);
     j["kpis"] = texts(statisticNames);
     return j;

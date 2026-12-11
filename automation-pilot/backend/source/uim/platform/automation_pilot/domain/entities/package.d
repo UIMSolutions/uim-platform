@@ -6,14 +6,13 @@
 module uim.platform.automation_pilot.domain.entities;
 
 public {
-  import uim.platform.automation_pilot.domain.entities.project;
-  import uim.platform.automation_pilot.domain.entities.project_template;
-  import uim.platform.automation_pilot.domain.entities.dev_space;
-  import uim.platform.automation_pilot.domain.entities.pipeline;
-  import uim.platform.automation_pilot.domain.entities.build_job;
-  import uim.platform.automation_pilot.domain.entities.deployment;
-  import uim.platform.automation_pilot.domain.entities.service_binding;
-  import uim.platform.automation_pilot.domain.entities.generation;
+  import uim.platform.automation_pilot.domain.entities.catalog;
+  import uim.platform.automation_pilot.domain.entities.command;
+  import uim.platform.automation_pilot.domain.entities.input_set;
+  import uim.platform.automation_pilot.domain.entities.execution;
+  import uim.platform.automation_pilot.domain.entities.schedule;
+  import uim.platform.automation_pilot.domain.entities.trigger;
+  import uim.platform.automation_pilot.domain.entities.service_account;
   import uim.platform.automation_pilot.domain.entities.tenant_entry;
   import uim.platform.automation_pilot.domain.entities.user_account;
   import uim.platform.automation_pilot.domain.entities.role;

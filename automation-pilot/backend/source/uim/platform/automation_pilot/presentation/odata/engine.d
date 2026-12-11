@@ -61,11 +61,23 @@ class AplODataEngine : ODataEngine {
   }
 
   override Json create(const RequestContext ctx, string setName, Json payload) {
-    return translated!Json(() => super.create(ctx, setName, payload));
+    return translated!Json(() => super.create(ctx, setName, definitionTexts(setName, payload)));
   }
 
   override Json update(const RequestContext ctx, string setName, string key, Json payload) {
-    return translated!Json(() => super.update(ctx, setName, key, payload));
+    return translated!Json(() => super.update(ctx, setName, key, definitionTexts(setName, payload)));
+  }
+
+  /// The definition of a command may be sent as JSON arrays (REST clients)
+  /// or as their text (the UI): the model declares the text.
+  static Json definitionTexts(string setName, Json payload) @trusted {
+    if (setName != "Commands" || payload.type != Json.Type.object)
+      return payload;
+    auto p = payload.clone;
+    foreach (k; ["parameters", "steps", "outputs"])
+      if (k in p && (p[k].type == Json.Type.array || p[k].type == Json.Type.object))
+        p[k] = p[k].toString;
+    return p;
   }
 
   override void remove(const RequestContext ctx, string setName, string key) {
@@ -111,91 +123,63 @@ ODataEngine automationPilotEngine(AplPorts ports, IClock clock, size_t maxPageSi
     return names;
   }
 
-  string[string] projectNames(TenantId t) {
-    return namesOf(ports.projects.list(t, system));
+  string[string] commandNames(TenantId t) {
+    return namesOf(ports.commands.list(t, system));
   }
 
   // ── row builders with derived facts ─────────────────────────────────────
-  Json[] projectRows(TenantId t, Project[] items) {
-    auto templates = namesOf(ports.templates.list(t, system));
-    ProjectFacts[string] facts;
-    foreach (p; items)
-      facts[p.id.value] = ProjectFacts(templates.get(p.templateId.value, ""));
-    foreach (p; ports.pipelines.list(t, system))
-      if (auto f = p.projectId.value in facts)
-        f.pipelines++;
-    foreach (b; ports.bindings.list(t, system))
-      if (auto f = b.projectId.value in facts)
-        f.bindings++;
-    foreach (j; ports.jobs.list(t, system))
-      if (auto f = j.projectId.value in facts)
-        if (f.lastJob.id.value.length == 0 || j.startedAt > f.lastJob.startedAt)
-          f.lastJob = j;
-    foreach (d; ports.deployments.list(t, system))
-      if (auto f = d.projectId.value in facts) {
-        if (d.isActive && isProduction(d.landscape))
-          f.productionVersion = d.version_;
-        if (d.isPending)
-          f.pendingReleases++;
+  Json[] catalogRows(TenantId t, Catalog[] items) {
+    long[string] commands;
+    foreach (c; ports.commands.list(t, system))
+      commands[c.catalogId]++;
+    return items.map!(c => catalogRow(c, commands.get(c.id.value, 0))).array;
+  }
+
+  Json[] commandRows(TenantId t, Command[] items) {
+    auto catalogs = namesOf(ports.catalogs.list(t, system));
+    CommandFacts[string] facts;
+    foreach (c; items)
+      facts[c.id.value] = CommandFacts(catalogs.get(c.catalogId, ""));
+    foreach (e; ports.executions.list(t, system))
+      if (auto f = e.commandId.value in facts) {
+        f.executions++;
+        if (f.last.isNull || e.startedAt > f.last.startedAt)
+          f.last = e;
       }
-    return items.map!(p => projectRow(p, facts[p.id.value])).array;
+    return items.map!(c => commandRow(c, facts[c.id.value])).array;
   }
 
-  Json[] templateRows(TenantId t, ProjectTemplate[] items) {
-    long[string] used;
-    foreach (p; ports.projects.list(t, system))
-      used[p.templateId.value]++;
-    return items.map!(x => templateRow(x, used.get(x.id.value, 0))).array;
+  Json[] inputSetRows(TenantId t, InputSet[] items) {
+    auto commands = commandNames(t);
+    return items.map!(x => inputSetRow(x, commands.get(x.commandId, ""))).array;
   }
 
-  Json[] devSpaceRows(TenantId t, DevSpace[] items) {
-    auto projects = projectNames(t);
-    return items.map!(d => devSpaceRow(d, projects.get(d.projectId.value, ""), t.value)).array;
-  }
-
-  Json[] bindingRows(TenantId t, ServiceBinding[] items) {
-    auto projects = projectNames(t);
-    return items.map!(b => bindingRow(b, projects.get(b.projectId.value, ""))).array;
-  }
-
-  Json[] generationRows(TenantId t, Generation[] items) {
-    auto projects = projectNames(t);
-    return items.map!(g => generationRow(g, projects.get(g.projectId.value, ""))).array;
-  }
-
-  Json[] pipelineRows(TenantId t, Pipeline[] items) {
-    auto projects = projectNames(t);
-    BuildJob[string] last;
-    foreach (j; ports.jobs.list(t, system)) {
-      auto l = j.pipelineId.value in last;
-      if (l is null || j.number > l.number)
-        last[j.pipelineId.value] = j;
-    }
-    return items.map!(p => pipelineRow(p, projects.get(p.projectId.value, ""), last.get(p.id.value, BuildJob.init)))
-      .array;
-  }
-
-  Json[] jobRows(TenantId t, BuildJob[] items) {
-    auto projects = projectNames(t);
-    auto pipelines = namesOf(ports.pipelines.list(t, system));
+  Json[] executionRows(TenantId t, Execution[] items) {
+    auto commands = commandNames(t);
     auto at = clock.now;
-    return items.map!(j => jobRow(j, projects.get(j.projectId.value, ""), pipelines.get(j.pipelineId.value, ""), at))
-      .array;
+    return items.map!(e => executionRow(e, commands.get(e.commandId.value, ""), at)).array;
   }
 
-  Json[] deploymentRows(TenantId t, Deployment[] items) {
-    auto projects = projectNames(t);
-    string[string] jobs;
-    foreach (j; ports.jobs.list(t, system))
-      jobs[j.id.value] = jobTitle(projects.get(j.projectId.value, ""), j.number);
-    return items.map!(d => deploymentRow(d, projects.get(d.projectId.value, ""), jobs.get(d.jobId.value, ""))).array;
+  Json[] scheduleRows(TenantId t, Schedule[] items) {
+    auto commands = commandNames(t);
+    return items.map!(x => scheduleRow(x, commands.get(x.commandId, ""))).array;
+  }
+
+  Json[] triggerRows(TenantId t, Trigger[] items) {
+    auto commands = commandNames(t);
+    return items.map!(x => triggerRow(x, commands.get(x.commandId, ""))).array;
+  }
+
+  Json[] accountRows(TenantId t, ServiceAccount[] items) {
+    auto at = clock.now;
+    return items.map!(a => accountRow(a, at)).array;
   }
 
   Json[] tenantRows(TenantId t, TenantEntry[] items) {
     return items.map!((e) {
       auto tenant = TenantId(e.id.value);
-      return tenantRow(e, TenantUsage(ports.projects.list(tenant, system).length,
-        ports.devSpaces.list(tenant, system).length, ports.users.listUsers(tenant).length));
+      return tenantRow(e, TenantUsage(ports.commands.list(tenant, system).count!(c => !c.builtIn),
+        ports.executions.list(tenant, system).length, ports.users.listUsers(tenant).length));
     }).array;
   }
 
@@ -212,35 +196,50 @@ ODataEngine automationPilotEngine(AplPorts ports, IClock clock, size_t maxPageSi
   }
 
   // ── entity sets ─────────────────────────────────────────────────────────
-  engine.provide("Projects", resourceProvider(
-      cast(IManageResource!(Project, ProjectId, ProjectInput)) ports.projects, &projectRows));
-  engine.provide("Templates", resourceProvider(
-      cast(IManageResource!(ProjectTemplate, TemplateId, TemplateInput)) ports.templates, &templateRows));
-  engine.provide("DevSpaces", resourceProvider(
-      cast(IManageResource!(DevSpace, DevSpaceId, DevSpaceInput)) ports.devSpaces, &devSpaceRows));
-  engine.provide("Bindings", resourceProvider(
-      cast(IManageResource!(ServiceBinding, BindingId, BindingInput)) ports.bindings, &bindingRows));
-  engine.provide("Generations", resourceProvider(
-      cast(IManageResource!(Generation, GenerationId, GenerationInput)) ports.generations, &generationRows));
-  engine.provide("Pipelines", resourceProvider(
-      cast(IManageResource!(Pipeline, PipelineId, PipelineInput)) ports.pipelines, &pipelineRows));
+  engine.provide("Catalogs", resourceProvider(
+      cast(IManageResource!(Catalog, CatalogId, CatalogInput)) ports.catalogs, &catalogRows));
+  engine.provide("Commands", resourceProvider(
+      cast(IManageResource!(Command, CommandId, CommandInput)) ports.commands, &commandRows));
+  engine.provide("InputSets", resourceProvider(
+      cast(IManageResource!(InputSet, InputSetId, InputSetInput)) ports.inputSets, &inputSetRows));
+  engine.provide("Schedules", resourceProvider(
+      cast(IManageResource!(Schedule, ScheduleId, ScheduleInput)) ports.schedules, &scheduleRows));
+  engine.provide("Triggers", resourceProvider(
+      cast(IManageResource!(Trigger, TriggerId, TriggerInput)) ports.triggers, &triggerRows));
+  // service accounts: the secret is created with the account and shown once
+  auto accounts = new DelegateEntitySetProvider;
+  accounts.onList = (const RequestContext ctx) => accountRows(tenantOf(ctx), ports.accounts.list(tenantOf(ctx),
+      caller(ctx)));
+  accounts.onGet = (const RequestContext ctx, string key) => accountRows(tenantOf(ctx), [
+    ports.accounts.get(tenantOf(ctx), ServiceAccountId(key), caller(ctx))
+  ])[0];
+  accounts.onCreate = (const RequestContext ctx, Json payload) {
+    auto t = tenantOf(ctx);
+    auto a = ports.accounts.create(createCommandOf!AccountInput(ctx, engine.enforceScopes, payload));
+    auto secret = ports.accounts.rotateSecret(t, a.id, caller(ctx));
+    return accountRow(ports.accounts.get(t, a.id, caller(ctx)), clock.now, secret);
+  };
+  accounts.onUpdate = (const RequestContext ctx, string key, Json payload) => accountRows(tenantOf(ctx), [
+    ports.accounts.update(updateCommandOf!AccountInput(ctx, engine.enforceScopes, key, payload))
+  ])[0];
+  accounts.onRemove = (const RequestContext ctx, string key) {
+    ports.accounts.remove(tenantOf(ctx), ServiceAccountId(key), caller(ctx));
+  };
+  engine.provide("ServiceAccounts", new PortProvider(accounts));
   engine.provide("Tenants", resourceProvider(
       cast(IManageResource!(TenantEntry, TenantEntryId, TenantInput)) ports.tenants, &tenantRows));
   engine.provide("Roles", resourceProvider(cast(IManageResource!(Role, RoleId, RoleInput)) ports.roles, &roleRows));
 
-  auto jobs = new DelegateEntitySetProvider;
-  jobs.onList = (const RequestContext ctx) => jobRows(tenantOf(ctx), ports.jobs.list(tenantOf(ctx), caller(ctx)));
-  jobs.onGet = (const RequestContext ctx, string key) => jobRows(tenantOf(ctx), [
-    ports.jobs.get(tenantOf(ctx), BuildJobId(key), caller(ctx))
-  ])[0];
-  engine.provide("BuildJobs", new PortProvider(jobs));
-  auto deployments = new DelegateEntitySetProvider;
-  deployments.onList = (const RequestContext ctx) => deploymentRows(tenantOf(ctx), ports.deployments.list(tenantOf(ctx),
+  auto executions = new DelegateEntitySetProvider;
+  executions.onList = (const RequestContext ctx) => executionRows(tenantOf(ctx), ports.executions.list(tenantOf(ctx),
       caller(ctx)));
-  deployments.onGet = (const RequestContext ctx, string key) => deploymentRows(tenantOf(ctx), [
-    ports.deployments.get(tenantOf(ctx), DeploymentId(key), caller(ctx))
+  executions.onGet = (const RequestContext ctx, string key) => executionRows(tenantOf(ctx), [
+    ports.executions.get(tenantOf(ctx), ExecutionId(key), caller(ctx))
   ])[0];
-  engine.provide("Deployments", new PortProvider(deployments));
+  executions.onRemove = (const RequestContext ctx, string key) {
+    ports.executions.remove(tenantOf(ctx), ExecutionId(key), caller(ctx));
+  };
+  engine.provide("Executions", new PortProvider(executions));
 
   auto users = new DelegateEntitySetProvider;
   users.onList = (const RequestContext ctx) {
@@ -277,25 +276,46 @@ ODataEngine automationPilotEngine(AplPorts ports, IClock clock, size_t maxPageSi
     return rows(tenantOf(ctx), [e])[0];
   }
 
-  action("RunPipeline", (ctx, p) => one(&jobRows, ctx, ports.pipelines.run(tenantOf(ctx), PipelineId(idParam(p,
-      "pipelineId")), textOf(p, "commitId"), PipelineTrigger.manual, caller(ctx))));
-  action("ReportStage", (ctx, p) => one(&jobRows, ctx, ports.jobs.report(tenantOf(ctx), BuildJobId(idParam(p)),
-      idParam(p, "outcome"), textOf(p, "message"), caller(ctx))));
-  action("CancelJob", (ctx, p) => one(&jobRows, ctx, ports.jobs.cancel(tenantOf(ctx), BuildJobId(idParam(p)),
-      textOf(p, "message"), caller(ctx))));
-  action("DeployBuild", (ctx, p) => one(&deploymentRows, ctx, ports.deployments.deploy(DeployCommand(tenantOf(ctx),
-      caller(ctx), idParam(p, "jobId"), textOf(p, "platform"), textOf(p, "landscape"), textOf(p, "note")))));
-  action("DecideDeployment", (ctx, p) => one(&deploymentRows, ctx, ports.deployments.decide(tenantOf(ctx),
-      DeploymentId(idParam(p)), idParam(p, "decision"), textOf(p, "note"), caller(ctx))));
-  action("RollbackDeployment", (ctx, p) => one(&deploymentRows, ctx, ports.deployments.rollback(tenantOf(ctx),
-      DeploymentId(idParam(p)), textOf(p, "note"), caller(ctx))));
-  action("StartDevSpace", (ctx, p) => one(&devSpaceRows, ctx, ports.devSpaces.start(tenantOf(ctx),
-      DevSpaceId(idParam(p)), caller(ctx))));
-  action("StopDevSpace", (ctx, p) => one(&devSpaceRows, ctx, ports.devSpaces.stop(tenantOf(ctx),
-      DevSpaceId(idParam(p)), caller(ctx))));
-  action("DecideGeneration", (ctx, p) => one(&generationRows, ctx, ports.generations.decide(tenantOf(ctx),
-      GenerationId(idParam(p)), idParam(p, "decision"), caller(ctx))));
-  action("LoadTemplateCatalog", (ctx, p) => Json(["templates": Json(ports.templates.loadCatalog(tenantOf(ctx),
+  action("ExecuteCommand", (ctx, p) {
+    ExecuteCommand c;
+    c.tenantId = tenantOf(ctx);
+    c.caller = caller(ctx);
+    c.commandId = idParam(p, "commandId");
+    c.inputSetId = textOf(p, "inputSetId");
+    c.input = inputLines(p, "input");
+    c.note = textOf(p, "note");
+    return one(&executionRows, ctx, ports.executions.execute(c));
+  });
+  action("DecideExecution", (ctx, p) => one(&executionRows, ctx, ports.executions.decide(tenantOf(ctx),
+      ExecutionId(idParam(p)), idParam(p, "decision"), textOf(p, "note"), caller(ctx))));
+  action("CancelExecution", (ctx, p) => one(&executionRows, ctx, ports.executions.cancel(tenantOf(ctx),
+      ExecutionId(idParam(p)), textOf(p, "note"), caller(ctx))));
+  action("RetryExecution", (ctx, p) => one(&executionRows, ctx, ports.executions.retry(tenantOf(ctx),
+      ExecutionId(idParam(p)), caller(ctx))));
+  action("PublishEvent", (ctx, p) {
+    auto started = ports.executions.publish(tenantOf(ctx), AutomationEvent(idParam(p, "eventType"), textOf(p,
+      "source"), eventData(p, "data")), caller(ctx));
+    return Json([
+      "executions": Json(started.length), "executionIds": Json(started.map!(e => e.id.value).join(","))
+    ]);
+  });
+  action("CopyCommand", (ctx, p) => one(&commandRows, ctx, ports.commands.copy(tenantOf(ctx), CommandId(idParam(p)),
+      textOf(p, "newId"), textOf(p, "catalogId"), caller(ctx))));
+  action("ExportCatalog", (ctx, p) => Json(["content": Json(ports.catalogs.exportCatalog(tenantOf(ctx),
+      CatalogId(idParam(p)), caller(ctx)).toPrettyString)]));
+  action("ImportCatalog", (ctx, p) => one(&catalogRows, ctx, ports.catalogs.importCatalog(tenantOf(ctx),
+      contentOf(p, "content"), caller(ctx))));
+  action("PauseSchedule", (ctx, p) => one(&scheduleRows, ctx, ports.schedules.pause(tenantOf(ctx),
+      ScheduleId(idParam(p)), caller(ctx))));
+  action("ResumeSchedule", (ctx, p) => one(&scheduleRows, ctx, ports.schedules.resume(tenantOf(ctx),
+      ScheduleId(idParam(p)), caller(ctx))));
+  action("RotateSecret", (ctx, p) {
+    auto t = tenantOf(ctx);
+    auto id = ServiceAccountId(idParam(p));
+    auto secret = ports.accounts.rotateSecret(t, id, caller(ctx));
+    return accountRow(ports.accounts.get(t, id, caller(ctx)), clock.now, secret);
+  });
+  action("LoadBuiltInCatalog", (ctx, p) => Json(["commands": Json(ports.catalogs.loadBuiltIn(tenantOf(ctx),
       caller(ctx)))]));
   action("RunHousekeeping", (ctx, p) => resultJson(ports.housekeeping.run(tenantOf(ctx), actorOf(ctx))));
   action("UnlockUser", (ctx, p) => userRowOf(tenantOf(ctx), ports.users.unlockUser(tenantOf(ctx),

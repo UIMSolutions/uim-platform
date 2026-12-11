@@ -6,12 +6,15 @@
 /// The notifications of the header (INotifications), computed from the
 /// current state on request:
 ///
-///   failedJob          the newest job of a pipeline failed (high for
-///                      production pipelines, else medium)
-///   longJob            a job runs longer than longJobMinutes (medium)
-///   pendingDeployment  a production release awaits a decision (Release,
-///                      not the requester; high)
-///   devSpaceRunning    an own dev space runs (low)
+///   failedExecution    an execution of the last 24 hours failed or timed
+///                      out (high when it was started by the caller, a
+///                      schedule or a trigger; else medium)
+///   approval           an execution waits for the caller's approval
+///                      (Execute, not the starter, an allowed approver; high)
+///   waiting            an own execution waits for someone else (low)
+///   failedSchedule     the last run of a schedule failed (medium)
+///   expiringAccount    a service account expires within
+///                      accountExpiryWarningDays (Configure; medium)
 ///   quota              80 % of a quota of the tenant's plan used (Admin; medium)
 ///   suspendedTenant    a registered tenant is suspended (Admin of the provider; low)
 ///   change             changes of others (24 h)
@@ -50,59 +53,52 @@ class NotificationService : INotifications {
       return renderMessage(language, key, args);
     }
 
-    Project[string] projects;
-    foreach (p; repos.projects.findAll(t))
-      projects[p.id.value] = p;
-    string projectName(string id) {
-      auto p = id in projects;
-      return p is null ? id : p.name;
+    string[string] commandNames;
+    foreach (c; repos.commands.findAll(t))
+      commandNames[c.id.value] = c.name;
+    string commandName(string id) {
+      return commandNames.get(id, id);
     }
 
-    Pipeline[string] pipelines;
-    foreach (p; repos.pipelines.findAll(t))
-      pipelines[p.id.value] = p;
-
-    // ── build jobs: the newest job per pipeline ───────────────────────────
-    BuildJob[string] newest;
-    auto allJobs = repos.jobs.findAll(t);
-    foreach (j; allJobs) {
-      auto n = j.pipelineId.value in newest;
-      if (n is null || j.number > n.number)
-        newest[j.pipelineId.value] = j;
+    // ── executions ────────────────────────────────────────────────────────
+    auto since = plusDays(now, -1);
+    auto executions = repos.executions.findAll(t);
+    foreach (e; executions) {
+      auto name = commandName(e.commandId.value);
+      if ((e.status == ExecutionStatus.failed || e.status == ExecutionStatus.timedOut) && e.finishedAt >= since) {
+        auto mine = e.createdBy == caller.user || e.trigger == ExecutionTrigger.schedule
+          || e.trigger == ExecutionTrigger.event;
+        items ~= Notification("failedExecution:" ~ e.id.value, "failedExecution", mine
+            ? NotificationPriority.high : NotificationPriority.medium, text("notification.failedExecution", name,
+              "@status." ~ cast(string) e.status), text("notification.failedExecutionText", e.message.length
+              ? e.message : "-", e.createdBy.value), e.finishedAt, "execution", e.id.value, e.commandId.value);
+      } else if (e.isWaiting) {
+        if (e.createdBy == caller.user)
+          items ~= Notification("waiting:" ~ e.id.value, "waiting", NotificationPriority.low,
+            text("notification.waiting", name), text("notification.waitingText", e.waitingStep, e.message),
+            e.updatedAt.toStdTime, "execution", e.id.value, e.commandId.value);
+        else if (caller.has(executeScope) && mayApprove(e, caller.user.value))
+          items ~= Notification("approval:" ~ e.id.value, "approval", NotificationPriority.high,
+            text("notification.approval", name), text("notification.approvalText", e.createdBy.value, e.message),
+            e.updatedAt.toStdTime, "execution", e.id.value, e.commandId.value);
+      }
     }
-    foreach (j; newest.byValue) {
-      auto pipeline = j.pipelineId.value in pipelines;
-      auto production = pipeline !is null && pipeline.deploys && isProduction(pipeline.landscape);
-      auto label = projectName(j.projectId.value) ~ (pipeline is null ? "" : " / " ~ pipeline.name);
-      if (j.status == JobStatus.failed)
-        items ~= Notification("failedJob:" ~ j.id.value, "failedJob", production ? NotificationPriority.high
-            : NotificationPriority.medium, text("notification.failedJob", j.number.to!string, label),
-          text("notification.failedJobText", j.currentStage, j.message.length ? j.message : "-"), j.finishedAt, "job",
-          j.id.value, j.projectId.value);
-      else if (j.isRunning && policy.longJobMinutes > 0 && plusSeconds(j.startedAt, policy.longJobMinutes * 60) <= now)
-        items ~= Notification("longJob:" ~ j.id.value, "longJob", NotificationPriority.medium,
-          text("notification.longJob", j.number.to!string, label, ((now - j.startedAt) / (60 * hnsecsPerSecondL))
-            .to!string), text("notification.longJobText", j.currentStage, policy.jobTimeoutMinutes.to!string),
-          plusSeconds(j.startedAt, policy.longJobMinutes * 60), "job", j.id.value, j.projectId.value);
-    }
-
-    // ── releases awaiting a decision ──────────────────────────────────────
-    if (caller.has(releaseScope))
-      foreach (d; repos.deployments.findAll(t))
-        if (d.isPending && d.createdBy != caller.user)
-          items ~= Notification("pendingDeployment:" ~ d.id.value, "pendingDeployment", NotificationPriority.high,
-            text("notification.pendingDeployment", projectName(d.projectId.value), d.version_),
-            text("notification.pendingDeploymentText", d.createdBy.value, cast(string) d.platform, d.note.length
-              ? d.note : "-"), d.createdAt.toStdTime, "deployment", d.id.value, d.projectId.value);
-
-    // ── own running dev spaces ────────────────────────────────────────────
-    foreach (d; repos.devSpaces.findByReference(t, "owner", caller.user.value))
-      if (d.isRunning)
-        items ~= Notification("devSpaceRunning:" ~ d.id.value ~ ":" ~ d.lastStartedAt.to!string, "devSpaceRunning",
-          NotificationPriority.low, text("notification.devSpaceRunning", d.name),
-          text("notification.devSpaceRunningText", isoTimeText(d.lastStartedAt), policy.devSpaceAutoStopHours.to!string),
-          d.lastStartedAt, "devSpace", d.id.value);
-
+    // ── schedules ─────────────────────────────────────────────────────────
+    foreach (x; repos.schedules.findAll(t))
+      if (x.lastStatus == "failed" || x.lastStatus == "timedOut")
+        items ~= Notification("failedSchedule:" ~ x.id.value ~ ":" ~ x.lastRunAt.to!string, "failedSchedule",
+          NotificationPriority.medium, text("notification.failedSchedule", x.name),
+          text("notification.failedScheduleText", isoTimeText(x.lastRunAt), x.nextRunAt > 0 ? isoTimeText(x.nextRunAt)
+            : "-"), x.lastRunAt, "schedule", x.id.value, x.commandId);
+    // ── service accounts ──────────────────────────────────────────────────
+    if (caller.has(configureScope) && policy.accountExpiryWarningDays > 0)
+      foreach (a; repos.accounts.findAll(t))
+        if (a.status == AccountStatus.active && a.expiresAt > 0 && a.expiresAt <= plusDays(now,
+            policy.accountExpiryWarningDays))
+          items ~= Notification("expiringAccount:" ~ a.id.value ~ ":" ~ a.expiresAt.to!string, "expiringAccount",
+            NotificationPriority.medium, text(a.expiresAt <= now ? "notification.expiredAccount"
+              : "notification.expiringAccount", a.name), text("notification.expiringAccountText", isoDateText(a.expiresAt)),
+            min(now, a.expiresAt), "account", a.id.value);
     // ── recent changes of others ──────────────────────────────────────────
     string parent;
     size_t changes;
@@ -117,28 +113,17 @@ class NotificationService : INotifications {
       auto kind = e.eventType[0 .. e.eventType.indexOf('.')];
       auto deleted = e.eventType.endsWith(".deleted");
       string name = e.subject, targetType = deleted ? "" : kind, targetId = e.subject;
-      if (kind == "project")
-        name = projectName(e.subject);
-      else if (kind == "pipeline") {
-        if (auto p = e.subject in pipelines) {
-          name = projectName(p.projectId.value) ~ " / " ~ p.name;
-          parent = p.projectId.value;
-        }
-      } else if (kind == "job") {
-        foreach (j; allJobs)
-          if (j.id.value == e.subject) {
-            auto p = j.pipelineId.value in pipelines;
-            name = projectName(j.projectId.value) ~ " #" ~ j.number.to!string ~ (p is null ? "" : " (" ~ p.name ~ ")");
-            parent = j.projectId.value;
+      if (kind == "command")
+        name = commandName(e.subject);
+      else if (kind == "inputset")
+        targetType = deleted ? "" : "inputSet";
+      else if (kind == "execution") {
+        foreach (x; executions)
+          if (x.id.value == e.subject) {
+            name = commandName(x.commandId.value) ~ " · " ~ isoTimeText(x.startedAt);
+            parent = x.commandId.value;
           }
-      } else if (kind == "deployment") {
-        auto d = repos.deployments.findById(t, DeploymentId(e.subject));
-        if (!d.isNull) {
-          name = projectName(d.projectId.value) ~ " " ~ d.version_ ~ " · " ~ cast(string) d.landscape;
-          parent = d.projectId.value;
-        }
-      } else if (kind == "binding" || kind == "generation")
-        targetType = deleted ? "" : kind;
+      }
       items ~= Notification("change:" ~ e.id.value, "change", NotificationPriority.low,
         text("notification.change", catalogText(language, key), name),
         text("notification.changeText", isoTimeText(e.createdAt.toStdTime), e.createdBy.value),
@@ -162,8 +147,9 @@ class NotificationService : INotifications {
                 now, "tenant", t.value);
           }
 
-          quota("projects", q.projects, repos.projects.countAll(t));
-          quota("devSpaces", q.devSpaces, repos.devSpaces.countAll(t));
+          quota("commands", q.commands, repos.commands.findAll(t).count!(c => !c.builtIn));
+          quota("executions", q.executionsPerDay, repos.executions.countSince(t, since));
+          quota("schedules", q.schedules, repos.schedules.countAll(t));
         }
       } else
         foreach (entry; repos.tenants.findAll(provider))
@@ -185,4 +171,20 @@ class NotificationService : INotifications {
     items.sort!((a, b) => a.createdAt != b.createdAt ? a.createdAt > b.createdAt : a.id < b.id);
     return items;
   }
+}
+
+/// May the user decide the waiting step (not the starter; one of the
+/// approvers of the step, if it names any)?
+bool mayApprove(const Execution e, string user) {
+  if (!e.isWaiting || e.createdBy.value == user)
+    return false;
+  try {
+    auto d = e.definition;
+    auto i = cast(size_t) e.currentStep;
+    if (i >= d.steps.length)
+      return false;
+    auto approvers = cleanList(d.steps[i].configValue("approvers").split(","));
+    return approvers.length == 0 || approvers.canFind(user);
+  } catch (AutomationPilotException)
+    return false;
 }

@@ -14,16 +14,14 @@ mixin(ShowModule!());
 @safe:
 
 struct AplPorts {
-  // development
-  IManageProjects projects;
-  IManageTemplates templates;
-  IManageDevSpaces devSpaces;
-  IManageBindings bindings;
-  IManageGenerations generations;
-  // delivery
-  IManagePipelines pipelines;
-  IManageJobs jobs;
-  IManageDeployments deployments;
+  // automation
+  IManageCatalogs catalogs;
+  IManageCommands commands;
+  IManageInputSets inputSets;
+  IManageExecutions executions;
+  IManageSchedules schedules;
+  IManageTriggers triggers;
+  IManageAccounts accounts;
   IHousekeeping housekeeping;
   // multi tenancy
   IManageTenants tenants;

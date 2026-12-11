@@ -4,8 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Driving port of the notifications of the header: what needs attention
-/// (failed and long running builds, production releases awaiting a
-/// decision, own running dev spaces, quotas nearly used up, suspended
+/// (failed and timed out executions, approvals awaiting the caller's
+/// decision, own executions waiting for someone else, failed scheduled
+/// runs, expiring service accounts, quotas nearly used up, suspended
 /// tenants, locked users, failed logins) and what others changed recently.
 /// Computed on request, in the caller's language; the client keeps the read
 /// state.
@@ -19,14 +20,14 @@ mixin(ShowModule!());
 
 struct Notification {
   string id; /// stable: the same situation keeps its id (read state)
-  string kind; /// failedJob, longJob, pendingDeployment, devSpaceRunning, quota, suspendedTenant, change, lockedUser, failedLogins
+  string kind; /// failedExecution, approval, waiting, failedSchedule, expiringAccount, quota, suspendedTenant, change, lockedUser, failedLogins
   NotificationPriority priority = NotificationPriority.low;
   string title;
   string description;
   long createdAt; /// std time
-  string targetType; /// project | template | devSpace | pipeline | job | deployment | binding | generation | tenant | user | log | ""
+  string targetType; /// command | execution | schedule | trigger | account | tenant | user | log | ""
   string targetId;
-  string parentId; /// e.g. the project of a job
+  string parentId; /// e.g. the command of an execution
 }
 
 interface INotifications {

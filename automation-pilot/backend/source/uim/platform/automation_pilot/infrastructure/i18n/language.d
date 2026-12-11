@@ -100,9 +100,9 @@ unittest {
   setDefaultLanguage("de-DE");
   assert(currentLanguage == "de");
   setDefaultLanguage("en");
-  assert(localizedMessage(AplException.notFound("project", "q9")) == "Project 'q9' not found");
+  assert(localizedMessage(AplException.notFound("command", "q9")) == "Command 'q9' not found");
   setDefaultLanguage("de");
-  assert(localizedMessage(AplException.notFound("pipeline", "q9")) == "Pipeline 'q9' wurde nicht gefunden");
+  assert(localizedMessage(AplException.notFound("execution", "q9")) == "Ausführung 'q9' wurde nicht gefunden");
   assert(localizedMessage(new Exception("Missing scope 'Release'")) == "Fehlende Berechtigung (Scope) 'Release'");
   setDefaultLanguage("en");
   assert(translateFrameworkMessage("Missing scope 'Release'", "en") == "Missing scope 'Release'");

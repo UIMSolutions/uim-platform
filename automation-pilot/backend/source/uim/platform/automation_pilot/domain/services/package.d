@@ -9,6 +9,7 @@ public {
   import uim.platform.automation_pilot.domain.services.expressions;
   import uim.platform.automation_pilot.domain.services.cron;
   import uim.platform.automation_pilot.domain.services.definitions;
+  import uim.platform.automation_pilot.domain.services.engine;
   import uim.platform.automation_pilot.domain.services.quotas;
   import uim.platform.automation_pilot.domain.services.roles;
 }

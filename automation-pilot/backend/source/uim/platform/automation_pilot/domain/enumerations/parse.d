@@ -54,7 +54,7 @@ unittest {
   assert(parseDomainEnum!ExecutionStatus("TIMED_OUT", "status") == ExecutionStatus.timedOut);
   assert(parseDomainEnum!ExecutionStatus("timed-out", "status") == ExecutionStatus.timedOut);
   assert(parseDomainEnum!ErrorPolicy("Continue", "onError") == ErrorPolicy.continue_);
-  assert(parseDomainEnum!ConnectorKind("azure_repos", "kind") == ConnectorKind.azureRepos);
+  assert(parseDomainEnum!ExecutionStatus("TIMED_OUT", "status") == ExecutionStatus.timedOut);
   assert(parseDomainEnumOr!StepKind("", StepKind.echo, "kind") == StepKind.echo);
   assert(domainEnumOr!ExecutionStatus("garbage", ExecutionStatus.failed) == ExecutionStatus.failed);
   assert(failsWith(AplErrorKind.invalid, () { parseDomainEnum!StepKind("script", "kind"); }));

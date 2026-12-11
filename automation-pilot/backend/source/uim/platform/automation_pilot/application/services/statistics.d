@@ -39,72 +39,56 @@ class AplStatisticsService : IAplStatisticsService {
     auto now = clock.now;
     auto since = plusDays(now, -1);
     auto month = plusDays(now, -30);
-    foreach (p; repos.projects.findAll(t)) {
-      s.projects++;
-      if (p.isActive)
-        s.activeProjects++;
-      else
-        s.archivedProjects++;
+    s.catalogs = repos.catalogs.countAll(t);
+    foreach (c; repos.commands.findAll(t)) {
+      s.commands++;
+      if (!c.builtIn)
+        s.customCommands++;
     }
-    s.templates = repos.templates.countAll(t);
-    foreach (d; repos.devSpaces.findAll(t)) {
-      s.devSpaces++;
-      if (d.isRunning)
-        s.runningDevSpaces++;
-    }
-    foreach (p; repos.pipelines.findAll(t)) {
-      s.pipelines++;
-      if (p.active)
-        s.activePipelines++;
-    }
-    long finished, succeeded, buildSeconds;
-    foreach (j; repos.jobs.findAll(t)) {
-      s.buildJobs++;
-      if (j.isRunning)
-        s.runningJobs++;
-      if (j.startedAt >= since) {
-        s.jobsLast24h++;
-        if (j.status == JobStatus.failed)
-          s.failedJobsLast24h++;
+    s.inputSets = repos.inputSets.countAll(t);
+    long finished, succeeded, durationMs;
+    foreach (e; repos.executions.findAll(t)) {
+      s.executions++;
+      if (e.status == ExecutionStatus.running)
+        s.runningExecutions++;
+      if (e.isWaiting)
+        s.waitingExecutions++;
+      if (e.startedAt >= since) {
+        s.executionsLast24h++;
+        if (e.status == ExecutionStatus.succeeded)
+          s.succeededLast24h++;
+        else if (e.isFinished)
+          s.failedLast24h++;
       }
-      if (j.finishedAt >= month && (j.status == JobStatus.succeeded || j.status == JobStatus.failed)) {
+      if (e.isFinished && e.finishedAt >= month && e.status != ExecutionStatus.cancelled) {
         finished++;
-        if (j.status == JobStatus.succeeded) {
+        if (e.status == ExecutionStatus.succeeded) {
           succeeded++;
-          buildSeconds += j.durationMsAt(now) / 1000;
+          durationMs += e.durationMsAt(now);
         }
       }
     }
     s.successRatePercent = finished ? succeeded * 100 / finished : 0;
-    s.meanBuildSeconds = succeeded ? buildSeconds / succeeded : 0;
-    foreach (d; repos.deployments.findAll(t)) {
-      s.deployments++;
-      if (d.isActive) {
-        s.activeDeployments++;
-        if (isProduction(d.landscape))
-          s.productionDeployments++;
-      }
-      if (d.isPending)
-        s.pendingDeployments++;
-      if (d.status == DeploymentStatus.rolledBack)
-        s.rollbacks++;
+    s.meanDurationMs = succeeded ? durationMs / succeeded : 0;
+    foreach (x; repos.schedules.findAll(t)) {
+      s.schedules++;
+      if (x.isActive)
+        s.activeSchedules++;
     }
-    s.bindings = repos.bindings.countAll(t);
-    foreach (g; repos.generations.findAll(t)) {
-      s.generations++;
-      if (g.createdAt.toStdTime >= since)
-        s.generationsLast24h++;
-      if (g.status == GenerationStatus.applied)
-        s.appliedGenerations++;
+    foreach (x; repos.triggers.findAll(t)) {
+      s.triggers++;
+      if (x.active)
+        s.activeTriggers++;
     }
+    s.accounts = repos.accounts.countAll(t);
     auto provider = TenantId(policy.providerTenant);
     if (t != provider) {
       auto entry = repos.tenants.findById(provider, TenantEntryId(t.value));
       if (!entry.isNull) {
         auto q = entry.quota;
-        s.projectQuota = q.projects;
-        s.devSpaceQuota = q.devSpaces;
-        s.generationQuota = q.generationsPerDay;
+        s.commandQuota = q.commands;
+        s.executionQuota = q.executionsPerDay;
+        s.scheduleQuota = q.schedules;
       }
     } else
       foreach (e; repos.tenants.findAll(provider)) {
@@ -127,5 +111,5 @@ class AplStatisticsService : IAplStatisticsService {
 
 ///
 unittest {
-  assert(statisticNames.length == 34 && statisticNames[0] == "projects");
+  assert(statisticNames.length == 28 && statisticNames[0] == "catalogs");
 }

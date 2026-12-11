@@ -19,9 +19,9 @@ struct PurgeResult {
 /// What one housekeeping run did (all counts).
 struct HousekeepingResult {
   long logEntries; /// audit log entries beyond the retention
-  long timedOutJobs; /// running jobs beyond jobTimeoutMinutes
-  long stoppedDevSpaces; /// idle dev spaces with auto-stop
-  long scheduledRuns; /// jobs of due scheduled pipelines
+  long timedOutExecutions; /// running or waiting executions beyond their deadline
+  long scheduledRuns; /// executions of due schedules
+  long purgedExecutions; /// finished executions beyond the retention
 
   /// Add the counts of another run.
   void add(const HousekeepingResult other) @trusted {
@@ -32,19 +32,18 @@ struct HousekeepingResult {
   }
 
   long total() const {
-    return logEntries + timedOutJobs + stoppedDevSpaces + scheduledRuns;
+    return logEntries + timedOutExecutions + scheduledRuns + purgedExecutions;
   }
 }
 
 struct SeedResult {
-  long templates;
-  long projects;
-  long pipelines;
-  long jobs;
-  long deployments;
-  long devSpaces;
-  long bindings;
-  long generations;
+  long catalogs;
+  long commands;
+  long inputSets;
+  long executions;
+  long schedules;
+  long triggers;
+  long accounts;
 }
 
 /// A result as JSON: every member under its name (audit data, OData results).
@@ -70,7 +69,7 @@ Json resultJson(R)(const R r) @trusted {
 unittest {
   auto a = HousekeepingResult(1, 2);
   a.add(HousekeepingResult(0, 1, 3, 4));
-  assert(a.logEntries == 1 && a.timedOutJobs == 3 && a.stoppedDevSpaces == 3 && a.scheduledRuns == 4 && a.total == 11);
-  assert(resultJson(a)["scheduledRuns"].get!long == 4);
-  assert(resultJson(SeedResult(1, 2, 3))["pipelines"].get!long == 3);
+  assert(a.logEntries == 1 && a.timedOutExecutions == 3 && a.scheduledRuns == 3 && a.purgedExecutions == 4 && a.total == 11);
+  assert(resultJson(a)["purgedExecutions"].get!long == 4);
+  assert(resultJson(SeedResult(1, 2, 3))["inputSets"].get!long == 3);
 }

@@ -33,9 +33,9 @@ RoleDefinition[] builtInRoleDefinitions() {
       "Execute commands, approve or reject waiting steps, cancel and retry executions, publish events",
       [readScope, executeScope]),
     RoleDefinition("Developer", "Developer",
-      "Design catalogs, commands and input sets", [readScope, executeScope, designScope]),
+      "Design catalogs, commands, input sets, schedules and triggers", [readScope, executeScope, designScope]),
     RoleDefinition("AutomationManager", "Automation Manager",
-      "Configure schedules, triggers, service accounts, content connectors, backups and demo content",
+      "Service accounts and their secrets, the built-in catalog, deleting executions, demo content and housekeeping",
       [readScope, executeScope, designScope, configureScope]),
     RoleDefinition(administratorRole, "Administrator",
       "Everything, including users, roles, the audit log and the tenants", knownScopes.dup)

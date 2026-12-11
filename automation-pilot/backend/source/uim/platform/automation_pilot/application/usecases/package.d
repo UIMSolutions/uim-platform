@@ -7,8 +7,8 @@ module uim.platform.automation_pilot.application.usecases;
 
 public {
   import uim.platform.automation_pilot.application.usecases.access;
-  import uim.platform.automation_pilot.application.usecases.development;
-  import uim.platform.automation_pilot.application.usecases.delivery;
+  import uim.platform.automation_pilot.application.usecases.automation;
+  import uim.platform.automation_pilot.application.usecases.executions;
   import uim.platform.automation_pilot.application.usecases.tenants;
   import uim.platform.automation_pilot.application.usecases.housekeeping;
   import uim.platform.automation_pilot.application.usecases.logging;

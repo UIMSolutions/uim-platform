@@ -4,9 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Driving port of the central search of the header: one term, hits over
-/// projects, templates, dev spaces, pipelines, build jobs, deployments,
-/// bindings and generations (users, roles and — in the provider tenant —
-/// tenants for administrators).
+/// catalogs, commands, input sets, executions, schedules, triggers and
+/// service accounts (users, roles and — in the provider tenant — tenants
+/// for administrators).
 module uim.platform.automation_pilot.ports.services.search;
 
 import uim.platform.automation_pilot;
@@ -16,11 +16,11 @@ mixin(ShowModule!());
 @safe:
 
 struct SearchHit {
-  string type; /// project | template | devSpace | pipeline | job | deployment | binding | generation | user | role | tenant
+  string type; /// catalog | command | inputSet | execution | schedule | trigger | account | user | role | tenant
   string id;
   string title;
   string description;
-  string parentId; /// the project of a pipeline, job, deployment, binding or generation
+  string parentId; /// the command of an execution, input set, schedule or trigger
   int score; /// higher first
 }
 

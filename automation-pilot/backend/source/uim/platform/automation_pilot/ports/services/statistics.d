@@ -14,32 +14,26 @@ mixin(ShowModule!());
 
 struct AplStatistics {
   TenantId tenantId;
-  long projects;
-  long activeProjects;
-  long archivedProjects;
-  long templates;
-  long devSpaces;
-  long runningDevSpaces;
-  long pipelines;
-  long activePipelines;
-  long buildJobs;
-  long runningJobs;
-  long jobsLast24h;
-  long failedJobsLast24h;
-  long successRatePercent; /// finished jobs of the last 30 days
-  long meanBuildSeconds; /// succeeded jobs of the last 30 days
-  long deployments;
-  long activeDeployments;
-  long productionDeployments; /// active in production
-  long pendingDeployments;
-  long rollbacks;
-  long bindings;
-  long generations;
-  long generationsLast24h;
-  long appliedGenerations;
-  long projectQuota; /// 0 = unlimited
-  long devSpaceQuota;
-  long generationQuota; /// per day
+  long catalogs;
+  long commands;
+  long customCommands;
+  long inputSets;
+  long executions;
+  long runningExecutions;
+  long waitingExecutions; /// waiting for an approval
+  long executionsLast24h;
+  long succeededLast24h;
+  long failedLast24h;
+  long successRatePercent; /// finished executions of the last 30 days
+  long meanDurationMs; /// succeeded executions of the last 30 days
+  long schedules;
+  long activeSchedules;
+  long triggers;
+  long activeTriggers;
+  long accounts;
+  long commandQuota; /// 0 = unlimited
+  long executionQuota; /// per day
+  long scheduleQuota;
   long tenants; /// registered (provider tenant)
   long suspendedTenants;
   long users;

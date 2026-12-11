@@ -53,19 +53,20 @@ class AplContainer {
       return new T(repositories, this.clock, audit, unitOfWork, p, extra);
     }
 
-    auto deployments = wire!ManageDeploymentsUseCase();
-    auto pipelines = wire!ManagePipelinesUseCase();
-    auto jobs = wire!ManageJobsUseCase(deployments);
-    auto devSpaces = wire!ManageDevSpacesUseCase();
-    ports.projects = wire!ManageProjectsUseCase();
-    ports.templates = wire!ManageTemplatesUseCase();
-    ports.devSpaces = devSpaces;
-    ports.bindings = wire!ManageBindingsUseCase();
-    ports.generations = wire!ManageGenerationsUseCase();
-    ports.pipelines = pipelines;
-    ports.jobs = jobs;
-    ports.deployments = deployments;
-    ports.housekeeping = wire!HousekeepingUseCase(jobs, devSpaces, pipelines);
+    IHttpGateway http = config.allowOutboundHttp ? cast(IHttpGateway) new VibeHttpGateway(config.httpTimeoutSeconds)
+      : cast(IHttpGateway) new SimulatedHttpGateway;
+    auto commands = wire!ManageCommandsUseCase();
+    auto executions = wire!ManageExecutionsUseCase(http);
+    auto schedules = wire!ManageSchedulesUseCase();
+    ports.catalogs = wire!ManageCatalogsUseCase(commands);
+    ports.commands = commands;
+    ports.inputSets = wire!ManageInputSetsUseCase();
+    ports.executions = executions;
+    ports.schedules = schedules;
+    ports.triggers = wire!ManageTriggersUseCase();
+    ports.accounts = wire!ManageAccountsUseCase(cast(IPasswordHasher) hasher, security.issuer,
+      cast(ISecretGenerator) new RandomSecretGenerator);
+    ports.housekeeping = wire!HousekeepingUseCase(executions, schedules);
     auto access = wire!AccessUseCase(cast(IPasswordHasher) hasher, security.issuer);
     ports.authentication = access;
     ports.users = access;
@@ -82,12 +83,11 @@ class AplContainer {
     engine = automationPilotEngine(ports, this.clock, config.maxPageSize);
   }
 
-  /// Built-in roles and the template catalog of a tenant (idempotent).
+  /// Built-in roles and the built-in catalogs of a tenant (idempotent).
   void bootstrapTenant(string tenant) {
     auto t = TenantId(tenant);
     ports.roles.ensureBuiltInRoles(t);
-    if (ports.templates.list(t, Caller.system()).length == 0)
-      ports.templates.loadCatalog(t, Caller.system());
+    ports.catalogs.loadBuiltIn(t, Caller.system());
   }
 
   /// The tenants of the worker: the configured ones plus the active

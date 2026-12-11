@@ -57,11 +57,9 @@ LogCategory categoryOf(string eventType) pure {
   case "schedule":
   case "trigger":
   case "account":
-  case "connector":
     return LogCategory.configuration;
   case "execution":
   case "event":
-  case "backup":
   case "content":
     return LogCategory.operation;
   default:
@@ -88,7 +86,7 @@ unittest {
   assert(categoryOf("execution.succeeded") == LogCategory.operation && categoryOf("schedule.updated") == LogCategory.configuration);
   assert(categoryOf("execution.approved") == LogCategory.operation && severityOf("execution.rejected") == LogSeverity.warning);
   assert(severityOf("execution.timedOut") == LogSeverity.warning && severityOf("x.error") == LogSeverity.error);
-  assert(categoryOf("secret.generated") == LogCategory.security && categoryOf("backup.restored") == LogCategory.operation);
+  assert(categoryOf("secret.generated") == LogCategory.security && categoryOf("event.published") == LogCategory.operation);
   assert(categoryOf("user.created") == LogCategory.administration && categoryOf("tenant.onboarded") == LogCategory.administration);
   assert(categoryOf("seed") == LogCategory.system);
   LogEntry e;

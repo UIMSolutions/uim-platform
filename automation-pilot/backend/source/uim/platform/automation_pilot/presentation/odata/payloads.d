@@ -224,6 +224,58 @@ string[] listOf(Json p, string key) @trusted {
   return textsOf(p, key);
 }
 
+/// Input values of an action: "key=value" lines in a text (one per line),
+/// an array of such lines or a JSON object {key: value}.
+string[] inputLines(Json p, string key) @trusted {
+  if (key !in p)
+    return null;
+  auto v = p[key];
+  string[] lines;
+  if (v.type == Json.Type.string)
+    return v.get!string.splitter('\n').map!(s => s.strip.idup).filter!(s => s.length > 0).array;
+  if (v.type == Json.Type.array)
+    foreach (item; v.get!(Json[]))
+      if (item.type == Json.Type.string && item.get!string.strip.length)
+        lines ~= item.get!string.strip;
+  if (v.type == Json.Type.object)
+    foreach (string k, x; v)
+      lines ~= k ~ "=" ~ (x.type == Json.Type.string ? x.get!string : x.toString);
+  return lines;
+}
+
+/// Event data: a JSON object (or its text) of scalar values.
+string[string] eventData(Json p, string key) @trusted {
+  string[string] data;
+  if (key !in p || p[key].type == Json.Type.null_)
+    return data;
+  auto v = p[key];
+  if (v.type == Json.Type.string) {
+    if (v.get!string.strip.length == 0)
+      return data;
+    try
+      v = parseJsonString(v.get!string);
+    catch (Exception)
+      throw AplException.invalid("error.jsonObject", "@field.data");
+  }
+  if (v.type != Json.Type.object)
+    throw AplException.invalid("error.jsonObject", "@field.data");
+  foreach (string k, x; v)
+    data[k] = x.type == Json.Type.string ? x.get!string : x.toString;
+  return data;
+}
+
+/// A content document: a JSON object or its text.
+Json contentOf(Json p, string key) @trusted {
+  auto v = p[key];
+  if (v.type == Json.Type.string) {
+    try
+      return parseJsonString(v.get!string);
+    catch (Exception)
+      throw AplException.invalid("error.requestJson");
+  }
+  return v;
+}
+
 /// A required parameter of an action.
 string idParam(Json p, string name = "id") {
   auto id = textOf(p, name).strip;
@@ -234,14 +286,17 @@ string idParam(Json p, string name = "id") {
 
 ///
 unittest {
-  auto c = changesOf!ProjectInput(Json(["labels": Json("shop\nprod"), "name": Json("Shop"), "version": Json("2.0.0")]));
-  assert(c.has("labels") && c.values.labels == ["shop", "prod"] && c.has("name") && !c.has("owner"));
+  auto c = changesOf!CatalogInput(Json(["labels": Json("shop\nprod"), "name": Json("Ops"), "version": Json("2.0.0")]));
+  assert(c.has("labels") && c.values.labels == ["shop", "prod"] && c.has("name") && !c.has("description"));
   assert(c.has("version_") && c.values.version_ == "2.0.0", "D keywords: version_ is sent as version");
-  auto p = changesOf!PipelineInput(Json(["intervalHours": Json(6), "active": Json("no"), "stages": Json(["build"])]));
-  assert(p.values.intervalHours == 6 && !p.values.active && p.values.stages == ["build"]);
-  assert(failsWith(AplErrorKind.invalid, () { changesOf!PipelineInput(Json(["intervalHours": Json(1.5)])); }));
-  auto t = changesOf!TemplateInput(Json(["deprecated": Json(true)]));
-  assert(t.has("deprecated_") && t.values.deprecated_);
+  auto p = changesOf!CommandInput(Json(["timeoutSeconds": Json(60), "deprecated": Json("no"),
+      "steps": Json([Json(["name": Json("a"), "kind": Json("echo")])])]));
+  assert(p.values.timeoutSeconds == 60 && !p.values.deprecated_ && p.values.steps.canFind(`"kind":"echo"`));
+  assert(failsWith(AplErrorKind.invalid, () { changesOf!CommandInput(Json(["timeoutSeconds": Json(1.5)])); }));
+  assert(inputLines(Json(["input": Json("a=1\n b = 2 \n")]), "input") == ["a=1", "b = 2"]);
+  assert(inputLines(Json(["input": Json(["x": Json(3)])]), "input") == ["x=3"]);
+  assert(eventData(Json(["data": Json(`{"severity":"HIGH","n":2}`)]), "data") == ["severity": "HIGH", "n": "2"]);
+  assert(failsWith(AplErrorKind.invalid, () { eventData(Json(["data": Json("[1]")]), "data"); }));
   assert(listOf(Json(["roles": Json("Viewer, Developer")]), "roles") == ["Viewer", "Developer"]);
   assert(failsWith(AplErrorKind.invalid, () { idParam(Json.emptyObject); }));
   assert(callerOf(RequestContext.local("t", "cli", "ada"), false).trusted);

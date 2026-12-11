@@ -94,27 +94,28 @@ E recordToEntity(E, TId)(Json d) @trusted {
 
 ///
 unittest {
-  Pipeline a;
-  a.id = PipelineId("ci");
+  Schedule a;
+  a.id = ScheduleId("nightly");
   a.tenantId = TenantId("t");
-  a.platform = Platform.kyma;
-  a.intervalHours = 6;
-  a.stages = ["build", "deploy"];
+  a.kind = ScheduleKind.once;
+  a.runs = 6;
+  a.input = ["app=shop", "region=eu10"];
   a.createdAt = 42L.toSysTime;
   auto doc = entityToRecord(a);
-  assert(doc["platform"].get!string == "kyma" && doc["intervalHours"].get!long == 6, doc.toString);
-  auto back = recordToEntity!(Pipeline, PipelineId)(doc);
-  assert(back.id == a.id && back.tenantId == a.tenantId && back.createdAt.toStdTime == 42 && back.stages == a.stages);
-  assert(back.platform == Platform.kyma && back.active);
-  Project p;
-  p.version_ = "2.1.0";
-  p.templateId = TemplateId("cap");
-  auto pd = entityToRecord(p);
-  assert(pd["version"].get!string == "2.1.0" && "version_" !in pd, "D keywords: version_ is stored as version");
-  auto pr = recordToEntity!(Project, ProjectId)(pd);
-  assert(pr.version_ == "2.1.0" && pr.templateId == TemplateId("cap"));
+  assert(doc["kind"].get!string == "once" && doc["runs"].get!long == 6, doc.toString);
+  auto back = recordToEntity!(Schedule, ScheduleId)(doc);
+  assert(back.id == a.id && back.tenantId == a.tenantId && back.createdAt.toStdTime == 42 && back.input == a.input);
+  assert(back.kind == ScheduleKind.once && back.isActive);
+  Command c;
+  c.version_ = "2.1.0";
+  c.deprecated_ = true;
+  auto cd = entityToRecord(c);
+  assert(cd["version"].get!string == "2.1.0" && "version_" !in cd && cd["deprecated"].get!bool,
+    "D keywords: version_ is stored as version");
+  auto cr = recordToEntity!(Command, CommandId)(cd);
+  assert(cr.version_ == "2.1.0" && cr.deprecated_);
   // tolerant reading: unknown enum values and missing members keep the defaults; doubles read as integers
-  auto bad = Json(["id": Json("x"), "status": Json("exploded"), "number": Json(3.0)]);
-  auto read = recordToEntity!(BuildJob, BuildJobId)(bad);
-  assert(read.status == JobStatus.running && read.number == 3 && read.trigger == PipelineTrigger.manual);
+  auto bad = Json(["id": Json("x"), "status": Json("exploded"), "currentStep": Json(3.0)]);
+  auto read = recordToEntity!(Execution, ExecutionId)(bad);
+  assert(read.status == ExecutionStatus.running && read.currentStep == 3 && read.trigger == ExecutionTrigger.manual);
 }

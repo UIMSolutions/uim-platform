@@ -14,70 +14,68 @@ mixin(ShowModule!());
 
 @safe:
 
-/// templateId: create the project from a template (type, tech stack,
-/// default pipeline and service bindings come from it).
-struct ProjectInput {
+struct CatalogInput {
   string name;
   string description;
-  string projectType;
-  string techStack;
-  string templateId;
-  string repository;
-  string branch = "main";
   string version_ = "1.0.0";
-  string owner;
-  string status = "active";
   string[] labels;
 }
 
-struct TemplateInput {
+/// parameters, steps, outputs: the JSON texts of the definition (see
+/// domain.services.definitions).
+struct CommandInput {
+  string catalogId;
   string name;
   string description;
-  string projectType = "cap";
-  string techStack = "cap-nodejs";
   string version_ = "1.0.0";
-  string[] stages;
-  string[] services;
+  string parameters = "[]";
+  string steps = "[]";
+  string outputs = "[]";
+  long timeoutSeconds = 600;
+  string[] labels;
   bool deprecated_;
 }
 
-/// owner: "" = the caller.
-struct DevSpaceInput {
+/// values: "key=value" lines; a masked value keeps the stored one.
+struct InputSetInput {
   string name;
-  string projectId;
-  string owner;
-  string kind = "fullStack";
-  string size = "medium";
-  string[] extensions;
-  bool autoStop = true;
-}
-
-/// plan: "" = the usual plan of the service; instanceName: "" = <project>-<service>.
-struct BindingInput {
-  string projectId;
-  string service = "hana";
-  string plan;
-  string instanceName;
-  string status = "active";
   string description;
+  string commandId;
+  string[] values;
+  string[] sensitiveKeys;
 }
 
-struct GenerationInput {
-  string projectId;
-  string generationType = "dataModel";
-  string prompt;
-}
-
-struct PipelineInput {
-  string projectId;
+/// runAt: ISO timestamp of a once schedule.
+struct ScheduleInput {
   string name;
-  string branch;
-  string trigger = "manual";
-  long intervalHours;
-  string[] stages;
-  string platform = "cloud-foundry";
-  string landscape = "development";
+  string description;
+  string commandId;
+  string inputSetId;
+  string[] input;
+  string kind = "recurring";
+  string cron = "0 6 * * *";
+  string runAt;
+}
+
+struct TriggerInput {
+  string name;
+  string description;
+  string eventType;
+  string source;
+  string condition;
+  string commandId;
+  string inputSetId;
+  string[] inputMapping;
   bool active = true;
+}
+
+/// expiresAt: ISO date or timestamp ("" = never).
+struct AccountInput {
+  string name;
+  string description;
+  string[] scopes;
+  string status = "active";
+  string expiresAt;
 }
 
 /// Onboarding: adminPassword is the initial password of the tenant's
@@ -90,20 +88,24 @@ struct TenantInput {
   string adminUser = "admin";
   string adminPassword;
   string contactEmail;
-  long maxProjects;
-  long maxDevSpaces;
-  long maxGenerationsPerDay;
+  long maxCommands;
+  long maxExecutionsPerDay;
+  long maxSchedules;
 }
 
-/// Deploy a succeeded build job; platform and landscape default to the
-/// pipeline's target.
-struct DeployCommand {
+/// Execute a command: input values ("key=value") over those of the input
+/// set; trigger, scheduleId, triggerId are set by the worker and triggers.
+struct ExecuteCommand {
   TenantId tenantId;
   Caller caller;
-  string jobId;
-  string platform;
-  string landscape;
+  string commandId;
+  string inputSetId;
+  string[] input;
   string note;
+  ExecutionTrigger trigger = ExecutionTrigger.manual;
+  string scheduleId;
+  string triggerId;
+  string retryOf;
 }
 
 struct RoleInput {

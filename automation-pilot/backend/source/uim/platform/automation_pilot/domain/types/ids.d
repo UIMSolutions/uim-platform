@@ -20,8 +20,6 @@ struct ExecutionId { mixin IdTemplate!ExecutionId; }
 struct ScheduleId { mixin IdTemplate!ScheduleId; }
 struct TriggerId { mixin IdTemplate!TriggerId; }
 struct ServiceAccountId { mixin IdTemplate!ServiceAccountId; }
-struct ConnectorId { mixin IdTemplate!ConnectorId; }
-struct BackupId { mixin IdTemplate!BackupId; }
 /// The registry entry of a tenant (its value is the tenant id).
 struct TenantEntryId { mixin IdTemplate!TenantEntryId; }
 struct RoleId { mixin IdTemplate!RoleId; }

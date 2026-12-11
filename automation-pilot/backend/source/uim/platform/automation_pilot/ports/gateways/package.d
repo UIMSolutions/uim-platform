@@ -8,4 +8,5 @@ module uim.platform.automation_pilot.ports.gateways;
 public {
   import uim.platform.automation_pilot.ports.gateways.clock;
   import uim.platform.automation_pilot.ports.gateways.credentials;
+  import uim.platform.automation_pilot.ports.gateways.http;
 }

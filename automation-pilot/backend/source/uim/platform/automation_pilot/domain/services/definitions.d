@@ -87,7 +87,7 @@ struct CommandDefinition {
   }
 
   string[] secretKeys() const {
-    return parameters.filter!(p => p.type == ParameterType.secret).map!(p => p.key).array;
+    return parameters.filter!(p => p.type == ParameterType.secret).map!(p => p.key.idup).array;
   }
 }
 
@@ -397,7 +397,7 @@ string[string] resolveInput(const CommandDefinition d, const string[string] give
   string[string] input;
   foreach (p; d.parameters) {
     auto v = p.key in given;
-    auto value = v !is null ? *v : p.defaultValue;
+    string value = v !is null ? *v : p.defaultValue;
     if (value.length == 0) {
       if (p.required)
         throw AplException.invalid("error.inputRequired", p.key);
@@ -429,7 +429,7 @@ unittest {
     `[{"key":"status","value":"$(.steps.stop.output.status)"}]`);
   assert(d.parameters.length == 3 && d.steps[0].kind == StepKind.http && d.steps[2].onError == ErrorPolicy.continue_);
   assert(d.secretKeys == ["token"] && !d.hasApproval && d.outputs[0].key == "status");
-  assert(parseDefinition(`[]`, stepsJson(d.steps).toString, `[]`).steps[1].configValue("expression").startsWith("$("));
+  assert(parseDefinition(parametersJson(d.parameters).toString, stepsJson(d.steps).toString, `[]`).steps[1].configValue("expression").startsWith("$("));
   // references: undeclared inputs and later steps are refused
   assert(failsWith(AplErrorKind.invalid, () { parseDefinition(`[]`, `[{"name":"a","kind":"echo","config":{"x":"$(.execution.input.app)"}}]`, ``); }));
   assert(failsWith(AplErrorKind.invalid, () {

@@ -7,7 +7,7 @@ module uim.platform.automation_pilot.ports.usecases;
 
 public {
   import uim.platform.automation_pilot.ports.usecases.access;
-  import uim.platform.automation_pilot.ports.usecases.automation_pilot;
+  import uim.platform.automation_pilot.ports.usecases.automation;
   import uim.platform.automation_pilot.ports.usecases.logging;
   import uim.platform.automation_pilot.ports.usecases.resources;
 }

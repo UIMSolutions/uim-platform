@@ -159,7 +159,7 @@ bool truthy(string value) {
 }
 
 /// Evaluate a condition against the values.
-bool evaluateCondition(string expression, const ExpressionContext context) {
+bool evaluateCondition(string expression, const ExpressionContext context = null) {
   auto c = parseCondition(expression);
   if (c.operator.length == 0)
     return truthy(operandValue(c.left, context));

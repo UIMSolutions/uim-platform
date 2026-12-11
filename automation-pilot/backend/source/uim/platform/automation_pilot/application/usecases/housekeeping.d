@@ -5,10 +5,11 @@
 *****************************************************************************************************************/
 /// Housekeeping of a tenant (worker, CLI, OData action):
 ///
-///   1. running build jobs older than jobTimeoutMinutes fail ("timeout")
-///   2. running dev spaces with auto-stop older than devSpaceAutoStopHours stop
-///   3. due scheduled pipelines start a job (trigger "scheduled"; pipelines
-///      with a running job wait for the next run)
+///   1. running or waiting executions beyond their deadline time out
+///   2. due schedules start their command (trigger "schedule"); a failed
+///      start (quota, deleted input set, invalid input) is recorded and
+///      the schedule moves on to its next run
+///   3. finished executions beyond executionRetentionDays are purged
 ///   4. audit log entries beyond the log retention are purged
 module uim.platform.automation_pilot.application.usecases.housekeeping;
 
@@ -19,43 +20,51 @@ mixin(ShowModule!());
 @safe:
 
 class HousekeepingUseCase : AplInteractor, IHousekeeping {
-  protected ManageJobsUseCase jobs;
-  protected ManageDevSpacesUseCase devSpaces;
-  protected ManagePipelinesUseCase pipelines;
+  protected ManageExecutionsUseCase executions;
+  protected ManageSchedulesUseCase schedules;
 
   this(AplRepositories repos, IClock clock, IAuditTrail audit, IAplUnitOfWork unitOfWork, AplPolicy policy,
-    ManageJobsUseCase jobs, ManageDevSpacesUseCase devSpaces, ManagePipelinesUseCase pipelines) {
+    ManageExecutionsUseCase executions, ManageSchedulesUseCase schedules) {
     super(repos, clock, audit, unitOfWork, policy);
-    this.jobs = jobs;
-    this.devSpaces = devSpaces;
-    this.pipelines = pipelines;
+    this.executions = executions;
+    this.schedules = schedules;
   }
 
   HousekeepingResult run(TenantId t, UserId actor) {
     HousekeepingResult r;
     auto at = now;
     batch(() {
-      auto timeout = plusSeconds(at, -policy.jobTimeoutMinutes * 60);
-      foreach (j; repos.jobs.findAll(t))
-        if (j.isRunning && j.startedAt <= timeout) {
-          jobs.finish(t, j, JobStatus.failed, "timeout after " ~ policy.jobTimeoutMinutes.to!string ~ " minutes",
-            actor, "job.timedOut");
-          r.timedOutJobs++;
+      foreach (e; repos.executions.findAll(t))
+        if (!e.isFinished && e.deadline > 0 && e.deadline <= at) {
+          executions.finishAs(t, e, ExecutionStatus.timedOut, "timed out at the deadline of the command", actor);
+          r.timedOutExecutions++;
         }
-      foreach (d; repos.devSpaces.findAll(t))
-        if (d.isIdleAt(at, policy.devSpaceAutoStopHours)) {
-          devSpaces.stopDevSpace(t, d, actor, "devspace.autoStopped");
-          r.stoppedDevSpaces++;
-        }
-      foreach (p; repos.pipelines.findAll(t)) {
-        if (!p.isDueAt(at))
+      foreach (s; repos.schedules.findAll(t)) {
+        if (!s.isDueAt(at))
           continue;
+        ExecuteCommand c;
+        c.tenantId = t;
+        c.caller = Caller.system(actor.value);
+        c.commandId = s.commandId;
+        c.inputSetId = s.inputSetId;
+        c.input = s.input.dup;
+        c.trigger = ExecutionTrigger.schedule;
+        c.scheduleId = s.id.value;
+        c.note = s.name;
         try {
-          pipelines.start(t, p, "", PipelineTrigger.scheduled, actor);
+          auto e = executions.execute(c);
+          schedules.recordRun(t, s, e, actor);
           r.scheduledRuns++;
-        } catch (AutomationPilotException) {
-          // archived project or a running job: the next run tries again
-        }
+        } catch (AutomationPilotException ex)
+          schedules.recordFailure(t, s, ex.localized("en"), actor);
+      }
+      if (policy.executionRetentionDays > 0) {
+        auto cutoff = plusDays(at, -policy.executionRetentionDays);
+        foreach (e; repos.executions.findAll(t))
+          if (e.isFinished && e.finishedAt > 0 && e.finishedAt < cutoff) {
+            repos.executions.removeById(t, e.id);
+            r.purgedExecutions++;
+          }
       }
       r.logEntries = repos.logs.removeBefore(t, plusDays(at, -policy.logRetentionDays));
     });

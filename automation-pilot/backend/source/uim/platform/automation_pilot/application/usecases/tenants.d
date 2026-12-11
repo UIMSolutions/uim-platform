@@ -54,7 +54,7 @@ class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, Ten
 
   protected override TenantInput toInput(const TenantEntry e) {
     return TenantInput(e.name, e.description, cast(string) e.plan, cast(string) e.status, e.adminUser, "",
-      e.contactEmail, e.maxProjects, e.maxDevSpaces, e.maxGenerationsPerDay);
+      e.contactEmail, e.maxCommands, e.maxExecutionsPerDay, e.maxSchedules);
   }
 
   protected override void fromInput(TenantId t, ref TenantEntry e, TenantInput i, bool creating, const Caller caller) {
@@ -64,9 +64,9 @@ class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, Ten
     e.status = parseDomainEnumOr!TenantStatus(i.status, TenantStatus.active, "status");
     e.adminUser = i.adminUser.strip.length ? i.adminUser.strip : "admin";
     e.contactEmail = i.contactEmail.strip;
-    e.maxProjects = i.maxProjects;
-    e.maxDevSpaces = i.maxDevSpaces;
-    e.maxGenerationsPerDay = i.maxGenerationsPerDay;
+    e.maxCommands = i.maxCommands;
+    e.maxExecutionsPerDay = i.maxExecutionsPerDay;
+    e.maxSchedules = i.maxSchedules;
     if (creating) {
       if (e.id.value == policy.providerTenant)
         throw AplException.ruleViolation("rule.providerTenant", policy.providerTenant);

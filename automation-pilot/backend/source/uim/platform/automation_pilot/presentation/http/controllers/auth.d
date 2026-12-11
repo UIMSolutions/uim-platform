@@ -12,6 +12,9 @@
 ///   PATCH  /auth/me          {displayName?, email?, language?}  change the own profile
 ///   POST   /auth/password    {currentPassword, newPassword}     change the own password
 ///   POST   /auth/logout      stateless: the client discards its token (204)
+///   POST   /auth/token       grant_type=client_credentials, client_id, client_secret, tenant?
+///                            (form, JSON or HTTP Basic) → {access_token, token_type, expires_in, scope}
+///                            the token of a service account (built-in login)
 ///
 /// In xsuaa mode the approuter logs users in; /auth/login answers 404.
 /// Messages follow Accept-Language (English, German).
@@ -46,6 +49,72 @@ class AuthController {
     router.patch(root ~ "/me", &profile);
     router.post(root ~ "/password", &password);
     router.post(root ~ "/logout", &logout);
+    router.post(root ~ "/token", &token);
+  }
+
+  /// The body of a login request: JSON or a URL encoded form.
+  protected static Json credentialsBody(HTTPServerRequest req, string[] formKeys...) @trusted {
+    auto text = req.bodyReader.readAllUTF8(false, 64 * 1024);
+    Json body = Json.emptyObject;
+    if (req.headers.get("Content-Type", "").startsWith("application/x-www-form-urlencoded")) {
+      import vibe.inet.webform : FormFields, parseURLEncodedForm;
+
+      FormFields form;
+      parseURLEncodedForm(text, form);
+      foreach (k; formKeys)
+        if (auto v = k in form)
+          body[k] = *v;
+    } else if (text.strip.length)
+      body = AplApiController.parseBody(text);
+    return body;
+  }
+
+  /// Client credentials of a service account → token.
+  void token(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    if (!security.loginEnabled) {
+      send(res, 404, error("404", localizedMessage(AplException.ruleViolation(security.mode == "xsuaa"
+          ? "auth.approuter" : "auth.tokensNeedJwt"))));
+      return;
+    }
+    try {
+      auto body = credentialsBody(req, "grant_type", "client_id", "client_secret", "tenant");
+      auto grant = textOf(body, "grant_type");
+      if (grant.length && grant != "client_credentials")
+        throw AplException.invalid("error.invalidValue", "grant_type", grant, "client_credentials");
+      auto id = textOf(body, "client_id");
+      auto secret = textOf(body, "client_secret");
+      auto basic = req.headers.get("Authorization", "");
+      if (id.length == 0 && basic.startsWith("Basic ")) {
+        import std.base64 : Base64;
+
+        try {
+          auto pair = cast(string) Base64.decode(basic[6 .. $].strip);
+          auto colon = pair.indexOf(':');
+          if (colon > 0) {
+            id = pair[0 .. colon];
+            secret = pair[colon + 1 .. $];
+          }
+        } catch (Exception) {
+        }
+      }
+      auto tenant = textOf(body, "tenant").strip;
+      auto t = TenantId(tenant.length ? tenant : req.headers.get("X-Tenant-Id", security.defaultTenant));
+      if (!ports.tenants.isActive(t))
+        throw AplException.unauthorized("auth.tenantSuspended", t.value);
+      auto issued = ports.accounts.authenticate(t, id, secret);
+      auto j = Json.emptyObject;
+      j["access_token"] = issued.accessToken;
+      j["token_type"] = issued.tokenType;
+      j["expires_in"] = issued.expiresIn;
+      j["scope"] = ports.accounts.get(t, ServiceAccountId(id.strip), Caller.system()).scopes.join(" ");
+      send(res, 200, j);
+    } catch (AutomationPilotException e) {
+      auto status = e.kind == AplErrorKind.invalid ? 400 : 401;
+      send(res, status, error(status.to!string, localizedMessage(e)));
+    } catch (Exception e) {
+      logServiceEvent("error", "token request failed", Json(["error": Json(e.msg)]));
+      send(res, 500, error("500", localizedMessage(new Exception("Internal error"))));
+    }
   }
 
   void config(HTTPServerRequest req, HTTPServerResponse res) @trusted {
@@ -66,18 +135,7 @@ class AuthController {
       return;
     }
     try {
-      auto text = req.bodyReader.readAllUTF8(false, 64 * 1024);
-      Json body = Json.emptyObject;
-      if (req.headers.get("Content-Type", "").startsWith("application/x-www-form-urlencoded")) {
-        import vibe.inet.webform : FormFields, parseURLEncodedForm;
-
-        FormFields form;
-        parseURLEncodedForm(text, form);
-        foreach (k; ["username", "password", "tenant"])
-          if (auto v = k in form)
-            body[k] = *v;
-      } else if (text.strip.length)
-        body = AplApiController.parseBody(text);
+      auto body = credentialsBody(req, "username", "password", "tenant");
 
       LoginRequest r;
       auto tenant = textOf(body, "tenant").strip;

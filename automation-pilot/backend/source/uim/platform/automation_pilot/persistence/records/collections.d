@@ -5,8 +5,8 @@
 *****************************************************************************************************************/
 /// Document collections. A record is a flat JSON object: the audit fields
 /// (id, tenantId, createdAt/By, updatedAt/By — std time) plus the entity
-/// attributes under their API names (references such as "projectId" or
-/// "pipelineId" can therefore be filtered without mapping).
+/// attributes under their API names (references such as "commandId" or
+/// "catalogId" can therefore be filtered without mapping).
 module uim.platform.automation_pilot.persistence.records.collections;
 
 import uim.platform.automation_pilot;
@@ -16,14 +16,13 @@ mixin(ShowModule!());
 @safe:
 
 enum Collections : string {
-  projects = "apl.projects",
-  templates = "apl.templates",
-  devSpaces = "apl.devspaces",
-  pipelines = "apl.pipelines",
-  jobs = "apl.jobs",
-  deployments = "apl.deployments",
-  bindings = "apl.bindings",
-  generations = "apl.generations",
+  catalogs = "apl.catalogs",
+  commands = "apl.commands",
+  inputSets = "apl.inputsets",
+  executions = "apl.executions",
+  schedules = "apl.schedules",
+  triggers = "apl.triggers",
+  accounts = "apl.accounts",
   tenants = "apl.tenants",
   roles = "apl.roles",
   users = "apl.users",

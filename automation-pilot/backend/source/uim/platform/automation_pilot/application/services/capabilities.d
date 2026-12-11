@@ -23,7 +23,7 @@ Json capabilitiesJson(string storage, string securityMode, const AplPolicy polic
   Json quota(TenantPlan plan) {
     auto q = planQuota(plan);
     return Json([
-      "projects": Json(q.projects), "devSpaces": Json(q.devSpaces), "generationsPerDay": Json(q.generationsPerDay)
+      "commands": Json(q.commands), "executionsPerDay": Json(q.executionsPerDay), "schedules": Json(q.schedules)
     ]);
   }
 
@@ -33,24 +33,23 @@ Json capabilitiesJson(string storage, string securityMode, const AplPolicy polic
   j["security"] = securityMode;
   j["storages"] = texts(["memory", "file", "sqlite", "mongodb"]);
   j["languages"] = texts(supportedLanguages);
-  j["projectTypes"] = texts(domainEnumValues!ProjectType);
-  j["techStacks"] = texts(domainEnumValues!TechStack);
-  j["devSpaceKinds"] = texts(domainEnumValues!DevSpaceKind);
-  j["devSpaceSizes"] = texts(domainEnumValues!DevSpaceSize);
-  j["stages"] = texts(domainEnumValues!PipelineStage);
-  j["triggers"] = texts(domainEnumValues!PipelineTrigger);
-  j["jobStatuses"] = texts(domainEnumValues!JobStatus);
-  j["platforms"] = texts(domainEnumValues!Platform);
-  j["landscapes"] = texts(domainEnumValues!Landscape);
-  j["deploymentStatuses"] = texts(domainEnumValues!DeploymentStatus);
-  j["services"] = texts(domainEnumValues!ServiceKind);
-  j["generationTypes"] = texts(domainEnumValues!GenerationType);
+  j["stepKinds"] = texts(domainEnumValues!StepKind);
+  j["parameterTypes"] = texts(domainEnumValues!ParameterType);
+  j["errorPolicies"] = texts(domainEnumValues!ErrorPolicy);
+  j["executionStatuses"] = texts(domainEnumValues!ExecutionStatus);
+  j["stepStatuses"] = texts(domainEnumValues!StepStatus);
+  j["executionTriggers"] = texts(domainEnumValues!ExecutionTrigger);
+  j["scheduleKinds"] = texts(domainEnumValues!ScheduleKind);
+  j["httpMethods"] = texts(httpMethods);
+  j["accountScopes"] = texts(accountScopes);
+  j["maxCallDepth"] = maxCallDepth;
   j["plans"] = texts(domainEnumValues!TenantPlan);
   j["logCategories"] = texts(domainEnumValues!LogCategory);
   j["kpis"] = texts(statisticNames);
   j["scopes"] = texts(knownScopes);
   j["builtInRoles"] = texts(builtInRoleDefinitions.map!(r => r.id).array);
-  j["catalogTemplates"] = templateCatalog.length;
+  j["builtInCatalogs"] = builtInCatalogs.length;
+  j["builtInCommands"] = builtInCatalogs.map!(c => c.commands.length).sum;
   auto quotas = Json.emptyObject;
   foreach (plan; domainEnumValues!TenantPlan)
     quotas[plan] = quota(cast(TenantPlan) plan);
@@ -60,10 +59,8 @@ Json capabilitiesJson(string storage, string securityMode, const AplPolicy polic
   p["lockSeconds"] = policy.lockSeconds;
   p["minPasswordLength"] = policy.minPasswordLength;
   p["logRetentionDays"] = policy.logRetentionDays;
-  p["jobTimeoutMinutes"] = policy.jobTimeoutMinutes;
-  p["longJobMinutes"] = policy.longJobMinutes;
-  p["devSpaceAutoStopHours"] = policy.devSpaceAutoStopHours;
-  p["maxRunningDevSpaces"] = policy.maxRunningDevSpaces;
+  p["executionRetentionDays"] = policy.executionRetentionDays;
+  p["accountExpiryWarningDays"] = policy.accountExpiryWarningDays;
   p["providerTenant"] = policy.providerTenant;
   j["policy"] = p;
   return j;
@@ -72,7 +69,7 @@ Json capabilitiesJson(string storage, string securityMode, const AplPolicy polic
 ///
 unittest {
   auto j = capabilitiesJson("memory", "open", AplPolicy.init);
-  assert(j["landscapes"].length == 3 && j["scopes"].length == 5 && j["languages"].length == 2);
-  assert(j["techStacks"][0].get!string == "cap-nodejs" && j["planQuotas"]["free"]["projects"].get!long == 3);
-  assert(j["policy"]["jobTimeoutMinutes"].get!long == 60 && j["catalogTemplates"].get!long >= 6);
+  assert(j["stepKinds"].length == 6 && j["scopes"].length == 5 && j["languages"].length == 2);
+  assert(j["planQuotas"]["free"]["commands"].get!long == 10 && j["accountScopes"].length == 4);
+  assert(j["policy"]["executionRetentionDays"].get!long == 90 && j["builtInCommands"].get!long == 8);
 }

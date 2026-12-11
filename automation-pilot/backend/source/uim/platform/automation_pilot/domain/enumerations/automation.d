@@ -93,14 +93,6 @@ enum AccountStatus : string {
   revoked = "revoked"
 }
 
-/// Git hosting of a content connector.
-enum ConnectorKind : string {
-  github = "github",
-  gitlab = "gitlab",
-  bitbucket = "bitbucket",
-  azureRepos = "azure-repos",
-  other = "other"
-}
 
 /// Subscription plan of a tenant (default quotas).
 enum TenantPlan : string {
@@ -157,5 +149,4 @@ enum string[] httpMethods = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"];
 unittest {
   assert(isFinished(ExecutionStatus.failed) && !isFinished(ExecutionStatus.waiting) && !isFinished(ExecutionStatus.running));
   assert(cast(string) ErrorPolicy.continue_ == "continue" && cast(string) ParameterType.boolean_ == "boolean");
-  assert(cast(string) ConnectorKind.azureRepos == "azure-repos");
 }

@@ -7,15 +7,14 @@
 /// service accounts map to the same names) and the caller of a use case.
 ///
 ///   Read       catalogs, commands, input sets, executions, schedules,
-///              triggers, service accounts, connectors, backups, the KPIs
+///              triggers, service accounts, the KPIs
 ///   Execute    run commands, approve / reject waiting steps (four eyes),
 ///              cancel and retry executions, publish events, pause and
 ///              resume schedules
 ///   Design     maintain catalogs, commands, input sets, schedules and
 ///              triggers; export content (implies Execute)
-///   Configure  service accounts and their secrets, content connectors,
-///              backups and restores, the built-in catalog, demo content,
-///              housekeeping (implies Design)
+///   Configure  service accounts and their secrets, the built-in catalog,
+///              deleting executions, demo content, housekeeping (implies Design)
 ///   Admin      users, roles, the audit log and — in the provider tenant —
 ///              the tenant registry
 module uim.platform.automation_pilot.domain.types.scopes;

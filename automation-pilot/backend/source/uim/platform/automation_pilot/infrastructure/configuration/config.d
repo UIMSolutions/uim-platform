@@ -46,7 +46,9 @@ struct AplConfig {
   uint passwordIterations = 120_000; /// PBKDF2 rounds
   bool persistAuditLog = true; /// audit trail also into the persistent audit log
   string frontendDir = "../frontend";
-  uint housekeepingIntervalSeconds = 300; /// job timeouts, dev space auto-stop, scheduled pipelines, log retention; 0 = only on demand
+  uint housekeepingIntervalSeconds = 60; /// execution timeouts, due schedules, retention; 0 = only on demand
+  bool allowOutboundHttp; /// http steps send real requests (default: simulated)
+  uint httpTimeoutSeconds = 30; /// of a real http step request
   string[] workerTenants = ["default"];
   AplPolicy policy;
   Json raw; /// the merged document (incl. "services" from VCAP_SERVICES)
@@ -105,10 +107,10 @@ Json defaultConfigJson() {
   j["lockSeconds"] = d.policy.lockSeconds;
   j["minPasswordLength"] = d.policy.minPasswordLength;
   j["logRetentionDays"] = d.policy.logRetentionDays;
-  j["jobTimeoutMinutes"] = d.policy.jobTimeoutMinutes;
-  j["longJobMinutes"] = d.policy.longJobMinutes;
-  j["devSpaceAutoStopHours"] = d.policy.devSpaceAutoStopHours;
-  j["maxRunningDevSpaces"] = d.policy.maxRunningDevSpaces;
+  j["executionRetentionDays"] = d.policy.executionRetentionDays;
+  j["accountExpiryWarningDays"] = d.policy.accountExpiryWarningDays;
+  j["allowOutboundHttp"] = d.allowOutboundHttp;
+  j["httpTimeoutSeconds"] = d.httpTimeoutSeconds;
   j["persistAuditLog"] = d.persistAuditLog;
   j["frontendDir"] = d.frontendDir;
   j["housekeepingIntervalSeconds"] = d.housekeepingIntervalSeconds;
@@ -181,10 +183,10 @@ AplConfig loadAplConfig(Json[string] overrides = null, string configDir = "confi
   c.policy.lockSeconds = number(j, "lockSeconds", c.policy.lockSeconds);
   c.policy.minPasswordLength = cast(size_t) number(j, "minPasswordLength", c.policy.minPasswordLength);
   c.policy.logRetentionDays = number(j, "logRetentionDays", c.policy.logRetentionDays);
-  c.policy.jobTimeoutMinutes = number(j, "jobTimeoutMinutes", c.policy.jobTimeoutMinutes);
-  c.policy.longJobMinutes = number(j, "longJobMinutes", c.policy.longJobMinutes);
-  c.policy.devSpaceAutoStopHours = number(j, "devSpaceAutoStopHours", c.policy.devSpaceAutoStopHours);
-  c.policy.maxRunningDevSpaces = number(j, "maxRunningDevSpaces", c.policy.maxRunningDevSpaces);
+  c.policy.executionRetentionDays = number(j, "executionRetentionDays", c.policy.executionRetentionDays);
+  c.policy.accountExpiryWarningDays = number(j, "accountExpiryWarningDays", c.policy.accountExpiryWarningDays);
+  c.allowOutboundHttp = flag(j, "allowOutboundHttp", c.allowOutboundHttp);
+  c.httpTimeoutSeconds = cast(uint) number(j, "httpTimeoutSeconds", c.httpTimeoutSeconds);
   c.policy.providerTenant = c.defaultTenant;
   c.persistAuditLog = flag(j, "persistAuditLog", c.persistAuditLog);
   c.frontendDir = text(j, "frontendDir", c.frontendDir);
@@ -215,13 +217,11 @@ void validateConfig(const AplConfig c) {
   enforce(isValidId(c.adminUser), "adminUser '" ~ c.adminUser ~ "' is not a valid user name");
   enforce(c.policy.minPasswordLength >= 8, "minPasswordLength must be at least 8");
   enforce(c.policy.logRetentionDays >= 1 && c.policy.logRetentionDays <= 3650, "logRetentionDays must be between 1 and 3650");
-  enforce(c.policy.jobTimeoutMinutes >= 1 && c.policy.jobTimeoutMinutes <= 1440,
-    "jobTimeoutMinutes must be between 1 and 1440");
-  enforce(c.policy.longJobMinutes >= 0 && c.policy.longJobMinutes <= 1440, "longJobMinutes must be between 0 and 1440");
-  enforce(c.policy.devSpaceAutoStopHours >= 0 && c.policy.devSpaceAutoStopHours <= 168,
-    "devSpaceAutoStopHours must be between 0 (never) and 168");
-  enforce(c.policy.maxRunningDevSpaces >= 0 && c.policy.maxRunningDevSpaces <= 100,
-    "maxRunningDevSpaces must be between 0 (unlimited) and 100");
+  enforce(c.policy.executionRetentionDays >= 0 && c.policy.executionRetentionDays <= 3650,
+    "executionRetentionDays must be between 0 (never) and 3650");
+  enforce(c.policy.accountExpiryWarningDays >= 0 && c.policy.accountExpiryWarningDays <= 365,
+    "accountExpiryWarningDays must be between 0 and 365");
+  enforce(c.httpTimeoutSeconds >= 1 && c.httpTimeoutSeconds <= 300, "httpTimeoutSeconds must be between 1 and 300");
   enforce(c.housekeepingIntervalSeconds <= 86_400, "housekeepingIntervalSeconds must be between 0 and 86400");
 }
 
@@ -252,7 +252,7 @@ unittest {
   o["defaultTenant"] = "provider";
   auto c = loadAplConfig(o, "/nonexistent");
   assert(c.port == 9001 && c.storage.kind == "sqlite" && c.odataPath == "/odata/v4/bc");
-  assert(c.policy.providerTenant == "provider" && c.policy.jobTimeoutMinutes == 60);
+  assert(c.policy.providerTenant == "provider" && c.policy.executionRetentionDays == 90 && !c.allowOutboundHttp);
   assert(c.authMode == "open" && c.defaultLanguage == "en");
   o["requireAuthentication"] = true;
   assert(loadAplConfig(o, "/nonexistent").authMode == "jwt");

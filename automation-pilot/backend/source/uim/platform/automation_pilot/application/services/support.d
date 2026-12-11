@@ -21,10 +21,8 @@ struct AplPolicy {
   long lockSeconds = 900; /// duration of the temporary lock
   size_t minPasswordLength = 10;
   long logRetentionDays = 30; /// audit log entries are purged afterwards
-  long jobTimeoutMinutes = 60; /// running jobs fail afterwards
-  long longJobMinutes = 20; /// running jobs are reported afterwards
-  long devSpaceAutoStopHours = 8; /// running dev spaces with auto-stop stop afterwards (0 = never)
-  long maxRunningDevSpaces = 2; /// per user (0 = unlimited)
+  long executionRetentionDays = 90; /// finished executions are purged afterwards (0 = never)
+  long accountExpiryWarningDays = 14; /// expiring service accounts are notified
   string providerTenant = "default"; /// the tenant that holds the tenant registry
 }
 
@@ -112,20 +110,27 @@ abstract class AplInteractor {
 
   // ── references ─────────────────────────────────────────────────────────
 
-  protected Project projectOf(TenantId t, string id) {
-    return required(repos.projects.findById(t, ProjectId(id.strip)), "project", id.strip);
+  protected Catalog catalogOf(TenantId t, string id) {
+    return required(repos.catalogs.findById(t, CatalogId(id.strip)), "catalog", id.strip);
   }
 
-  /// A project that is not archived.
-  protected Project activeProjectOf(TenantId t, string id) {
-    auto p = projectOf(t, id);
-    if (!p.isActive)
-      throw AplException.ruleViolation("rule.projectArchived", p.id.value);
-    return p;
+  protected Command commandOf(TenantId t, string id) {
+    return required(repos.commands.findById(t, CommandId(id.strip)), "command", id.strip);
   }
 
-  protected Pipeline pipelineOf(TenantId t, string id) {
-    return required(repos.pipelines.findById(t, PipelineId(id.strip)), "pipeline", id.strip);
+  protected InputSet inputSetOf(TenantId t, string id) {
+    return required(repos.inputSets.findById(t, InputSetId(id.strip)), "inputSet", id.strip);
+  }
+
+  /// An input set that belongs to the command ("" = none).
+  protected string inputSetFor(TenantId t, string inputSetId, string commandId) {
+    auto id = inputSetId.strip;
+    if (id.length == 0)
+      return "";
+    auto s = inputSetOf(t, id);
+    if (s.commandId != commandId.strip)
+      throw AplException.ruleViolation("rule.inputSetCommand", id, s.commandId);
+    return id;
   }
 
   // ── multi tenancy ──────────────────────────────────────────────────────
@@ -290,7 +295,7 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : AplInteractor, IManage
   }
 }
 
-/// Unique names (case insensitive) of projects, templates and roles.
+/// Unique names (case insensitive) of catalogs, commands, roles, ….
 void requireUniqueName(E)(E[] others, const E e, string term) {
   import std.uni : icmp;
 
@@ -307,11 +312,11 @@ unittest {
   assert(isoTimeText(end) == "2026-12-31T23:59:59Z" && validityText(end, true) == "2026-12-31");
   assert(validityText(validityTime("2026-01-01T08:30:00Z", "date")) == "2026-01-01T08:30:00Z");
   assert(validityTime("", "date") == 0);
-  Project x, y;
-  x.id = ProjectId("x");
-  x.name = "Book shop";
-  y.id = ProjectId("y");
-  y.name = "book SHOP";
-  assert(failsWith(AplErrorKind.conflict, () { requireUniqueName([x], y, "project"); }));
-  requireUniqueName([y], y, "project");
+  Catalog x, y;
+  x.id = CatalogId("x");
+  x.name = "CF operations";
+  y.id = CatalogId("y");
+  y.name = "cf OPERATIONS";
+  assert(failsWith(AplErrorKind.conflict, () { requireUniqueName([x], y, "catalog"); }));
+  requireUniqueName([y], y, "catalog");
 }

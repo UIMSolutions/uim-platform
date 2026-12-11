@@ -4,13 +4,13 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Demo content of an empty tenant, created through the driving ports so
-/// every business rule applies: the template catalog, four projects (a CAP
-/// bookshop from a template with its bindings and CI pipeline, a Fiori
-/// sales app, a mobile app and an archived legacy API), pipelines to
-/// development, test and production, build jobs (succeeded, failed and one
-/// still running), deployments (development active and superseded, a
-/// production release awaiting a decision, a rollback), dev spaces (one
-/// running) and Joule generations (one applied).
+/// every business rule applies: the built-in catalogs, a custom catalog
+/// with a composite command, input sets (one with a secret), executions
+/// (succeeded, failed, one waiting for an approval, one approved, one
+/// started by a trigger), schedules (recurring and once), a trigger for
+/// critical CPU alerts and a service account. The http steps run against
+/// the configured gateway (simulated by default: example.com hosts answer
+/// 200, URLs containing "unhealthy" answer 503).
 module uim.platform.automation_pilot.application.services.demo_data;
 
 import uim.platform.automation_pilot;
@@ -21,7 +21,7 @@ mixin(ShowModule!());
 
 SeedResult seedDemoData(AplPorts ports, TenantId t, UserId actor, long now = 0) {
   auto system = Caller.system(actor.value);
-  if (ports.projects.list(t, system).length > 0)
+  if (ports.commands.list(t, system).any!(c => !c.builtIn))
     throw AplException.ruleViolation("rule.seedNotEmpty", t.value);
   if (now == 0)
     now = nowStdTime();
@@ -29,96 +29,85 @@ SeedResult seedDemoData(AplPorts ports, TenantId t, UserId actor, long now = 0) 
   auto anna = Caller.system("anna.dev");
   auto tom = Caller.system("tom.ops");
 
-  // ── templates and projects ──────────────────────────────────────────────
-  r.templates = ports.templates.loadCatalog(t, system);
-  void project(string id, string name, string template_, string type, string stack, string owner, string description,
-    string version_) {
-    ports.projects.create(createCommand(t, anna, id, ProjectInput(name, description, type, stack, template_,
-        "https://github.com/acme/" ~ id, "main", version_, owner, "active", [])));
-    r.projects++;
+  // ── catalogs and commands ───────────────────────────────────────────────
+  auto before = ports.catalogs.list(t, system).length;
+  r.commands = ports.catalogs.loadBuiltIn(t, system);
+  ports.catalogs.create(createCommand(t, anna, "acme-operations", CatalogInput("ACME Operations",
+      "Runbooks of the ACME online shop", "1.0.0", ["shop"])));
+  r.catalogs = ports.catalogs.list(t, system).length - before;
+  ports.commands.create(createCommand(t, anna, "shop-recover", CommandInput("acme-operations", "Recover shop",
+      "Checks the shop and restarts it if it is unhealthy; notifies the operations channel", "1.1.0",
+      `[{"key":"token","type":"secret","required":true},{"key":"webhook","default":"https://chat.example.com/hooks/ops"}]`,
+      `[{"name":"recover","kind":"command","config":{"command":"cf-check-and-restart","input.app":"shop-guid",`
+      ~ `"input.healthUrl":"https://shop.example.com/health","input.token":"$(.execution.input.token)"}},`
+      ~ `{"name":"notify","kind":"command","onError":"continue","config":{"command":"send-notification",`
+      ~ `"input.webhook":"$(.execution.input.webhook)","input.message":"shop recovery: restarted=$(.steps.recover.output.restarted)"}}]`,
+      `[{"key":"restarted","value":"$(.steps.recover.output.restarted)"}]`, 900, ["shop", "remediation"], false)));
+  r.commands++;
+  ports.commands.copy(t, CommandId("health-check"), "shop-health-check", "acme-operations", anna);
+  r.commands++;
+
+  // ── input sets ──────────────────────────────────────────────────────────
+  ports.inputSets.create(createCommand(t, anna, "shop-prod", InputSetInput("Shop production",
+      "Cloud Foundry app of the shop in eu10", "cf-restart-app", ["region=eu10", "app=shop-guid",
+      "token=demo-token-123"], [])));
+  ports.inputSets.create(createCommand(t, anna, "shop-health", InputSetInput("Shop health endpoint",
+      "", "health-check", ["url=https://shop.example.com/health"], [])));
+  ports.inputSets.create(createCommand(t, anna, "shop-recover-prod", InputSetInput("Shop recovery",
+      "", "shop-recover", ["token=demo-token-123"], [])));
+  r.inputSets = 3;
+
+  // ── executions ──────────────────────────────────────────────────────────
+  void run(Caller who, string command, string inputSet, string[] input, string note = "") {
+    ExecuteCommand c;
+    c.tenantId = t;
+    c.caller = who;
+    c.commandId = command;
+    c.inputSetId = inputSet;
+    c.input = input;
+    c.note = note;
+    ports.executions.execute(c);
+    r.executions++;
   }
 
-  project("bookshop", "Bookshop", "cap-nodejs-fullstack", "", "", "team-books",
-    "Catalog, orders and reviews of the online bookshop", "1.3.0");
-  project("sales-orders", "Sales Orders", "fiori-elements-list-report", "", "", "team-sales",
-    "List report and object page of the sales orders", "2.0.1");
-  project("field-service", "Field Service App", "mdk-mobile", "", "", "team-mobile",
-    "Offline work orders for technicians", "0.9.0");
-  project("legacy-api", "Legacy Pricing API", "", "java", "spring-boot", "team-pricing",
-    "Pricing service of the old shop, replaced by the bookshop", "4.2.7");
-  r.bindings = ports.bindings.list(t, system).length;
+  run(tom, "echo", "", ["text=hello automation"]);
+  run(tom, "health-check", "shop-health", null, "daily check");
+  run(tom, "health-check", "", ["url=https://legacy.example.com/unhealthy"], "legacy API");
+  run(anna, "shop-recover", "shop-recover-prod", null, "INC-4711");
+  run(tom, "request-approval", "", ["subject=Maintenance window Saturday 22:00"]);
+  ports.executions.decide(t, ports.executions.list(t, system).filter!(e => e.isWaiting).front.id, "approve",
+    "ok", anna);
+  run(anna, "cf-scale-app-approved", "", ["app=shop-guid", "token=demo-token-123", "instances=12"],
+    "Black Friday");
 
-  // ── pipelines ───────────────────────────────────────────────────────────
-  PipelineId pipeline(string id, string projectId, string name, string trigger, string[] stages, string landscape,
-    long interval = 0) {
-    auto p = ports.pipelines.create(createCommand(t, anna, id, PipelineInput(projectId, name, "main", trigger,
-        interval, stages, "cloud-foundry", landscape, true)));
-    r.pipelines++;
-    return p.id;
-  }
+  // ── schedules and triggers ──────────────────────────────────────────────
+  ports.schedules.create(createCommand(t, tom, "nightly-health", ScheduleInput("Nightly health check",
+      "Checks the shop every night at 02:00 UTC", "health-check", "shop-health", null, "recurring", "0 2 * * *", "")));
+  ports.schedules.create(createCommand(t, tom, "weekly-restart", ScheduleInput("Weekly restart",
+      "Restarts the shop on Sundays at 04:30 UTC", "cf-restart-app", "shop-prod", null, "recurring", "30 4 * * SUN",
+      "")));
+  ports.schedules.create(createCommand(t, tom, "new-year-scale", ScheduleInput("New year scale-down",
+      "Scales the shop down once", "cf-scale-app", "", ["app=shop-guid", "token=demo-token-123", "instances=2"],
+      "once", "", isoTimeText(plusDays(now, 30)))));
+  ports.schedules.pause(t, ScheduleId("weekly-restart"), tom);
+  r.schedules = 3;
+  ports.triggers.create(createCommand(t, tom, "cpu-critical", TriggerInput("Critical CPU",
+      "Restarts the app named by a critical CPU alert of SAP Alert Notification", "alert.cpu*", "",
+      "$(.event.data.severity) == CRITICAL", "cf-restart-app", "shop-prod", ["app=$(.event.data.app)"], true)));
+  ports.triggers.create(createCommand(t, tom, "deploy-check", TriggerInput("Check after deployment",
+      "Checks the shop after each deployment", "deployment.finished", "ci", "", "health-check", "shop-health", null,
+      true)));
+  r.triggers = 2;
+  r.executions += ports.executions.publish(t, AutomationEvent("alert.cpu.high", "alert-notification",
+      ["severity": "CRITICAL", "app": "shop-guid"]), tom).length;
 
-  auto ci = PipelineId(ports.pipelines.list(t, system).filter!(p => p.projectId.value == "bookshop").front.id.value);
-  auto release = pipeline("bookshop-release", "bookshop", "Release", "manual", ["build", "test", "deploy"], "production");
-  auto nightly = pipeline("bookshop-nightly", "bookshop", "Nightly test", "scheduled", ["build", "test", "deploy"],
-    "test", 24);
-  auto sales = PipelineId(ports.pipelines.list(t, system).filter!(p => p.projectId.value == "sales-orders").front.id.value);
-
-  // ── build jobs ──────────────────────────────────────────────────────────
-  BuildJob runAll(PipelineId id, string commit, Caller who) {
-    auto j = ports.pipelines.run(t, id, commit, PipelineTrigger.push, who);
-    r.jobs++;
-    foreach (_; j.stages)
-      j = ports.jobs.report(t, j.id, "passed", "ok", who);
-    return j;
-  }
-
-  // the bookshop is deployed to development twice (1.2.0 superseded by 1.3.0)
-  ports.projects.update(updateCommand(t, anna, "bookshop", ProjectInput("", "", "", "", "", "", "", "1.2.0"), "version_"));
-  runAll(ci, "4f2a9c1", anna);
-  ports.projects.update(updateCommand(t, anna, "bookshop", ProjectInput("", "", "", "", "", "", "", "1.3.0"), "version_"));
-  runAll(ci, "9b81d07", anna);
-  // the nightly test deployment is rolled back to the previous build
-  runAll(nightly, "4f2a9c1", tom);
-  auto nightlyNew = runAll(nightly, "9b81d07", tom);
-  ports.deployments.rollback(t, nightlyNew.deploymentId, "Regression in the order search", system);
-  // the production release waits for the release manager
-  runAll(release, "9b81d07", tom);
-  r.deployments = ports.deployments.list(t, system).length;
-  // a failed build of the sales app and one still running
-  auto failed = ports.pipelines.run(t, sales, "c0ffee1", PipelineTrigger.push, anna);
-  ports.jobs.report(t, failed.id, "passed", "compiled", anna);
-  ports.jobs.report(t, failed.id, "failed", "OPA5 journey 'Create order' failed: button 'Save' not found", anna);
-  r.jobs++;
-  auto fieldCi = ports.pipelines.list(t, system).filter!(p => p.projectId.value == "field-service").front.id;
-  ports.pipelines.run(t, fieldCi, "", PipelineTrigger.manual, tom);
-  r.jobs++;
-  r.pipelines = ports.pipelines.list(t, system).length;
-
-  // ── archive the legacy API ──────────────────────────────────────────────
-  ports.projects.update(updateCommand(t, system, "legacy-api", ProjectInput("", "", "", "", "", "", "", "", "",
-      "archived"), "status"));
-
-  // ── dev spaces ──────────────────────────────────────────────────────────
-  void space(string id, string name, string projectId, string owner, string kind, bool running) {
-    auto d = ports.devSpaces.create(createCommand(t, Caller.system(owner), id, DevSpaceInput(name, projectId, owner,
-        kind, "medium", [], true)));
-    if (running)
-      ports.devSpaces.start(t, d.id, Caller.system(owner));
-    r.devSpaces++;
-  }
-
-  space("anna-bookshop", "Bookshop (Anna)", "bookshop", "anna.dev", "fullStack", true);
-  space("tom-mobile", "Field service (Tom)", "field-service", "tom.ops", "mobile", false);
-  space("sales-ui", "Sales orders UI", "sales-orders", actor.value, "fiori", false);
-
-  // ── Joule ───────────────────────────────────────────────────────────────
-  auto model = ports.generations.create(createCommand(t, anna, "", GenerationInput("bookshop", "dataModel",
-      "Books with title, author, price and stock; Authors with name and date of birth; Reviews with book, rating and comment")));
-  ports.generations.decide(t, model.id, "apply", anna);
-  ports.generations.create(createCommand(t, anna, "", GenerationInput("bookshop", "sampleData",
-      "Books with title, author, price and stock")));
-  ports.generations.create(createCommand(t, anna, "", GenerationInput("sales-orders", "uiPage",
-      "Orders with customer, order date, net amount and status")));
-  r.generations = 3;
+  // ── service accounts ────────────────────────────────────────────────────
+  ports.accounts.create(createCommand(t, system, "alert-notification", AccountInput("SAP Alert Notification",
+      "Publishes alerts as events", ["Execute"], "active", "")));
+  ports.accounts.rotateSecret(t, ServiceAccountId("alert-notification"), system);
+  ports.accounts.create(createCommand(t, system, "ci-pipeline", AccountInput("CI/CD pipeline",
+      "Runs health checks after deployments", ["Execute"], "active", isoDateText(plusDays(now, 10)))));
+  ports.accounts.rotateSecret(t, ServiceAccountId("ci-pipeline"), system);
+  r.accounts = 2;
   return r;
 }
