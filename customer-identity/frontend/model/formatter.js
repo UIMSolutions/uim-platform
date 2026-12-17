@@ -12,43 +12,57 @@ sap.ui.define([
 
   /** Status value → sap.ui.core.ValueState */
   var STATES = {
-    // executions and steps
-    running: "Information", waiting: "Warning", succeeded: "Success", failed: "Error", cancelled: "None",
-    timedOut: "Error", skipped: "None", approved: "Success", rejected: "Error",
-    // schedules, service accounts, tenants
-    active: "Success", paused: "Warning", completed: "None", revoked: "Error", suspended: "Error",
+    // customers
+    pending: "Warning", active: "Success", locked: "Error", disabled: "None",
+    // sessions, consents
+    expired: "None", revoked: "Error", granted: "Success", outdated: "Warning", withdrawn: "Error", missing: "None",
+    // providers, screen sets, applications, tenants
+    inactive: "None", draft: "Information", published: "Success", archived: "None", suspended: "Error",
     // plans
     free: "None", standard: "Information", enterprise: "Success",
+    // password strength
+    basic: "Warning", medium: "Information", strong: "Success",
     // notification priorities, severities of the audit log
-    high: "Error", medium: "Warning", low: "Information",
+    high: "Error", low: "Information",
     info: "None", warning: "Warning", error: "Error"
   };
 
   var ICONS = {
-    // executions and steps
-    running: "sap-icon://busy", waiting: "sap-icon://pending", succeeded: "sap-icon://sys-enter-2",
-    failed: "sap-icon://error", cancelled: "sap-icon://sys-cancel-2", timedOut: "sap-icon://past",
-    skipped: "sap-icon://media-forward", approved: "sap-icon://accept", rejected: "sap-icon://decline",
-    // how an execution started
-    manual: "sap-icon://person-placeholder", schedule: "sap-icon://appointment-2", event: "sap-icon://flag",
-    retry: "sap-icon://refresh",
-    // step kinds
-    echo: "sap-icon://message-popup", http: "sap-icon://internet-browser", condition: "sap-icon://split",
-    command: "sap-icon://process", approval: "sap-icon://approvals", fail: "sap-icon://alert",
+    // customers and sessions
+    pending: "sap-icon://pending", active: "sap-icon://status-positive", locked: "sap-icon://locked",
+    disabled: "sap-icon://status-inactive", expired: "sap-icon://past", revoked: "sap-icon://sys-cancel-2",
+    // consents
+    granted: "sap-icon://accept", outdated: "sap-icon://history", withdrawn: "sap-icon://decline",
+    // how customers registered and log in
+    site: "sap-icon://world", social: "sap-icon://share-2", federation: "sap-icon://shield", admin: "sap-icon://employee",
+    "import": "sap-icon://upload", password: "sap-icon://key",
+    // identity provider types
+    google: "sap-icon://world", facebook: "sap-icon://share-2", apple: "sap-icon://iphone",
+    linkedin: "sap-icon://business-card", microsoft: "sap-icon://windows-doors", twitter: "sap-icon://discussion",
+    saml: "sap-icon://shield", oidc: "sap-icon://chain-link",
     // states
-    active: "sap-icon://status-positive", paused: "sap-icon://pause", completed: "sap-icon://complete",
-    revoked: "sap-icon://locked", suspended: "sap-icon://locked", recurring: "sap-icon://repeat",
-    once: "sap-icon://date-time",
+    inactive: "sap-icon://status-inactive", draft: "sap-icon://edit", published: "sap-icon://upload-to-cloud",
+    suspended: "sap-icon://locked",
     info: "sap-icon://hint", warning: "sap-icon://message-warning", error: "sap-icon://message-error",
+    // customer actions
+    registered: "sap-icon://add-employee", verified: "sap-icon://email-read", verificationSent: "sap-icon://email",
+    loginSucceeded: "sap-icon://visits", loginFailed: "sap-icon://alert", unlocked: "sap-icon://unlocked",
+    logout: "sap-icon://log", sessionRevoked: "sap-icon://sys-cancel-2", passwordChanged: "sap-icon://key",
+    passwordResetRequested: "sap-icon://request", passwordReset: "sap-icon://key", profileUpdated: "sap-icon://edit",
+    statusChanged: "sap-icon://switch-views", consentGranted: "sap-icon://accept", consentWithdrawn: "sap-icon://decline",
+    identityLinked: "sap-icon://chain-link", identityUnlinked: "sap-icon://broken-link", dataExported: "sap-icon://download",
     // search hits and notification targets
-    catalog: "sap-icon://course-book", inputSet: "sap-icon://form", execution: "sap-icon://activity-2",
-    trigger: "sap-icon://flag", account: "sap-icon://key",
+    customer: "sap-icon://customer", customers: "sap-icon://customer", identity: "sap-icon://chain-link",
+    provider: "sap-icon://shield", screenSet: "sap-icon://screen-split-three", policy: "sap-icon://policy",
+    statement: "sap-icon://document-text", events: "sap-icon://activity-items", account: "sap-icon://key",
     tenant: "sap-icon://building", user: "sap-icon://person-placeholder", role: "sap-icon://role",
     log: "sap-icon://activity-items",
     // notification kinds
-    failedExecution: "sap-icon://error", failedSchedule: "sap-icon://appointment-2",
-    expiringAccount: "sap-icon://fob-watch", quota: "sap-icon://gauge", suspendedTenant: "sap-icon://locked",
-    change: "sap-icon://edit", lockedUser: "sap-icon://locked", failedLogins: "sap-icon://alert"
+    lockedCustomer: "sap-icon://locked", customerLoginFailures: "sap-icon://alert",
+    pendingVerification: "sap-icon://email", outdatedConsents: "sap-icon://history",
+    inactiveProvider: "sap-icon://shield", expiringAccount: "sap-icon://fob-watch", quota: "sap-icon://gauge",
+    suspendedTenant: "sap-icon://locked", change: "sap-icon://edit", lockedUser: "sap-icon://locked",
+    failedLogins: "sap-icon://alert"
   };
 
   /**
@@ -72,7 +86,7 @@ sap.ui.define([
     return value === true || value === "true";
   }
 
-    /** "850 ms", "12.5 s", "3 min 20 s", "2 h 5 min" (duration of an execution or step). */
+  /** "850 ms", "12.5 s", "3 min 20 s", "2 h 5 min" (duration of a session). */
   function duration(value) {
     var ms = num(value);
     if (ms === null || ms < 0) {
@@ -93,9 +107,10 @@ sap.ui.define([
   }
 
   /** KPIs that are good news when non-zero, and those that need attention. */
-  var GOOD_KPIS = ["succeededLast24h", "activeSchedules", "activeTriggers"];
-  var ERROR_KPIS = ["failedLast24h", "lockedUsers", "suspendedTenants"];
-  var CRITICAL_KPIS = ["waitingExecutions", "warningsLast24h"];
+  var GOOD_KPIS = ["activeCustomers", "registrationsLast24h", "loginsLast24h", "activeSessions", "grantedConsents",
+    "activeIdentityProviders", "publishedScreenSets"];
+  var ERROR_KPIS = ["failedLoginsLast24h", "lockedCustomers", "lockedUsers", "suspendedTenants"];
+  var CRITICAL_KPIS = ["pendingCustomers", "pendingConsents", "warningsLast24h"];
 
   return {
     num: num,
@@ -162,7 +177,7 @@ sap.ui.define([
       return n === null ? "" : integer.format(n);
     },
 
-    /** NumericContent colour of a KPI: failures, approvals and locks stand out. */
+    /** NumericContent colour of a KPI: failures, locks and pending work stand out. */
     kpiColor: function (kpi, value) {
       var n = num(value);
       if (!n) {
@@ -234,10 +249,9 @@ sap.ui.define([
       return isNaN(a) || isNaN(b) ? "" : duration(b - a);
     },
 
-    /** ProgressIndicator state of an execution. */
-    progressState: function (status) {
-      return ({ succeeded: "Success", failed: "Error", timedOut: "Error", waiting: "Warning", cancelled: "None" })[status]
-        || "Information";
+    /** "Ada Lovelace" or the e-mail address if the customer has no name. */
+    customerName: function (fullName, email) {
+      return fullName && String(fullName).trim() ? fullName : (email || "");
     },
 
     /** "250 / 1,000" or "250 / ∞" (usage of a quota; 0 or less: unlimited). */

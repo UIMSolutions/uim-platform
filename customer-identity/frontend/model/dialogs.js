@@ -22,7 +22,7 @@ sap.ui.define([
   }
 
   /** Secrets are write-only: an empty field keeps the stored value, so it is not sent. */
-  var SECRETS = ["password", "adminPassword"];
+  var SECRETS = ["password", "adminPassword", "clientSecret"];
 
   /** Read-only members of the forms (shown, never sent). */
   var DISPLAY = ["edit", "number", "parameters"];
@@ -65,63 +65,66 @@ sap.ui.define([
    * result of an action (or of a create: createdResult) instead of the
    * generic toast.
    */
+  /** Number inputs: "" → undefined (create: the default) or 0 (edit: cleared). */
+  function numbers(p, names, edit) {
+    names.forEach(function (name) {
+      var n = models.number(p[name]);
+      p[name] = n === undefined ? (edit ? 0 : undefined) : n;
+    });
+    return p;
+  }
+
   return {
-    // ── content (Design) ────────────────────────────────────────────────
-    catalog: resource("CatalogDialog", "Catalogs", ["name"], function (p) {
-      p.labels = models.list(p.labels);
+    // ── customers (Manage) ───────────────────────────────────────────────
+    customer: resource("CustomerDialog", "Customers", ["email"], function (p) {
+      p.segments = models.list(p.segments);
+      p.emailVerified = !!p.emailVerified;
       return p;
     }),
-    // definitions are JSON texts: the backend validates them (steps, expressions, inputs)
-    command: resource("CommandDialog", "Commands", ["catalogId", "name", "steps"], function (p) {
-      p.labels = models.list(p.labels);
-      var timeout = models.number(p.timeoutSeconds);
-      p.timeoutSeconds = timeout === undefined ? 600 : timeout;
-      p.deprecated = !!p.deprecated;
-      return p;
-    }, ["catalogId"]),
-    inputSet: resource("InputSetDialog", "InputSets", ["name", "commandId"], function (p) {
-      p.values = models.lines(p.values);
-      p.sensitiveKeys = models.list(p.sensitiveKeys);
-      return p;
-    }, ["commandId"]),
-    copy: action("CopyDialog", "CopyCommand", ["id"], function (f) {
-      return compact({ id: f.id, newId: f.newId.trim(), catalogId: f.catalogId });
-    }, { result: "showCopied" }),
-    // the content format of ExportCatalog (catalog with its commands)
-    "import": action("ImportDialog", "ImportCatalog", ["content"], function (f) {
-      return { content: f.content };
-    }, { result: "showImported" }),
+    // ── customer care (Support) ─────────────────────────────────────────
+    lock: action("LockDialog", "LockCustomer", ["id"], function (f) {
+      return compact({ id: f.id, reason: f.reason.trim() });
+    }, { doneText: "customerLocked" }),
+    revoke: action("RevokeDialog", "RevokeCustomerSessions", ["id"], function (f) {
+      return compact({ id: f.id, reason: f.reason.trim() });
+    }, { result: "showRevoked" }),
+    consentDecision: { fragment: "ConsentDecisionDialog", required: ["customerId", "statementId"],
+      action: function (f) { return f.grant ? "GrantConsent" : "WithdrawConsent"; },
+      payload: function (f) {
+        return compact({ customerId: f.customerId, statementId: f.statementId, note: f.note.trim() });
+      }, doneText: "consentRecorded" },
+    link: { fragment: "LinkDialog", set: "Identities", required: ["customerId", "providerId", "externalId"],
+      patch: function () { return ""; },
+      payload: function (f) {
+        return compact({ customerId: f.customerId, providerId: f.providerId, externalId: f.externalId.trim(),
+          email: f.email.trim(), displayName: f.displayName.trim() });
+      } },
 
-    // ── operation (Execute) ─────────────────────────────────────────────
-    execute: action("ExecuteDialog", "ExecuteCommand", ["commandId"], function (f) {
-      return compact({ commandId: f.commandId, inputSetId: f.inputSetId, input: models.lines(f.input).join("\n"),
-        note: f.note.trim() });
-    }, { result: "showStarted" }),
-    decision: action("DecisionDialog", "DecideExecution", ["id", "decision"], function (f) {
-      return compact({ id: f.id, decision: f.decision, note: f.note.trim() });
-    }, { doneText: "decided" }),
-    cancel: action("CancelDialog", "CancelExecution", ["id"], function (f) {
-      return compact({ id: f.id, note: f.note.trim() });
-    }, { doneText: "cancelled" }),
-    event: action("EventDialog", "PublishEvent", ["eventType"], function (f) {
-      return compact({ eventType: f.eventType.trim(), source: f.source.trim(), data: f.data.trim() });
-    }, { result: "showPublished" }),
-    schedule: resource("ScheduleDialog", "Schedules", ["name", "commandId", "kind"], function (p) {
-      p.input = models.lines(p.input);
-      if (p.kind === "once") {
-        p.cron = "";
-      } else {
-        p.runAt = "";
-      }
-      return p;
-    }, ["commandId"]),
-    trigger: resource("TriggerDialog", "Triggers", ["name", "eventType", "commandId"], function (p) {
-      p.inputMapping = models.lines(p.inputMapping);
+    // ── configuration (Configure) ───────────────────────────────────────
+    statement: resource("StatementDialog", "ConsentStatements", ["name", "consentType"], function (p, edit) {
+      p.required = !!p.required;
       p.active = !!p.active;
+      return numbers(p, ["validDays"], edit);
+    }),
+    provider: resource("ProviderDialog", "IdentityProviders", ["name", "providerType"], function (p) {
+      p.scopes = models.list(p.scopes);
+      p.attributeMapping = models.lines(p.attributeMapping);
+      p.allowRegistration = !!p.allowRegistration;
+      p.linkByEmail = !!p.linkByEmail;
       return p;
-    }, ["commandId"]),
+    }, ["providerType"]),
+    screenSet: resource("ScreenSetDialog", "ScreenSets", ["name", "flow"], function (p) {
+      p.locales = models.list(p.locales);
+      return p;
+    }),
+    policy: resource("PolicyDialog", "SitePolicies", ["name"], function (p, edit) {
+      ["emailVerificationRequired", "mfaRequired", "captchaEnabled", "socialLoginEnabled", "registrationOpen"]
+        .forEach(function (name) { p[name] = !!p[name]; });
+      return numbers(p, ["passwordMinLength", "verificationHours", "sessionMinutes", "maxLoginAttempts",
+        "lockoutMinutes", "minimumAge", "pendingDays", "eventRetentionDays"], edit);
+    }),
 
-    // ── service accounts (Configure): the secret is shown once ──────────
+    // ── applications (Configure): the secret is shown once ──────────────
     account: Object.assign(resource("AccountDialog", "ServiceAccounts", ["name", "scopes"], function (p) {
       p.scopes = models.list(p.scopes);
       return p;
@@ -144,10 +147,7 @@ sap.ui.define([
       } },
     // tenants (Admin of the provider tenant): limits empty → the plan's quota
     tenant: resource("TenantDialog", "Tenants", ["id", "name", "plan"], function (p, edit) {
-      ["maxCommands", "maxExecutionsPerDay", "maxSchedules"].forEach(function (name) {
-        var n = models.number(p[name]);
-        p[name] = n === undefined ? (edit ? 0 : undefined) : n;
-      });
+      numbers(p, ["maxCustomers", "maxIdentityProviders", "maxApplications"], edit);
       if (edit) {
         delete p.adminUser; // only at onboarding
       }

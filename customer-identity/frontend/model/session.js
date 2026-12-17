@@ -16,7 +16,7 @@ sap.ui.define([
   var KEY = "uim.customeridentity.session";
   var LANGUAGE_KEY = "uim.customeridentity.language";
   var LANGUAGES = ["en", "de"];
-  var ALL_SCOPES = ["Read", "Execute", "Design", "Configure", "Admin"];
+  var ALL_SCOPES = ["Read", "Authenticate", "Support", "Manage", "Configure", "Admin"];
 
   function readStored() {
     try {
@@ -112,8 +112,8 @@ sap.ui.define([
     createSessionModel: function () {
       return new JSONModel({
         mode: "open", loginRequired: false, authenticated: false, user: "", displayName: "", initials: "?", email: "",
-        tenant: "", language: currentLanguage(), roles: [], scopes: ALL_SCOPES.slice(), isAdmin: true, isProvider: true, canExecute: true,
-        canDesign: true, canConfigure: true, token: "", expiresAt: 0
+        tenant: "", language: currentLanguage(), roles: [], scopes: ALL_SCOPES.slice(), isAdmin: true, isProvider: true, canSupport: true,
+        canManage: true, canConfigure: true, token: "", expiresAt: 0
       });
     },
 
@@ -231,10 +231,10 @@ sap.ui.define([
         isAdmin: has("Admin"),
         // the tenant registry lives in the provider tenant (the default tenant of the service)
         isProvider: has("Admin") && (user.tenant || config.defaultTenant || "") === (config.defaultTenant || ""),
-        // Configure implies Design, Design implies Execute (the backend normalizes, the UI is lenient)
+        // Configure implies Manage, Manage implies Support (the backend normalizes, the UI is lenient)
         canConfigure: has("Configure"),
-        canDesign: has("Design") || has("Configure"),
-        canExecute: has("Execute") || has("Design") || has("Configure"),
+        canManage: has("Manage") || has("Configure"),
+        canSupport: has("Support") || has("Manage") || has("Configure"),
         token: (session && session.token) || "",
         expiresAt: (session && session.expiresAt) || 0
       });

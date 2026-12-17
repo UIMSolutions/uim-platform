@@ -24,14 +24,14 @@
   "lockSeconds": 900,
   "minPasswordLength": 10,
   "logRetentionDays": 30,
+  "executionRetentionDays": 90,
+  "accountExpiryWarningDays": 14,
   "persistAuditLog": true,
   "frontendDir": "../frontend",
-  "housekeepingIntervalSeconds": 300,
+  "housekeepingIntervalSeconds": 60,
   "workerTenants": [
     "default"
   ],
-  "jobTimeoutMinutes": 60,
-  "longJobMinutes": 20,
-  "devSpaceAutoStopHours": 8,
-  "maxRunningDevSpaces": 2
+  "allowOutboundHttp": false,
+  "httpTimeoutSeconds": 30
 }

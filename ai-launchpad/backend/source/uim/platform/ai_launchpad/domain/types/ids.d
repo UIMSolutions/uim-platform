@@ -7,26 +7,27 @@
 /// ConnectionId come from uim-framework.
 module uim.platform.ai_launchpad.domain.types.ids;
 
+import uim.foundation.core.datatypes.identifiers.typed;
 import uim.platform.ai_launchpad;
 
 mixin(ShowModule!());
 
 @safe:
 
-struct WorkspaceId { mixin(IdTemplate); }
-struct ResourceGroupId { mixin(IdTemplate); }
-struct ScenarioId { mixin(IdTemplate); }
-struct ConfigurationId { mixin(IdTemplate); }
-struct ExecutionId { mixin(IdTemplate); }
-struct DeploymentId { mixin(IdTemplate); }
-struct ModelId { mixin(IdTemplate); }
-struct DatasetId { mixin(IdTemplate); }
-struct PromptCollectionId { mixin(IdTemplate); }
-struct PromptId { mixin(IdTemplate); }
-struct TileId { mixin(IdTemplate); }
-struct RoleId { mixin(IdTemplate); }
-struct UserAccountId { mixin(IdTemplate); }
-struct LogEntryId { mixin(IdTemplate); }
+alias WorkspaceId = StringId!"Workspace";
+alias ResourceGroupId = StringId!"ResourceGroup";
+alias ScenarioId = StringId!"Scenario";
+alias ConfigurationId = StringId!"Configuration";
+alias ExecutionId = StringId!"Execution";
+alias DeploymentId = StringId!"Deployment";
+alias ModelId = StringId!"Model";
+alias DatasetId = StringId!"Dataset";
+alias PromptCollectionId = StringId!"PromptCollection";
+alias PromptId = StringId!"Prompt";
+alias TileId = StringId!"Tile";
+alias RoleId = StringId!"Role";
+alias UserAccountId = StringId!"UserAccount";
+alias LogEntryId = StringId!"LogEntry";
 
 enum size_t maxIdLength = 64;
 

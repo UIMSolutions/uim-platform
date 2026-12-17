@@ -9,7 +9,7 @@ sap.ui.define(["uim/customeridentity/model/session"], function (session) {
     assert.strictEqual(session.initials("admin"), "AD");
     assert.strictEqual(session.normalizeLanguage("de-DE"), "de");
     assert.strictEqual(session.normalizeLanguage("fr"), "en");
-    assert.deepEqual(session.ALL_SCOPES, ["Read", "Execute", "Design", "Configure", "Admin"]);
+    assert.deepEqual(session.ALL_SCOPES, ["Read", "Authenticate", "Support", "Manage", "Configure", "Admin"]);
   });
 
   QUnit.test("scopes drive the UI", function (assert) {
@@ -19,14 +19,14 @@ sap.ui.define(["uim/customeridentity/model/session"], function (session) {
         token: "t", expiresAt: 1, user: { id: id, displayName: name, scopes: scopes }
       });
     };
-    as("operator", ["Read", "Execute"], "Operator");
-    assert.ok(model.getProperty("/canExecute"));
-    assert.notOk(model.getProperty("/canDesign") || model.getProperty("/isAdmin"));
-    as("manager", ["Read", "Configure"]);
-    assert.ok(model.getProperty("/canConfigure") && model.getProperty("/canDesign") && model.getProperty("/canExecute"),
-      "Configure includes Design and Execute");
+    as("sam", ["Read", "Support"], "Sam Support");
+    assert.ok(model.getProperty("/canSupport"));
+    assert.notOk(model.getProperty("/canManage") || model.getProperty("/isAdmin"));
+    as("architect", ["Read", "Configure"]);
+    assert.ok(model.getProperty("/canConfigure") && model.getProperty("/canManage") && model.getProperty("/canSupport"),
+      "Configure includes Manage and Support");
     as("viewer", ["Read"]);
-    assert.notOk(model.getProperty("/canExecute"), "Read only");
+    assert.notOk(model.getProperty("/canSupport"), "Read only");
     session.apply(model, { mode: "jwt", loginRequired: true, defaultTenant: "default" }, {
       token: "t", expiresAt: 1, user: { id: "admin", scopes: ["Admin"], tenant: "acme" }
     });

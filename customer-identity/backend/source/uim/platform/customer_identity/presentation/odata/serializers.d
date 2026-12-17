@@ -396,6 +396,7 @@ unittest {
   st.name = "Terms";
   st.version_ = "2.0.0";
   ConsentRecord r;
+  r.id = ConsentRecordId("r1");
   r.statementId = "terms";
   r.statementVersion = "1.0.0";
   auto rr = consentRow(r, "", st, 0);

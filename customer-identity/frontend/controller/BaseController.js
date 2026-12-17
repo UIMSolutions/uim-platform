@@ -19,8 +19,8 @@ sap.ui.define([
   /**
    * Shared behaviour of all pages: navigation (also to the targets of
    * search hits and notifications), generic dialogs for create / edit,
-   * delete, unbound OData actions, running commands, approvals, export /
-   * import of catalogs and table filters. The
+   * delete, unbound OData actions, customer care actions, the secrets of
+   * new applications and table filters. The
    * header (search, notifications, help, user menu) is in the App controller.
    */
   return Controller.extend("uim.customeridentity.controller.BaseController", {
@@ -51,7 +51,7 @@ sap.ui.define([
       return formatter.enumText.call(this, value);
     },
 
-    /** "Restart application (Cloud Foundry Operations)" in the selects of commands. */
+    /** "Ada Lovelace (ada@example.com)" in selects. */
     nameWithParent: function (name, parent) {
       return parent ? name + " (" + parent + ")" : name;
     },
@@ -232,39 +232,48 @@ sap.ui.define([
 
     // ── navigation to objects ─────────────────────────────────────────────
     /**
-     * An object of a search hit or a notification: command and execution
-     * (their pages), catalog, input set (the command's tab), schedule,
-     * trigger, service account (their lists), tenant, user, role and the
-     * audit log (admin tabs). parentId: the command of an input set.
+     * An object of a search hit or a notification: customer (its page;
+     * "customers" with id "pending": the filtered list), linked identity
+     * (the customer's tab), provider, screen set, site policy (the
+     * configuration tabs), consent statement, customer activity,
+     * application, tenant, user, role and the audit log (admin tabs).
+     * parentId: the customer of an identity.
      */
     openTarget: function (type, id, parentId) {
       var router = this.getRouter();
       var view = this.getModel("view");
       switch (type) {
-      case "command":
-        router.navTo("command", { id: id });
+      case "customer":
+        router.navTo("customer", { id: id });
         break;
-      case "execution":
-        router.navTo("execution", { id: id });
+      case "customers":
+        this.showCustomers(id === "pending" ? { cusStatus: "pending" } : {});
         break;
-      case "inputSet":
+      case "identity":
         if (parentId) {
-          router.navTo("command", { id: parentId, tab: "inputSets" });
+          router.navTo("customer", { id: parentId, tab: "identities" });
         } else {
-          router.navTo("commands");
+          router.navTo("configuration", { tab: "providers" });
         }
         break;
-      case "catalog":
-        this.showCommands({ cmdCatalog: id });
+      case "provider":
+        router.navTo("configuration", { tab: "providers" });
         break;
-      case "schedule":
-        router.navTo("schedules", { tab: "schedules" });
+      case "screenSet":
+        router.navTo("configuration", { tab: "screenSets" });
         break;
-      case "trigger":
-        router.navTo("schedules", { tab: "triggers" });
+      case "policy":
+        router.navTo("configuration", { tab: "policies" });
+        break;
+      case "statement":
+        router.navTo("consents", { tab: "statements" });
+        break;
+      case "events":
+        this.setFilters({ actAction: "", actSuccess: "" }, { actAction: "loginFailed" });
+        router.navTo("activity", { tab: "events" });
         break;
       case "account":
-        router.navTo("accounts");
+        router.navTo("applications");
         break;
       case "tenant":
         router.navTo("admin", { tab: "tenants" });
@@ -284,16 +293,10 @@ sap.ui.define([
       }
     },
 
-    /** The commands page with filters ({cmdCatalog: "sap-utilities", cmdBuiltIn: "false"}). */
-    showCommands: function (filters) {
-      this.setFilters({ cmdCatalog: "", cmdBuiltIn: "", cmdApproval: "" }, filters);
-      this.getRouter().navTo("commands");
-    },
-
-    /** The executions page with filters ({exeStatus: "failed"}). */
-    showExecutions: function (filters) {
-      this.setFilters({ exeStatus: "", exeTrigger: "", exeCommand: "" }, filters);
-      this.getRouter().navTo("executions");
+    /** The customers page with filters ({cusStatus: "locked"}). */
+    showCustomers: function (filters) {
+      this.setFilters({ cusStatus: "", cusSource: "", cusVerified: "" }, filters);
+      this.getRouter().navTo("customers");
     },
 
     setFilters: function (defaults, filters) {
@@ -302,122 +305,21 @@ sap.ui.define([
       Object.keys(values).forEach(function (path) { view.setProperty("/" + path, values[path]); });
     },
 
-    // ── running commands, approvals, executions ───────────────────────────
-    /**
-     * The execute dialog of a command: its inputs (with defaults) as
-     * "key=value" lines, the input sets of the command to choose from.
-     */
-    openExecute: function (commandId) {
-      this.setBusy(true);
-      return session.get(this.serviceUrl().replace(/\/$/, "") + models.entityPath("Commands", commandId), this.token())
-        .then(function (c) {
-          var parameters = models.parseJson(c.parameters, []);
-          var input = parameters.map(function (p) {
-            return p.key + "=" + (p["default"] !== undefined ? p["default"] : "");
-          }).join("\n");
-          return this.openDialog("execute", { commandId: c.id, number: c.name, input: input,
-            parameters: parameters.map(function (p) {
-              return { key: p.key, type: p.type || "string", required: !!p.required, description: p.description || "" };
-            }) }).then(function () {
-            var select = this.byId("executeInputSet");
-            if (select && select.getBinding("items")) {
-              select.getBinding("items").filter(this.eqFilters({ commandId: c.id }));
-            }
-          }.bind(this));
-        }.bind(this), this.showError.bind(this)).finally(function () {
-          this.setBusy(false);
-        }.bind(this));
-    },
-
-    /** Execute the selected command of a table (customData: table) or of the detail page. */
-    onRowExecute: function (event) {
-      var row = this.selectedObject(event.getSource().data("table"));
-      if (row) {
-        this.openExecute(row.commandId || row.id);
-      }
-    },
-
-    /** The execution started (it may already be finished): show it. */
-    showStarted: function (execution) {
-      this.toast("executionStarted", [execution.commandName || execution.commandId,
-        this.formatter.enumText.call(this, execution.status)]);
-      this.refreshAll();
-      this.getRouter().navTo("execution", { id: execution.id });
-    },
-
-    /** Approve or reject the waiting step of an execution (four eyes: not the one who started it). */
-    openDecision: function (execution, decision) {
-      return this.openDialog("decision", { id: execution.id, number: execution.commandName || execution.id,
-        decision: decision || "approve", message: execution.message || "" });
-    },
-
-    openCancel: function (execution) {
-      return this.openDialog("cancel", { id: execution.id, number: execution.commandName || execution.id });
-    },
-
-    /** Retry a failed, cancelled or timed out execution with the same input: opens the new one. */
-    retryExecution: function (execution) {
-      return this.invokeAction("RetryExecution", { id: execution.id }).then(function (r) {
-        this.showStarted(r);
+    // ── customer care ─────────────────────────────────────────────────────
+    /** A customer care action without a dialog (unlock, confirm e-mail, password reset): toast and refresh. */
+    careAction: function (action, customer, doneKey) {
+      return this.invokeAction(action, { id: customer.id }).then(function (r) {
+        this.toast(doneKey, [this.formatter.customerName(customer.fullName, customer.email), (r || {}).code || ""]);
+        return r;
       }.bind(this), this.showError.bind(this));
     },
 
-    /** The event dialog (Execute): triggers whose type matches start their commands. */
-    onOpenEvent: function () {
-      this.openDialog("event", {});
-    },
-
-    showPublished: function (r) {
-      this.toast("eventPublished", [r.executions]);
+    showRevoked: function (r, form) {
+      this.toast("sessionsRevoked", [r.count || 0, form.number]);
       this.refreshAll();
     },
 
-    // ── content: copy, export, import ─────────────────────────────────────
-    openCopy: function (command) {
-      return this.openDialog("copy", { id: command.id, number: command.name, newId: command.id + "-copy",
-        catalogId: command.builtIn ? "" : command.catalogId });
-    },
-
-    showCopied: function (command) {
-      this.toast("copied", [command.name]);
-      this.refreshAll();
-      this.getRouter().navTo("command", { id: command.id });
-    },
-
-    /** Export of a catalog with its commands: download as a JSON file. */
-    exportCatalog: function (id) {
-      this.invokeAction("ExportCatalog", { id: id }).then(function (r) {
-        var blob = new Blob([this.formatter.prettyJson(r.content)], { type: "application/json" });
-        var link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "catalog-" + id + "-" + new Date().toISOString().substring(0, 10) + ".json";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
-        this.toast("exported", [id]);
-      }.bind(this), this.showError.bind(this));
-    },
-
-    /** A file chosen in the import dialog fills the text. */
-    onImportFile: function (event) {
-      var file = event.getParameter("files") && event.getParameter("files")[0];
-      if (!file) {
-        return;
-      }
-      var reader = new FileReader();
-      reader.onload = function () {
-        this.getModel("view").setProperty("/form/import/content", String(reader.result || ""));
-      }.bind(this);
-      reader.readAsText(file);
-    },
-
-    showImported: function (catalog) {
-      this.toast("imported", [catalog.name, catalog.commandCount || 0]);
-      this.refreshAll();
-    },
-
-    /** The secret of a new service account or a rotated one: shown once. */
+    /** The secret of a new application or a rotated one: shown once. */
     showSecret: function (account) {
       this.getModel("view").setProperty("/secret", { id: account.id, name: account.name, secret: account.secret || "" });
       this._dialogs = this._dialogs || {};
@@ -494,7 +396,7 @@ sap.ui.define([
       }
     },
 
-    /** Load an entity ("/Commands('echo')") and open its dialog. */
+    /** Load an entity ("/Customers('c1')") and open its dialog. */
     editEntity: function (dialog, path) {
       this.setBusy(true);
       return session.get(this.serviceUrl().replace(/\/$/, "") + path, this.token()).then(function (row) {
@@ -511,25 +413,30 @@ sap.ui.define([
      */
     editRow: function (dialog, row) {
       var form = models.emptyForms()[dialog];
-      var perLine = ["values", "input", "inputMapping"];
+      var perLine = ["attributeMapping"];
       Object.keys(form).forEach(function (name) {
         if (row[name] !== undefined && row[name] !== null) {
           form[name] = Array.isArray(row[name]) ? row[name].join(perLine.indexOf(name) >= 0 ? "\n" : ", ") : row[name];
         }
       });
-      ["parameters", "steps", "outputs"].forEach(function (name) {
-        if (typeof form[name] === "string" && form[name]) {
-          form[name] = this.formatter.prettyJson(form[name]);
-        }
-      }.bind(this));
-      ["password", "adminPassword"].forEach(function (name) {
+      if (typeof form.profileData === "string" && form.profileData) {
+        form.profileData = this.formatter.prettyJson(form.profileData);
+      }
+      ["password", "adminPassword", "clientSecret"].forEach(function (name) {
         if (form[name] !== undefined) {
           form[name] = "";
         }
       });
-      ["maxCommands", "maxExecutionsPerDay", "maxSchedules", "timeoutSeconds"].forEach(function (name) {
+      // numbers are edited as text; 0 limits mean "the plan's quota" / "the default"
+      ["maxCustomers", "maxIdentityProviders", "maxApplications", "validDays"].forEach(function (name) {
         if (form[name] !== undefined) {
           form[name] = row[name] ? String(row[name]) : "";
+        }
+      });
+      ["passwordMinLength", "verificationHours", "sessionMinutes", "maxLoginAttempts", "lockoutMinutes", "minimumAge",
+        "pendingDays", "eventRetentionDays"].forEach(function (name) {
+        if (form[name] !== undefined && row[name] !== undefined && row[name] !== null) {
+          form[name] = String(row[name]);
         }
       });
       form.edit = true;
@@ -542,12 +449,12 @@ sap.ui.define([
       this.getModel("view").setProperty(source.data("target"), source.getSelectedKeys().join(", "));
     },
 
-    /** MultiComboBox of the user dialog → form text "Viewer, Developer". */
+    /** MultiComboBox of the user dialog → form text "Viewer, SupportAgent". */
     onUserRoles: function (event) {
       this.getModel("view").setProperty("/form/user/roles", event.getSource().getSelectedKeys().join(", "));
     },
 
-    /** MultiComboBox of the role dialog → form text "Read, Execute". */
+    /** MultiComboBox of the role dialog → form text "Read, Support". */
     onRoleScopes: function (event) {
       this.getModel("view").setProperty("/form/role/scopes", event.getSource().getSelectedKeys().join(", "));
     },
@@ -675,9 +582,9 @@ sap.ui.define([
       return { id: row.id, number: this.rowName(row) };
     },
 
-    /** The name of a row in messages: the form's name of it, name, display name or id. */
+    /** The name of a row in messages: the form's name of it, name, display name, e-mail or id. */
     rowName: function (row, form) {
-      return (form && form.number) || row.name || row.displayName || row.id || "";
+      return (form && form.number) || row.name || row.fullName || row.displayName || row.email || row.id || "";
     }
   });
 });

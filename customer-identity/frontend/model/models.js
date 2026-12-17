@@ -9,23 +9,21 @@ sap.ui.define([
    * (target: page[:tab] or page?filter=value, see Overview.onKpiPress).
    */
   var KPIS = [
-    ["catalogs", "sap-icon://course-book", "catalogs"],
-    ["commands", "sap-icon://process", "commands"],
-    ["customCommands", "sap-icon://edit", "commands?cmdBuiltIn=false"],
-    ["inputSets", "sap-icon://form", "commands"],
-    ["executions", "sap-icon://activity-2", "executions"],
-    ["runningExecutions", "sap-icon://busy", "executions?exeStatus=running"],
-    ["waitingExecutions", "sap-icon://pending", "executions?exeStatus=waiting"],
-    ["executionsLast24h", "sap-icon://history", "executions"],
-    ["succeededLast24h", "sap-icon://sys-enter-2", "executions?exeStatus=succeeded"],
-    ["failedLast24h", "sap-icon://error", "executions?exeStatus=failed"],
-    ["successRatePercent", "sap-icon://line-chart", "executions"],
-    ["meanDurationMs", "sap-icon://fob-watch", "executions"],
-    ["schedules", "sap-icon://appointment-2", "schedules:schedules"],
-    ["activeSchedules", "sap-icon://status-positive", "schedules:schedules"],
-    ["triggers", "sap-icon://flag", "schedules:triggers"],
-    ["activeTriggers", "sap-icon://status-positive", "schedules:triggers"],
-    ["accounts", "sap-icon://key", "accounts"],
+    ["customers", "sap-icon://customer", "customers"],
+    ["activeCustomers", "sap-icon://status-positive", "customers?cusStatus=active"],
+    ["pendingCustomers", "sap-icon://pending", "customers?cusStatus=pending"],
+    ["lockedCustomers", "sap-icon://locked", "customers?cusStatus=locked"],
+    ["verifiedPercent", "sap-icon://email", "customers"],
+    ["registrationsLast24h", "sap-icon://add-employee", "customers"],
+    ["loginsLast24h", "sap-icon://visits", "activity:events"],
+    ["failedLoginsLast24h", "sap-icon://alert", "activity:events?actAction=loginFailed"],
+    ["activeSessions", "sap-icon://laptop", "activity:sessions"],
+    ["socialIdentities", "sap-icon://chain-link", "configuration:providers"],
+    ["grantedConsents", "sap-icon://accept", "consents:records"],
+    ["pendingConsents", "sap-icon://request", "consents:records"],
+    ["activeIdentityProviders", "sap-icon://shield", "configuration:providers"],
+    ["publishedScreenSets", "sap-icon://screen-split-three", "configuration:screenSets"],
+    ["applications", "sap-icon://key", "applications"],
     ["changesLast24h", "sap-icon://edit", "notifications"]
   ];
 
@@ -38,24 +36,32 @@ sap.ui.define([
     ["warningsLast24h", "sap-icon://message-warning", "admin:logs"]
   ];
 
-  /** Value lists of the selects (the domain enumerations of the backend, domain/enumerations/automation.d). */
+  /** Value lists of the selects (the domain enumerations of the backend, domain/enumerations/identity.d). */
   var LISTS = {
-    executionStates: ["running", "waiting", "succeeded", "failed", "cancelled", "timedOut"],
-    executionTriggers: ["manual", "schedule", "event", "retry"],
-    scheduleKinds: ["recurring", "once"],
-    scheduleStates: ["active", "paused", "completed"],
+    customerStates: ["pending", "active", "locked", "disabled"],
+    registrationSources: ["site", "social", "federation", "admin", "import"],
+    genders: ["unspecified", "female", "male", "diverse"],
+    providerTypes: ["google", "facebook", "apple", "linkedin", "microsoft", "twitter", "saml", "oidc"],
+    providerStates: ["active", "inactive"],
+    sessionStates: ["active", "expired", "revoked"],
+    loginMethods: ["password", "social", "federation"],
+    consentTypes: ["termsOfService", "privacy", "marketing", "newsletter", "analytics", "thirdParty", "cookies"],
+    legalBases: ["consent", "contract", "legalObligation", "vitalInterests", "publicTask", "legitimateInterests"],
+    consentStates: ["granted", "outdated", "expired", "withdrawn"],
+    consentSources: ["registration", "profile", "support", "import"],
+    screenSetFlows: ["registration", "login", "profileUpdate", "passwordReset", "linkAccounts", "progressiveProfiling",
+      "consent"],
+    screenSetStates: ["draft", "published"],
+    passwordStrengths: ["basic", "medium", "strong"],
+    mfaMethods: ["none", "email", "sms", "totp"],
+    customerActions: ["registered", "verified", "verificationSent", "loginSucceeded", "loginFailed", "locked", "unlocked",
+      "logout", "sessionRevoked", "passwordChanged", "passwordResetRequested", "passwordReset", "profileUpdated",
+      "statusChanged", "consentGranted", "consentWithdrawn", "identityLinked", "identityUnlinked", "dataExported"],
     accountStates: ["active", "revoked"],
-    accountScopes: ["Read", "Execute", "Design", "Configure"],
-    stepKinds: ["echo", "http", "condition", "command", "approval", "fail"],
+    accountScopes: ["Read", "Authenticate", "Support", "Manage"],
+    languages: ["en", "de"],
     plans: ["free", "standard", "enterprise"],
     tenantStates: ["active", "suspended"]
-  };
-
-  /** A new command: one echo step, so that it runs right away. */
-  var COMMAND_TEMPLATE = {
-    parameters: "[\n  {\"key\": \"text\", \"required\": true, \"description\": \"Text to echo\"}\n]",
-    steps: "[\n  {\"name\": \"echo\", \"kind\": \"echo\", \"config\": {\"text\": \"$(.execution.input.text)\"}}\n]",
-    outputs: "[\n  {\"key\": \"text\", \"value\": \"$(.steps.echo.output.text)\"}\n]"
   };
 
   function items(values) {
@@ -66,7 +72,6 @@ sap.ui.define([
     KPIS: KPIS,
     ADMIN_KPIS: ADMIN_KPIS,
     LISTS: LISTS,
-    COMMAND_TEMPLATE: COMMAND_TEMPLATE,
 
     createDeviceModel: function () {
       var model = new JSONModel(Device);
@@ -75,38 +80,43 @@ sap.ui.define([
     },
 
     /**
-     * Empty forms of the dialogs (the keys of model/dialogs). Labels, scopes
-     * and roles are edited as text "a, b"; inputs, values and mappings one
-     * "key=value" per line; definitions of commands as JSON texts.
+     * Empty forms of the dialogs (the keys of model/dialogs). Segments,
+     * scopes, locales and roles are edited as text "a, b"; attribute
+     * mappings one "claim=attribute" per line; profile data as a JSON text.
      */
     emptyForms: function () {
       return {
-        // content (Design)
-        catalog: { id: "", name: "", description: "", version: "1.0.0", labels: "", edit: false },
-        command: { id: "", catalogId: "", name: "", description: "", version: "1.0.0", labels: "",
-          parameters: COMMAND_TEMPLATE.parameters, steps: COMMAND_TEMPLATE.steps, outputs: COMMAND_TEMPLATE.outputs,
-          timeoutSeconds: "600", deprecated: false, edit: false },
-        inputSet: { id: "", name: "", description: "", commandId: "", values: "", sensitiveKeys: "", edit: false },
-        copy: { id: "", number: "", newId: "", catalogId: "" },
-        "import": { content: "" },
-        // operation (Execute)
-        execute: { commandId: "", number: "", inputSetId: "", input: "", note: "", parameters: [] },
-        decision: { id: "", number: "", decision: "approve", note: "", message: "" },
-        cancel: { id: "", number: "", note: "" },
-        event: { eventType: "", source: "", data: "{\n  \n}" },
-        schedule: { id: "", name: "", description: "", commandId: "", inputSetId: "", input: "", kind: "recurring",
-          cron: "0 6 * * *", runAt: "", edit: false },
-        trigger: { id: "", name: "", description: "", eventType: "", source: "", condition: "", commandId: "",
-          inputSetId: "", inputMapping: "", active: true, edit: false },
-        // service accounts (Configure)
-        account: { id: "", name: "", description: "", scopes: "Read, Execute", status: "active", expiresAt: "",
+        // customers (Manage) and customer care (Support)
+        customer: { id: "", email: "", firstName: "", lastName: "", phone: "", locale: "en", country: "", birthDate: "",
+          gender: "unspecified", segments: "", profileData: "", status: "active", emailVerified: false, password: "",
+          edit: false },
+        lock: { id: "", number: "", reason: "" },
+        revoke: { id: "", number: "", reason: "" },
+        consentDecision: { customerId: "", number: "", statementId: "", grant: true, note: "" },
+        link: { customerId: "", number: "", providerId: "", externalId: "", email: "", displayName: "" },
+        // configuration (Configure)
+        statement: { id: "", name: "", description: "", consentType: "termsOfService", legalBasis: "consent",
+          version: "1.0.0", documentUrl: "", text: "", required: false, active: true, validDays: "", edit: false },
+        provider: { id: "", name: "", description: "", providerType: "google", clientId: "", clientSecret: "",
+          issuerUrl: "", metadataUrl: "", redirectUri: "", scopes: "openid, email, profile", attributeMapping: "",
+          status: "inactive", allowRegistration: true, linkByEmail: true, buttonText: "", edit: false },
+        screenSet: { id: "", name: "", description: "", flow: "login", html: "", css: "", locales: "en, de",
+          version: "1.0.0", edit: false },
+        policy: { id: "", name: "", description: "", passwordMinLength: "10", passwordStrength: "medium",
+          emailVerificationRequired: true, verificationHours: "72", mfaRequired: false, mfaMethod: "none",
+          sessionMinutes: "1440", maxLoginAttempts: "5", lockoutMinutes: "15", captchaEnabled: false,
+          socialLoginEnabled: true, registrationOpen: true, minimumAge: "16", pendingDays: "7",
+          eventRetentionDays: "365", edit: false },
+        // applications (Configure)
+        account: { id: "", name: "", description: "", scopes: "Read, Authenticate", status: "active", expiresAt: "",
           edit: false },
         // identity and access management, tenants (Admin)
         user: { id: "", displayName: "", email: "", language: "en", password: "", roles: "Viewer", locked: false,
           edit: false },
         role: { id: "", name: "", description: "", scopes: "Read", edit: false },
         tenant: { id: "", name: "", description: "", plan: "standard", status: "active", adminUser: "",
-          adminPassword: "", contactEmail: "", maxCommands: "", maxExecutionsPerDay: "", maxSchedules: "", edit: false }
+          adminPassword: "", contactEmail: "", maxCustomers: "", maxIdentityProviders: "", maxApplications: "",
+          edit: false }
       };
     },
 
@@ -121,20 +131,21 @@ sap.ui.define([
         helpTopic: "start",
         tab: "",
         // filters
-        cmdCatalog: "",
-        cmdBuiltIn: "",
-        cmdApproval: "",
-        exeStatus: "",
-        exeTrigger: "",
-        exeCommand: "",
-        schStatus: "",
+        cusStatus: "",
+        cusSource: "",
+        cusVerified: "",
+        actAction: "",
+        actSuccess: "",
+        sesStatus: "",
+        conState: "",
+        conStatement: "",
+        prvStatus: "",
         accStatus: "",
         logSeverity: "",
         logCategory: "",
-        // detail pages
-        stepRuns: [],
-        definition: { parameters: [], steps: [], outputs: [] },
-        // the secret of a new service account (shown once)
+        // the customer detail page
+        customer: { id: "", consents: [] },
+        // the secret of a new application (shown once)
         secret: { id: "", name: "", secret: "" },
         // header
         search: { term: "", hits: [], busy: false },
@@ -165,7 +176,7 @@ sap.ui.define([
       return String(text || "").split(/\n/).map(function (s) { return s.trim(); }).filter(Boolean);
     },
 
-    /** "key=value" lines → [{key, value}] (inputs, outputs, values). */
+    /** "key=value" lines → [{key, value}] (attribute mappings, profile data). */
     pairs: function (text) {
       return this.lines(text).map(function (line) {
         var i = line.indexOf("=");
@@ -201,7 +212,7 @@ sap.ui.define([
       return isNaN(n) ? t : n;
     },
 
-    /** Path of an entity with a string key: "/Commands('it''s')" */
+    /** Path of an entity with a string key: "/Customers('it''s')" */
     entityPath: function (set, key) {
       return "/" + set + "('" + String(key).replace(/'/g, "''") + "')";
     }

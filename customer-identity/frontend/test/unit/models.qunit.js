@@ -13,21 +13,21 @@ sap.ui.define(["uim/customeridentity/model/models"], function (models) {
     assert.strictEqual(models.number("250"), 250);
     assert.strictEqual(models.number(""), undefined);
     assert.strictEqual(models.number("x"), "x");
-    assert.strictEqual(models.entityPath("Commands", "it's"), "/Commands('it''s')");
+    assert.strictEqual(models.entityPath("Customers", "it's"), "/Customers('it''s')");
   });
 
   QUnit.test("forms and the view model", function (assert) {
     var forms = models.emptyForms();
-    ["catalog", "command", "inputSet", "copy", "import", "execute", "decision", "cancel", "event", "schedule", "trigger",
-      "account", "user", "role", "tenant"].forEach(function (key) {
+    ["customer", "lock", "revoke", "consentDecision", "link", "statement", "provider", "screenSet", "policy", "account",
+      "user", "role", "tenant"].forEach(function (key) {
       assert.ok(forms[key], key + " form");
     });
-    assert.ok(JSON.parse(forms.command.steps).length === 1, "a new command has a runnable step");
-    assert.strictEqual(forms.schedule.kind, "recurring");
+    assert.strictEqual(forms.policy.passwordStrength, "medium");
+    assert.strictEqual(forms.provider.status, "inactive", "a new provider is tested before it goes live");
     var view = models.createViewModel();
     assert.deepEqual(view.getProperty("/lists/accountScopes").map(function (i) { return i.key; }),
-      ["Read", "Execute", "Design", "Configure"], "service accounts never get Admin");
+      ["Read", "Authenticate", "Support", "Manage"], "applications never get Configure or Admin");
     assert.strictEqual(view.getProperty("/notifications/unread"), 0);
-    assert.strictEqual(models.KPIS[0][0], "catalogs");
+    assert.strictEqual(models.KPIS[0][0], "customers");
   });
 });

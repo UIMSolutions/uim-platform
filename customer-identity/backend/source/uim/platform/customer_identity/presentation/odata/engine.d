@@ -68,13 +68,19 @@ class CidODataEngine : ODataEngine {
     return translated!Json(() => super.update(ctx, setName, key, jsonTexts(payload)));
   }
 
-  /// The custom profile data of a customer may be sent as a JSON object
-  /// (REST clients) or as its text (the UI): the model declares the text.
+  /// The custom profile data of a customer and the claims of a social
+  /// login may be sent as JSON objects (REST clients) or as their text (the
+  /// UI): the model declares the text.
   static Json jsonTexts(Json payload) @trusted {
-    if (payload.type != Json.Type.object || "profileData" !in payload || payload["profileData"].type != Json.Type.object)
+    if (payload.type != Json.Type.object)
       return payload;
-    auto p = payload.clone;
-    p["profileData"] = p["profileData"].toString;
+    Json p = payload;
+    foreach (key; ["profileData", "claims"])
+      if (key in payload && payload[key].type == Json.Type.object) {
+        if (p is payload)
+          p = payload.clone;
+        p[key] = payload[key].toString;
+      }
     return p;
   }
 
@@ -83,7 +89,7 @@ class CidODataEngine : ODataEngine {
   }
 
   override Json invoke(const RequestContext ctx, string actionName, Json parameters) {
-    return translated!Json(() => super.invoke(ctx, actionName, parameters));
+    return translated!Json(() => super.invoke(ctx, actionName, jsonTexts(parameters)));
   }
 }
 

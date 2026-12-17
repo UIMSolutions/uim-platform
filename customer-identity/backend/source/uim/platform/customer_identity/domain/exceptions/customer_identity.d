@@ -107,7 +107,7 @@ void requireRange(long value, long min, long max, string field) {
 unittest {
   auto e = CidException.notFound("customer", "ada");
   assert(e.msg == "Customer 'ada' not found", e.msg);
-  assert(e.localized("de") == "Befehl 'restart-app' wurde nicht gefunden", e.localized("de"));
+  assert(e.localized("de") == "Kunde 'ada' wurde nicht gefunden", e.localized("de"));
   assert(failsWith(CidErrorKind.notFound, () { throw CidException.notFound("session", "x"); }));
   assert(!failsWith(CidErrorKind.conflict, () {}));
   assert(failsWith(CidErrorKind.invalid, () { requireText(" ", "name"); }));

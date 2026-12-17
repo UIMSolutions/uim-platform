@@ -135,7 +135,7 @@ SeedResult seedDemoData(CidPorts ports, TenantId t, UserId actor, long now = 0) 
     true, "1985-12-10");
   register("max.mustermann@example.de", "Max", "Mustermann", "DE", "de", ["terms", "privacy", "newsletter"], true,
     "1979-03-14");
-  auto erika = register("erika.musterfrau@example.de", "Erika", "Musterfrau", "DE", "de", ["terms", "privacy"], true);
+  register("erika.musterfrau@example.de", "Erika", "Musterfrau", "DE", "de", ["terms", "privacy"], true);
   register("grace.hopper@example.com", "Grace", "Hopper", "US", "en", ["terms", "privacy"], false);
   auto linus = register("linus@example.org", "Linus", "Berg", "SE", "en", ["terms", "privacy", "marketing",
       "newsletter"], true);
@@ -148,8 +148,7 @@ SeedResult seedDemoData(CidPorts ports, TenantId t, UserId actor, long now = 0) 
     try
       login("erika.musterfrau@example.de", "wrong password", browser);
     catch (CustomerIdentityException) {
-      r.sessions--;
-    }
+    } // expected: invalid credentials
   // customer care locks Linus after a fraud report
   ports.customers.lock(t, linus.id, "Fraud report #4711 — chargeback", care);
   // Ada withdraws the marketing permission
@@ -202,6 +201,5 @@ SeedResult seedDemoData(CidPorts ports, TenantId t, UserId actor, long now = 0) 
       "Ticket system of the customer care", ["Support"], "active", isoDateText(plusDays(now, 10)))));
   ports.accounts.rotateSecret(t, ServiceAccountId("care-desk"), system);
   r.applications = 2;
-  cast(void) erika;
   return r;
 }

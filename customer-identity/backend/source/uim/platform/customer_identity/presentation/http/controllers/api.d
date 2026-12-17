@@ -221,13 +221,14 @@ class CidApiController {
 
   /// POST /flows/<path> → action(picked body members, the client of the request).
   protected void flow(URLRouter router, string path, string action, int status, string[] members...) {
-    auto names = members.dup ~ ["ipAddress", "userAgent", "device"];
+    auto withClient = engine.model.findAction(action).parameters.any!(d => d.name == "ipAddress");
+    auto names = members.dup ~ (withClient ? ["ipAddress", "userAgent", "device"] : []);
     route(router, "POST", "/flows/" ~ path, (ref ApiCall c) @trusted {
       auto p = pick(c.body, names);
-      if ("ipAddress" !in p)
+      if (withClient && "ipAddress" !in p)
         p["ipAddress"] = c.header("X-Forwarded-For").length ? c.header("X-Forwarded-For").split(",")[0].strip
           : c.req.clientAddress.toAddressString;
-      if ("userAgent" !in p)
+      if (withClient && "userAgent" !in p)
         p["userAgent"] = c.header("User-Agent");
       if ("consents" in p && p["consents"].type == Json.Type.array)
         p["consents"] = textsOf(p, "consents").join(",");
