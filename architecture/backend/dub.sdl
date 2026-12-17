@@ -9,7 +9,8 @@ targetPath "build"
 sourcePaths "source"
 importPaths "source"
 
-dependency "uim-framework" version="==26.11.1"
+dependency "uim-foundation" version="~>0.1.0"
+dependency "uim-framework" version="~>26.11.1"
 dependency "vibe-d" version="~>0.10.5"
 
 buildRequirements "allowWarnings" "silenceDeprecations"
