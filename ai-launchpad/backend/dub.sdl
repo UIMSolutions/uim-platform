@@ -11,8 +11,8 @@ importPaths "source"
 
 // Shared platform library: generic OData v4 engine, document stores,
 // security (HS256/RS256), configuration loader, CLI and GtkD entity browser.
-dependency "uim-foundation" version="~>0.1.1"  // 26.11.2 dropped uim.services, which ../../service needs
-dependency "uim-framework" version="~>26.12.1"  // 26.11.2 dropped uim.services, which ../../service needs
+dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-foundation.git" version="~main"  // 26.11.2 dropped uim.services, which ../../service needs
+dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="~main"  // 26.11.2 dropped uim.services, which ../../service needs
 dependency "vibe-d" version="~>0.10.7"
 
 buildRequirements "allowWarnings" "silenceDeprecations"

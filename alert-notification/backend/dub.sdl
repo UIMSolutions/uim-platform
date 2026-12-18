@@ -12,7 +12,7 @@ importPaths "source"
 // uim-framework brings uim.service: generic OData v4 engine, document stores,
 // HS256/RS256 token verification, configuration loader, CLI and GtkD browser.
 // vibe-d includes vibe.db.mongo (storage "mongodb").
-dependency "uim-framework" version="~>26.12.1"
+dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="~main"
 dependency "vibe-d" version="~>0.10.7"
 
 // storage "sqlite" / "database" (etc.c.sqlite3 of Phobos)

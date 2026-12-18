@@ -1,0 +1,29 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/account/edit} ? ${i18n>editAccount} : ${i18n>createAccount} }" contentWidth="36rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colClientId}"/>
+      <Input value="{view>/form/account/id}" enabled="{= !%{view>/form/account/edit} }" placeholder="{i18n>idFromName}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/account/name}"/>
+      <Label text="{i18n>colScopes}" required="true"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/account/scopes', formatter: '.formatter.splitList'}" selectionFinish=".onListSelect"
+        items="{path: 'view>/lists/accountScopes', templateShareable: false}">
+        <customData><core:CustomData key="target" value="/form/account/scopes"/></customData>
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </MultiComboBox>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/account/status}">
+        <core:Item key="active" text="{i18n>enum_active}"/>
+        <core:Item key="revoked" text="{i18n>enum_revoked}"/>
+      </Select>
+      <Label text="{i18n>colExpires}"/>
+      <DatePicker value="{view>/form/account/expiresAt}" valueFormat="yyyy-MM-dd" placeholder="{i18n>never}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/account/description}" rows="2"/>
+      <Label text=""/>
+      <Text text="{i18n>accountDialogHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>
