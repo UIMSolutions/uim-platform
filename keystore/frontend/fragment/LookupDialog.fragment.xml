@@ -1,0 +1,24 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="lookupDialog" title="{i18n>lookupTitle}" contentWidth="52rem" contentHeight="34rem" draggable="true" resizable="true"
+    icon="sap-icon://search">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3" columnsL="2" columnsXL="2">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="lookupName" value="{view>/form/lookup/name}" submit=".onSave" showSuggestion="true"
+        suggestionItems="{path: '/Keystores', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <suggestionItems><core:Item key="{id}" text="{name}"/></suggestionItems>
+      </Input>
+      <Label text="{i18n>colAccount}"/>
+      <Input value="{view>/form/lookup/accountId}" submit=".onSave"
+        placeholder="{= ${i18n>accountDefault} + ' (' + ${session>/tenant} + ')' }"/>
+      <Label text="{i18n>colApplication}"/>
+      <Input value="{view>/form/lookup/applicationId}" placeholder="{i18n>optional}" submit=".onSave"/>
+      <Label text="{i18n>colSubscription}"/>
+      <Input value="{view>/form/lookup/subscriptionId}" placeholder="{i18n>optional}" submit=".onSave"/>
+    </form:SimpleForm>
+    <VBox class="sapUiSmallMarginBeginEnd">
+      <core:Fragment fragmentName="uim.keystore.fragment.LookupResult" type="XML"/>
+    </VBox>
+    <beginButton><Button id="lookupRun" text="{i18n>lookup}" type="Emphasized" icon="sap-icon://search" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>close}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

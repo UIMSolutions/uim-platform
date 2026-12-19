@@ -1,0 +1,52 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <VBox>
+    <MessageStrip text="{i18n>lookupHint}" showIcon="true" class="sapUiSmallMarginBottom" visible="{= !${view>/lookup} }"/>
+    <VBox visible="{= !!${view>/lookup} }">
+      <HBox wrap="Wrap" class="sapUiSmallMarginBottom">
+        <ObjectAttribute title="{i18n>colKeystore}" text="{view>/lookup/name}" class="sapUiSmallMarginEnd"/>
+        <ObjectAttribute title="{i18n>colLevel}" text="{parts: ['view>/lookup/level', 'view>/lookup/owner'], formatter: '.ownerText'}"
+          class="sapUiSmallMarginEnd"/>
+        <ObjectAttribute title="{i18n>colFormat}" text="{path: 'view>/lookup/format', formatter: '.enumText'}" class="sapUiSmallMarginEnd"/>
+        <ObjectAttribute title="{i18n>colSize}" text="{path: 'view>/lookup/sizeBytes', formatter: '.formatter.bytes'}"
+          class="sapUiSmallMarginEnd"/>
+        <ObjectAttribute title="{i18n>colPassword}" text="{= ${view>/lookup/hasPassword} ? ${i18n>passwordDelivered} : ${i18n>notSet} }"/>
+      </HBox>
+      <Table id="resolutionTable" items="{view>/lookup/resolution}" class="sapUiSmallMarginBottom">
+        <headerToolbar><OverflowToolbar><Title text="{i18n>lookupResolution}" level="H4"/></OverflowToolbar></headerToolbar>
+        <columns>
+          <Column width="12rem"><Text text="{i18n>colLevel}"/></Column>
+          <Column><Text text="{i18n>colOwner}"/></Column>
+          <Column width="10rem"><Text text="{i18n>colResult}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <ObjectStatus text="{path: 'view>level', formatter: '.enumText'}" icon="{path: 'view>level', formatter: '.formatter.icon'}"/>
+            <Text text="{view>owner}" class="kstMono"/>
+            <ObjectStatus text="{path: 'view>state', formatter: '.enumText'}" state="{path: 'view>state', formatter: '.formatter.state'}"
+              icon="{path: 'view>state', formatter: '.formatter.icon'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table items="{view>/lookup/entries}" noDataText="{i18n>noEntries}" class="sapUiSmallMarginBottom">
+        <headerToolbar><OverflowToolbar><Title text="{i18n>lookupEntries}" level="H4"/></OverflowToolbar></headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colAlias}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colType}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colSubject}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colValidTo}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <Text text="{view>alias}"/>
+            <Text text="{path: 'view>entryType', formatter: '.enumText'}"/>
+            <Text text="{= ${view>subject} || ${view>keyAlgorithm} || '—' }" wrapping="false"/>
+            <Text text="{path: 'view>validTo', formatter: '.formatter.date'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Panel headerText="{i18n>lookupResponse}" expandable="true" expanded="false">
+        <Text text="{view>/lookup/response}" class="kstMono kstPre" renderWhitespace="true"/>
+      </Panel>
+    </VBox>
+  </VBox>
+</core:FragmentDefinition>

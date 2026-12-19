@@ -1,0 +1,71 @@
+<mvc:View controllerName="uim.keystore.controller.Entries"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="entriesPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>entriesPageHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <MessageStrip text="{i18n>focusedEntry}" type="Information" showIcon="true" class="sapUiSmallMarginBottom"
+        visible="{= !!${view>/focusEntry} }" showCloseButton="true" close=".onShowAll"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="entriesTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/entryKeystore}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allKeystores}"
+          width="14rem" items="{path: '/Keystores', parameters: {$orderby: 'name', $select: 'id,name,owner'}, templateShareable: false}">
+          <core:Item key="{id}" text="{parts: ['name', 'owner'], formatter: '.keystoreText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/entryType}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allEntryTypes}"
+          width="11rem" items="{path: 'view>/lists/entryTypes', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/entryValidity}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allValidities}"
+          width="10rem" items="{path: 'view>/lists/validityStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="entriesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+        noDataText="{i18n>noEntries}" itemPress=".onEntryDetails" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/KeyEntries', parameters: {$orderby: 'validTo', $select: 'id,keystoreId,description,issuer,serialNumber,fingerprint,validFrom,daysLeft,format,chainLength'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navEntries}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createEntry" text="{i18n>addEntry}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="entry"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="entriesTable"/><core:CustomData key="dialog" value="entry"/></customData>
+            </Button>
+            <Button text="{i18n>openKeystore}" icon="sap-icon://key" press=".onOpenKeystore"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="entriesTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colAlias}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colKeystore}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colType}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colAlgorithm}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colSubject}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colValidTo}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colValidity}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Active">
+            <ObjectIdentifier title="{alias}" text="{description}"/>
+            <Link text="{keystoreName}" press=".onKeystoreLink"/>
+            <ObjectStatus text="{path: 'entryType', formatter: '.enumText'}" icon="{path: 'entryType', formatter: '.formatter.icon'}"/>
+            <Text text="{= %{keyAlgorithm} || '—' }"/>
+            <Text text="{= %{subject} || '—' }" wrapping="false"/>
+            <Text text="{path: 'validTo', targetType: 'any', formatter: '.formatter.date'}"/>
+            <ObjectStatus text="{parts: ['validity', 'daysLeft'], formatter: '.formatter.validityText'}"
+              state="{path: 'validity', formatter: '.formatter.state'}" icon="{path: 'validity', formatter: '.formatter.icon'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

@@ -1,0 +1,209 @@
+<mvc:View controllerName="uim.keystore.controller.Overview"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button id="overviewCreate" text="{i18n>uploadKeystore}" icon="sap-icon://upload" type="Emphasized" press=".onOpenDialog"
+          visible="{session>/canManage}">
+          <customData><core:CustomData key="dialog" value="keystore"/></customData>
+        </Button>
+        <Button id="overviewLookup" text="{i18n>lookup}" icon="sap-icon://search" press=".onOpenLookup" visible="{session>/canLookup}"/>
+        <Button text="{i18n>readPassword}" icon="sap-icon://show" press=".onOpenDialog" visible="{session>/canLookup}">
+          <customData><core:CustomData key="dialog" value="readPassword"/></customData>
+        </Button>
+        <Button id="seedButton" text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canManage}"/>
+        <Button text="{i18n>housekeeping}" icon="sap-icon://wrench" press=".onHousekeeping" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <VBox id="kpis" binding="{/Statistics}">
+        <l:HorizontalLayout allowWrapping="true" class="sapUiSmallMargin">
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_keystores}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="keystores"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'keystores', formatter: '.formatter.count'}" icon="sap-icon://key" withMargin="false"
+            valueColor="{parts: [{value: 'keystores'}, {path: 'keystores', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_activeKeystores}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="keystores"/><core:CustomData key="filter" value="ksStatus=active"/></customData>
+          <TileContent><NumericContent value="{path: 'activeKeystores', formatter: '.formatter.count'}" icon="sap-icon://status-positive" withMargin="false"
+            valueColor="{parts: [{value: 'activeKeystores'}, {path: 'activeKeystores', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_disabledKeystores}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="keystores"/><core:CustomData key="filter" value="ksStatus=disabled"/></customData>
+          <TileContent><NumericContent value="{path: 'disabledKeystores', formatter: '.formatter.count'}" icon="sap-icon://status-inactive" withMargin="false"
+            valueColor="{parts: [{value: 'disabledKeystores'}, {path: 'disabledKeystores', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_applicationKeystores}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="keystores"/><core:CustomData key="filter" value="ksLevel=application"/></customData>
+          <TileContent><NumericContent value="{path: 'applicationKeystores', formatter: '.formatter.count'}" icon="sap-icon://product" withMargin="false"
+            valueColor="{parts: [{value: 'applicationKeystores'}, {path: 'applicationKeystores', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_subscriptionKeystores}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="keystores"/><core:CustomData key="filter" value="ksLevel=subscription"/></customData>
+          <TileContent><NumericContent value="{path: 'subscriptionKeystores', formatter: '.formatter.count'}" icon="sap-icon://customer" withMargin="false"
+            valueColor="{parts: [{value: 'subscriptionKeystores'}, {path: 'subscriptionKeystores', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_entries}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="entries"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'entries', formatter: '.formatter.count'}" icon="sap-icon://attachment-zip-file" withMargin="false"
+            valueColor="{parts: [{value: 'entries'}, {path: 'entries', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_certificateEntries}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="entries"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'certificateEntries', formatter: '.formatter.count'}" icon="sap-icon://badge" withMargin="false"
+            valueColor="{parts: [{value: 'certificateEntries'}, {path: 'certificateEntries', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_privateKeyEntries}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="entries"/><core:CustomData key="filter" value="entryType=privateKey"/></customData>
+          <TileContent><NumericContent value="{path: 'privateKeyEntries', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+            valueColor="{parts: [{value: 'privateKeyEntries'}, {path: 'privateKeyEntries', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_expiringEntries}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="entries"/><core:CustomData key="filter" value="entryValidity=expiring"/></customData>
+          <TileContent><NumericContent value="{path: 'expiringEntries', formatter: '.formatter.count'}" icon="sap-icon://fob-watch" withMargin="false"
+            valueColor="{parts: [{value: 'expiringEntries'}, {path: 'expiringEntries', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_expiredEntries}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="entries"/><core:CustomData key="filter" value="entryValidity=expired"/></customData>
+          <TileContent><NumericContent value="{path: 'expiredEntries', formatter: '.formatter.count'}" icon="sap-icon://past" withMargin="false"
+            valueColor="{parts: [{value: 'expiredEntries'}, {path: 'expiredEntries', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_passwords}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="passwords"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'passwords', formatter: '.formatter.count'}" icon="sap-icon://shield" withMargin="false"
+            valueColor="{parts: [{value: 'passwords'}, {path: 'passwords', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_passwordReads}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="passwords"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'passwordReads', formatter: '.formatter.count'}" icon="sap-icon://show" withMargin="false"
+            valueColor="{parts: [{value: 'passwordReads'}, {path: 'passwordReads', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_lookups}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="keystores"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'lookups', formatter: '.formatter.count'}" icon="sap-icon://search" withMargin="false"
+            valueColor="{parts: [{value: 'lookups'}, {path: 'lookups', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_lookupsLast24h}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="keystores"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'lookupsLast24h', formatter: '.formatter.count'}" icon="sap-icon://history" withMargin="false"
+            valueColor="{parts: [{value: 'lookupsLast24h'}, {path: 'lookupsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_changesLast24h}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="notifications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'changesLast24h', formatter: '.formatter.count'}" icon="sap-icon://edit" withMargin="false"
+            valueColor="{parts: [{value: 'changesLast24h'}, {path: 'changesLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_users}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:users"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'users', formatter: '.formatter.count'}" icon="sap-icon://employee" withMargin="false"
+            valueColor="{parts: [{value: 'users'}, {path: 'users', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_lockedUsers}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:users"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'lockedUsers', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+            valueColor="{parts: [{value: 'lockedUsers'}, {path: 'lockedUsers', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_roles}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:roles"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'roles', formatter: '.formatter.count'}" icon="sap-icon://role" withMargin="false"
+            valueColor="{parts: [{value: 'roles'}, {path: 'roles', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_tenants}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:tenants"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'tenants', formatter: '.formatter.count'}" icon="sap-icon://building" withMargin="false"
+            valueColor="{parts: [{value: 'tenants'}, {path: 'tenants', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="kstKpiTile" header="{i18n>kpi_warningsLast24h}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:logs"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'warningsLast24h', formatter: '.formatter.count'}" icon="sap-icon://message-warning" withMargin="false"
+            valueColor="{parts: [{value: 'warningsLast24h'}, {path: 'warningsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        </l:HorizontalLayout>
+        <Panel headerText="{i18n>quotaTitle}" class="sapUiSmallMarginBeginEnd" expandable="true" expanded="true">
+          <HBox wrap="Wrap">
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_keystores}"/>
+            <ProgressIndicator percentValue="{parts: [{path: 'keystores', targetType: 'any'}, {path: 'keystoreQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: [{path: 'keystores', targetType: 'any'}, {path: 'keystoreQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+              state="{parts: [{path: 'keystores', targetType: 'any'}, {path: 'keystoreQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+          </VBox>
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_entries}"/>
+            <ProgressIndicator percentValue="{parts: [{path: 'entries', targetType: 'any'}, {path: 'entryQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: [{path: 'entries', targetType: 'any'}, {path: 'entryQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+              state="{parts: [{path: 'entries', targetType: 'any'}, {path: 'entryQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+          </VBox>
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_passwords}"/>
+            <ProgressIndicator percentValue="{parts: [{path: 'passwords', targetType: 'any'}, {path: 'passwordQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: [{path: 'passwords', targetType: 'any'}, {path: 'passwordQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+              state="{parts: [{path: 'passwords', targetType: 'any'}, {path: 'passwordQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+          </VBox>
+          </HBox>
+          <Text text="{i18n>quotaHint}" class="sapUiTinyMarginTop"/>
+        </Panel>
+      </VBox>
+      <Table id="attentionEntries" class="sapUiSmallMargin" growing="true" growingThreshold="10"
+        items="{path: '/KeyEntries', parameters: {$orderby: 'validTo', $filter: &quot;validity eq 'expired' or validity eq 'expiring' or validity eq 'notYetValid'&quot;, $select: 'id,keystoreId,daysLeft'}}"
+        noDataText="{i18n>noAttentionEntries}" itemPress=".onOpenEntry">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>attentionEntries}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allEntries}" icon="sap-icon://attachment-zip-file" press=".onAllEntries"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colAlias}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colKeystore}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colValidity}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colValidTo}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{alias}" text="{subject}"/>
+            <Text text="{keystoreName}"/>
+            <ObjectStatus text="{parts: ['validity', 'daysLeft'], formatter: '.formatter.validityText'}"
+              state="{path: 'validity', formatter: '.formatter.state'}" icon="{path: 'validity', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'validTo', targetType: 'any', formatter: '.formatter.date'}"
+              state="{path: 'validity', formatter: '.formatter.state'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table id="attentionKeystores" class="sapUiSmallMargin" growing="true" growingThreshold="10"
+        items="{path: '/Keystores', parameters: {$orderby: 'name', $filter: &quot;status eq 'disabled' or entryCount eq 0&quot;, $select: 'id,description'}}"
+        noDataText="{i18n>noAttentionKeystores}" itemPress=".onOpenKeystore">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>attentionKeystores}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allKeystores}" icon="sap-icon://key" press=".onAllKeystores"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colKeystore}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colOwner}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colEntries}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <ObjectStatus text="{owner}" icon="{path: 'level', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+            <Text text="{path: 'entryCount', formatter: '.formatter.count'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

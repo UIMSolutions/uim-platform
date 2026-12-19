@@ -1,0 +1,49 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:u="sap.ui.unified">
+  <Dialog id="entryDialog" title="{= %{view>/form/entry/edit} ? ${i18n>editEntry} : ${i18n>addEntry} }"
+    contentWidth="42rem" draggable="true" resizable="true" icon="sap-icon://attachment-zip-file">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3">
+      <Label text="{i18n>colKeystore}" required="true"/>
+      <Select id="entryKeystore" selectedKey="{view>/form/entry/keystoreId}" width="100%" enabled="{= !%{view>/form/entry/edit} }"
+        forceSelection="false"
+        items="{path: '/Keystores', parameters: {$orderby: 'name', $select: 'id,name,owner'}, templateShareable: false}">
+        <core:Item key="{id}" text="{parts: ['name', 'owner'], formatter: '.keystoreText'}"/>
+      </Select>
+      <Label text="{i18n>colType}" required="true"/>
+      <Select selectedKey="{view>/form/entry/entryType}" width="100%" items="{path: 'view>/lists/entryTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colAlias}" required="true"/>
+      <Input id="entryAlias" value="{view>/form/entry/alias}" placeholder="erp-server" maxLength="100"/>
+      <Label text="{i18n>colDescription}"/>
+      <Input value="{view>/form/entry/description}"/>
+      <Label text="{i18n>file}"/>
+      <u:FileUploader id="entryFile" change=".onFileChosen" sendXHR="false" width="100%" maximumFileSize="0.0625"
+        fileType="pem,crt,cer,der,key,bin" placeholder="{i18n>chooseFile}" fileSizeExceed=".onFileTooLarge">
+        <u:customData><core:CustomData key="target" value="/form/entry"/></u:customData>
+      </u:FileUploader>
+      <Label text="{i18n>colFormat}" required="true"/>
+      <SegmentedButton selectedKey="{view>/form/entry/format}">
+        <items>
+          <SegmentedButtonItem key="pem" text="{i18n>enum_pem}"/>
+          <SegmentedButtonItem key="der" text="{i18n>enum_der}"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>colContent}" required="{= !%{view>/form/entry/edit} }"/>
+      <TextArea value="{view>/form/entry/content}" rows="6" growing="true" growingMaxLines="14" class="kstMono"
+        placeholder="{= %{view>/form/entry/edit} ? ${i18n>contentKeep} : ${i18n>entryContentHint} }"/>
+      <Label text="{i18n>colAlgorithm}" visible="{= ${view>/form/entry/entryType} === 'secretKey' }"/>
+      <Input value="{view>/form/entry/keyAlgorithm}" placeholder="AES-256 / HmacSHA256"
+        visible="{= ${view>/form/entry/entryType} === 'secretKey' }"/>
+      <Label text="{i18n>colValidFrom}" visible="{= ${view>/form/entry/entryType} === 'secretKey' }"/>
+      <DatePicker value="{view>/form/entry/validFrom}" valueFormat="yyyy-MM-dd"
+        visible="{= ${view>/form/entry/entryType} === 'secretKey' }"/>
+      <Label text="{i18n>colValidTo}" visible="{= ${view>/form/entry/entryType} === 'secretKey' }"/>
+      <DatePicker value="{view>/form/entry/validTo}" valueFormat="yyyy-MM-dd"
+        visible="{= ${view>/form/entry/entryType} === 'secretKey' }"/>
+      <Label text=""/>
+      <Text text="{i18n>entryHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="entrySave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

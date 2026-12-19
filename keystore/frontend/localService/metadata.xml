@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.keystore" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Keystore">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="format" Type="Edm.String"/>
+        <Property Name="level" Type="Edm.String"/>
+        <Property Name="accountId" Type="Edm.String"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="subscriptionId" Type="Edm.String"/>
+        <Property Name="owner" Type="Edm.String"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="hasPassword" Type="Edm.Boolean"/>
+        <Property Name="fingerprint" Type="Edm.String"/>
+        <Property Name="sizeBytes" Type="Edm.Int32"/>
+        <Property Name="fileEntries" Type="Edm.Int32"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="entryCount" Type="Edm.Int32"/>
+        <Property Name="validity" Type="Edm.String"/>
+        <Property Name="expiresAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="lookups" Type="Edm.Int32"/>
+        <Property Name="lastLookupAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="KeyEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="keystoreId" Type="Edm.String"/>
+        <Property Name="keystoreName" Type="Edm.String"/>
+        <Property Name="alias" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="entryType" Type="Edm.String"/>
+        <Property Name="format" Type="Edm.String"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="keyAlgorithm" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="issuer" Type="Edm.String"/>
+        <Property Name="serialNumber" Type="Edm.String"/>
+        <Property Name="fingerprint" Type="Edm.String"/>
+        <Property Name="chainLength" Type="Edm.Int32"/>
+        <Property Name="validFrom" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="validTo" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="validity" Type="Edm.String"/>
+        <Property Name="daysLeft" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Password">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="alias" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="accountId" Type="Edm.String"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="owner" Type="Edm.String"/>
+        <Property Name="keystoreId" Type="Edm.String"/>
+        <Property Name="keystoreName" Type="Edm.String"/>
+        <Property Name="value" Type="Edm.String"/>
+        <Property Name="reads" Type="Edm.Int32"/>
+        <Property Name="lastReadAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxKeystores" Type="Edm.Int32"/>
+        <Property Name="maxEntries" Type="Edm.Int32"/>
+        <Property Name="maxPasswords" Type="Edm.Int32"/>
+        <Property Name="keystoreQuota" Type="Edm.Int32"/>
+        <Property Name="entryQuota" Type="Edm.Int32"/>
+        <Property Name="passwordQuota" Type="Edm.Int32"/>
+        <Property Name="keystores" Type="Edm.Int32"/>
+        <Property Name="entries" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="keystores" Type="Edm.Int32"/>
+        <Property Name="activeKeystores" Type="Edm.Int32"/>
+        <Property Name="disabledKeystores" Type="Edm.Int32"/>
+        <Property Name="accountKeystores" Type="Edm.Int32"/>
+        <Property Name="applicationKeystores" Type="Edm.Int32"/>
+        <Property Name="subscriptionKeystores" Type="Edm.Int32"/>
+        <Property Name="protectedKeystores" Type="Edm.Int32"/>
+        <Property Name="entries" Type="Edm.Int32"/>
+        <Property Name="certificateEntries" Type="Edm.Int32"/>
+        <Property Name="privateKeyEntries" Type="Edm.Int32"/>
+        <Property Name="secretKeyEntries" Type="Edm.Int32"/>
+        <Property Name="expiringEntries" Type="Edm.Int32"/>
+        <Property Name="expiredEntries" Type="Edm.Int32"/>
+        <Property Name="passwords" Type="Edm.Int32"/>
+        <Property Name="passwordReads" Type="Edm.Int32"/>
+        <Property Name="lookups" Type="Edm.Int32"/>
+        <Property Name="lookupsLast24h" Type="Edm.Int32"/>
+        <Property Name="keystoreQuota" Type="Edm.Int32"/>
+        <Property Name="entryQuota" Type="Edm.Int32"/>
+        <Property Name="passwordQuota" Type="Edm.Int32"/>
+        <Property Name="tenants" Type="Edm.Int32"/>
+        <Property Name="suspendedTenants" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="changesLast24h" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="warningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+        <Property Name="expiredEntries" Type="Edm.Int32"/>
+        <Property Name="expiringEntries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="keystores" Type="Edm.Int32"/>
+        <Property Name="entries" Type="Edm.Int32"/>
+        <Property Name="passwords" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="LookupResult">
+        <Property Name="id" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="format" Type="Edm.String"/>
+        <Property Name="level" Type="Edm.String"/>
+        <Property Name="owner" Type="Edm.String"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="fingerprint" Type="Edm.String"/>
+        <Property Name="sizeBytes" Type="Edm.Int32"/>
+        <Property Name="entries" Type="Edm.String"/>
+        <Property Name="resolution" Type="Edm.String"/>
+        <Property Name="trace" Type="Edm.String"/>
+      </ComplexType>
+      <ComplexType Name="PasswordResult">
+        <Property Name="id" Type="Edm.String"/>
+        <Property Name="alias" Type="Edm.String"/>
+        <Property Name="accountId" Type="Edm.String"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="keystoreId" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+      </ComplexType>
+      <Action Name="ResolveKeystore" IsBound="false">
+        <Parameter Name="name" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="accountId" Type="Edm.String"/>
+        <Parameter Name="applicationId" Type="Edm.String"/>
+        <Parameter Name="subscriptionId" Type="Edm.String"/>
+        <ReturnType Type="uim.keystore.LookupResult"/>
+      </Action>
+      <Action Name="DownloadKeystore" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.keystore.LookupResult"/>
+      </Action>
+      <Action Name="ReadPassword" IsBound="false">
+        <Parameter Name="alias" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="accountId" Type="Edm.String"/>
+        <Parameter Name="applicationId" Type="Edm.String"/>
+        <ReturnType Type="uim.keystore.PasswordResult"/>
+      </Action>
+      <Action Name="RevealPassword" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.keystore.PasswordResult"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.keystore.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.keystore.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.keystore.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.keystore.SeedResult"/>
+      </Action>
+      <EntityContainer Name="KeystoreService">
+        <EntitySet Name="Keystores" EntityType="uim.keystore.Keystore"/>
+        <EntitySet Name="KeyEntries" EntityType="uim.keystore.KeyEntry"/>
+        <EntitySet Name="Passwords" EntityType="uim.keystore.Password"/>
+        <EntitySet Name="Tenants" EntityType="uim.keystore.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.keystore.User"/>
+        <EntitySet Name="Roles" EntityType="uim.keystore.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.keystore.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.keystore.Statistic"/>
+        <ActionImport Name="ResolveKeystore" Action="uim.keystore.ResolveKeystore"/>
+        <ActionImport Name="DownloadKeystore" Action="uim.keystore.DownloadKeystore"/>
+        <ActionImport Name="ReadPassword" Action="uim.keystore.ReadPassword"/>
+        <ActionImport Name="RevealPassword" Action="uim.keystore.RevealPassword"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.keystore.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.keystore.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.keystore.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.keystore.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.keystore.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.keystore.LookupResult/id"><Annotation Term="Common.Label" String="Keystore"/></Annotations>
+      <Annotations Target="uim.keystore.LookupResult/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.keystore.LookupResult/format"><Annotation Term="Common.Label" String="Format"/></Annotations>
+      <Annotations Target="uim.keystore.LookupResult/level"><Annotation Term="Common.Label" String="Level"/></Annotations>
+      <Annotations Target="uim.keystore.LookupResult/owner"><Annotation Term="Common.Label" String="Owner"/></Annotations>
+      <Annotations Target="uim.keystore.LookupResult/content"><Annotation Term="Common.Label" String="File"/></Annotations>
+      <Annotations Target="uim.keystore.LookupResult/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.keystore.LookupResult/fingerprint"><Annotation Term="Common.Label" String="SHA-256 Fingerprint"/></Annotations>
+      <Annotations Target="uim.keystore.LookupResult/sizeBytes"><Annotation Term="Common.Label" String="Size (Bytes)"/></Annotations>
+      <Annotations Target="uim.keystore.LookupResult/entries"><Annotation Term="Common.Label" String="Entries (JSON)"/></Annotations>
+      <Annotations Target="uim.keystore.LookupResult/resolution"><Annotation Term="Common.Label" String="Resolution (JSON)"/></Annotations>
+      <Annotations Target="uim.keystore.LookupResult/trace"><Annotation Term="Common.Label" String="Resolution"/></Annotations>
+      <Annotations Target="uim.keystore.PasswordResult/id"><Annotation Term="Common.Label" String="Stored Password"/></Annotations>
+      <Annotations Target="uim.keystore.PasswordResult/alias"><Annotation Term="Common.Label" String="Alias"/></Annotations>
+      <Annotations Target="uim.keystore.PasswordResult/accountId"><Annotation Term="Common.Label" String="Account"/></Annotations>
+      <Annotations Target="uim.keystore.PasswordResult/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.keystore.PasswordResult/keystoreId"><Annotation Term="Common.Label" String="Keystore"/></Annotations>
+      <Annotations Target="uim.keystore.PasswordResult/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/id"><Annotation Term="Common.Label" String="Keystore"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/format"><Annotation Term="Common.Label" String="Format"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/level"><Annotation Term="Common.Label" String="Level"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/accountId"><Annotation Term="Common.Label" String="Account"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/subscriptionId"><Annotation Term="Common.Label" String="Subscription"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/owner"><Annotation Term="Common.Label" String="Owner"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/content"><Annotation Term="Common.Label" String="File"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/hasPassword"><Annotation Term="Common.Label" String="Password Set"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/fingerprint"><Annotation Term="Common.Label" String="SHA-256 Fingerprint"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/sizeBytes"><Annotation Term="Common.Label" String="Size (Bytes)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/fileEntries"><Annotation Term="Common.Label" String="Entries in File"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/entryCount"><Annotation Term="Common.Label" String="Key Entries"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/validity"><Annotation Term="Common.Label" String="Validity"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/expiresAt"><Annotation Term="Common.Label" String="Expires"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/lookups"><Annotation Term="Common.Label" String="Lookups"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/lastLookupAt"><Annotation Term="Common.Label" String="Last Lookup"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Keystore">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Keystore"/><PropertyValue Property="TypeNamePlural" String="Keystores"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="owner"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="format"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="level"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="owner"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="entryCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="validity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lookups"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>format</PropertyPath><PropertyPath>level</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>validity</PropertyPath><PropertyPath>accountId</PropertyPath><PropertyPath>applicationId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.KeystoreService/Keystores">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/id"><Annotation Term="Common.Label" String="Key Entry"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/keystoreId"><Annotation Term="Common.Label" String="Keystore"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/keystoreName"><Annotation Term="Common.Label" String="Keystore Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/alias"><Annotation Term="Common.Label" String="Alias"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/entryType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/format"><Annotation Term="Common.Label" String="Format"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/content"><Annotation Term="Common.Label" String="Content"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/keyAlgorithm"><Annotation Term="Common.Label" String="Algorithm"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/subject"><Annotation Term="Common.Label" String="Subject"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/issuer"><Annotation Term="Common.Label" String="Issuer"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/serialNumber"><Annotation Term="Common.Label" String="Serial Number"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/fingerprint"><Annotation Term="Common.Label" String="SHA-256 Fingerprint"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/chainLength"><Annotation Term="Common.Label" String="Chain Length"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/validFrom"><Annotation Term="Common.Label" String="Valid From"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/validTo"><Annotation Term="Common.Label" String="Valid To"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/validity"><Annotation Term="Common.Label" String="Validity"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/daysLeft"><Annotation Term="Common.Label" String="Days Left"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.KeyEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Key Entry"/><PropertyValue Property="TypeNamePlural" String="Key Entries"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="alias"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subject"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="alias"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="keystoreName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="entryType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="keyAlgorithm"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subject"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="validTo"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="validity"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>keystoreId</PropertyPath><PropertyPath>entryType</PropertyPath><PropertyPath>validity</PropertyPath><PropertyPath>keyAlgorithm</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.KeystoreService/KeyEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.Password/id"><Annotation Term="Common.Label" String="Stored Password"/></Annotations>
+      <Annotations Target="uim.keystore.Password/alias"><Annotation Term="Common.Label" String="Alias"/></Annotations>
+      <Annotations Target="uim.keystore.Password/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.keystore.Password/accountId"><Annotation Term="Common.Label" String="Account"/></Annotations>
+      <Annotations Target="uim.keystore.Password/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.keystore.Password/owner"><Annotation Term="Common.Label" String="Owner"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Password/keystoreId"><Annotation Term="Common.Label" String="Keystore"/></Annotations>
+      <Annotations Target="uim.keystore.Password/keystoreName"><Annotation Term="Common.Label" String="Keystore Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Password/value"><Annotation Term="Common.Label" String="Value"/></Annotations>
+      <Annotations Target="uim.keystore.Password/reads"><Annotation Term="Common.Label" String="Reads"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Password/lastReadAt"><Annotation Term="Common.Label" String="Last Read"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Password/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Password/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Password/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Password/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Password/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Password">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Stored Password"/><PropertyValue Property="TypeNamePlural" String="Stored Passwords"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="alias"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="owner"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="alias"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="owner"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="keystoreName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="reads"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastReadAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>accountId</PropertyPath><PropertyPath>applicationId</PropertyPath><PropertyPath>keystoreId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.KeystoreService/Passwords">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/maxKeystores"><Annotation Term="Common.Label" String="Max. Keystores"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/maxEntries"><Annotation Term="Common.Label" String="Max. Key Entries"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/maxPasswords"><Annotation Term="Common.Label" String="Max. Stored Passwords"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/keystoreQuota"><Annotation Term="Common.Label" String="Keystore Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/entryQuota"><Annotation Term="Common.Label" String="Key Entry Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/passwordQuota"><Annotation Term="Common.Label" String="Password Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/keystores"><Annotation Term="Common.Label" String="Keystores"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/entries"><Annotation Term="Common.Label" String="Key Entries"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="keystores"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="entries"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.KeystoreService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.keystore.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.keystore.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.keystore.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.keystore.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.keystore.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.keystore.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.keystore.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.KeystoreService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.keystore.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.keystore.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.keystore.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.keystore.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.KeystoreService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.keystore.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.KeystoreService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/keystores"><Annotation Term="Common.Label" String="Keystores"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/activeKeystores"><Annotation Term="Common.Label" String="Active Keystores"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/disabledKeystores"><Annotation Term="Common.Label" String="Disabled Keystores"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/accountKeystores"><Annotation Term="Common.Label" String="Account Keystores"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/applicationKeystores"><Annotation Term="Common.Label" String="Application Keystores"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/subscriptionKeystores"><Annotation Term="Common.Label" String="Subscription Keystores"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/protectedKeystores"><Annotation Term="Common.Label" String="Protected Keystores"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/certificateEntries"><Annotation Term="Common.Label" String="Certificate Entries"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/privateKeyEntries"><Annotation Term="Common.Label" String="Private Key Entries"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/secretKeyEntries"><Annotation Term="Common.Label" String="Secret Key Entries"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/expiringEntries"><Annotation Term="Common.Label" String="Expiring Entries"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/expiredEntries"><Annotation Term="Common.Label" String="Expired Entries"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/passwords"><Annotation Term="Common.Label" String="Passwords"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/passwordReads"><Annotation Term="Common.Label" String="Password Reads"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/lookups"><Annotation Term="Common.Label" String="Lookups"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/lookupsLast24h"><Annotation Term="Common.Label" String="Lookups (24 h)"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/keystoreQuota"><Annotation Term="Common.Label" String="Keystore Quota"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/entryQuota"><Annotation Term="Common.Label" String="Entry Quota"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/passwordQuota"><Annotation Term="Common.Label" String="Password Quota"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/changesLast24h"><Annotation Term="Common.Label" String="Changes (24 h)"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic/warningsLast24h"><Annotation Term="Common.Label" String="Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.keystore.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="keystores"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeKeystores"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="disabledKeystores"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="accountKeystores"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applicationKeystores"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscriptionKeystores"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="protectedKeystores"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="entries"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.keystore.KeystoreService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Keystore"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>
