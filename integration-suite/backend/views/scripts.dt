@@ -1,0 +1,54 @@
+script.
+  (function () {
+    var h = document.documentElement;
+    function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function syncLeft() {
+      var btn = document.getElementById("left-toggle");
+      if (!btn) return;
+      var collapsed = h.classList.contains("left-collapsed");
+      var label = collapsed ? btn.dataset.expand : btn.dataset.collapse;
+      btn.title = label;
+      btn.setAttribute("aria-expanded", String(!collapsed));
+      var text = btn.querySelector(".nav-link-title");
+      if (text) text.textContent = label;
+    }
+    function toggleLeft() {
+      h.classList.toggle("left-collapsed");
+      store("isu.left", h.classList.contains("left-collapsed") ? "collapsed" : "expanded");
+      syncLeft();
+    }
+    function toggleRight(force) {
+      var closed = typeof force === "boolean" ? !force : !h.classList.contains("right-closed");
+      h.classList.toggle("right-closed", closed);
+      store("isu.right", closed ? "closed" : "open");
+      var b = document.getElementById("right-toggle");
+      if (b) b.setAttribute("aria-expanded", String(!closed));
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+      ["left-toggle", "left-toggle-top"].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.addEventListener("click", toggleLeft);
+      });
+      var r = document.getElementById("right-toggle");
+      if (r) r.addEventListener("click", function () { toggleRight(); });
+      var c = document.getElementById("right-close");
+      if (c) c.addEventListener("click", function () { toggleRight(false); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !h.classList.contains("right-closed") && window.innerWidth < 992) toggleRight(false);
+        if (e.altKey && e.key === "[") toggleLeft();
+        if (e.altKey && e.key === "]") toggleRight();
+      });
+      syncLeft();
+    });
+    // errors of htmx actions (HX-Trigger: {"isu-error": "…"})
+    document.body.addEventListener("isu-error", function (e) {
+      var area = document.getElementById("toast-area");
+      if (!area) return;
+      var div = document.createElement("div");
+      div.className = "alert alert-danger shadow";
+      div.setAttribute("role", "alert");
+      div.textContent = e.detail && e.detail.value ? e.detail.value : String(e.detail);
+      area.appendChild(div);
+      setTimeout(function () { div.remove(); }, 6000);
+    });
+  })();

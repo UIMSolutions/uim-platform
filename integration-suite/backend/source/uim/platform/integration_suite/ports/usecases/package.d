@@ -7,6 +7,7 @@ module uim.platform.integration_suite.ports.usecases;
 
 public {
   import uim.platform.integration_suite.ports.usecases.access;
+  import uim.platform.integration_suite.ports.usecases.files;
   import uim.platform.integration_suite.ports.usecases.integration;
   import uim.platform.integration_suite.ports.usecases.logging;
   import uim.platform.integration_suite.ports.usecases.resources;

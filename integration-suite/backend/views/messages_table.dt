@@ -1,0 +1,42 @@
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th= page.t("messages.flow")
+          th= page.t("common.status")
+          th #{page.t("messages.sender")} / #{page.t("messages.correlation")}
+          th.text-end= page.t("messages.duration")
+          th= page.t("messages.processedAt")
+          th.w-1
+      tbody
+        - foreach (m; items)
+          tr
+            td
+              .fw-bold= m.flowId in flowNames ? flowNames[m.flowId] : m.flowId
+              .small.text-secondary #{m.id.value} · v#{m.flowVersion} · #{m.channel}
+            td
+              span.badge(class=page.statusBadge(cast(string) m.status))= page.statusText(cast(string) m.status)
+              - if (m.attempt > 1)
+                span.badge.bg-secondary-lt.ms-1(title=page.t("messages.attempt")) ##{m.attempt}
+              - if (m.error.length)
+                .small.text-danger(style="max-width: 16rem")= m.error
+            td
+              div= m.sender.length ? m.sender : "–"
+              .small.text-secondary= m.correlationId.length ? m.correlationId : "–"
+            td.text-end.text-nowrap
+              div #{m.durationMs} ms
+              .small.text-secondary= page.size(m.sizeBytes)
+            td.text-secondary= page.time(m.processedAt)
+            td.text-nowrap
+              - if (m.status == "failed" && page.can("Operate"))
+                form.d-inline(method="post", action=page.base ~ "/messages/" ~ page.url(m.id.value) ~ "/retry")
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  button.btn.btn-sm.btn-icon.btn-ghost-primary(type="submit", title=page.t("messages.retry"))
+                    i.ti.ti-refresh
+                form.d-inline(method="post", action=page.base ~ "/messages/" ~ page.url(m.id.value) ~ "/cancel", onsubmit="return confirm(this.dataset.confirm)", data-confirm=page.t("common.confirm"))
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  button.btn.btn-sm.btn-icon.btn-ghost-danger(type="submit", title=page.t("messages.cancel"))
+                    i.ti.ti-x

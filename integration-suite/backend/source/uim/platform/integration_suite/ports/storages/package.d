@@ -7,4 +7,5 @@ module uim.platform.integration_suite.ports.storages;
 
 public {
   import uim.platform.integration_suite.ports.storages.unit_of_work;
+  import uim.platform.integration_suite.ports.storages.files;
 }

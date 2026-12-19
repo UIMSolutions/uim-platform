@@ -18,6 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN useradd -r -s /bin/false appuser && mkdir -p /data && chown appuser:appuser /data
 WORKDIR /app
 COPY --from=build /build/backend/build/uim-integration-suite-platform-service /build/backend/build/uim-integration-suite-cli ./
+COPY backend/public/vendor/LICENSE.* /usr/share/licenses/uim-integration-suite-web/
 COPY backend/config ./config
 COPY frontend ./frontend
 USER appuser

@@ -11,4 +11,5 @@ public {
   import uim.platform.integration_suite.application.usecases.tenants;
   import uim.platform.integration_suite.application.usecases.housekeeping;
   import uim.platform.integration_suite.application.usecases.logging;
+  import uim.platform.integration_suite.application.usecases.files;
 }

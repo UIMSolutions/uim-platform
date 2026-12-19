@@ -3,6 +3,11 @@ on:
   pull_request:
     paths:
       - 'malware-scanning/backend/views/**'
+      - 'integration-suite/backend/views/**'
+      - 'integration-suite/backend/public/vendor/**'
+      - 'integration-suite/backend/source/**'
+      - 'integration-suite/backend/dub.sdl'
+      - 'malware-scanning/backend/dub.sdl'
       - 'malware-scanning/backend/public/vendor/**'
       - 'malware-scanning/backend/source/**'
       - 'scripts/check-offline-web-assets.py'
@@ -11,6 +16,11 @@ on:
     branches: [main]
     paths:
       - 'malware-scanning/backend/views/**'
+      - 'integration-suite/backend/views/**'
+      - 'integration-suite/backend/public/vendor/**'
+      - 'integration-suite/backend/source/**'
+      - 'integration-suite/backend/dub.sdl'
+      - 'malware-scanning/backend/dub.sdl'
       - 'malware-scanning/backend/public/vendor/**'
       - 'scripts/check-offline-web-assets.py'
 jobs:

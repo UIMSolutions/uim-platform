@@ -13,7 +13,7 @@
   "apiPath": "/api/v1",
   "odataPath": "/odata/v4/integration-suite",
   "maxPageSize": 500,
-  "maxRequestBytes": 8388608,
+  "maxRequestBytes": 25165824,
   "authMode": "jwt",
   "jwtSecret": "",
   "tokenTtlSeconds": 3600,
@@ -28,6 +28,9 @@
   "accountExpiryWarningDays": 14,
   "persistAuditLog": true,
   "frontendDir": "../frontend",
+  "fileStorageDir": "data/files",
+  "maxFileBytes": 16777216,
+  "webConsole": true,
   "housekeepingIntervalSeconds": 60,
   "workerTenants": [
     "default"

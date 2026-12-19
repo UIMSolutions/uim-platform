@@ -1,0 +1,42 @@
+extends layout
+
+block content
+  .card
+    - if (items.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("partners.type")
+              th= page.t("partners.standard")
+              th= page.t("partners.identifier")
+              th= page.t("partners.country")
+              th= page.t("partners.contact")
+              th= page.t("partners.agreements")
+              th= page.t("common.status")
+          tbody
+            - foreach (p; items)
+              tr
+                td
+                  .fw-bold= p.name
+                  .small.text-secondary= p.description
+                td= cast(string) p.partnerType
+                td
+                  span.badge.bg-azure-lt= cast(string) p.standard
+                td
+                  - if (p.identifier.length)
+                    | #{p.identifierScheme} #{p.identifier}
+                  - else
+                    | –
+                td= p.country.length ? p.country : "–"
+                td
+                  - if (p.contactName.length)
+                    div= p.contactName
+                  - if (p.contactEmail.length)
+                    a.small(href="mailto:" ~ p.contactEmail)= p.contactEmail
+                td= page.joined(p.agreements)
+                td
+                  span.badge(class=p.active ? "bg-green-lt" : "bg-secondary-lt")= page.statusText(p.active ? "active" : "inactive")

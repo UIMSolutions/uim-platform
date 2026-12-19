@@ -25,10 +25,11 @@ class IsuContainer {
   HousekeepingMetrics metrics;
   ODataEngine engine; /// drives OData, REST, CLI and GUI
   SecuritySetup security; /// authentication mode, verifier and token issuer
+  IFileStorage fileStorage; /// bytes and metadata of the file storage
 
-  /// storage and clock may be injected (tests); defaults follow the
-  /// configuration.
-  this(IsuConfig config, StorageSetup storage = StorageSetup.init, IClock clock = null) {
+  /// storage, clock and file storage may be injected (tests); defaults
+  /// follow the configuration.
+  this(IsuConfig config, StorageSetup storage = StorageSetup.init, IClock clock = null, IFileStorage files = null) {
     this.config = config;
     setDefaultLanguage(config.defaultLanguage);
     if (storage.store is null)
@@ -75,7 +76,9 @@ class IsuContainer {
     ports.users = access;
     auto roles = wire!ManageRolesUseCase();
     ports.roles = roles;
-    ports.tenants = wire!ManageTenantsUseCase(cast(IManageRoles) roles, cast(IManageUsers) access);
+    fileStorage = files !is null ? files : createFileStorage(config.storage.kind, config.fileStorageDir);
+    ports.files = new ManageFilesUseCase(fileStorage, ports.packages, this.clock, audit, config.maxFileBytes);
+    ports.tenants = wire!ManageTenantsUseCase(cast(IManageRoles) roles, cast(IManageUsers) access, fileStorage);
     ports.auditLog = wire!AuditLogUseCase();
     ports.statistics = new IsuStatisticsService(repositories, this.clock, p);
     ports.notifications = new NotificationService(repositories, this.clock, p);

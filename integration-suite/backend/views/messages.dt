@@ -1,0 +1,37 @@
+extends layout
+
+block content
+  - if (page.can("Operate"))
+    .card.mb-3
+      .card-header
+        h3.card-title= page.t("flows.send")
+      .card-body
+        - if (started.length == 0)
+          .text-secondary= page.t("flows.noStarted")
+        - else
+          form.row.g-2.align-items-end(method="post", action=page.base ~ "/flows/send")
+            input(type="hidden", name="_csrf", value=page.csrf)
+            .col-md-3
+              label.form-label.required(for="send-flow")= page.t("flows.flow")
+              select#send-flow.form-select(name="flowId", required)
+                - foreach (f; started)
+                  option(value=f.id.value)= f.name
+            .col-md-2
+              label.form-label(for="send-corr")= page.t("flows.correlationId")
+              input#send-corr.form-control(type="text", name="correlationId", maxlength="128")
+            .col-md-4
+              label.form-label(for="send-payload")= page.t("flows.payload")
+              textarea#send-payload.form-control.font-monospace(name="payload", rows="1", placeholder="{\"orderId\": \"WS-1\"}")
+            .col-md-3
+              button.btn.btn-primary.w-100.text-nowrap(type="submit")
+                i.ti.ti-send.me-2
+                | #{page.t("flows.sendButton")}
+  .card
+    .card-header
+      .d-flex.flex-wrap.gap-1
+        - foreach (s; ["", "completed", "failed", "retried", "cancelled"])
+          - auto href = page.base ~ "/messages" ~ (s.length ? "?status=" ~ s : "");
+          a.btn.btn-sm(href=href, class=s == status ? "btn-primary" : "", hx-get=href, hx-target="#message-table", hx-push-url="true", onclick="this.parentNode.querySelectorAll('.btn-primary').forEach(function(b){b.classList.remove('btn-primary')});this.classList.add('btn-primary')")
+            = s.length ? page.statusText(s) : page.t("common.all")
+    #message-table
+      include messages_table

@@ -1,0 +1,82 @@
+extends layout
+
+block content
+  - if (page.can("Operate"))
+    .card.mb-3
+      .card-header
+        h3.card-title= page.t("events.publish")
+      .card-body
+        form.row.g-2.align-items-end(method="post", action=page.base ~ "/events/publish")
+          input(type="hidden", name="_csrf", value=page.csrf)
+          .col-md-4
+            label.form-label.required(for="ev-topic")= page.t("events.topic")
+            input#ev-topic.form-control(type="text", name="topic", required, maxlength="250", placeholder=page.t("events.topicHint"))
+          .col-md-5
+            label.form-label(for="ev-payload")= page.t("flows.payload")
+            textarea#ev-payload.form-control.font-monospace(name="payload", rows="1")
+          .col-md-3
+            button.btn.btn-primary.w-100.text-nowrap(type="submit")
+              i.ti.ti-broadcast.me-2
+              | #{page.t("events.publishButton")}
+  .card.mb-3
+    .card-header
+      h3.card-title= page.t("events.queues")
+    - if (queues.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("common.status")
+              th(style="min-width: 12rem")= page.t("events.fill")
+              th.text-end= page.t("events.enqueued")
+              th.text-end= page.t("events.discarded")
+              th.w-1
+          tbody
+            - foreach (q; queues)
+              tr
+                td
+                  .fw-bold= q.name
+                  .small.text-secondary= q.description
+                td
+                  span.badge(class=page.statusBadge(cast(string) q.status))= page.statusText(cast(string) q.status)
+                td
+                  .d-flex.align-items-center
+                    .progress.progress-sm.me-2.flex-fill
+                      .progress-bar(class=page.fillColor(q.fillPercent), style="width: " ~ q.fillPercent.to!string ~ "%", role="progressbar", aria-valuenow=q.fillPercent.to!string, aria-valuemin="0", aria-valuemax="100")
+                    span.small.text-nowrap #{q.messageCount} / #{q.maxMessages}
+                td.text-end= q.enqueuedTotal.to!string
+                td.text-end= q.discardedTotal.to!string
+                td.text-nowrap
+                  - if (page.can("Operate") && q.messageCount > 0)
+                    form.d-inline(method="post", action=page.base ~ "/queues/" ~ page.url(q.id.value) ~ "/purge", onsubmit="return confirm(this.dataset.confirm)", data-confirm=page.t("common.confirm"))
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.btn.btn-sm.btn-icon.btn-ghost-danger(type="submit", title=page.t("events.purge"), aria-label=page.t("events.purge"))
+                        i.ti.ti-eraser
+  .card
+    .card-header
+      h3.card-title= page.t("events.subscriptions")
+    - if (subscriptions.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("events.queue")
+              th= page.t("events.pattern")
+              th= page.t("common.status")
+              th.text-end= page.t("events.matched")
+          tbody
+            - foreach (s; subscriptions)
+              tr
+                td.fw-bold= s.name
+                td= s.queueId
+                td
+                  code= s.topicPattern
+                td
+                  span.badge(class=page.statusBadge(cast(string) s.status))= page.statusText(cast(string) s.status)
+                td.text-end= s.matchedTotal.to!string

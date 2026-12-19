@@ -1,0 +1,56 @@
+extends layout
+
+block actions
+  - if (wanted.length)
+    a.btn(href=page.base ~ "/flows")
+      i.ti.ti-filter-off.me-1
+      | #{page.t("flows.allPackages")}
+
+block content
+  .card
+    - if (items.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("flows.adapters")
+              th= page.t("common.version")
+              th= page.t("flows.runtime")
+              th.w-1
+          tbody
+            - foreach (f; items)
+              tr
+                td
+                  .fw-bold= f.name
+                  .small.text-secondary
+                    a(href=page.base ~ "/flows?package=" ~ page.url(f.packageId), title=page.t("flows.package"))= f.packageId
+                    |  · #{f.id.value}
+                td.text-nowrap
+                  span.badge.bg-secondary-lt= cast(string) f.senderAdapter
+                  i.ti.ti-arrow-right.mx-1
+                  span.badge.bg-secondary-lt= cast(string) f.receiverAdapter
+                td.text-nowrap
+                  | #{f.version_}
+                  - if (f.hasUndeployedChanges)
+                    span.badge.bg-orange-lt.ms-1(title=page.t("flows.changes"))
+                      i.ti.ti-git-commit
+                td
+                  span.badge(class=page.statusBadge(cast(string) f.runtimeStatus))= page.statusText(cast(string) f.runtimeStatus)
+                  - if (f.deployedVersion.length)
+                    .small.text-secondary(title=page.t("flows.deployedVersion")) #{page.t("flows.deployedVersion")} #{f.deployedVersion} · #{page.time(f.deployedAt)}
+                  - if (f.deploymentError.length)
+                    .small.text-danger(style="max-width: 20rem")= f.deploymentError
+                td.text-nowrap
+                  - if (page.can("Operate"))
+                    form.d-inline(method="post", action=page.base ~ "/flows/" ~ page.url(f.id.value) ~ "/deploy")
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.btn.btn-sm.btn-icon.btn-ghost-success(type="submit", title=page.t("flows.deploy"), aria-label=page.t("flows.deploy"))
+                        i.ti.ti-rocket
+                    - if (f.runtimeStatus != "notDeployed")
+                      form.d-inline(method="post", action=page.base ~ "/flows/" ~ page.url(f.id.value) ~ "/undeploy", onsubmit="return confirm(this.dataset.confirm)", data-confirm=page.t("common.confirm"))
+                        input(type="hidden", name="_csrf", value=page.csrf)
+                        button.btn.btn-sm.btn-icon.btn-ghost-danger(type="submit", title=page.t("flows.undeploy"), aria-label=page.t("flows.undeploy"))
+                          i.ti.ti-player-stop

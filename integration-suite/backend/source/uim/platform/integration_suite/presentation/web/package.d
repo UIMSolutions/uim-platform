@@ -7,4 +7,7 @@ module uim.platform.integration_suite.presentation.web;
 
 public {
   import uim.platform.integration_suite.presentation.web.frontend;
+  import uim.platform.integration_suite.presentation.web.i18n;
+  import uim.platform.integration_suite.presentation.web.page;
+  import uim.platform.integration_suite.presentation.web.console;
 }

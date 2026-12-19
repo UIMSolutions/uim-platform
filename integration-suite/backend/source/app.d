@@ -10,6 +10,7 @@
 ///                                    users, roles, logs)
 ///   OData   /odata/v4/integration-suite    ($metadata, $batch — SAP Fiori)
 ///   Fiori   /app/index.html                 (local development; approuter on BTP; / redirects)
+///   Console /ui                             (tabler.io + htmx, English and German; users, roles, rights, files)
 ///   Auth    /auth/config, /auth/login, /auth/me, /auth/password, /auth/logout (built-in JWT login)
 ///   Health  /health, /api/v1/health
 /// Every request runs in the language of its Accept-Language header (en, de);
@@ -45,8 +46,16 @@ version (unittest) {
     odata.maxBodySize = config.maxRequestBytes;
     odata.registerRoutes(router);
 
+    // "/" opens the Fiori app; without it (or with the console only) the console
     auto frontend = new FrontendController(config.frontendDir);
     frontend.registerRoutes(router);
+    if (config.webConsole) {
+      auto console = new WebConsoleController(container.ports, security, config.defaultLanguage,
+        frontend.available ? "/app/index.html" : "");
+      console.registerRoutes(router);
+      if (!frontend.available)
+        router.get("/", (HTTPServerRequest req, HTTPServerResponse res) { res.redirect("/ui"); });
+    }
 
     auto worker = new HousekeepingWorker(container.ports, config.workerTenants, container.metrics);
     worker.start(config.housekeepingIntervalSeconds);
@@ -68,7 +77,8 @@ version (unittest) {
         "host": Json(config.host), "port": Json(config.port), "storage": Json(config.storage.kind),
         "location": Json(maskUriCredentials(container.storage.location)), "security": Json(security.mode),
         "api": Json(config.apiPath ~ "/integration-suite"), "odata": Json(config.odataPath),
-        "fiori": Json(frontend.available ? "/app/index.html" : ""), "language": Json(config.defaultLanguage),
+        "fiori": Json(frontend.available ? "/app/index.html" : ""), "console": Json(config.webConsole ? "/ui" : ""),
+        "files": Json(maskUriCredentials(container.fileStorage.location)), "language": Json(config.defaultLanguage),
         "sources": Json(config.sources.map!(s => Json(s)).array)
       ]));
     return runApplication();

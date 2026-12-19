@@ -1,0 +1,66 @@
+extends layout
+
+block actions
+  a.btn(href=page.base ~ "/users")
+    i.ti.ti-arrow-left.me-1
+    | #{page.t("common.back")}
+
+block content
+  - auto u = row.user;
+  .row.row-cards
+    .col-lg-7
+      form.card(method="post", action=page.base ~ "/users/" ~ page.url(u.id.value), autocomplete="off")
+        input(type="hidden", name="_csrf", value=page.csrf)
+        .card-header
+          h3.card-title #{u.id.value}
+        .card-body
+          .mb-2
+            label.form-label(for="u-name")= page.t("users.displayName")
+            input#u-name.form-control(type="text", name="displayName", value=u.displayName, maxlength="256")
+          .mb-2
+            label.form-label(for="u-mail")= page.t("users.email")
+            input#u-mail.form-control(type="email", name="email", value=u.email)
+          .mb-2
+            label.form-label(for="u-lang")= page.t("users.language")
+            select#u-lang.form-select(name="language")
+              - foreach (l; page.languages)
+                option(value=l, selected=l == u.language)= page.t("lang." ~ l)
+          .mb-2
+            label.form-label(for="u-pw")= page.t("users.password")
+            input#u-pw.form-control(type="password", name="password", autocomplete="new-password", placeholder=page.t("users.passwordHint"))
+          .mb-2
+            label.form-label= page.t("users.roles")
+            .row
+              - foreach (r; roles)
+                .col-sm-6
+                  label.form-check
+                    input.form-check-input(type="checkbox", name="roles", value=r.id.value, checked=u.hasRole(r.id.value))
+                    span.form-check-label
+                      | #{r.name}
+                      - foreach (s; r.scopes)
+                        span.badge.ms-1(class=page.scopeBadge(s))= s
+          label.form-check.form-switch.mt-2
+            input.form-check-input(type="checkbox", name="locked", checked=u.locked, disabled=u.id.value == page.user)
+            span.form-check-label= page.t("users.locked")
+        .card-footer.text-end
+          button.btn.btn-primary(type="submit")= page.t("common.save")
+    .col-lg-5
+      .card
+        .card-header
+          h3.card-title= page.t("users.effective")
+        .card-body
+          - foreach (s; page.allScopes)
+            .d-flex.align-items-start.mb-2
+              - if (row.scopes.canFind(s))
+                i.ti.ti-circle-check.text-green.me-2.mt-1
+              - else
+                i.ti.ti-circle-x.text-secondary.me-2.mt-1
+              div
+                .fw-bold= s
+                .small.text-secondary= page.t("scope." ~ s)
+          - if (u.lockedUntil > 0 && !u.locked)
+            form(method="post", action=page.base ~ "/users/" ~ page.url(u.id.value) ~ "/unlock")
+              input(type="hidden", name="_csrf", value=page.csrf)
+              button.btn.btn-outline-warning.w-100(type="submit")
+                i.ti.ti-lock-open.me-1
+                | #{page.t("users.unlock")}

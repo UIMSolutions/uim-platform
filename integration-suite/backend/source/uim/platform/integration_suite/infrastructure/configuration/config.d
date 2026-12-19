@@ -37,7 +37,7 @@ struct IsuConfig {
   string apiPath = "/api/v1"; /// REST: <apiPath>/integration-suite/…
   string odataPath = "/odata/v4/integration-suite";
   size_t maxPageSize = 500;
-  size_t maxRequestBytes = 8 * 1024 * 1024; /// a request body (messages and events up to 1 MB, imports)
+  size_t maxRequestBytes = 24 * 1024 * 1024; /// a request body (messages, events, imports, file uploads)
   string authMode = "open"; /// open | jwt (built-in login); an XSUAA binding always wins
   string jwtSecret; /// HS256 secret of the built-in login (>= 32 characters; "" = random per start)
   long tokenTtlSeconds = 3600;
@@ -46,6 +46,9 @@ struct IsuConfig {
   uint passwordIterations = 120_000; /// PBKDF2 rounds
   bool persistAuditLog = true; /// audit trail also into the persistent audit log
   string frontendDir = "../frontend";
+  string fileStorageDir = "data/files"; /// file storage root (storage "memory": in memory)
+  size_t maxFileBytes = 16 * 1024 * 1024; /// largest file of the file storage
+  bool webConsole = true; /// tabler.io console under /ui
   uint housekeepingIntervalSeconds = 60; /// message, queue and audit log retention; 0 = only on demand
   bool allowOutboundHttp; /// webhooks send real requests (default: simulated)
   uint httpTimeoutSeconds = 30; /// of a real webhook request
@@ -113,6 +116,9 @@ Json defaultConfigJson() {
   j["httpTimeoutSeconds"] = d.httpTimeoutSeconds;
   j["persistAuditLog"] = d.persistAuditLog;
   j["frontendDir"] = d.frontendDir;
+  j["fileStorageDir"] = d.fileStorageDir;
+  j["maxFileBytes"] = d.maxFileBytes;
+  j["webConsole"] = d.webConsole;
   j["housekeepingIntervalSeconds"] = d.housekeepingIntervalSeconds;
   auto tenants = Json.emptyArray;
   foreach (t; d.workerTenants)
@@ -190,6 +196,9 @@ IsuConfig loadIsuConfig(Json[string] overrides = null, string configDir = "confi
   c.policy.providerTenant = c.defaultTenant;
   c.persistAuditLog = flag(j, "persistAuditLog", c.persistAuditLog);
   c.frontendDir = text(j, "frontendDir", c.frontendDir);
+  c.fileStorageDir = text(j, "fileStorageDir", c.fileStorageDir);
+  c.maxFileBytes = cast(size_t) number(j, "maxFileBytes", c.maxFileBytes);
+  c.webConsole = flag(j, "webConsole", c.webConsole);
   c.housekeepingIntervalSeconds = cast(uint) number(j, "housekeepingIntervalSeconds", c.housekeepingIntervalSeconds);
   if ("workerTenants" in j && j["workerTenants"].type == Json.Type.array) {
     c.workerTenants = null;
@@ -210,6 +219,7 @@ void validateConfig(const IsuConfig c) {
   enforce(supportedLanguages.canFind(c.defaultLanguage), "defaultLanguage must be one of " ~ supportedLanguages.join(", "));
   enforce(c.apiPath != c.odataPath, "apiPath and odataPath must differ");
   enforce(c.maxRequestBytes >= 4096, "maxRequestBytes must be at least 4096");
+  enforce(c.maxFileBytes >= 1 && c.maxFileBytes <= maxStoredFileBytes, "maxFileBytes must be between 1 and 16777216");
   enforce(["open", "jwt"].canFind(c.authMode), "authMode must be 'open' or 'jwt', not '" ~ c.authMode ~ "'");
   enforce(c.jwtSecret.length == 0 || c.jwtSecret.length >= 32, "jwtSecret must have at least 32 characters");
   enforce(c.tokenTtlSeconds >= 60 && c.tokenTtlSeconds <= 7 * 86_400, "tokenTtlSeconds must be between 60 and 604800");

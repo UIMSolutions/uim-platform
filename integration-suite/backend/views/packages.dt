@@ -1,0 +1,40 @@
+extends layout
+
+block actions
+  - if (page.fioriUrl.length && page.can("Develop"))
+    a.btn(href=page.fioriUrl)
+      i.ti.ti-app-window.me-1
+      | #{page.t("common.openFiori")}
+
+block content
+  .card
+    - if (items.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("packages.category")
+              th= page.t("packages.vendor")
+              th= page.t("common.version")
+              th= page.t("common.status")
+              th.text-end= page.t("packages.flows")
+              th.text-end= page.t("packages.files")
+          tbody
+            - foreach (p; items)
+              tr
+                td
+                  .fw-bold= p.name
+                  .small.text-secondary= p.shortText.length ? p.shortText : p.id.value
+                  - foreach (tag; p.tags)
+                    span.badge.bg-azure-lt.me-1= tag
+                td= p.category.length ? p.category : "–"
+                td= p.vendor.length ? p.vendor : "–"
+                td= p.version_
+                td
+                  span.badge(class=page.statusBadge(cast(string) p.status))= page.statusText(cast(string) p.status)
+                td.text-end
+                  a(href=page.base ~ "/flows?package=" ~ page.url(p.id.value))= (p.id.value in flowCount ? flowCount[p.id.value] : 0).to!string
+                td.text-end= (p.id.value in fileCount ? fileCount[p.id.value] : 0).to!string
