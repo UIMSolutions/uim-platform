@@ -1,0 +1,18 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="sendDialog" title="{parts: ['i18n>sendTitle', 'view>/form/send/number'], formatter: '.formatText'}" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colFlow}"/>
+      <Text text="{view>/form/send/number}"/>
+      <Label text="{i18n>colSender}"/>
+      <Input value="{view>/form/send/sender}" placeholder="{i18n>optional}"/>
+      <Label text="{i18n>colCorrelationId}"/>
+      <Input value="{view>/form/send/correlationId}" placeholder="{i18n>correlationPlaceholder}"/>
+      <Label text="{i18n>colPayload}"/>
+      <TextArea value="{view>/form/send/payload}" rows="8" class="isuCode"/>
+      <Label text=""/>
+      <Text text="{i18n>sendHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="sendSubmit" text="{i18n>send}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

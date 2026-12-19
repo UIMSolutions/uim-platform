@@ -1,0 +1,60 @@
+<mvc:View controllerName="uim.integrationsuite.controller.Partners"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="partnersPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>partnersHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <Table id="partnersTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noPartners}"
+        sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/TradingPartners', parameters: {$orderby: 'name', $select: 'id,description,identifierScheme,contactName,contactEmail,agreementsText'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+              <customData><core:CustomData key="table" value="partnersTable"/></customData>
+            </SearchField>
+            <Select selectedKey="{view>/prtType}" change=".onFilter" width="11rem">
+              <core:Item key="" text="{i18n>allPartnerTypes}"/>
+              <core:Item key="customer" text="{i18n>enum_customer}"/>
+              <core:Item key="supplier" text="{i18n>enum_supplier}"/>
+              <core:Item key="logisticsProvider" text="{i18n>enum_logisticsProvider}"/>
+              <core:Item key="bank" text="{i18n>enum_bank}"/>
+              <core:Item key="subsidiary" text="{i18n>enum_subsidiary}"/>
+            </Select>
+            <ToolbarSpacer/>
+            <Button id="createPartner" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canDevelop}">
+              <customData><core:CustomData key="dialog" value="partner"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDevelop}">
+              <customData><core:CustomData key="table" value="partnersTable"/><core:CustomData key="dialog" value="partner"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+              <customData><core:CustomData key="table" value="partnersTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colPartner}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colPartnerType}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStandard}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colIdentifier}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="5rem"><Text text="{i18n>colCountry}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colAgreements}"/></Column>
+          <Column width="7rem"><Text text="{i18n>colStatus}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <ObjectIdentifier title="{name}" text="{= %{contactName} ? %{contactName} + (%{contactEmail} ? ' · ' + %{contactEmail} : '') : %{description} }"/>
+            <Text text="{path: 'partnerType', formatter: '.enumText'}"/>
+            <Text text="{standard}"/>
+            <Text text="{= %{identifier} ? %{identifierScheme} + ' ' + %{identifier} : '—' }" class="isuMono"/>
+            <Text text="{country}"/>
+            <Text text="{agreementsText}" wrapping="true"/>
+            <ObjectStatus text="{= %{active} ? ${i18n>enum_active} : ${i18n>enum_inactive} }"
+              state="{= %{active} ? 'Success' : 'None' }"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

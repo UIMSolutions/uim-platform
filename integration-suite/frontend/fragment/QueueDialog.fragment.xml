@@ -1,0 +1,31 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/queue/edit} ? ${i18n>editQueue} : ${i18n>createQueue} }" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/queue/id}" enabled="{= !%{view>/form/queue/edit} }" placeholder="{i18n>idFromName}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/queue/name}"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/queue/status}" width="100%" items="{path: 'view>/lists/queueStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colCapacity}"/>
+      <Input value="{view>/form/queue/maxMessages}" type="Number"/>
+      <Label text="{i18n>colMaxMessageSize}"/>
+      <Input value="{view>/form/queue/maxMessageSizeKb}" type="Number"/>
+      <Label text="{i18n>colRetention}"/>
+      <Input value="{view>/form/queue/retentionHours}" type="Number"/>
+      <Label text="{i18n>colDeadMessageQueue}"/>
+      <ComboBox selectedKey="{view>/form/queue/deadMessageQueueId}" width="100%" showClearIcon="true"
+        items="{path: '/MessageQueues', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}" additionalText="{id}"/>
+      </ComboBox>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/queue/description}" rows="2"/>
+      <Label text=""/>
+      <Text text="{i18n>queueDialogHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

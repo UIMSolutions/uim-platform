@@ -1,0 +1,111 @@
+<mvc:View controllerName="uim.integrationsuite.controller.FlowDetail"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="flowPage" showHeader="false">
+    <content>
+      <ObjectHeader id="flowHeader" title="{name}" icon="sap-icon://process" number="{version}" numberUnit="{i18n>colVersion}"
+        responsive="true" backgroundDesign="Solid" class="sapUiResponsivePadding--header">
+        <statuses>
+          <ObjectStatus title="{i18n>colRuntime}" text="{path: 'runtimeStatus', formatter: '.enumText'}"
+            state="{path: 'runtimeStatus', formatter: '.formatter.state'}" icon="{path: 'runtimeStatus', formatter: '.formatter.icon'}"/>
+          <ObjectStatus title="{i18n>colDeployedVersion}" text="{= %{deployedVersion} || '—' }"/>
+          <ObjectStatus text="{i18n>undeployedChanges}" state="Warning" icon="sap-icon://edit" visible="{= !!%{undeployedChanges} }"/>
+        </statuses>
+        <attributes>
+          <ObjectAttribute title="{i18n>colPackage}" text="{packageName}" active="true" press=".onOpenPackage"/>
+          <ObjectAttribute title="{i18n>colAdapters}" text="{parts: ['senderAdapter', 'receiverAdapter'], formatter: '.formatter.route'}"/>
+          <ObjectAttribute title="{i18n>colDirection}" text="{path: 'direction', formatter: '.enumText'}"/>
+          <ObjectAttribute title="{i18n>colMapping}" text="{= %{mappingName} || '—' }"/>
+        </attributes>
+      </ObjectHeader>
+      <VBox class="sapUiSmallMarginBeginEnd sapUiTinyMarginTop">
+        <MessageStrip text="{deploymentError}" type="Error" showIcon="true" visible="{= %{runtimeStatus} === 'error' }"/>
+        <MessageStrip text="{i18n>undeployedChangesHint}" type="Warning" showIcon="true" visible="{= !!%{undeployedChanges} }"/>
+      </VBox>
+      <OverflowToolbar class="sapUiTinyMarginTop">
+        <Button icon="sap-icon://nav-back" tooltip="{i18n>back}" press=".onNavBack"/>
+        <ToolbarSpacer/>
+        <Button id="detailDeploy" text="{i18n>deploy}" icon="sap-icon://upload-to-cloud" type="Emphasized" press=".onDeploy"
+          visible="{session>/canOperate}"/>
+        <Button text="{i18n>undeploy}" icon="sap-icon://stop" press=".onUndeploy"
+          visible="{= ${session>/canOperate} &amp;&amp; %{runtimeStatus} !== 'notDeployed' }"/>
+        <Button id="detailSend" text="{i18n>sendMessage}" icon="sap-icon://paper-plane" press=".onSend"
+          visible="{= ${session>/canOperate} &amp;&amp; %{runtimeStatus} === 'started' }"/>
+        <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditFlow" visible="{session>/canDevelop}"/>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteFlow" visible="{session>/canDevelop}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefreshDetail"/>
+      </OverflowToolbar>
+      <IconTabBar id="flowTabs" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="messages" icon="sap-icon://email" text="{i18n>tabMessages}" count="{messageCount}">
+            <Table id="flowMessagesTable" growing="true" growingThreshold="25" noDataText="{i18n>noMessages}" mode="SingleSelectLeft"
+              items="{path: '/MessageLogs', parameters: {$orderby: 'processedAt desc', $select: 'id,flowId,canRetry,error,retriedBy'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>retry}" icon="sap-icon://redo" press=".onRetry" visible="{session>/canOperate}"/>
+                  <Button text="{i18n>openMonitor}" icon="sap-icon://monitor-payments" press=".onOpenMonitor"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="10rem"><Text text="{i18n>colProcessed}"/></Column>
+                <Column width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colCorrelationId}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colError}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colDuration}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="5rem"><Text text="{i18n>colAttempt}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{path: 'processedAt', targetType: 'any', formatter: '.formatter.relativeTime'}" text="{sender}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{correlationId}" class="isuMono"/>
+                  <Text text="{error}" wrapping="true"/>
+                  <Text text="{path: 'durationMs', targetType: 'any', formatter: '.formatter.duration'}"/>
+                  <Text text="{attempt}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="configuration" icon="sap-icon://settings" text="{i18n>tabConfiguration}">
+            <form:SimpleForm layout="ResponsiveGridLayout" labelSpanL="3" labelSpanM="4" columnsL="2" columnsXL="2" editable="false">
+              <core:Title text="{i18n>sectionSender}"/>
+              <Label text="{i18n>colAdapter}"/><Text text="{path: 'senderAdapter', formatter: '.enumText'}"/>
+              <Label text="{i18n>colEndpoint}"/><Text text="{= %{senderEndpoint} || '—' }" class="isuMono"/>
+              <Label text="{i18n>colDirection}"/><Text text="{path: 'direction', formatter: '.enumText'}"/>
+              <Label text="{i18n>colTimeout}"/><Text text="{timeoutSeconds} s"/>
+              <core:Title text="{i18n>sectionReceiver}"/>
+              <Label text="{i18n>colAdapter}"/><Text text="{path: 'receiverAdapter', formatter: '.enumText'}"/>
+              <Label text="{i18n>colEndpoint}"/><Text text="{= %{receiverEndpoint} || '—' }" class="isuMono"/>
+              <Label text="{i18n>colMapping}"/><Text text="{= %{mappingName} || '—' }"/>
+              <Label text="{i18n>colSteps}"/><Text text="{= %{stepsText} || '—' }" wrapping="true"/>
+              <core:Title text="{i18n>sectionGeneral}"/>
+              <Label text="{i18n>colId}"/><Text text="{id}" class="isuMono"/>
+              <Label text="{i18n>colDescription}"/><Text text="{= %{description} || '—' }"/>
+              <Label text="{i18n>colChanged}"/><Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+            </form:SimpleForm>
+          </IconTabFilter>
+          <IconTabFilter key="runtime" icon="sap-icon://upload-to-cloud" text="{i18n>tabRuntime}">
+            <form:SimpleForm layout="ResponsiveGridLayout" labelSpanL="3" labelSpanM="4" columnsL="2" columnsXL="2" editable="false">
+              <core:Title text="{i18n>sectionDeployment}"/>
+              <Label text="{i18n>colRuntime}"/><ObjectStatus text="{path: 'runtimeStatus', formatter: '.enumText'}"
+                state="{path: 'runtimeStatus', formatter: '.formatter.state'}"/>
+              <Label text="{i18n>colDeployedVersion}"/><Text text="{= %{deployedVersion} || '—' }"/>
+              <Label text="{i18n>colDeployedAt}"/><Text text="{path: 'deployedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+              <Label text="{i18n>colDeployedBy}"/><Text text="{= %{deployedBy} || '—' }"/>
+              <Label text="{i18n>colError}"/><Text text="{= %{deploymentError} || '—' }" wrapping="true"/>
+              <core:Title text="{i18n>sectionProcessing}"/>
+              <Label text="{i18n>colMessages}"/><Text text="{path: 'messageCount', formatter: '.formatter.count'}"/>
+              <Label text="{i18n>colFailed}"/><Text text="{path: 'failedMessageCount', formatter: '.formatter.count'}"/>
+              <Label text="{i18n>colLastMessage}"/><Text text="{path: 'lastMessageAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+              <Label text="{i18n>colEndpointUrl}"/><Text text="{path: 'id', formatter: '.endpointUrl'}" class="isuMono" wrapping="true"/>
+            </form:SimpleForm>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+      <Panel headerText="{i18n>apiHowTo}" expandable="true" expanded="false" class="sapUiSmallMargin">
+        <FormattedText htmlText="{i18n>apiHowToText}"/>
+      </Panel>
+    </content>
+  </Page>
+</mvc:View>

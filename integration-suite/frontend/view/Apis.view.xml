@@ -1,0 +1,121 @@
+<mvc:View controllerName="uim.integrationsuite.controller.Apis"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="apisPage" showHeader="false">
+    <content>
+      <IconTabBar id="apiTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false"
+        class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- API proxies -->
+          <IconTabFilter key="proxies" icon="sap-icon://internet-browser" text="{i18n>tabProxies}">
+            <MessageStrip text="{i18n>proxiesHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="proxiesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noProxies}"
+              sticky="ColumnHeaders,HeaderToolbar"
+              items="{path: '/ApiProxies', parameters: {$orderby: 'name', $select: 'id,title,targetEndpoint,live,publishedAt'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="proxiesTable"/></customData>
+                  </SearchField>
+                  <Select selectedKey="{view>/apiStatus}" change=".onProxyFilter" width="10rem">
+                    <core:Item key="" text="{i18n>allStates}"/>
+                    <core:Item key="draft" text="{i18n>enum_draft}"/>
+                    <core:Item key="published" text="{i18n>enum_published}"/>
+                    <core:Item key="deprecated" text="{i18n>enum_deprecated}"/>
+                    <core:Item key="retired" text="{i18n>enum_retired}"/>
+                  </Select>
+                  <ToolbarSpacer/>
+                  <Button id="createProxy" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+                    visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="dialog" value="apiProxy"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="proxiesTable"/><core:CustomData key="dialog" value="apiProxy"/></customData>
+                  </Button>
+                  <MenuButton text="{i18n>lifecycle}" icon="sap-icon://workflow-tasks" visible="{session>/canDevelop}">
+                    <menu>
+                      <Menu itemSelected=".onProxyStatus">
+                        <MenuItem key="published" text="{i18n>publish}" icon="sap-icon://internet-browser"/>
+                        <MenuItem key="deprecated" text="{i18n>deprecate}" icon="sap-icon://warning2"/>
+                        <MenuItem key="retired" text="{i18n>retire}" icon="sap-icon://decline"/>
+                      </Menu>
+                    </menu>
+                  </MenuButton>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="proxiesTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colApi}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colBasePath}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="6rem"><Text text="{i18n>colVersion}"/></Column>
+                <Column width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colPolicies}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colProducts}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{title}"/>
+                  <ObjectIdentifier title="{basePath}" text="{targetEndpoint}" class="isuMono"/>
+                  <Text text="{version}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{policiesText}" wrapping="true"/>
+                  <Text text="{path: 'productCount', formatter: '.formatter.count'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- API products -->
+          <IconTabFilter key="products" icon="sap-icon://cart" text="{i18n>tabProducts}">
+            <MessageStrip text="{i18n>productsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="productsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noProducts}"
+              sticky="ColumnHeaders,HeaderToolbar"
+              items="{path: '/ApiProducts', parameters: {$orderby: 'name', $select: 'id,apiProxyIdsText,environmentsText'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="productsTable"/></customData>
+                  </SearchField>
+                  <ToolbarSpacer/>
+                  <Button id="createProduct" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+                    visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="dialog" value="apiProduct"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="productsTable"/><core:CustomData key="dialog" value="apiProduct"/></customData>
+                  </Button>
+                  <Button text="{i18n>publish}" icon="sap-icon://internet-browser" press=".onProductPublish" visible="{session>/canDevelop}"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="productsTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colProduct}"/></Column>
+                <Column width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colApis}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colEnvironments}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colQuota}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="6rem"><Text text="{i18n>colPublic}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{title}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{apiProxyIdsText}" wrapping="true"/>
+                  <Text text="{environmentsText}"/>
+                  <Text text="{= %{quotaPerMinute} > 0 ? %{quotaPerMinute} + ' / min' : '∞' }"/>
+                  <ObjectStatus text="{= %{isPublic} ? ${i18n>yes} : ${i18n>no} }" icon="{= %{isPublic} ? 'sap-icon://world' : 'sap-icon://locked' }"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

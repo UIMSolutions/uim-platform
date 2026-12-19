@@ -1,0 +1,53 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/flow/edit} ? ${i18n>editFlow} : ${i18n>createFlow} }" contentWidth="44rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionGeneral}"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/flow/id}" enabled="{= !%{view>/form/flow/edit} }" placeholder="{i18n>idFromName}"/>
+      <Label text="{i18n>colPackage}" required="true"/>
+      <ComboBox selectedKey="{view>/form/flow/packageId}" width="100%" enabled="{= !%{view>/form/flow/edit} }"
+        items="{path: '/IntegrationPackages', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}" additionalText="{id}"/>
+      </ComboBox>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/flow/name}"/>
+      <Label text="{i18n>colVersion}"/>
+      <Input value="{view>/form/flow/version}"/>
+      <Label text="{i18n>colDirection}"/>
+      <Select selectedKey="{view>/form/flow/direction}" width="100%" items="{path: 'view>/lists/directions', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/flow/description}" rows="2"/>
+      <core:Title text="{i18n>sectionSender}"/>
+      <Label text="{i18n>colAdapter}"/>
+      <Select selectedKey="{view>/form/flow/senderAdapter}" width="100%" items="{path: 'view>/lists/adapters', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colEndpoint}"/>
+      <Input value="{view>/form/flow/senderEndpoint}" placeholder="/orders"/>
+      <core:Title text="{i18n>sectionReceiver}"/>
+      <Label text="{i18n>colAdapter}"/>
+      <Select selectedKey="{view>/form/flow/receiverAdapter}" width="100%" items="{path: 'view>/lists/adapters', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colEndpoint}"/>
+      <Input value="{view>/form/flow/receiverEndpoint}" placeholder="https://erp.example.com/api/orders"/>
+      <Label text="{i18n>colMapping}"/>
+      <ComboBox selectedKey="{view>/form/flow/mappingId}" width="100%" showClearIcon="true"
+        items="{path: '/MessageMappings', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}" additionalText="{id}"/>
+      </ComboBox>
+      <Label text="{i18n>colSteps}"/>
+      <TextArea value="{view>/form/flow/steps}" rows="4" class="isuMono"/>
+      <Label text=""/>
+      <Text text="{i18n>stepsHint}"/>
+      <Label text="{i18n>colTimeout}"/>
+      <Input value="{view>/form/flow/timeoutSeconds}" type="Number"/>
+      <Label text=""/>
+      <Text text="{i18n>flowDialogHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

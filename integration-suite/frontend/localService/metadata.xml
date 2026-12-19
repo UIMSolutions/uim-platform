@@ -1,0 +1,1020 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.integrationsuite" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="IntegrationPackage">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="shortText" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="version" Type="Edm.String"/>
+        <Property Name="vendor" Type="Edm.String"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="tags" Type="Collection(Edm.String)"/>
+        <Property Name="tagsText" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="flowCount" Type="Edm.Int32"/>
+        <Property Name="deployedFlowCount" Type="Edm.Int32"/>
+        <Property Name="mappingCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="IntegrationFlow">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="packageId" Type="Edm.String" Nullable="false"/>
+        <Property Name="packageName" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="version" Type="Edm.String"/>
+        <Property Name="direction" Type="Edm.String"/>
+        <Property Name="senderAdapter" Type="Edm.String"/>
+        <Property Name="senderEndpoint" Type="Edm.String"/>
+        <Property Name="receiverAdapter" Type="Edm.String"/>
+        <Property Name="receiverEndpoint" Type="Edm.String"/>
+        <Property Name="mappingId" Type="Edm.String"/>
+        <Property Name="mappingName" Type="Edm.String"/>
+        <Property Name="steps" Type="Collection(Edm.String)"/>
+        <Property Name="stepsText" Type="Edm.String"/>
+        <Property Name="timeoutSeconds" Type="Edm.Int32"/>
+        <Property Name="runtimeStatus" Type="Edm.String"/>
+        <Property Name="deployedVersion" Type="Edm.String"/>
+        <Property Name="deployedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="deployedBy" Type="Edm.String"/>
+        <Property Name="deploymentError" Type="Edm.String"/>
+        <Property Name="undeployedChanges" Type="Edm.Boolean"/>
+        <Property Name="messageCount" Type="Edm.Int32"/>
+        <Property Name="failedMessageCount" Type="Edm.Int32"/>
+        <Property Name="lastMessageAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="MessageMapping">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="packageId" Type="Edm.String" Nullable="false"/>
+        <Property Name="packageName" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="version" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="sourceStandard" Type="Edm.String"/>
+        <Property Name="targetStandard" Type="Edm.String"/>
+        <Property Name="sourceSchema" Type="Edm.String"/>
+        <Property Name="targetSchema" Type="Edm.String"/>
+        <Property Name="mappingExpression" Type="Edm.String"/>
+        <Property Name="ruleCount" Type="Edm.Int32"/>
+        <Property Name="flowCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="MessageLog">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="flowId" Type="Edm.String"/>
+        <Property Name="flowName" Type="Edm.String"/>
+        <Property Name="packageId" Type="Edm.String"/>
+        <Property Name="flowVersion" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="sender" Type="Edm.String"/>
+        <Property Name="receiver" Type="Edm.String"/>
+        <Property Name="correlationId" Type="Edm.String"/>
+        <Property Name="sizeBytes" Type="Edm.Int64"/>
+        <Property Name="durationMs" Type="Edm.Int32"/>
+        <Property Name="error" Type="Edm.String"/>
+        <Property Name="payload" Type="Edm.String"/>
+        <Property Name="retryOf" Type="Edm.String"/>
+        <Property Name="retriedBy" Type="Edm.String"/>
+        <Property Name="attempt" Type="Edm.Int32"/>
+        <Property Name="channel" Type="Edm.String"/>
+        <Property Name="processedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="canRetry" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="ApiProxy">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="title" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="version" Type="Edm.String"/>
+        <Property Name="basePath" Type="Edm.String" Nullable="false"/>
+        <Property Name="targetEndpoint" Type="Edm.String" Nullable="false"/>
+        <Property Name="policies" Type="Collection(Edm.String)"/>
+        <Property Name="policiesText" Type="Edm.String"/>
+        <Property Name="tags" Type="Collection(Edm.String)"/>
+        <Property Name="tagsText" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="publishedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="live" Type="Edm.Boolean"/>
+        <Property Name="productCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="ApiProduct">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="title" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="apiProxyIds" Type="Collection(Edm.String)"/>
+        <Property Name="apiProxyIdsText" Type="Edm.String"/>
+        <Property Name="environments" Type="Collection(Edm.String)"/>
+        <Property Name="environmentsText" Type="Edm.String"/>
+        <Property Name="oauthScopes" Type="Collection(Edm.String)"/>
+        <Property Name="oauthScopesText" Type="Edm.String"/>
+        <Property Name="quotaPerMinute" Type="Edm.Int32"/>
+        <Property Name="isPublic" Type="Edm.Boolean"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="apiCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="MessageQueue">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="maxMessages" Type="Edm.Int32"/>
+        <Property Name="maxMessageSizeKb" Type="Edm.Int32"/>
+        <Property Name="retentionHours" Type="Edm.Int32"/>
+        <Property Name="deadMessageQueueId" Type="Edm.String"/>
+        <Property Name="messageCount" Type="Edm.Int32"/>
+        <Property Name="enqueuedTotal" Type="Edm.Int32"/>
+        <Property Name="discardedTotal" Type="Edm.Int32"/>
+        <Property Name="lastEnqueuedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="fillPercent" Type="Edm.Int32"/>
+        <Property Name="full" Type="Edm.Boolean"/>
+        <Property Name="subscriptionCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="TopicSubscription">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="queueId" Type="Edm.String" Nullable="false"/>
+        <Property Name="queueName" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="topicPattern" Type="Edm.String" Nullable="false"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="matchedTotal" Type="Edm.Int32"/>
+        <Property Name="lastMatchedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="TradingPartner">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="partnerType" Type="Edm.String"/>
+        <Property Name="standard" Type="Edm.String"/>
+        <Property Name="identifier" Type="Edm.String"/>
+        <Property Name="identifierScheme" Type="Edm.String"/>
+        <Property Name="country" Type="Edm.String"/>
+        <Property Name="contactName" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="agreements" Type="Collection(Edm.String)"/>
+        <Property Name="agreementsText" Type="Edm.String"/>
+        <Property Name="active" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Webhook">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="url" Type="Edm.String" Nullable="false"/>
+        <Property Name="events" Type="Collection(Edm.String)"/>
+        <Property Name="eventsText" Type="Edm.String"/>
+        <Property Name="active" Type="Edm.Boolean"/>
+        <Property Name="deliveries" Type="Edm.Int32"/>
+        <Property Name="failures" Type="Edm.Int32"/>
+        <Property Name="consecutiveFailures" Type="Edm.Int32"/>
+        <Property Name="failing" Type="Edm.Boolean"/>
+        <Property Name="lastDeliveryAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="lastStatus" Type="Edm.Int32"/>
+        <Property Name="lastError" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="ServiceAccount">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="expiresAt" Type="Edm.String"/>
+        <Property Name="secretHint" Type="Edm.String"/>
+        <Property Name="secretCreatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="lastUsedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="usable" Type="Edm.Boolean"/>
+        <Property Name="secret" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxFlows" Type="Edm.Int32"/>
+        <Property Name="maxMessagesPerDay" Type="Edm.Int32"/>
+        <Property Name="maxApiProxies" Type="Edm.Int32"/>
+        <Property Name="flowQuota" Type="Edm.Int32"/>
+        <Property Name="messageQuota" Type="Edm.Int32"/>
+        <Property Name="apiProxyQuota" Type="Edm.Int32"/>
+        <Property Name="flows" Type="Edm.Int32"/>
+        <Property Name="messages" Type="Edm.Int32"/>
+        <Property Name="apiProxies" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="packages" Type="Edm.Int32"/>
+        <Property Name="releasedPackages" Type="Edm.Int32"/>
+        <Property Name="flows" Type="Edm.Int32"/>
+        <Property Name="deployedFlows" Type="Edm.Int32"/>
+        <Property Name="failedDeployments" Type="Edm.Int32"/>
+        <Property Name="flowsWithChanges" Type="Edm.Int32"/>
+        <Property Name="mappings" Type="Edm.Int32"/>
+        <Property Name="messagesLast24h" Type="Edm.Int32"/>
+        <Property Name="completedLast24h" Type="Edm.Int32"/>
+        <Property Name="failedLast24h" Type="Edm.Int32"/>
+        <Property Name="openFailures" Type="Edm.Int32"/>
+        <Property Name="successRatePercent" Type="Edm.Int32"/>
+        <Property Name="meanDurationMs" Type="Edm.Int32"/>
+        <Property Name="apiProxies" Type="Edm.Int32"/>
+        <Property Name="publishedApis" Type="Edm.Int32"/>
+        <Property Name="apiProducts" Type="Edm.Int32"/>
+        <Property Name="queues" Type="Edm.Int32"/>
+        <Property Name="queuedMessages" Type="Edm.Int32"/>
+        <Property Name="fullQueues" Type="Edm.Int32"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="partners" Type="Edm.Int32"/>
+        <Property Name="activePartners" Type="Edm.Int32"/>
+        <Property Name="webhooks" Type="Edm.Int32"/>
+        <Property Name="failingWebhooks" Type="Edm.Int32"/>
+        <Property Name="accounts" Type="Edm.Int32"/>
+        <Property Name="flowQuota" Type="Edm.Int32"/>
+        <Property Name="messageQuota" Type="Edm.Int32"/>
+        <Property Name="apiProxyQuota" Type="Edm.Int32"/>
+        <Property Name="tenants" Type="Edm.Int32"/>
+        <Property Name="suspendedTenants" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="changesLast24h" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="warningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+        <Property Name="purgedMessages" Type="Edm.Int32"/>
+        <Property Name="expiredEvents" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="packages" Type="Edm.Int32"/>
+        <Property Name="flows" Type="Edm.Int32"/>
+        <Property Name="mappings" Type="Edm.Int32"/>
+        <Property Name="apiProxies" Type="Edm.Int32"/>
+        <Property Name="apiProducts" Type="Edm.Int32"/>
+        <Property Name="queues" Type="Edm.Int32"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="partners" Type="Edm.Int32"/>
+        <Property Name="messages" Type="Edm.Int32"/>
+        <Property Name="webhooks" Type="Edm.Int32"/>
+        <Property Name="accounts" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="PublishResult">
+        <Property Name="topic" Type="Edm.String"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="enqueued" Type="Edm.Int32"/>
+        <Property Name="deadLettered" Type="Edm.Int32"/>
+        <Property Name="discarded" Type="Edm.Int32"/>
+        <Property Name="queues" Type="Edm.String"/>
+      </ComplexType>
+      <Action Name="DeployFlow" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.integrationsuite.IntegrationFlow"/>
+      </Action>
+      <Action Name="UndeployFlow" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.integrationsuite.IntegrationFlow"/>
+      </Action>
+      <Action Name="SendMessage" IsBound="false">
+        <Parameter Name="flowId" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="payload" Type="Edm.String"/>
+        <Parameter Name="sender" Type="Edm.String"/>
+        <Parameter Name="correlationId" Type="Edm.String"/>
+        <Parameter Name="channel" Type="Edm.String"/>
+        <ReturnType Type="uim.integrationsuite.MessageLog"/>
+      </Action>
+      <Action Name="RetryMessage" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.integrationsuite.MessageLog"/>
+      </Action>
+      <Action Name="CancelMessage" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.integrationsuite.MessageLog"/>
+      </Action>
+      <Action Name="PublishEvent" IsBound="false">
+        <Parameter Name="topic" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="payload" Type="Edm.String"/>
+        <ReturnType Type="uim.integrationsuite.PublishResult"/>
+      </Action>
+      <Action Name="PurgeQueue" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.integrationsuite.MessageQueue"/>
+      </Action>
+      <Action Name="TestWebhook" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.integrationsuite.Webhook"/>
+      </Action>
+      <Action Name="RotateSecret" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.integrationsuite.ServiceAccount"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.integrationsuite.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.integrationsuite.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.integrationsuite.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.integrationsuite.SeedResult"/>
+      </Action>
+      <EntityContainer Name="IntegrationSuiteService">
+        <EntitySet Name="IntegrationPackages" EntityType="uim.integrationsuite.IntegrationPackage"/>
+        <EntitySet Name="IntegrationFlows" EntityType="uim.integrationsuite.IntegrationFlow"/>
+        <EntitySet Name="MessageMappings" EntityType="uim.integrationsuite.MessageMapping"/>
+        <EntitySet Name="MessageLogs" EntityType="uim.integrationsuite.MessageLog"/>
+        <EntitySet Name="ApiProxies" EntityType="uim.integrationsuite.ApiProxy"/>
+        <EntitySet Name="ApiProducts" EntityType="uim.integrationsuite.ApiProduct"/>
+        <EntitySet Name="MessageQueues" EntityType="uim.integrationsuite.MessageQueue"/>
+        <EntitySet Name="TopicSubscriptions" EntityType="uim.integrationsuite.TopicSubscription"/>
+        <EntitySet Name="TradingPartners" EntityType="uim.integrationsuite.TradingPartner"/>
+        <EntitySet Name="Webhooks" EntityType="uim.integrationsuite.Webhook"/>
+        <EntitySet Name="ServiceAccounts" EntityType="uim.integrationsuite.ServiceAccount"/>
+        <EntitySet Name="Tenants" EntityType="uim.integrationsuite.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.integrationsuite.User"/>
+        <EntitySet Name="Roles" EntityType="uim.integrationsuite.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.integrationsuite.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.integrationsuite.Statistic"/>
+        <ActionImport Name="DeployFlow" Action="uim.integrationsuite.DeployFlow"/>
+        <ActionImport Name="UndeployFlow" Action="uim.integrationsuite.UndeployFlow"/>
+        <ActionImport Name="SendMessage" Action="uim.integrationsuite.SendMessage"/>
+        <ActionImport Name="RetryMessage" Action="uim.integrationsuite.RetryMessage"/>
+        <ActionImport Name="CancelMessage" Action="uim.integrationsuite.CancelMessage"/>
+        <ActionImport Name="PublishEvent" Action="uim.integrationsuite.PublishEvent"/>
+        <ActionImport Name="PurgeQueue" Action="uim.integrationsuite.PurgeQueue"/>
+        <ActionImport Name="TestWebhook" Action="uim.integrationsuite.TestWebhook"/>
+        <ActionImport Name="RotateSecret" Action="uim.integrationsuite.RotateSecret"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.integrationsuite.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.integrationsuite.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.integrationsuite.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.integrationsuite.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.integrationsuite.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.integrationsuite.PublishResult/topic"><Annotation Term="Common.Label" String="Topic"/></Annotations>
+      <Annotations Target="uim.integrationsuite.PublishResult/subscriptions"><Annotation Term="Common.Label" String="Subscriptions"/></Annotations>
+      <Annotations Target="uim.integrationsuite.PublishResult/enqueued"><Annotation Term="Common.Label" String="Enqueued"/></Annotations>
+      <Annotations Target="uim.integrationsuite.PublishResult/deadLettered"><Annotation Term="Common.Label" String="Dead Lettered"/></Annotations>
+      <Annotations Target="uim.integrationsuite.PublishResult/discarded"><Annotation Term="Common.Label" String="Discarded"/></Annotations>
+      <Annotations Target="uim.integrationsuite.PublishResult/queues"><Annotation Term="Common.Label" String="Queues"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/id"><Annotation Term="Common.Label" String="Package"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/shortText"><Annotation Term="Common.Label" String="Short Text"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/version"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/vendor"><Annotation Term="Common.Label" String="Vendor"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/tags"><Annotation Term="Common.Label" String="Tags"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/tagsText"><Annotation Term="Common.Label" String="Tags"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/flowCount"><Annotation Term="Common.Label" String="Flows"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/deployedFlowCount"><Annotation Term="Common.Label" String="Deployed Flows"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/mappingCount"><Annotation Term="Common.Label" String="Mappings"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationPackage">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Integration Package"/><PropertyValue Property="TypeNamePlural" String="Integration Packages"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="shortText"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="version"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="vendor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="flowCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deployedFlowCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>category</PropertyPath><PropertyPath>vendor</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/IntegrationPackages">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/id"><Annotation Term="Common.Label" String="Flow"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/packageId"><Annotation Term="Common.Label" String="Package"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/packageName"><Annotation Term="Common.Label" String="Package Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/version"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/direction"><Annotation Term="Common.Label" String="Direction"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/senderAdapter"><Annotation Term="Common.Label" String="Sender Adapter"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/senderEndpoint"><Annotation Term="Common.Label" String="Sender Endpoint"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/receiverAdapter"><Annotation Term="Common.Label" String="Receiver Adapter"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/receiverEndpoint"><Annotation Term="Common.Label" String="Receiver Endpoint"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/mappingId"><Annotation Term="Common.Label" String="Mapping"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/mappingName"><Annotation Term="Common.Label" String="Mapping Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/steps"><Annotation Term="Common.Label" String="Steps"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/stepsText"><Annotation Term="Common.Label" String="Steps"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/timeoutSeconds"><Annotation Term="Common.Label" String="Timeout (s)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/runtimeStatus"><Annotation Term="Common.Label" String="Runtime Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/deployedVersion"><Annotation Term="Common.Label" String="Deployed Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/deployedAt"><Annotation Term="Common.Label" String="Deployed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/deployedBy"><Annotation Term="Common.Label" String="Deployed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/deploymentError"><Annotation Term="Common.Label" String="Deployment Error"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/undeployedChanges"><Annotation Term="Common.Label" String="Undeployed Changes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/messageCount"><Annotation Term="Common.Label" String="Messages"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/failedMessageCount"><Annotation Term="Common.Label" String="Failed Messages"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/lastMessageAt"><Annotation Term="Common.Label" String="Last Message"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationFlow">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Integration Flow"/><PropertyValue Property="TypeNamePlural" String="Integration Flows"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="packageName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="packageName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="version"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="senderAdapter"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="receiverAdapter"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="runtimeStatus"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedMessageCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>packageId</PropertyPath><PropertyPath>runtimeStatus</PropertyPath><PropertyPath>direction</PropertyPath><PropertyPath>senderAdapter</PropertyPath><PropertyPath>receiverAdapter</PropertyPath><PropertyPath>undeployedChanges</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/IntegrationFlows">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/id"><Annotation Term="Common.Label" String="Mapping"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/packageId"><Annotation Term="Common.Label" String="Package"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/packageName"><Annotation Term="Common.Label" String="Package Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/version"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/sourceStandard"><Annotation Term="Common.Label" String="Source Format"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/targetStandard"><Annotation Term="Common.Label" String="Target Format"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/sourceSchema"><Annotation Term="Common.Label" String="Source Structure"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/targetSchema"><Annotation Term="Common.Label" String="Target Structure"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/mappingExpression"><Annotation Term="Common.Label" String="Mapping Rules"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/ruleCount"><Annotation Term="Common.Label" String="Rules"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/flowCount"><Annotation Term="Common.Label" String="Used By Flows"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageMapping">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Message Mapping"/><PropertyValue Property="TypeNamePlural" String="Message Mappings"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="packageName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="packageName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sourceStandard"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="targetStandard"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="ruleCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="flowCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>packageId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>sourceStandard</PropertyPath><PropertyPath>targetStandard</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/MessageMappings">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/id"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/flowId"><Annotation Term="Common.Label" String="Flow"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/flowName"><Annotation Term="Common.Label" String="Flow Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/packageId"><Annotation Term="Common.Label" String="Package"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/flowVersion"><Annotation Term="Common.Label" String="Flow Version"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/sender"><Annotation Term="Common.Label" String="Sender"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/receiver"><Annotation Term="Common.Label" String="Receiver"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/correlationId"><Annotation Term="Common.Label" String="Correlation ID"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/sizeBytes"><Annotation Term="Common.Label" String="Size (Bytes)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/durationMs"><Annotation Term="Common.Label" String="Duration (ms)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/error"><Annotation Term="Common.Label" String="Error"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/payload"><Annotation Term="Common.Label" String="Payload"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/retryOf"><Annotation Term="Common.Label" String="Retry Of"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/retriedBy"><Annotation Term="Common.Label" String="Retried By"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/attempt"><Annotation Term="Common.Label" String="Attempt"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/channel"><Annotation Term="Common.Label" String="Channel"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/processedAt"><Annotation Term="Common.Label" String="Processed At"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/canRetry"><Annotation Term="Common.Label" String="Can Retry"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageLog">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Message"/><PropertyValue Property="TypeNamePlural" String="Message Monitor"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="correlationId"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="flowName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="processedAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="flowName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="correlationId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sender"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="durationMs"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="attempt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>flowId</PropertyPath><PropertyPath>packageId</PropertyPath><PropertyPath>channel</PropertyPath><PropertyPath>sender</PropertyPath><PropertyPath>canRetry</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/MessageLogs">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/id"><Annotation Term="Common.Label" String="API Proxy"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/title"><Annotation Term="Common.Label" String="Title"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/version"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/basePath"><Annotation Term="Common.Label" String="Base Path"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/targetEndpoint"><Annotation Term="Common.Label" String="Target Endpoint"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/policies"><Annotation Term="Common.Label" String="Policies"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/policiesText"><Annotation Term="Common.Label" String="Policies"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/tags"><Annotation Term="Common.Label" String="Tags"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/tagsText"><Annotation Term="Common.Label" String="Tags"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/publishedAt"><Annotation Term="Common.Label" String="Published At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/live"><Annotation Term="Common.Label" String="Live"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/productCount"><Annotation Term="Common.Label" String="Products"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProxy">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="API Proxy"/><PropertyValue Property="TypeNamePlural" String="API Proxies"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="basePath"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="basePath"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="version"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="policiesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="productCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>live</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/ApiProxies">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/id"><Annotation Term="Common.Label" String="API Product"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/title"><Annotation Term="Common.Label" String="Title"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/apiProxyIds"><Annotation Term="Common.Label" String="API Proxies"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/apiProxyIdsText"><Annotation Term="Common.Label" String="API Proxies"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/environments"><Annotation Term="Common.Label" String="Environments"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/environmentsText"><Annotation Term="Common.Label" String="Environments"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/oauthScopes"><Annotation Term="Common.Label" String="OAuth Scopes"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/oauthScopesText"><Annotation Term="Common.Label" String="OAuth Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/quotaPerMinute"><Annotation Term="Common.Label" String="Quota / Minute"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/isPublic"><Annotation Term="Common.Label" String="Public"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/apiCount"><Annotation Term="Common.Label" String="APIs"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ApiProduct">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="API Product"/><PropertyValue Property="TypeNamePlural" String="API Products"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="title"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="title"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="apiCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="quotaPerMinute"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="isPublic"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>isPublic</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/ApiProducts">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/id"><Annotation Term="Common.Label" String="Queue"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/maxMessages"><Annotation Term="Common.Label" String="Capacity"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/maxMessageSizeKb"><Annotation Term="Common.Label" String="Max. Message Size (KB)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/retentionHours"><Annotation Term="Common.Label" String="Retention (h)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/deadMessageQueueId"><Annotation Term="Common.Label" String="Dead Message Queue"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/messageCount"><Annotation Term="Common.Label" String="Messages"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/enqueuedTotal"><Annotation Term="Common.Label" String="Enqueued"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/discardedTotal"><Annotation Term="Common.Label" String="Discarded"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/lastEnqueuedAt"><Annotation Term="Common.Label" String="Last Event"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/fillPercent"><Annotation Term="Common.Label" String="Fill Level (%)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/full"><Annotation Term="Common.Label" String="Full"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/subscriptionCount"><Annotation Term="Common.Label" String="Subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.MessageQueue">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Queue"/><PropertyValue Property="TypeNamePlural" String="Queues"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="messageCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="maxMessages"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="fillPercent"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscriptionCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastEnqueuedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>full</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/MessageQueues">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/id"><Annotation Term="Common.Label" String="Subscription"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/queueId"><Annotation Term="Common.Label" String="Queue"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/queueName"><Annotation Term="Common.Label" String="Queue Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/topicPattern"><Annotation Term="Common.Label" String="Topic Pattern"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/matchedTotal"><Annotation Term="Common.Label" String="Matched Events"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/lastMatchedAt"><Annotation Term="Common.Label" String="Last Match"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TopicSubscription">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Topic Subscription"/><PropertyValue Property="TypeNamePlural" String="Topic Subscriptions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="topicPattern"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="topicPattern"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="queueName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="matchedTotal"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastMatchedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>queueId</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/TopicSubscriptions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/id"><Annotation Term="Common.Label" String="Partner"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/partnerType"><Annotation Term="Common.Label" String="Partner Type"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/standard"><Annotation Term="Common.Label" String="Message Standard"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/identifier"><Annotation Term="Common.Label" String="Identifier"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/identifierScheme"><Annotation Term="Common.Label" String="Identifier Scheme"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/country"><Annotation Term="Common.Label" String="Country"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/contactName"><Annotation Term="Common.Label" String="Contact"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/agreements"><Annotation Term="Common.Label" String="Agreements"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/agreementsText"><Annotation Term="Common.Label" String="Agreements"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/active"><Annotation Term="Common.Label" String="Active"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.TradingPartner">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Trading Partner"/><PropertyValue Property="TypeNamePlural" String="Trading Partners"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="identifier"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="partnerType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="standard"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="identifier"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="country"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="active"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>partnerType</PropertyPath><PropertyPath>standard</PropertyPath><PropertyPath>country</PropertyPath><PropertyPath>active</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/TradingPartners">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/id"><Annotation Term="Common.Label" String="Webhook"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/url"><Annotation Term="Common.Label" String="URL"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/events"><Annotation Term="Common.Label" String="Events"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/eventsText"><Annotation Term="Common.Label" String="Events"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/active"><Annotation Term="Common.Label" String="Active"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/deliveries"><Annotation Term="Common.Label" String="Deliveries"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/failures"><Annotation Term="Common.Label" String="Failures"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/consecutiveFailures"><Annotation Term="Common.Label" String="Failures In A Row"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/failing"><Annotation Term="Common.Label" String="Failing"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/lastDeliveryAt"><Annotation Term="Common.Label" String="Last Delivery"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/lastStatus"><Annotation Term="Common.Label" String="Last Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/lastError"><Annotation Term="Common.Label" String="Last Error"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Webhook">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Webhook"/><PropertyValue Property="TypeNamePlural" String="Webhooks"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="url"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="url"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventsText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="active"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failing"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastDeliveryAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastStatus"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>active</PropertyPath><PropertyPath>failing</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/Webhooks">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/id"><Annotation Term="Common.Label" String="Client ID"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/expiresAt"><Annotation Term="Common.Label" String="Expires"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/secretHint"><Annotation Term="Common.Label" String="Secret"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/secretCreatedAt"><Annotation Term="Common.Label" String="Secret Created"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/lastUsedAt"><Annotation Term="Common.Label" String="Last Used"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/usable"><Annotation Term="Common.Label" String="Usable"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/secret"><Annotation Term="Common.Label" String="New Secret"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.ServiceAccount">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Account"/><PropertyValue Property="TypeNamePlural" String="Service Accounts"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expiresAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastUsedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/ServiceAccounts">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/maxFlows"><Annotation Term="Common.Label" String="Max. Flows"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/maxMessagesPerDay"><Annotation Term="Common.Label" String="Max. Messages / Day"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/maxApiProxies"><Annotation Term="Common.Label" String="Max. API Proxies"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/flowQuota"><Annotation Term="Common.Label" String="Flow Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/messageQuota"><Annotation Term="Common.Label" String="Message Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/apiProxyQuota"><Annotation Term="Common.Label" String="API Proxy Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/flows"><Annotation Term="Common.Label" String="Flows"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/messages"><Annotation Term="Common.Label" String="Messages (24 h)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/apiProxies"><Annotation Term="Common.Label" String="API Proxies"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="flows"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="messages"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.integrationsuite.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/packages"><Annotation Term="Common.Label" String="Packages"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/releasedPackages"><Annotation Term="Common.Label" String="Released Packages"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/flows"><Annotation Term="Common.Label" String="Flows"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/deployedFlows"><Annotation Term="Common.Label" String="Deployed Flows"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/failedDeployments"><Annotation Term="Common.Label" String="Failed Deployments"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/flowsWithChanges"><Annotation Term="Common.Label" String="Flows With Changes"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/mappings"><Annotation Term="Common.Label" String="Mappings"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/messagesLast24h"><Annotation Term="Common.Label" String="Messages (24 h)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/completedLast24h"><Annotation Term="Common.Label" String="Completed (24 h)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/failedLast24h"><Annotation Term="Common.Label" String="Failed (24 h)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/openFailures"><Annotation Term="Common.Label" String="Open Failures"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/successRatePercent"><Annotation Term="Common.Label" String="Success Rate (%)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/meanDurationMs"><Annotation Term="Common.Label" String="Mean Duration (ms)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/apiProxies"><Annotation Term="Common.Label" String="Api Proxies"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/publishedApis"><Annotation Term="Common.Label" String="Published Apis"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/apiProducts"><Annotation Term="Common.Label" String="Api Products"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/queues"><Annotation Term="Common.Label" String="Queues"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/queuedMessages"><Annotation Term="Common.Label" String="Queued Messages"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/fullQueues"><Annotation Term="Common.Label" String="Full Queues"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/subscriptions"><Annotation Term="Common.Label" String="Subscriptions"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/partners"><Annotation Term="Common.Label" String="Partners"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/activePartners"><Annotation Term="Common.Label" String="Active Partners"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/webhooks"><Annotation Term="Common.Label" String="Webhooks"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/failingWebhooks"><Annotation Term="Common.Label" String="Failing Webhooks"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/accounts"><Annotation Term="Common.Label" String="Accounts"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/flowQuota"><Annotation Term="Common.Label" String="Flow Quota"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/messageQuota"><Annotation Term="Common.Label" String="Message Quota"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/apiProxyQuota"><Annotation Term="Common.Label" String="Api Proxy Quota"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/changesLast24h"><Annotation Term="Common.Label" String="Changes (24 h)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic/warningsLast24h"><Annotation Term="Common.Label" String="Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.integrationsuite.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="packages"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="releasedPackages"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="flows"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deployedFlows"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedDeployments"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="flowsWithChanges"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mappings"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="messagesLast24h"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.integrationsuite.IntegrationSuiteService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Integration Suite"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

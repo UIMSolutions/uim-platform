@@ -1,0 +1,119 @@
+<mvc:View controllerName="uim.integrationsuite.controller.EventMesh"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="eventMeshPage" showHeader="false">
+    <content>
+      <MessageStrip id="publishedStrip" class="sapUiSmallMargin" type="Success" showIcon="true" showCloseButton="true"
+        visible="{= !!${view>/published} }" close=".onClosePublished"
+        text="{parts: ['i18n>publishedResult', 'view>/published/topic', 'view>/published/subscriptions', 'view>/published/enqueued', 'view>/published/deadLettered', 'view>/published/discarded', 'view>/published/queues'], formatter: '.formatText'}"/>
+      <IconTabBar id="meshTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false"
+        class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- queues -->
+          <IconTabFilter key="queues" icon="sap-icon://inbox" text="{i18n>tabQueues}">
+            <MessageStrip text="{i18n>queuesHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="queuesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noQueues}"
+              sticky="ColumnHeaders,HeaderToolbar" itemPress=".onQueueSubscriptions"
+              items="{path: '/MessageQueues', parameters: {$orderby: 'name', $select: 'id,description,deadMessageQueueId,full,enqueuedTotal,discardedTotal'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="queuesTable"/></customData>
+                  </SearchField>
+                  <ToolbarSpacer/>
+                  <Button id="meshPublish" text="{i18n>publishEvent}" icon="sap-icon://feeder-arrow" press=".onOpenDialog"
+                    visible="{session>/canOperate}">
+                    <customData><core:CustomData key="dialog" value="publish"/></customData>
+                  </Button>
+                  <Button id="createQueue" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+                    visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="dialog" value="queue"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="queuesTable"/><core:CustomData key="dialog" value="queue"/></customData>
+                  </Button>
+                  <Button text="{i18n>purge}" icon="sap-icon://eraser" press=".onPurgeQueue" visible="{session>/canOperate}"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="queuesTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colQueue}"/></Column>
+                <Column width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="12rem"><Text text="{i18n>colFill}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colEnqueued}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colDiscarded}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colSubscriptions}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colLastEvent}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{name}" text="{= %{deadMessageQueueId} ? ${i18n>dmq} + ': ' + %{deadMessageQueueId} : %{description} }"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <ProgressIndicator percentValue="{path: 'fillPercent', targetType: 'any'}"
+                    displayValue="{parts: [{path: 'messageCount', targetType: 'any'}, {path: 'maxMessages', targetType: 'any'}], formatter: '.formatter.quota'}"
+                    state="{path: 'fillPercent', targetType: 'any', formatter: '.formatter.fillState'}" showValue="true"/>
+                  <Text text="{path: 'enqueuedTotal', formatter: '.formatter.count'}"/>
+                  <ObjectNumber number="{path: 'discardedTotal', formatter: '.formatter.count'}" state="{= %{discardedTotal} > 0 ? 'Warning' : 'None' }"/>
+                  <Text text="{path: 'subscriptionCount', formatter: '.formatter.count'}"/>
+                  <Text text="{path: 'lastEnqueuedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- topic subscriptions -->
+          <IconTabFilter key="subscriptions" icon="sap-icon://feeder-arrow" text="{i18n>tabSubscriptions}">
+            <MessageStrip text="{i18n>subscriptionsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="subscriptionsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noSubscriptions}"
+              sticky="ColumnHeaders,HeaderToolbar"
+              items="{path: '/TopicSubscriptions', parameters: {$orderby: 'name', $select: 'id,queueId'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ComboBox id="subscriptionQueueFilter" selectedKey="{view>/subQueue}" selectionChange=".onSubscriptionFilter" width="12rem"
+                    placeholder="{i18n>allQueues}" showClearIcon="true"
+                    items="{path: '/MessageQueues', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <Button text="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearSubscriptionFilter" type="Transparent"/>
+                  <ToolbarSpacer/>
+                  <Button id="createSubscription" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+                    visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="dialog" value="subscription"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="subscriptionsTable"/><core:CustomData key="dialog" value="subscription"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="subscriptionsTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colSubscription}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colTopicPattern}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colQueue}"/></Column>
+                <Column width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colMatched}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colLastMatch}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <Text text="{name}"/>
+                  <Text text="{topicPattern}" class="isuMono"/>
+                  <Text text="{queueName}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{path: 'matchedTotal', formatter: '.formatter.count'}"/>
+                  <Text text="{path: 'lastMatchedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

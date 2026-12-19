@@ -1,0 +1,26 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/webhook/edit} ? ${i18n>editWebhook} : ${i18n>createWebhook} }" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/webhook/id}" enabled="{= !%{view>/form/webhook/edit} }" placeholder="{i18n>idFromName}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/webhook/name}"/>
+      <Label text="{i18n>colUrl}" required="true"/>
+      <Input value="{view>/form/webhook/url}" type="Url" placeholder="https://ops.example.com/hooks/integration"/>
+      <Label text="{i18n>colEvents}" required="true"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/webhook/events', formatter: '.formatter.splitList'}" selectionFinish=".onListSelect"
+        items="{path: 'view>/lists/webhookEvents', templateShareable: false}">
+        <customData><core:CustomData key="target" value="/form/webhook/events"/></customData>
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </MultiComboBox>
+      <Label text="{i18n>colStatus}"/>
+      <CheckBox selected="{view>/form/webhook/active}" text="{i18n>enum_active}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/webhook/description}" rows="2"/>
+      <Label text=""/>
+      <Text text="{i18n>webhookDialogHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

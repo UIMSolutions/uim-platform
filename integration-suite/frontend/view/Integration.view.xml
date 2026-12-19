@@ -1,0 +1,112 @@
+<mvc:View controllerName="uim.integrationsuite.controller.Integration"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="integrationPage" showHeader="false">
+    <content>
+      <IconTabBar id="integrationTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false"
+        class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- webhooks -->
+          <IconTabFilter key="webhooks" icon="sap-icon://chain-link" text="{i18n>tabWebhooks}">
+            <MessageStrip text="{i18n>webhooksHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="webhooksTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noWebhooks}"
+              sticky="ColumnHeaders,HeaderToolbar"
+              items="{path: '/Webhooks', parameters: {$orderby: 'name', $select: 'id,description,lastError,failures'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button id="createWebhook" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+                    visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="dialog" value="webhook"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="table" value="webhooksTable"/><core:CustomData key="dialog" value="webhook"/></customData>
+                  </Button>
+                  <Button text="{i18n>testDelivery}" icon="sap-icon://paper-plane" press=".onTestWebhook" visible="{session>/canConfigure}"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="table" value="webhooksTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colWebhook}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colUrl}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colEvents}"/></Column>
+                <Column width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colDeliveries}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colLastDelivery}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{description}"/>
+                  <Text text="{url}" class="isuMono" wrapping="true"/>
+                  <Text text="{eventsText}" wrapping="true"/>
+                  <ObjectStatus text="{= %{failing} ? ${i18n>failing} : (%{active} ? ${i18n>enum_active} : ${i18n>enum_inactive}) }"
+                    state="{= %{failing} ? 'Error' : (%{active} ? 'Success' : 'None') }"
+                    icon="{= %{failing} ? 'sap-icon://message-error' : '' }"/>
+                  <Text text="{path: 'deliveries', formatter: '.formatter.count'}"/>
+                  <ObjectIdentifier title="{path: 'lastDeliveryAt', targetType: 'any', formatter: '.lastText'}"
+                    text="{= %{lastStatus} ? 'HTTP ' + %{lastStatus} + (%{lastError} ? ' · ' + %{lastError} : '') : '' }"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- service accounts -->
+          <IconTabFilter key="accounts" icon="sap-icon://key" text="{i18n>tabAccounts}">
+            <MessageStrip text="{i18n>accountsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="accountsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50"
+              noDataText="{i18n>noAccounts}" sticky="ColumnHeaders,HeaderToolbar"
+              items="{path: '/ServiceAccounts', parameters: {$orderby: 'name', $select: 'id,description,usable,secretCreatedAt'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Select selectedKey="{view>/accStatus}" change=".onAccountFilter" width="9rem">
+                    <core:Item key="" text="{i18n>allStates}"/>
+                    <core:Item key="active" text="{i18n>enum_active}"/>
+                    <core:Item key="revoked" text="{i18n>enum_revoked}"/>
+                  </Select>
+                  <ToolbarSpacer/>
+                  <Button id="createAccount" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+                    visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="dialog" value="account"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="table" value="accountsTable"/><core:CustomData key="dialog" value="account"/></customData>
+                  </Button>
+                  <Button text="{i18n>rotateSecret}" icon="sap-icon://key" press=".onRotate" visible="{session>/canConfigure}"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="table" value="accountsTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colAccount}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="14rem"><Text text="{i18n>colClientId}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colScopes}"/></Column>
+                <Column width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colSecret}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colExpires}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colLastUsed}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{description}"/>
+                  <Text text="{id}" class="isuMono"/>
+                  <Text text="{scopesText}"/>
+                  <ObjectStatus text="{parts: [{path: 'status'}, {path: 'usable', targetType: 'any'}], formatter: '.accountText'}"
+                    state="{= %{usable} ? 'Success' : 'Error' }" icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{secretHint}" class="isuMono"/>
+                  <Text text="{= %{expiresAt} || ${i18n>never} }"/>
+                  <Text text="{path: 'lastUsedAt', targetType: 'any', formatter: '.lastText'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+            <Panel headerText="{i18n>tokenHowTo}" expandable="true" expanded="false" class="sapUiSmallMarginTop">
+              <FormattedText htmlText="{i18n>tokenHowToText}"/>
+            </Panel>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

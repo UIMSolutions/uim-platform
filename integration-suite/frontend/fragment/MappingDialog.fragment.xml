@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/mapping/edit} ? ${i18n>editMapping} : ${i18n>createMapping} }" contentWidth="44rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/mapping/id}" enabled="{= !%{view>/form/mapping/edit} }" placeholder="{i18n>idFromName}"/>
+      <Label text="{i18n>colPackage}" required="true"/>
+      <ComboBox selectedKey="{view>/form/mapping/packageId}" width="100%" enabled="{= !%{view>/form/mapping/edit} }"
+        items="{path: '/IntegrationPackages', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}" additionalText="{id}"/>
+      </ComboBox>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/mapping/name}"/>
+      <Label text="{i18n>colVersion}"/>
+      <Input value="{view>/form/mapping/version}"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/mapping/status}" width="100%" items="{path: 'view>/lists/mappingStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colSourceFormat}"/>
+      <Select selectedKey="{view>/form/mapping/sourceStandard}" width="100%" items="{path: 'view>/lists/standards', templateShareable: false}">
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </Select>
+      <Label text="{i18n>colSourceSchema}"/>
+      <Input value="{view>/form/mapping/sourceSchema}"/>
+      <Label text="{i18n>colTargetFormat}"/>
+      <Select selectedKey="{view>/form/mapping/targetStandard}" width="100%" items="{path: 'view>/lists/standards', templateShareable: false}">
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </Select>
+      <Label text="{i18n>colTargetSchema}"/>
+      <Input value="{view>/form/mapping/targetSchema}"/>
+      <Label text="{i18n>colMappingRules}"/>
+      <TextArea value="{view>/form/mapping/mappingExpression}" rows="5" class="isuMono"/>
+      <Label text=""/>
+      <Text text="{i18n>mappingRulesHint}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/mapping/description}" rows="2"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

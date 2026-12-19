@@ -1,0 +1,191 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "uim.integrationsuite",
+    "type": "application",
+    "i18n": {
+      "bundleName": "uim.integrationsuite.i18n.i18n",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": ""
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/integration-suite/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0",
+          "localUri": "localService/metadata.xml"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://process"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "uim.integrationsuite.view.App",
+      "type": "XML",
+      "id": "root"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {},
+        "sap.ui.unified": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "uim.integrationsuite.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": ""
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "uim.integrationsuite.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true,
+        "bypassed": {
+          "target": "overview"
+        }
+      },
+      "routes": [
+        {
+          "name": "overview",
+          "pattern": "",
+          "target": "overview"
+        },
+        {
+          "name": "design",
+          "pattern": "design/:tab:",
+          "target": "design"
+        },
+        {
+          "name": "flow",
+          "pattern": "flows/{id}",
+          "target": "flow"
+        },
+        {
+          "name": "monitor",
+          "pattern": "monitor",
+          "target": "monitor"
+        },
+        {
+          "name": "apis",
+          "pattern": "apis/:tab:",
+          "target": "apis"
+        },
+        {
+          "name": "eventmesh",
+          "pattern": "eventmesh/:tab:",
+          "target": "eventmesh"
+        },
+        {
+          "name": "partners",
+          "pattern": "partners",
+          "target": "partners"
+        },
+        {
+          "name": "integration",
+          "pattern": "integration/:tab:",
+          "target": "integration"
+        },
+        {
+          "name": "admin",
+          "pattern": "admin/:tab:",
+          "target": "admin"
+        }
+      ],
+      "targets": {
+        "overview": {
+          "id": "overview",
+          "name": "Overview",
+          "level": 1
+        },
+        "design": {
+          "id": "design",
+          "name": "Design",
+          "level": 2
+        },
+        "flow": {
+          "id": "flow",
+          "name": "FlowDetail",
+          "level": 3
+        },
+        "monitor": {
+          "id": "monitor",
+          "name": "Monitor",
+          "level": 2
+        },
+        "apis": {
+          "id": "apis",
+          "name": "Apis",
+          "level": 2
+        },
+        "eventmesh": {
+          "id": "eventmesh",
+          "name": "EventMesh",
+          "level": 2
+        },
+        "partners": {
+          "id": "partners",
+          "name": "Partners",
+          "level": 2
+        },
+        "integration": {
+          "id": "integration",
+          "name": "Integration",
+          "level": 2
+        },
+        "admin": {
+          "id": "admin",
+          "name": "Admin",
+          "level": 2
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/apiProxy/edit} ? ${i18n>editProxy} : ${i18n>createProxy} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/apiProxy/id}" enabled="{= !%{view>/form/apiProxy/edit} }" placeholder="{i18n>idFromName}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/apiProxy/name}"/>
+      <Label text="{i18n>colTitle}"/>
+      <Input value="{view>/form/apiProxy/title}"/>
+      <Label text="{i18n>colVersion}"/>
+      <Input value="{view>/form/apiProxy/version}"/>
+      <Label text="{i18n>colBasePath}" required="true"/>
+      <Input value="{view>/form/apiProxy/basePath}" placeholder="/v1/orders" class="isuMono"/>
+      <Label text="{i18n>colTargetEndpoint}" required="true"/>
+      <Input value="{view>/form/apiProxy/targetEndpoint}" type="Url" placeholder="https://backend.example.com/orders"/>
+      <Label text="{i18n>colPolicies}"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/apiProxy/policies', formatter: '.formatter.splitList'}" selectionFinish=".onListSelect"
+        items="{path: 'view>/lists/policies', templateShareable: false}">
+        <customData><core:CustomData key="target" value="/form/apiProxy/policies"/></customData>
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </MultiComboBox>
+      <Label text="{i18n>colTags}"/>
+      <Input value="{view>/form/apiProxy/tags}" placeholder="{i18n>listPlaceholder}"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/apiProxy/status}" width="100%" items="{path: 'view>/lists/apiStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/apiProxy/description}" rows="2"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

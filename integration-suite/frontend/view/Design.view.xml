@@ -1,0 +1,190 @@
+<mvc:View controllerName="uim.integrationsuite.controller.Design"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="designPage" showHeader="false">
+    <content>
+      <IconTabBar id="designTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false"
+        class="sapUiResponsiveContentPadding">
+        <items>
+          <!-- integration packages -->
+          <IconTabFilter key="packages" icon="sap-icon://product" text="{i18n>tabPackages}">
+            <MessageStrip text="{i18n>packagesHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="packagesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noPackages}"
+              sticky="ColumnHeaders,HeaderToolbar" itemPress=".onPackageFlows"
+              items="{path: '/IntegrationPackages', parameters: {$orderby: 'name', $select: 'id,shortText,tagsText,mappingCount'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="packagesTable"/></customData>
+                  </SearchField>
+                  <Select selectedKey="{view>/pkgStatus}" change=".onPackageFilter" width="10rem">
+                    <core:Item key="" text="{i18n>allStates}"/>
+                    <core:Item key="draft" text="{i18n>enum_draft}"/>
+                    <core:Item key="released" text="{i18n>enum_released}"/>
+                    <core:Item key="deprecated" text="{i18n>enum_deprecated}"/>
+                  </Select>
+                  <ToolbarSpacer/>
+                  <Button id="createPackage" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+                    visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="dialog" value="package"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="packagesTable"/><core:CustomData key="dialog" value="package"/></customData>
+                  </Button>
+                  <Button text="{i18n>releasePackage}" icon="sap-icon://sys-enter-2" press=".onPackageStatus" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="status" value="released"/></customData>
+                  </Button>
+                  <Button text="{i18n>deprecate}" icon="sap-icon://warning2" press=".onPackageStatus" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="status" value="deprecated"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="packagesTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colPackage}"/></Column>
+                <Column width="6rem"><Text text="{i18n>colVersion}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colCategory}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colVendor}"/></Column>
+                <Column width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colDeployed}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colMappings}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{name}" text="{shortText}"/>
+                  <Text text="{version}"/>
+                  <Text text="{category}"/>
+                  <Text text="{vendor}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <ProgressIndicator percentValue="{parts: [{path: 'deployedFlowCount', targetType: 'any'}, {path: 'flowCount', targetType: 'any'}], formatter: '.formatter.share'}"
+                    displayValue="{parts: [{path: 'deployedFlowCount', targetType: 'any'}, {path: 'flowCount', targetType: 'any'}], formatter: '.formatter.ratio'}"
+                    state="Success" showValue="true"/>
+                  <Text text="{path: 'mappingCount', formatter: '.formatter.count'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- integration flows -->
+          <IconTabFilter key="flows" icon="sap-icon://process" text="{i18n>tabFlows}">
+            <MessageStrip text="{i18n>flowsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="flowsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noFlows}"
+              sticky="ColumnHeaders,HeaderToolbar" itemPress=".onOpenFlow"
+              items="{path: '/IntegrationFlows', parameters: {$orderby: 'name', $select: 'id,packageId,undeployedChanges,deploymentError,deployedVersion'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="flowsTable"/></customData>
+                  </SearchField>
+                  <ComboBox id="flowPackageFilter" selectedKey="{view>/flwPackage}" selectionChange=".onFlowFilter" width="12rem"
+                    placeholder="{i18n>allPackages}" showClearIcon="true"
+                    items="{path: '/IntegrationPackages', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+                    <core:Item key="{id}" text="{name}"/>
+                  </ComboBox>
+                  <Select id="flowRuntimeFilter" selectedKey="{view>/flwRuntime}" change=".onFlowFilter" width="10rem">
+                    <core:Item key="" text="{i18n>allRuntimeStates}"/>
+                    <core:Item key="notDeployed" text="{i18n>enum_notDeployed}"/>
+                    <core:Item key="started" text="{i18n>enum_started}"/>
+                    <core:Item key="error" text="{i18n>enum_error}"/>
+                  </Select>
+                  <ToggleButton text="{i18n>withChanges}" icon="sap-icon://edit" pressed="{= ${view>/flwChanges} === 'true' }" press=".onChangesToggle"/>
+                  <Button text="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearFlowFilters" type="Transparent"/>
+                  <ToolbarSpacer/>
+                  <Button id="createFlow" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+                    visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="dialog" value="flow"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="flowsTable"/><core:CustomData key="dialog" value="flow"/></customData>
+                  </Button>
+                  <Button id="deployFlow" text="{i18n>deploy}" icon="sap-icon://upload-to-cloud" press=".onDeploy" visible="{session>/canOperate}"/>
+                  <Button text="{i18n>undeploy}" icon="sap-icon://stop" press=".onUndeploy" visible="{session>/canOperate}"/>
+                  <Button text="{i18n>sendMessage}" icon="sap-icon://paper-plane" press=".onSend" visible="{session>/canOperate}"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="flowsTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colFlow}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="6rem"><Text text="{i18n>colVersion}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAdapters}"/></Column>
+                <Column width="10rem"><Text text="{i18n>colRuntime}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colMessages}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colFailed}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colLastMessage}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{name}" text="{packageName}"/>
+                  <Text text="{version}"/>
+                  <ObjectStatus text="{parts: ['senderAdapter', 'receiverAdapter'], formatter: '.formatter.route'}"
+                    icon="{path: 'direction', formatter: '.formatter.icon'}"/>
+                  <VBox>
+                    <ObjectStatus text="{path: 'runtimeStatus', formatter: '.enumText'}" state="{path: 'runtimeStatus', formatter: '.formatter.state'}"
+                      icon="{path: 'runtimeStatus', formatter: '.formatter.icon'}" tooltip="{deploymentError}"/>
+                    <ObjectStatus text="{i18n>undeployedChanges}" state="Warning" visible="{= !!%{undeployedChanges} }"/>
+                  </VBox>
+                  <Text text="{path: 'messageCount', formatter: '.formatter.count'}"/>
+                  <ObjectNumber number="{path: 'failedMessageCount', formatter: '.formatter.count'}"
+                    state="{= %{failedMessageCount} > 0 ? 'Error' : 'None' }"/>
+                  <Text text="{path: 'lastMessageAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- message mappings -->
+          <IconTabFilter key="mappings" icon="sap-icon://combine" text="{i18n>tabMappings}">
+            <MessageStrip text="{i18n>mappingsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Table id="mappingsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noMappings}"
+              sticky="ColumnHeaders,HeaderToolbar"
+              items="{path: '/MessageMappings', parameters: {$orderby: 'name', $select: 'id,packageId,description'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="mappingsTable"/></customData>
+                  </SearchField>
+                  <ToolbarSpacer/>
+                  <Button id="createMapping" text="{i18n>create}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+                    visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="dialog" value="mapping"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="mappingsTable"/><core:CustomData key="dialog" value="mapping"/></customData>
+                  </Button>
+                  <Button text="{i18n>activate}" icon="sap-icon://status-positive" press=".onMappingActivate" visible="{session>/canDevelop}"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+                    <customData><core:CustomData key="table" value="mappingsTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colMapping}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colFormats}"/></Column>
+                <Column width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="5rem"><Text text="{i18n>colRules}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colUsedBy}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colChanged}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{packageName}"/>
+                  <Text text="{sourceStandard} → {targetStandard}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{path: 'ruleCount', formatter: '.formatter.count'}"/>
+                  <Text text="{path: 'flowCount', formatter: '.formatter.count'}"/>
+                  <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

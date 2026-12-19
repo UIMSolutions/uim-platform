@@ -1,0 +1,61 @@
+<mvc:View controllerName="uim.integrationsuite.controller.Monitor"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="monitorPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>monitorHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <Table id="messagesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noMessages}"
+        sticky="ColumnHeaders,HeaderToolbar" itemPress=".onMessageDetails"
+        items="{path: '/MessageLogs', parameters: {$orderby: 'processedAt desc', $select: 'id,flowId,packageId,canRetry,retryOf,retriedBy,receiver,channel,flowVersion,payload,sizeBytes'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
+              <customData><core:CustomData key="table" value="messagesTable"/></customData>
+            </SearchField>
+            <Select id="messageStatusFilter" selectedKey="{view>/msgStatus}" change=".onFilter" width="9rem">
+              <core:Item key="" text="{i18n>allStates}"/>
+              <core:Item key="completed" text="{i18n>enum_completed}"/>
+              <core:Item key="failed" text="{i18n>enum_failed}"/>
+              <core:Item key="retried" text="{i18n>enum_retried}"/>
+              <core:Item key="cancelled" text="{i18n>enum_cancelled}"/>
+            </Select>
+            <ComboBox id="messageFlowFilter" selectedKey="{view>/msgFlow}" selectionChange=".onFilter" width="12rem"
+              placeholder="{i18n>allFlows}" showClearIcon="true"
+              items="{path: '/IntegrationFlows', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+              <core:Item key="{id}" text="{name}"/>
+            </ComboBox>
+            <ToggleButton text="{i18n>openFailures}" icon="sap-icon://alert" pressed="{= ${view>/msgRetry} === 'true' }" press=".onRetryToggle"/>
+            <Button text="{i18n>clearFilters}" icon="sap-icon://clear-filter" press=".onClearFilters" type="Transparent"/>
+            <ToolbarSpacer/>
+            <Button id="retryMessage" text="{i18n>retry}" icon="sap-icon://redo" press=".onRetry" visible="{session>/canOperate}"/>
+            <Button text="{i18n>cancelMessage}" icon="sap-icon://cancel" press=".onCancelMessage" visible="{session>/canOperate}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+              <customData><core:CustomData key="table" value="messagesTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="10rem"><Text text="{i18n>colProcessed}"/></Column>
+          <Column><Text text="{i18n>colFlow}"/></Column>
+          <Column width="8rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colCorrelationId}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colError}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colDuration}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="5rem"><Text text="{i18n>colAttempt}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{path: 'processedAt', targetType: 'any', formatter: '.formatter.relativeTime'}" text="{sender}"/>
+            <ObjectIdentifier title="{flowName}" text="{flowVersion}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{correlationId}" class="isuMono"/>
+            <Text text="{error}" wrapping="true" maxLines="2"/>
+            <Text text="{path: 'durationMs', targetType: 'any', formatter: '.formatter.duration'}"/>
+            <Text text="{attempt}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

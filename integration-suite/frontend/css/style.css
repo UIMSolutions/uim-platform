@@ -1,0 +1,10 @@
+/* Integration Suite — small additions to SAP Fiori 3 */
+.isuKpiTile { margin: 0 1rem 1rem 0; }
+.isuLoginLogo { margin-bottom: 0.25rem; }
+.isuMono, .isuMono .sapMText, .isuMono .sapMObjStatusText, .isuMono textarea {
+  font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+.isuNotifications .sapMNLI { border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); }
+.isuMono .sapMObjStatusText, .isuMono.sapMText { white-space: normal; overflow-wrap: anywhere; }
+.isuCode textarea { font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 0.8125rem; }
+.isuSecret { font-family: "72Mono", "SFMono-Regular", Consolas, monospace; font-size: 1rem; padding: 0.5rem; }

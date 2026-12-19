@@ -1,0 +1,40 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog title="{= %{view>/form/apiProduct/edit} ? ${i18n>editProduct} : ${i18n>createProduct} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/apiProduct/id}" enabled="{= !%{view>/form/apiProduct/edit} }" placeholder="{i18n>idFromName}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input value="{view>/form/apiProduct/name}"/>
+      <Label text="{i18n>colTitle}"/>
+      <Input value="{view>/form/apiProduct/title}"/>
+      <Label text="{i18n>colApis}"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/apiProduct/apiProxyIds', formatter: '.formatter.splitList'}" selectionFinish=".onListSelect"
+        items="{path: '/ApiProxies', parameters: {$orderby: 'name', $select: 'id,name,basePath'}, templateShareable: false}">
+        <customData><core:CustomData key="target" value="/form/apiProduct/apiProxyIds"/></customData>
+        <core:Item key="{id}" text="{name} ({basePath})"/>
+      </MultiComboBox>
+      <Label text="{i18n>colEnvironments}"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/apiProduct/environments', formatter: '.formatter.splitList'}" selectionFinish=".onListSelect"
+        items="{path: 'view>/lists/environments', templateShareable: false}">
+        <customData><core:CustomData key="target" value="/form/apiProduct/environments"/></customData>
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </MultiComboBox>
+      <Label text="{i18n>colOauthScopes}"/>
+      <Input value="{view>/form/apiProduct/oauthScopes}" placeholder="{i18n>listPlaceholder}"/>
+      <Label text="{i18n>colQuota}"/>
+      <Input value="{view>/form/apiProduct/quotaPerMinute}" type="Number" placeholder="{i18n>unlimited}"/>
+      <Label text="{i18n>colPublic}"/>
+      <CheckBox selected="{view>/form/apiProduct/isPublic}" text="{i18n>publicHint}"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/apiProduct/status}" width="100%" items="{path: 'view>/lists/apiStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/apiProduct/description}" rows="2"/>
+      <Label text=""/>
+      <Text text="{i18n>productDialogHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>
