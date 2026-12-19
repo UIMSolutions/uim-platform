@@ -10,8 +10,8 @@ html(lang=page.lang)
     link(rel="icon", href="data:,")
     meta(name="color-scheme", content="light")
     title #{page.t(page.title)} · #{page.t("app.name")}
-    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css")
-    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css")
+    link(rel="stylesheet", href=page.base ~ "/assets/tabler.min.css")
+    link(rel="stylesheet", href=page.base ~ "/assets/tabler-icons.min.css")
     script.
       // apply the stored sidebar state before the first paint
       (function () {
@@ -136,6 +136,6 @@ html(lang=page.lang)
           - if (page.help.length)
             .subheader.mt-3.mb-2= page.t("panel.help")
             p.small.text-secondary= page.t(page.help)
-    script(src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/js/tabler.min.js", defer)
-    script(src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js", defer)
+    script(src=page.base ~ "/assets/tabler.min.js", defer)
+    script(src=page.base ~ "/assets/htmx.min.js", defer)
     include scripts

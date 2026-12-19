@@ -5,8 +5,8 @@ html(lang=page.lang)
     meta(name="viewport", content="width=device-width, initial-scale=1")
     link(rel="icon", href="data:,")
     title #{page.t("login.title")} · #{page.t("app.name")}
-    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css")
-    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css")
+    link(rel="stylesheet", href=page.base ~ "/assets/tabler.min.css")
+    link(rel="stylesheet", href=page.base ~ "/assets/tabler-icons.min.css")
   body.d-flex.flex-column
     .page.page-center
       .container.container-tight.py-4
