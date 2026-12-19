@@ -1,0 +1,141 @@
+//- Shell of every console page: tabler.io, collapsible left sidebar
+//- (navigation) and collapsible right sidebar (context, notifications, help).
+- import std.conv : to;
+- import std.algorithm : canFind;
+doctype html
+html(lang=page.lang)
+  head
+    meta(charset="utf-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1")
+    link(rel="icon", href="data:,")
+    meta(name="color-scheme", content="light")
+    title #{page.t(page.title)} · #{page.t("app.name")}
+    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css")
+    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css")
+    script.
+      // apply the stored sidebar state before the first paint
+      (function () {
+        var h = document.documentElement;
+        try {
+          if (localStorage.getItem("isu.left") === "collapsed") h.classList.add("left-collapsed");
+          if (localStorage.getItem("isu.right") === "closed") h.classList.add("right-closed");
+        } catch (e) {}
+        if (window.matchMedia("(max-width: 991.98px)").matches && localStorage.getItem("isu.right") !== "open") h.classList.add("right-closed");
+      })();
+    include styles
+  body(hx-headers=`{"X-CSRF-Token": "` ~ page.csrf ~ `"}`)
+    .page
+      //- ── left sidebar ──────────────────────────────────────────────
+      aside#left-sidebar.navbar.navbar-vertical.navbar-expand-lg(data-bs-theme="dark", aria-label=page.t("nav.main"))
+        .container-fluid
+          button.navbar-toggler(type="button", data-bs-toggle="collapse", data-bs-target="#sidebar-menu", aria-controls="sidebar-menu", aria-expanded="false")
+            span.navbar-toggler-icon
+          a.navbar-brand.navbar-brand-autodark(href=page.base)
+            i.ti.ti-arrows-exchange.brand-icon
+            span.brand-text.ms-2= page.t("app.name")
+          #sidebar-menu.collapse.navbar-collapse
+            ul.navbar-nav.pt-lg-3
+              - foreach (g; page.navigation)
+                li.nav-item.nav-group-label
+                  span= page.t(g.label)
+                - foreach (i; g.items)
+                  li.nav-item(class=i.key == page.active ? "active" : "")
+                    a.nav-link(href=i.href, title=page.t(i.label), data-bs-placement="right")
+                      span.nav-link-icon.d-md-none.d-lg-inline-block
+                        i(class="ti ti-" ~ i.icon)
+                      span.nav-link-title= page.t(i.label)
+              - if (page.fioriUrl.length)
+                li.nav-item.nav-group-label
+                  span SAP Fiori
+                li.nav-item
+                  a.nav-link(href=page.fioriUrl, title=page.t("nav.fiori"))
+                    span.nav-link-icon.d-md-none.d-lg-inline-block
+                      i.ti.ti-app-window
+                    span.nav-link-title= page.t("nav.fiori")
+            .sidebar-footer.d-none.d-lg-block
+              button#left-toggle.btn.btn-ghost-secondary.w-100(type="button", data-collapse=page.t("nav.collapse"), data-expand=page.t("nav.expand"), title=page.t("nav.collapse"), aria-controls="left-sidebar")
+                i.ti.ti-layout-sidebar-left-collapse.toggle-icon
+                span.nav-link-title.ms-2= page.t("nav.collapse")
+      //- ── content ───────────────────────────────────────────────────
+      .page-wrapper
+        header.navbar.navbar-expand-md.d-print-none.sticky-top.bg-white.border-bottom
+          .container-xl
+            .navbar-nav.flex-row.align-items-center
+              button#left-toggle-top.btn.btn-icon.btn-ghost-secondary.d-none.d-lg-inline-flex.me-2(type="button", title=page.t("nav.collapse"), aria-controls="left-sidebar")
+                i.ti.ti-menu-2
+              .page-pretitle.d-none.d-md-block= page.t("app.console")
+            .navbar-nav.flex-row.order-md-last.align-items-center.gap-2
+              .nav-item.dropdown
+                a.nav-link.px-2(href="#", data-bs-toggle="dropdown", title=page.t("session.language"), aria-label=page.t("session.language"))
+                  i.ti.ti-language.me-1
+                  span.text-uppercase= page.lang
+                .dropdown-menu.dropdown-menu-end
+                  - foreach (l; page.languages)
+                    a.dropdown-item(href=page.base ~ "/lang/" ~ l ~ "?back=" ~ page.url(page.path), class=l == page.lang ? "active" : "")= page.t("lang." ~ l)
+              .nav-item.dropdown
+                a.nav-link.d-flex.lh-1.p-0.px-2(href="#", data-bs-toggle="dropdown", aria-label=page.t("session.signedInAs"))
+                  span.avatar.avatar-sm.bg-primary-lt= page.initials
+                  .d-none.d-xl-block.ps-2
+                    div= page.displayName
+                    .mt-1.small.text-secondary= page.tenant
+                .dropdown-menu.dropdown-menu-end.dropdown-menu-arrow
+                  span.dropdown-header #{page.t("session.signedInAs")} #{page.user}
+                  - if (page.loginEnabled)
+                    form(method="post", action=page.base ~ "/logout")
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.dropdown-item(type="submit")
+                        i.ti.ti-logout.me-2
+                        | #{page.t("session.logout")}
+              button#right-toggle.btn.btn-icon.btn-ghost-secondary(type="button", title=page.t("nav.panel"), aria-controls="right-sidebar")
+                i.ti.ti-layout-sidebar-right
+        .page-body
+          .container-xl
+            .page-header.d-print-none.mb-3
+              .row.align-items-center
+                .col
+                  h2.page-title= page.t(page.title)
+                .col-auto.ms-auto
+                  block actions
+            - if (page.mode == "open")
+              .alert.alert-warning.py-2(role="status")
+                i.ti.ti-alert-triangle.me-2
+                | #{page.t("session.openMode")}
+            - if (page.flash.length)
+              .alert.alert-dismissible(class="alert-" ~ page.flashKind, role="alert")
+                = page.flash
+                a.btn-close(data-bs-dismiss="alert", aria-label="close")
+            #toast-area
+            block content
+      //- ── right sidebar ─────────────────────────────────────────────
+      aside#right-sidebar(aria-label=page.t("panel.title"))
+        .d-flex.align-items-center.justify-content-between.p-3.border-bottom
+          h3.m-0= page.t("panel.title")
+          button#right-close.btn-close(type="button", aria-label=page.t("common.cancel"))
+        .p-3
+          .subheader.mb-2= page.t("panel.you")
+          .d-flex.align-items-center.mb-3
+            span.avatar.bg-primary-lt.me-2= page.initials
+            div
+              .fw-bold= page.displayName
+              .small.text-secondary #{page.t("session.tenant")}: #{page.tenant} · #{page.t("session.mode")}: #{page.mode}
+          - if (page.roles.length)
+            .subheader.mb-2= page.t("panel.roles")
+            .mb-3
+              - foreach (r; page.roles)
+                span.badge.bg-azure-lt.me-1.mb-1= r
+          .subheader.mb-2= page.t("panel.scopes")
+          .mb-3
+            - foreach (s; page.allScopes)
+              - if (page.can(s))
+                span.badge.me-1.mb-1(class=page.scopeBadge(s), title=page.t("scope." ~ s))= s
+              - else
+                span.badge.bg-secondary-lt.text-decoration-line-through.me-1.mb-1(title=page.t("scope." ~ s))= s
+          .subheader.mb-2= page.t("panel.notifications")
+          #panel-notifications(hx-get=page.base ~ "/panel/notifications", hx-trigger="load, every 60s", hx-swap="innerHTML")
+            .text-secondary.small …
+          - if (page.help.length)
+            .subheader.mt-3.mb-2= page.t("panel.help")
+            p.small.text-secondary= page.t(page.help)
+    script(src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/js/tabler.min.js", defer)
+    script(src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js", defer)
+    include scripts

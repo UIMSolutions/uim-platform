@@ -10,4 +10,5 @@ public {
   import uim.platform.integration_suite.persistence.storages.sqlite;
   import uim.platform.integration_suite.persistence.storages.mongo;
   import uim.platform.integration_suite.persistence.storages.factory;
+  import uim.platform.integration_suite.persistence.storages.files;
 }

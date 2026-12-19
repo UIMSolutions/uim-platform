@@ -1,0 +1,57 @@
+extends layout
+
+block actions
+  - if (stats.packages == 0 && page.can("Configure"))
+    form(method="post", action=page.base ~ "/demo-data")
+      input(type="hidden", name="_csrf", value=page.csrf)
+      button.btn.btn-primary(type="submit")
+        i.ti.ti-wand.me-2
+        | #{page.t("dashboard.seed")}
+
+block content
+  - if (stats.packages == 0)
+    .alert.alert-info(role="status")
+      i.ti.ti-info-circle.me-2
+      | #{page.t("dashboard.emptyTenant")}
+  .row.row-deck.row-cards.mb-3
+    - import std.typecons : tuple;
+    - auto kpis = [tuple("kpi.packages", stats.packages.to!string, "packages", "azure", "/packages"), tuple("kpi.deployedFlows", stats.deployedFlows.to!string ~ " / " ~ stats.flows.to!string, "route", "green", "/flows"), tuple("kpi.failedDeployments", stats.failedDeployments.to!string, "alert-triangle", stats.failedDeployments > 0 ? "red" : "secondary", "/flows"), tuple("kpi.messages24h", stats.messagesLast24h.to!string, "activity", "primary", "/messages"), tuple("kpi.failed24h", stats.failedLast24h.to!string, "mail-x", stats.failedLast24h > 0 ? "red" : "secondary", "/messages?status=failed"), tuple("kpi.successRate", stats.successRatePercent.to!string ~ " %", "chart-pie", "green", "/messages"), tuple("kpi.openFailures", stats.openFailures.to!string, "bug", stats.openFailures > 0 ? "orange" : "secondary", "/messages?status=failed"), tuple("kpi.publishedApis", stats.publishedApis.to!string ~ " / " ~ stats.apiProxies.to!string, "api", "purple", "/apis"), tuple("kpi.queuedEvents", stats.queuedMessages.to!string, "broadcast", stats.fullQueues > 0 ? "red" : "azure", "/events"), tuple("kpi.partners", stats.activePartners.to!string ~ " / " ~ stats.partners.to!string, "building-store", "azure", "/partners"), tuple("kpi.files", usage[0].to!string, "folders", "green", "/files"), tuple("kpi.storage", page.size(usage[1]), "database", "green", "/files")];
+    - foreach (k; kpis)
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ k[4])
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar(class="bg-" ~ k[3] ~ "-lt")
+                  i(class="ti ti-" ~ k[2])
+              .col
+                .h2.m-0= k[1]
+                .text-secondary= page.t(k[0])
+    - if (page.can("Admin"))
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ "/users")
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar.bg-indigo-lt
+                  i.ti.ti-users
+              .col
+                .h2.m-0= stats.users.to!string
+                .text-secondary= page.t("kpi.users")
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ "/roles")
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar.bg-indigo-lt
+                  i.ti.ti-id-badge-2
+              .col
+                .h2.m-0= stats.roles.to!string
+                .text-secondary= page.t("kpi.roles")
+  .card
+    .card-header
+      h3.card-title= page.t("dashboard.recentMessages")
+      .card-actions
+        a.btn.btn-sm(href=page.base ~ "/messages")= page.t("nav.messages")
+    - auto items = recent;
+    include messages_table

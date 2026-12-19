@@ -21,4 +21,5 @@ public {
   import uim.platform.integration_suite.domain.entities.user_account;
   import uim.platform.integration_suite.domain.entities.role;
   import uim.platform.integration_suite.domain.entities.log_entry;
+  import uim.platform.integration_suite.domain.entities.stored_file;
 }

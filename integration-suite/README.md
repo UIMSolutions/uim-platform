@@ -61,7 +61,20 @@ OData V4 and REST APIs.
   - Notifications: failed messages, failed deployments, undeployed changes, full queues, failing webhooks,
     expiring accounts, quotas, suspended tenants, locked users, failed logins and changes of others.
   - Central search, statistics, housekeeping (audit log, old messages, expired events) and demo content.
-- **Languages:** English and German, for business messages and the UI.
+- **Web console** (`/ui`, tabler.io + htmx, server-side Diet templates):
+  - Collapsible left sidebar (navigation) and collapsible right sidebar (you, your roles and rights, live
+    notifications, help of the page). Both states are kept in the browser; shortcuts `Alt+[` and `Alt+]`.
+  - Dashboard (KPIs, recent messages, demo content), packages, integration flows (deploy, undeploy), message
+    monitor (filter, send test message, retry, cancel), API management, event mesh (publish, purge), trading
+    partners and the file storage.
+  - Role and right management: users (roles, lock, unlock), roles (rights, members) and a rights matrix that grants
+    or revokes a right with one click. Every page and action checks the caller's scopes.
+  - English and German (language menu; stored in a cookie and the user's profile).
+- **File storage:** integration artifacts (WSDL, XSD, certificates, sample payloads …) per tenant, in virtual
+  folders and optionally assigned to an integration package. Upload needs Develop; the uploader or Configure may
+  delete; downloads and changes are audited. In memory with storage `memory`, otherwise on the filesystem
+  (`fileStorageDir`). Offboarding a tenant removes its files.
+- **Languages:** English and German, for business messages and both UIs.
 - **Storage:** memory, a JSON file, SQLite or MongoDB.
 
 ## Architecture
@@ -80,10 +93,13 @@ integration-suite/
 │   │   ├── application/     use cases (packages, flows, mappings, messages, APIs, queues, subscriptions, partners,
 │   │   │                    webhooks, accounts, tenants, IAM, housekeeping), services (statistics, search,
 │   │   │                    notifications, capabilities, demo data), DTOs
-│   │   ├── persistence/     memory, file (JSON), SQLite and MongoDB repositories, mappers
+│   │   ├── persistence/     memory, file (JSON), SQLite and MongoDB repositories, mappers; file storage
+│   │   │                    (memory, filesystem)
 │   │   ├── infrastructure/  configuration (env, VCAP_SERVICES), security (PBKDF2, JWT, XSUAA, secrets),
 │   │   │                    clients (simulated / vibe.d HTTP gateway), workers (housekeeping), monitoring
-│   │   └── presentation/    odata (EDM model, engine, $metadata), http (REST, auth), web (Fiori static files), cli, gui
+│   │   └── presentation/    odata (EDM model, engine, $metadata), http (REST, auth, downloads),
+│   │                        web (tabler console: console.d, page.d, i18n.d; Fiori static files), cli, gui
+│   ├── views/               Diet templates of the console (layout with both sidebars, pages, htmx partials)
 │   └── tests/               flow tests over every storage
 ├── frontend/                OpenUI5 1.120 (Fiori 3): views, controllers, fragments, model, i18n (en, de), tests
 └── approuter/               xs-app.json, xs-security.json (5 scopes, 5 role templates), default-env.json (git-ignored)
@@ -121,7 +137,7 @@ The UI is a ToolPage with a ShellBar and side navigation.
 | OData V4 | `/odata/v4/integration-suite/` (`$metadata`; entity sets IntegrationPackages, IntegrationFlows, MessageMappings, MessageLogs, ApiProxies, ApiProducts, MessageQueues, TopicSubscriptions, TradingPartners, Webhooks, ServiceAccounts, Tenants, Users, Roles, LogEntries, Statistics) |
 | REST | `/api/v1/integration-suite/<resource>` (packages, flows, mappings, messages, apis, products, queues, subscriptions, partners, webhooks, accounts, tenants, users, roles, logs) |
 | Auth | `/auth/config`, `/auth/login`, `/auth/me`, `/auth/password`, `/auth/logout`, `/auth/token` (client credentials) |
-| UI | `/app/index.html` |
+| UI | `/app/index.html` (Fiori), `/ui` (tabler console) |
 | Health | `/health` |
 
 OData actions: DeployFlow, UndeployFlow, SendMessage, RetryMessage, CancelMessage, PublishEvent, PurgeQueue,
@@ -132,6 +148,9 @@ REST operations:
 ```
 POST /flows/{id}/messages  (raw body; X-Correlation-ID, X-Sender)          → the processed message   (Operate)
 POST /flows/{id}/deploy · POST /flows/{id}/undeploy                                                  (Operate)
+GET  /files[?folder=…] · GET /files/{id} · GET /files/{id}/content                                    (Read)
+POST /files?fileName=…&folder=…&packageId=…&description=…  (raw body)     → 201 the file            (Develop)
+DELETE /files/{id}                                                         uploader (Develop) or Configure
 POST /messages/{id}/retry · POST /messages/{id}/cancel                                               (Operate)
 POST /events {topic, payload}                                              → PublishResult           (Operate)
 POST /queues/{id}/purge                                                                              (Operate)
@@ -163,7 +182,8 @@ dub build --config=cli         # CLI      → build/uim-integration-suite-cli
 dub test                       # unit and flow tests
 
 INTEGRATION_SUITE_ADMIN_PASSWORD='Change-me-123' ./build/uim-integration-suite-platform-service
-# Fiori: http://localhost:8140/app/index.html   (user admin)
+# Fiori:   http://localhost:8140/app/index.html   (user admin)
+# Console: http://localhost:8140/ui               (tabler.io, same users)
 
 ./build/uim-integration-suite-cli seed
 ./build/uim-integration-suite-cli flows
@@ -205,7 +225,10 @@ Settings are applied in this order. Each layer overrides the ones before it.
 | `authMode` | jwt | open, jwt; an XSUAA binding always wins |
 | `jwtSecret` | random per start | at least 32 characters; required with several instances |
 | `adminUser` / `adminPassword` | admin / generated | created on the first start |
-| `maxRequestBytes` | 8388608 | largest request body (8 MB); a message payload is limited to 1 MB |
+| `maxRequestBytes` | 25165824 | largest request body (24 MB, file uploads); a message payload is limited to 1 MB |
+| `fileStorageDir` | data/files | root of the file storage (one directory per tenant); storage `memory` keeps files in memory |
+| `maxFileBytes` | 16777216 | largest file of the file storage |
+| `webConsole` | true | the tabler console under `/ui` |
 | `allowOutboundHttp` | false | webhooks are really delivered |
 | `httpTimeoutSeconds` | 30 | webhook deliveries |
 | `housekeepingIntervalSeconds` | 60 | 0 = only on demand |

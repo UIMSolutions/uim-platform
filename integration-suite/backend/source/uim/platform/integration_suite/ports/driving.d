@@ -27,6 +27,8 @@ struct IsuPorts {
   IManageSubscriptions subscriptions;
   // B2B (trading partner management)
   IManagePartners partners;
+  // file storage (integration artifacts)
+  IManageFiles files;
   // integration of other systems
   IManageWebhooks webhooks;
   IManageAccounts accounts;

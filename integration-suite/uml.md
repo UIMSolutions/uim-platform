@@ -10,6 +10,7 @@ flowchart LR
     Auth[Auth controller<br/>login · token · password]
     CLI[CLI]
     UI[Static Fiori UI /app]
+    CON[tabler console /ui<br/>console.d · page.d · i18n.d · views/*.dt]
   end
   subgraph Application
     UC[Use cases<br/>packages · flows · mappings · messages · APIs · queues<br/>subscriptions · partners · webhooks · accounts · tenants · IAM · housekeeping]
@@ -25,16 +26,20 @@ flowchart LR
   subgraph Ports
     REPO[(Repositories)]
     HTTP[IHttpGateway]
+    FS[(IFileStorage)]
     CRED[Hasher · Token issuer · Secret generator]
   end
   subgraph Adapters
     PERS[Persistence<br/>memory · file · SQLite · MongoDB]
     GW[Simulated / vibe.d HTTP gateway]
+    FSA[File storage<br/>memory · filesystem]
     SEC[PBKDF2 · JWT · XSUAA]
     WRK[Housekeeping worker]
   end
   UI --> OData
   UI --> REST
+  CON --> UC
+  CON --> SVC
   OData --> UC
   REST --> UC
   Auth --> UC
@@ -50,6 +55,8 @@ flowchart LR
   UC --> CRED
   REPO -.implemented by.-> PERS
   HTTP -.implemented by.-> GW
+  UC --> FS
+  FS -.implemented by.-> FSA
   CRED -.implemented by.-> SEC
   WRK --> UC
 ```
@@ -242,3 +249,36 @@ flowchart TB
 
 Every create and edit dialog is described once in `model/dialogs.js` (fragment, entity set or action, required
 fields, payload builder) and opened by the generic handlers of the BaseController.
+
+## Web console (`/ui`)
+
+```mermaid
+flowchart TB
+  L[layout.dt<br/>left sidebar: navigation by scope · right sidebar: you, roles, rights, notifications, help] --> D[dashboard.dt]
+  L --> PK[packages.dt] & FL[flows.dt] & MS[messages.dt + messages_table.dt]
+  L --> AP[apis.dt] & EV[events.dt] & PT[partners.dt] & FI[files.dt + files_table.dt]
+  L --> US[users.dt · user.dt] & RO[roles.dt · role.dt] & RI[rights.dt + rights_row.dt]
+  WC[WebConsoleController<br/>session cookie · CSRF · flash · scope checks] --> L
+  WP[WebPage<br/>t() en/de · can() · navigation()] -.-> L
+  RI -- htmx POST /ui/rights/toggle --> WC
+  WC --> P[IsuPorts<br/>flows · messages · queues · files · users · roles · …]
+```
+
+## Class diagram — file storage
+
+```mermaid
+classDiagram
+  class StoredFile { TenantId tenantId; StoredFileId id; string name; string folder; string packageId; string description; string mimeType; long sizeBytes; string sha256; string uploadedBy; long uploadedAt; path() validate() }
+  class IManageFiles { <<port>> upload() get() list() content() remove() folders() usage() }
+  class IFileStorage { <<port>> put() find() read() list() remove() removeTenant() location() }
+  class ManageFilesUseCase
+  class MemoryFileStorage
+  class FilesystemFileStorage
+  IManageFiles <|.. ManageFilesUseCase
+  ManageFilesUseCase --> IFileStorage
+  ManageFilesUseCase --> IManagePackages : package check
+  IFileStorage <|.. MemoryFileStorage
+  IFileStorage <|.. FilesystemFileStorage
+  IFileStorage --> StoredFile
+  ManageTenantsUseCase --> IFileStorage : offboarding
+```

@@ -31,6 +31,10 @@
 ///   Children
 ///   GET    /packages/{id}/flows | /packages/{id}/mappings | /flows/{id}/messages
 ///   GET    /queues/{id}/subscriptions
+///   File storage (Read; upload: Develop; delete: uploader or Configure)
+///   GET    /files[?folder=…]       → {count, resources}
+///   POST   /files  raw content ?fileName=…&folder=…&packageId=…&description=… → 201
+///   GET    /files/{id}  |  GET /files/{id}/content  |  DELETE /files/{id}
 ///   Operations
 ///   POST   /logs/purge | /housekeeping | /demo-data
 ///   Header of the UI
@@ -146,6 +150,18 @@ class IsuApiController {
     children(router, "packages", "mappings", "MessageMappings", "packageId", "name");
     children(router, "flows", "messages", "MessageLogs", "flowId", "processedAt desc");
     children(router, "queues", "subscriptions", "TopicSubscriptions", "queueId", "name");
+    // file storage (integration artifacts)
+    route(router, "GET", "/files", (ref ApiCall c) => list(ports.files.list(tenantOf(c.ctx), caller(c),
+      "folder" in c.req.query ? c.query("folder") : null).map!(f => storedFileJson(f)).array));
+    rawRoute(router, "/files", (ref ApiCall c) => uploadFile(c));
+    route(router, "GET", "/files/:id", (ref ApiCall c) => storedFileJson(ports.files.get(tenantOf(c.ctx),
+      StoredFileId(c.param("id")), caller(c))));
+    route(router, "DELETE", "/files/:id", (ref ApiCall c) {
+      ports.files.remove(tenantOf(c.ctx), StoredFileId(c.param("id")), caller(c));
+      c.status = 204;
+      return Json(null);
+    });
+    router.get(root ~ "/files/:id/content", &downloadFile);
     // CRUD of every resource
     foreach (path, set; restResources)
       resource(router, path, set);
@@ -212,6 +228,41 @@ class IsuApiController {
     p["channel"] = "api";
     c.status = 201;
     return engine.invoke(c.ctx, "SendMessage", p);
+  }
+
+  /// POST /files: the raw body is the file (?fileName=…&folder=…&packageId=…&description=…).
+  protected Json uploadFile(ref ApiCall c) @trusted {
+    UploadFileCommand cmd;
+    cmd.tenantId = tenantOf(c.ctx);
+    cmd.caller = caller(c);
+    cmd.fileName = c.query("fileName", c.header("X-File-Name"));
+    if (cmd.fileName.length == 0)
+      cmd.fileName = "upload.bin";
+    cmd.folder = c.query("folder");
+    cmd.packageId = c.query("packageId");
+    cmd.description = c.query("description");
+    cmd.content = c.raw;
+    cmd.channel = "api";
+    auto f = ports.files.upload(cmd);
+    c.status = 201;
+    return storedFileJson(f);
+  }
+
+  /// GET /files/{id}/content: the bytes as attachment.
+  protected void downloadFile(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    auto ctx = security.resolve(req, "rest");
+    try {
+      if (security.requireAuthentication && !ctx.authenticated)
+        throw IsuException.unauthorized("auth.tokenRequired");
+      auto c = callerOf(ctx, engine.enforceScopes);
+      auto id = StoredFileId(req.params.get("id", ""));
+      auto f = ports.files.get(tenantOf(ctx), id, c);
+      writeFileDownload(res, f, ports.files.content(tenantOf(ctx), id, c));
+    } catch (IntegrationSuiteException e) {
+      auto status = statusOf(e.kind);
+      res.writeJsonBody(errorBody(status.to!string, localizedMessage(e), randomUUID.toString,
+        req.requestPath.toString), status);
+    }
   }
 
   /// A POST route whose body is raw bytes (not JSON).

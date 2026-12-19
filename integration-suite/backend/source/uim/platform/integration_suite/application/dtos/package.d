@@ -8,6 +8,7 @@ module uim.platform.integration_suite.application.dtos;
 public {
   import uim.platform.integration_suite.application.dtos.access;
   import uim.platform.integration_suite.application.dtos.changes;
+  import uim.platform.integration_suite.application.dtos.files;
   import uim.platform.integration_suite.application.dtos.inputs;
   import uim.platform.integration_suite.application.dtos.patch;
   import uim.platform.integration_suite.application.dtos.results;

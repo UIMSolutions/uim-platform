@@ -93,6 +93,8 @@ SQLite) for development and on SAP BTP (MongoDB, XSUAA, approuter) in production
 | S8 | PBKDF2 password hashes, JWT bearer tokens, lockout after failed logins, client credentials for service accounts. | Admin (users, roles) |
 | S9 | Onboarding creates the built-in roles and the tenant's administrator. Suspended tenants can neither sign in nor process messages. | Admin of the provider tenant |
 | S10 | Notifications and search are computed per caller in their language. | Read |
+| S11 | File storage of integration artifacts per tenant: virtual folders, optional package, SHA-256, audited downloads; deleted with the tenant. | Read; upload: Develop; delete: uploader or Configure |
+| S12 | Web console (`/ui`, tabler.io + htmx, en/de) with collapsible left and right sidebars; role and right management (users, roles, rights matrix). | Read; actions by scope; access management: Admin |
 
 ## 4. Operational View (NOV)
 
@@ -105,7 +107,7 @@ Application / service account ── REST / OData ──────┤
                                                     └──► Webhook receivers (HTTPS, optional)
 ```
 
-Locally the backend serves the Fiori app itself under `/app` and uses its built-in login.
+Locally the backend serves the Fiori app itself under `/app` and the tabler console under `/ui`, both with its built-in login.
 
 ### NOV-4 – Roles
 
@@ -151,6 +153,8 @@ Every record carries its tenant id; repositories always filter by it.
 | Backend | D (dmd/ldc), vibe.d 0.10.7, uim-framework 26.12.2 | port 8140 (`PORT` on Cloud Foundry), stateless with MongoDB |
 | Database | MongoDB (BTP), SQLite, JSON file or memory | collections `isu.*` |
 | Frontend | OpenUI5 1.120 (Fiori 3) | static files, served by the backend or the approuter |
+| Console | tabler.io 1.0, htmx 2, Diet templates | rendered by the backend under `/ui` (`webConsole`) |
+| File storage | filesystem (`fileStorageDir`) or memory | `<root>/<tenant>/<id>.bin` + `.json` metadata |
 | Deployment | `mta.yaml` (`mbt build`, `cf deploy`), Dockerfile / Containerfile | config service `integration-suite-config` |
 
 ## 7. Information View (NIV)
@@ -175,5 +179,7 @@ Every record carries its tenant id; repositories always filter by it.
 | AD-4 | Failed messages keep their payload | A retry needs no resend by the sender; the payload is dropped as soon as it is no longer needed |
 | AD-5 | Built-in login next to XSUAA | Runs stand-alone for development and on SAP BTP without code changes |
 | AD-6 | Tenant registry in the provider tenant with plans and quotas | Multi tenancy without an external registry |
-| AD-7 | Fiori app replaces the earlier server-rendered console | One UI with the header functions (search, notifications, help, user menu) |
+| AD-7 | Fiori app is the full design-time UI | One UI with the header functions (search, notifications, help, user menu) |
+| AD-9 | A server-rendered tabler console (`/ui`) next to Fiori | Lightweight operations and access management without OpenUI5; same ports and scope checks; CSRF double submit, HttpOnly SameSite cookies |
+| AD-10 | File storage as a driven port (`IFileStorage`) with memory and filesystem adapters | Binary artifacts stay out of the document stores; ids are validated so no path leaves the root |
 | AD-8 | uim-framework pinned to 26.12.2 | `~main` no longer provides `IdTemplate` |

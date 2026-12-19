@@ -8,7 +8,7 @@ license "Apache-2.0"
 targetPath "build"
 sourcePaths "source"
 importPaths "source"
-// no Diet templates (the SAP Fiori app is the UI)
+stringImportPaths "views" // Diet templates of the tabler.io console (/ui)
 
 // uim-framework brings uim.service: generic OData v4 engine, document stores,
 // HS256/RS256 token verification, configuration loader, CLI and GtkD browser.

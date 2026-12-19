@@ -1,0 +1,66 @@
+extends layout
+
+block content
+  .card.mb-3
+    .card-header
+      h3.card-title= page.t("apis.proxies")
+    - if (proxies.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("apis.basePath")
+              th= page.t("apis.target")
+              th= page.t("apis.policies")
+              th= page.t("common.version")
+              th= page.t("common.status")
+          tbody
+            - foreach (a; proxies)
+              tr
+                td
+                  .fw-bold= a.title.length ? a.title : a.name
+                  .small.text-secondary= a.name
+                td
+                  code= a.basePath
+                td.text-truncate(style="max-width: 18rem", title=a.targetEndpoint)= a.targetEndpoint
+                td
+                  - foreach (p; a.policies)
+                    span.badge.bg-purple-lt.me-1.mb-1= p
+                td= a.version_
+                td
+                  span.badge(class=page.statusBadge(cast(string) a.status))= page.statusText(cast(string) a.status)
+  .card
+    .card-header
+      h3.card-title= page.t("apis.products")
+    - if (products.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("apis.proxyCount")
+              th= page.t("apis.environments")
+              th.text-end= page.t("apis.quota")
+              th= page.t("apis.public")
+              th= page.t("common.status")
+          tbody
+            - foreach (p; products)
+              tr
+                td
+                  .fw-bold= p.title.length ? p.title : p.name
+                  .small.text-secondary= p.description
+                td= page.joined(p.apiProxyIds)
+                td= page.joined(p.environments)
+                td.text-end= p.quotaPerMinute > 0 ? p.quotaPerMinute.to!string : "∞"
+                td
+                  - if (p.isPublic)
+                    i.ti.ti-world.text-green(title=page.t("common.yes"))
+                  - else
+                    i.ti.ti-lock.text-secondary(title=page.t("common.no"))
+                td
+                  span.badge(class=page.statusBadge(cast(string) p.status))= page.statusText(cast(string) p.status)
