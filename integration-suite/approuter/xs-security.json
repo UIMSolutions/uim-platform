@@ -1,0 +1,32 @@
+{
+  "xsappname": "uim-integration-suite",
+  "tenant-mode": "dedicated",
+  "description": "UIM Integration Suite — integration packages and flows, message monitor, API management, event mesh, B2B trading partners, webhooks and service accounts",
+  "scopes": [
+    { "name": "$XSAPPNAME.Read", "description": "See integration packages, flows, mappings, messages, API proxies and products, queues, subscriptions, trading partners, webhooks, service accounts and the key figures" },
+    { "name": "$XSAPPNAME.Operate", "description": "Deploy and undeploy flows, send test messages, retry and cancel failed messages, publish events, purge queues (includes Read)" },
+    { "name": "$XSAPPNAME.Develop", "description": "Integration packages, flows, message mappings, API proxies and products, queues, topic subscriptions and trading partners (includes Operate)" },
+    { "name": "$XSAPPNAME.Configure", "description": "Webhooks, service accounts and their secrets, deleting messages, demo content and housekeeping (includes Develop)" },
+    { "name": "$XSAPPNAME.Admin", "description": "Users and roles of the built-in login, the tenant registry and the audit log" }
+  ],
+  "authorities": ["$XSAPPNAME.Read", "$XSAPPNAME.Operate"],
+  "role-templates": [
+    { "name": "Viewer", "description": "Read only", "scope-references": ["$XSAPPNAME.Read"] },
+    { "name": "Operator", "description": "Operate integrations: deploy, test, retry and cancel messages, publish events",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Operate"] },
+    { "name": "IntegrationDeveloper", "description": "Develop and operate integration content, APIs, the event mesh and trading partners",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Operate", "$XSAPPNAME.Develop"] },
+    { "name": "IntegrationManager", "description": "Everything of the integration, incl. webhooks, service accounts and housekeeping",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Operate", "$XSAPPNAME.Develop", "$XSAPPNAME.Configure"] },
+    { "name": "Administrator", "description": "Everything",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Operate", "$XSAPPNAME.Develop", "$XSAPPNAME.Configure", "$XSAPPNAME.Admin"] }
+  ],
+  "role-collections": [
+    { "name": "IntegrationSuiteViewer", "role-template-references": ["$XSAPPNAME.Viewer"] },
+    { "name": "IntegrationSuiteOperator", "role-template-references": ["$XSAPPNAME.Operator"] },
+    { "name": "IntegrationSuiteDeveloper", "role-template-references": ["$XSAPPNAME.IntegrationDeveloper"] },
+    { "name": "IntegrationSuiteManager", "role-template-references": ["$XSAPPNAME.IntegrationManager"] },
+    { "name": "IntegrationSuiteAdministrator", "role-template-references": ["$XSAPPNAME.Administrator"] }
+  ],
+  "oauth2-configuration": { "redirect-uris": ["https://*.hana.ondemand.com/**", "https://*.cfapps.*.hana.ondemand.com/**", "http://localhost:5000/**"] }
+}

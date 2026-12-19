@@ -1,303 +1,244 @@
 # UML — Integration Suite Service
 
+## Component diagram (hexagonal layers)
 
-## Documentation update
+```mermaid
+flowchart LR
+  subgraph Presentation
+    OData[OData V4 engine<br/>model.d · engine.d]
+    REST[REST controller<br/>api.d · raw messages · events]
+    Auth[Auth controller<br/>login · token · password]
+    CLI[CLI]
+    UI[Static Fiori UI /app]
+  end
+  subgraph Application
+    UC[Use cases<br/>packages · flows · mappings · messages · APIs · queues<br/>subscriptions · partners · webhooks · accounts · tenants · IAM · housekeeping]
+    SVC[Services<br/>statistics · search · notifications · capabilities · demo data]
+    WD[WebhookDispatcher]
+  end
+  subgraph Domain
+    ENT[Entities<br/>IntegrationPackage · IntegrationFlow · MessageMapping · MessageLog<br/>ApiProxy · ApiProduct · MessageQueue · TopicSubscription · TradingPartner]
+    RT[Runtime<br/>deploymentBlocker · deploymentFailure · processMessage]
+    NAM[Names<br/>topics · topicMatches · base paths · versions]
+    QUO[Quotas · built-in roles]
+  end
+  subgraph Ports
+    REPO[(Repositories)]
+    HTTP[IHttpGateway]
+    CRED[Hasher · Token issuer · Secret generator]
+  end
+  subgraph Adapters
+    PERS[Persistence<br/>memory · file · SQLite · MongoDB]
+    GW[Simulated / vibe.d HTTP gateway]
+    SEC[PBKDF2 · JWT · XSUAA]
+    WRK[Housekeeping worker]
+  end
+  UI --> OData
+  UI --> REST
+  OData --> UC
+  REST --> UC
+  Auth --> UC
+  CLI --> OData
+  UC --> ENT
+  UC --> RT
+  UC --> NAM
+  UC --> QUO
+  UC --> REPO
+  UC --> WD
+  SVC --> REPO
+  WD --> HTTP
+  UC --> CRED
+  REPO -.implemented by.-> PERS
+  HTTP -.implemented by.-> GW
+  CRED -.implemented by.-> SEC
+  WRK --> UC
+```
 
-This document is maintained alongside the implementation, deployment manifests, and tests for the same package so the service documentation stays aligned with the codebase.
-
-## Class Diagram — Domain Entities
+## Class diagram — domain entities
 
 ```mermaid
 classDiagram
-    class IntegrationPackage {
-        +IntegrationPackageId id
-        +TenantId tenantId
-        +string name
-        +string version_
-        +string description
-        +string vendor
-        +string category
-        +string[] tags
-        +ArtifactStatus status
-        +Json toJson()
-    }
-    class IntegrationFlow {
-        +IntegrationFlowId id
-        +TenantId tenantId
-        +IntegrationPackageId packageId
-        +string name
-        +string version_
-        +ArtifactStatus status
-        +DeploymentStatus deploymentStatus
-        +FlowDirection direction
-        +AdapterType senderAdapterType
-        +AdapterType receiverAdapterType
-        +string senderEndpoint
-        +string receiverEndpoint
-        +string[] steps
-        +Json toJson()
-    }
-    class MessageMapping {
-        +MessageMappingId id
-        +TenantId tenantId
-        +IntegrationPackageId packageId
-        +string name
-        +string sourceStandard
-        +string targetStandard
-        +string sourceSchema
-        +string targetSchema
-        +string mappingExpression
-        +MappingStatus status
-        +Json toJson()
-    }
-    class ApiProxy {
-        +ApiProxyId id
-        +TenantId tenantId
-        +string name
-        +string version_
-        +string targetEndpoint
-        +string basePath
-        +string[] policies
-        +ApiProxyStatus status
-        +Json toJson()
-    }
-    class ApiProduct {
-        +ApiProductId id
-        +TenantId tenantId
-        +string name
-        +string[] apiProxyIds
-        +string[] scopes
-        +string[] environments
-        +bool isPublic
-        +ApiProxyStatus status
-        +Json toJson()
-    }
-    class MessageQueue {
-        +MessageQueueId id
-        +TenantId tenantId
-        +string name
-        +int maxMessageSize
-        +int maxQueueSize
-        +int retentionPeriod
-        +bool deadLetterQueue
-        +QueueStatus status
-        +Json toJson()
-    }
-    class TopicSubscription {
-        +TopicSubscriptionId id
-        +TenantId tenantId
-        +MessageQueueId queueId
-        +string topicPattern
-        +string protocol
-        +string endpoint
-        +SubscriptionStatus status
-        +Json toJson()
-    }
-    class TradingPartner {
-        +TradingPartnerId id
-        +TenantId tenantId
-        +string name
-        +PartnerType partnerType
-        +B2bStandard standard
-        +string contactEmail
-        +bool active
-        +Json toJson()
-    }
-    class IntegrationUser {
-        +IntegrationUserId id
-        +TenantId tenantId
-        +string email
-        +string firstName
-        +string lastName
-        +IntegrationUserRole role
-        +bool active
-        +Json toJson()
-    }
-
-    IntegrationPackage "1" --> "0..*" IntegrationFlow : contains
-    IntegrationPackage "1" --> "0..*" MessageMapping : contains
-    ApiProduct "1" --> "0..*" ApiProxy : references
-    MessageQueue "1" --> "0..*" TopicSubscription : has subscriptions
+  class IntegrationPackage {
+    id · name · shortText · version
+    vendor · category · tags[]
+    status: draft | released | deprecated
+  }
+  class IntegrationFlow {
+    id · packageId · name · version
+    direction: inbound | outbound | bidirectional
+    senderAdapter · senderEndpoint
+    receiverAdapter · receiverEndpoint
+    mappingId · steps[] · timeoutSeconds
+    runtimeStatus: notDeployed | started | error
+    deployedVersion · deployedAt · deployedBy · deploymentError
+    hasUndeployedChanges()
+    isStarted()
+  }
+  class MessageMapping {
+    id · packageId · name · version
+    status: draft | active | deprecated
+    sourceStandard · targetStandard
+    sourceSchema · targetSchema
+    mappingExpression
+    rules()
+  }
+  class MessageLog {
+    id · flowId · flowVersion
+    status: completed | failed | retried | cancelled
+    sender · receiver · correlationId
+    sizeBytes · durationMs · error
+    payload (only while failed)
+    retryOf · retriedBy · attempt · channel · processedAt
+  }
+  class ApiProxy {
+    id · name · title · version
+    basePath · targetEndpoint
+    policies[] · tags[]
+    status: draft | published | deprecated | retired
+    publishedAt · isLive()
+  }
+  class ApiProduct {
+    id · name · title
+    apiProxyIds[] · environments[] · oauthScopes[]
+    quotaPerMinute · isPublic · status
+  }
+  class MessageQueue {
+    id · name · status: active | suspended
+    maxMessages · maxMessageSizeKb · retentionHours
+    deadMessageQueueId
+    messageCount · enqueuedTotal · discardedTotal
+    isFull() · fillPercent()
+  }
+  class TopicSubscription {
+    id · queueId · name · topicPattern
+    status: active | inactive
+    matchedTotal · lastMatchedAt
+    matches(topic)
+  }
+  class TradingPartner {
+    id · name · partnerType · standard
+    identifierScheme · identifier · country
+    contactName · contactEmail · agreements[] · active
+  }
+  IntegrationPackage "1" o-- "*" IntegrationFlow
+  IntegrationPackage "1" o-- "*" MessageMapping
+  IntegrationFlow "*" --> "0..1" MessageMapping
+  IntegrationFlow "1" o-- "*" MessageLog
+  MessageLog "0..1" --> "0..1" MessageLog : retryOf
+  ApiProduct "*" --> "*" ApiProxy
+  MessageQueue "1" o-- "*" TopicSubscription
+  MessageQueue "*" --> "0..1" MessageQueue : dead message queue
 ```
 
----
+Cross-cutting entities: Webhook, ServiceAccount, TenantEntry (plan, limits, origin), UserAccount, Role, LogEntry.
+Every entity carries its tenant id.
 
-## Class Diagram — Application Layer
+## State machine — integration flow runtime
 
 ```mermaid
-classDiagram
-    class ManageIntegrationPackagesUseCase {
-        -IntegrationPackageRepository _repo
-        +create(CreatePackageRequest) UsecaseResult
-        +getAll(tenantId) UsecaseResult
-        +getById(tenantId, id) UsecaseResult
-        +update(UpdatePackageRequest) UsecaseResult
-        +remove(tenantId, id) UsecaseResult
-    }
-    class ManageIntegrationFlowsUseCase {
-        -IntegrationFlowRepository _repo
-        +create(CreateFlowRequest) UsecaseResult
-        +getAll(tenantId) UsecaseResult
-        +getById(tenantId, id) UsecaseResult
-        +update(UpdateFlowRequest) UsecaseResult
-        +deploy(DeployFlowRequest) UsecaseResult
-        +remove(tenantId, id) UsecaseResult
-    }
-    class ManageApiProxiesUseCase {
-        -ApiProxyRepository _repo
-        +create(CreateApiProxyRequest) UsecaseResult
-        +getAll(tenantId) UsecaseResult
-        +getById(tenantId, id) UsecaseResult
-        +update(UpdateApiProxyRequest) UsecaseResult
-        +publish(tenantId, id) UsecaseResult
-        +remove(tenantId, id) UsecaseResult
-    }
-    class ManageApiProductsUseCase {
-        -ApiProductRepository _repo
-        +create(CreateApiProductRequest) UsecaseResult
-        +getAll(tenantId) UsecaseResult
-        +publish(tenantId, id) UsecaseResult
-        +remove(tenantId, id) UsecaseResult
-    }
-    class ManageMessageQueuesUseCase {
-        -MessageQueueRepository _repo
-        +create(CreateQueueRequest) UsecaseResult
-        +update(UpdateQueueRequest) UsecaseResult
-        +remove(tenantId, id) UsecaseResult
-    }
-    class ManageTopicSubscriptionsUseCase {
-        -TopicSubscriptionRepository _repo
-        +create(CreateSubscriptionRequest) UsecaseResult
-        +listByQueue(tenantId, queueId) UsecaseResult
-        +update(UpdateSubscriptionRequest) UsecaseResult
-        +remove(tenantId, id) UsecaseResult
-    }
+stateDiagram-v2
+  [*] --> notDeployed
+  notDeployed --> started : DeployFlow (mapping active)
+  notDeployed --> error : DeployFlow (mapping missing or not active)
+  started --> started : DeployFlow (new version)
+  started --> error : DeployFlow (mapping deactivated)
+  error --> started : DeployFlow (cause fixed)
+  started --> notDeployed : UndeployFlow
+  error --> notDeployed : UndeployFlow
+  note right of notDeployed
+    deprecated package or missing endpoint:
+    the deployment is refused (no state change)
+  end note
 ```
 
----
-
-## Class Diagram — Infrastructure Layer
+## State machine — message
 
 ```mermaid
-classDiagram
-    class IntegrationPackageRepository {
-        <<interface>>
-        +findByStatus(TenantId, ArtifactStatus) IntegrationPackage[]
-        +findByVendor(TenantId, string) IntegrationPackage[]
-    }
-    class IntegrationPackageRepository {
-        +findByStatus(TenantId, ArtifactStatus) IntegrationPackage[]
-        +findByVendor(TenantId, string) IntegrationPackage[]
-    }
-    class IntegrationFlowRepository {
-        <<interface>>
-        +findByPackage(TenantId, IntegrationPackageId) IntegrationFlow[]
-        +findByStatus(TenantId, ArtifactStatus) IntegrationFlow[]
-        +findByDeploymentStatus(TenantId, DeploymentStatus) IntegrationFlow[]
-    }
-    class IntegrationFlowRepository {
-        +findByPackage(TenantId, IntegrationPackageId) IntegrationFlow[]
-        +findByStatus(TenantId, ArtifactStatus) IntegrationFlow[]
-        +findByDeploymentStatus(TenantId, DeploymentStatus) IntegrationFlow[]
-    }
-    IntegrationPackageRepository <|.. MemoryIntegrationPackageRepository
-    IntegrationFlowRepository <|.. MemoryIntegrationFlowRepository
+stateDiagram-v2
+  [*] --> completed : processed
+  [*] --> failed : receiver or mapping failed (payload kept)
+  failed --> retried : RetryMessage (a new message, attempt + 1)
+  failed --> cancelled : CancelMessage (payload discarded)
+  completed --> [*] : housekeeping after the retention
+  retried --> [*]
+  cancelled --> [*]
 ```
 
----
-
-## Sequence Diagram — Deploy Integration Flow
+## Sequence — an application sends a message
 
 ```mermaid
 sequenceDiagram
-    actor Client
-    participant Controller as IntegrationFlowController
-    participant UseCase as ManageIntegrationFlowsUseCase
-    participant Repo as MemoryIntegrationFlowRepository
-
-    Client->>+Controller: POST /api/v1/integration/flows/deploy/:id
-    Controller->>+UseCase: deploy(DeployFlowRequest)
-    UseCase->>+Repo: getById(tenantId, flowId)
-    Repo-->>-UseCase: IntegrationFlow
-    UseCase->>UseCase: set status=deployed, deploymentStatus=running
-    UseCase->>+Repo: update(tenantId, flow)
-    Repo-->>-UseCase: ok
-    UseCase-->>-Controller: UsecaseResult(true, flow.toJson())
-    Controller-->>-Client: 200 OK { flow JSON }
+  participant App as Application (service account)
+  participant REST as REST controller
+  participant UC as ManageFlows use case
+  participant RT as Runtime (domain)
+  participant Repo as Repositories
+  participant WD as WebhookDispatcher
+  App->>REST: POST /flows/{id}/messages (X-Correlation-ID, body)
+  REST->>UC: send(SendMessageCommand)
+  UC->>Repo: flow, mapping, tenant quota, messages since 24 h
+  alt flow not started or quota reached
+    UC-->>REST: rule violation (422)
+  else
+    UC->>RT: processMessage(flow, mapping, payload)
+    RT-->>UC: outcome (status, duration, error)
+    UC->>Repo: save MessageLog (payload only if failed), flow counters
+    UC->>Repo: audit log entry
+    UC->>WD: message.completed | message.failed
+    UC-->>REST: MessageLog
+  end
+  REST-->>App: 200 message (status, durationMs, error)
 ```
 
----
-
-## Sequence Diagram — Publish API Proxy
+## Sequence — publish an event
 
 ```mermaid
 sequenceDiagram
-    actor Client
-    participant Ctrl as ApiProxyController
-    participant UC as ManageApiProxiesUseCase
-    participant Repo as MemoryApiProxyRepository
-
-    Client->>+Ctrl: POST /api/v1/apimanagement/proxies/publish/:id
-    Ctrl->>+UC: publish(tenantId, id)
-    UC->>+Repo: getById(tenantId, id)
-    Repo-->>-UC: ApiProxy
-    UC->>UC: set status = published
-    UC->>+Repo: update(tenantId, proxy)
-    Repo-->>-UC: ok
-    UC-->>-Ctrl: UsecaseResult(true, proxy.toJson())
-    Ctrl-->>-Client: 200 OK { proxy JSON }
+  participant Op as Operator / application
+  participant UC as ManageQueues use case
+  participant Repo as Repositories
+  participant WD as WebhookDispatcher
+  Op->>UC: PublishEvent(topic, payload)
+  UC->>Repo: active subscriptions of the tenant
+  loop every subscription whose pattern matches the topic
+    UC->>Repo: its queue
+    alt queue active and not full
+      UC->>Repo: enqueue event
+    else queue full
+      UC->>WD: queue.full (once per publication)
+      alt with dead message queue
+        UC->>Repo: enqueue into the dead message queue
+      else without
+        UC->>Repo: count as discarded
+      end
+    else queue suspended or event too large
+      UC->>Repo: count as discarded
+    end
+  end
+  UC-->>Op: PublishResult (subscriptions, enqueued, deadLettered, discarded, queues)
 ```
 
----
-
-## Component Diagram
+## Frontend structure
 
 ```mermaid
-graph TB
-    subgraph Presentation
-        HTTP["HTTP Controllers<br/>(REST/JSON)"]
-        CLI["CLI Controller<br/>(MVC)"]
-        WEB["Web Controller<br/>(MVC / Diet)"]
-        GUI["GUI Controller<br/>(MVC / DlangUI)"]
-    end
-
-    subgraph Application
-        UC_PKG["ManageIntegrationPackagesUseCase"]
-        UC_FLOW["ManageIntegrationFlowsUseCase"]
-        UC_PROXY["ManageApiProxiesUseCase"]
-        UC_PROD["ManageApiProductsUseCase"]
-        UC_QUEUE["ManageMessageQueuesUseCase"]
-        UC_SUB["ManageTopicSubscriptionsUseCase"]
-        UC_PARTNER["ManageTradingPartnersUseCase"]
-        UC_MAPPING["ManageMessageMappingsUseCase"]
-    end
-
-    subgraph Domain
-        ENTITIES["Entities"]
-        PORTS["Repository Interfaces (Ports)"]
-        VALIDATORS["IntegrationValidator"]
-    end
-
-    subgraph Infrastructure
-        MEM["Memory Repositories"]
-        FILES["File Repositories (planned)"]
-        MONGO["MongoDB Repositories (planned)"]
-        CONFIG["SrvConfig / loadConfig()"]
-        CONTAINER["Container / buildContainer()"]
-    end
-
-    HTTP --> UC_PKG & UC_FLOW & UC_PROXY & UC_PROD & UC_QUEUE & UC_SUB & UC_PARTNER & UC_MAPPING
-    CLI --> UC_PKG & UC_FLOW
-    WEB --> UC_PKG & UC_FLOW & UC_PROXY
-    GUI --> UC_PKG & UC_FLOW
-
-    UC_PKG & UC_FLOW & UC_PROXY & UC_PROD & UC_QUEUE & UC_SUB & UC_PARTNER & UC_MAPPING --> PORTS
-    UC_PKG & UC_FLOW --> VALIDATORS
-
-    PORTS <|-- MEM
-    PORTS <|-- FILES
-    PORTS <|-- MONGO
-
-    CONTAINER --> MEM & UC_PKG & UC_FLOW & HTTP
-    CONFIG --> CONTAINER
+flowchart TB
+  C[Component.js<br/>login first, then the OData V4 model] --> App[App view<br/>ShellBar · SideNavigation]
+  App --> H1[Search · SearchDialog]
+  App --> H2[NotificationsPopover]
+  App --> H3[HelpDialog]
+  App --> H4[UserMenu · Profile · Settings · Password · language en/de]
+  App --> P1[Overview]
+  App --> P2[Design<br/>packages · flows · mappings]
+  P2 --> P3[FlowDetail<br/>messages · configuration · runtime]
+  App --> P4[Monitor]
+  App --> P5[Apis<br/>proxies · products]
+  App --> P6[EventMesh<br/>queues · subscriptions]
+  App --> P7[Partners]
+  App --> P8[Integration<br/>webhooks · accounts]
+  App --> P9[Admin<br/>users · roles · tenants · audit log]
+  B[BaseController<br/>generic dialogs · actions · navigation to search hits] -.-> P1 & P2 & P3 & P4 & P5 & P6 & P7 & P8 & P9
+  M[model<br/>session · settings · notifications · models · dialogs · formatter] -.-> B
 ```
+
+Every create and edit dialog is described once in `model/dialogs.js` (fragment, entity set or action, required
+fields, payload builder) and opened by the generic handlers of the BaseController.

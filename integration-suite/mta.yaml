@@ -1,0 +1,103 @@
+_schema-version: "3.3"
+ID: uim-integration-suite
+version: 1.0.0
+description: UIM Integration Suite — integration packages and flows, message monitor, API management, event mesh and B2B partners; D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  # ── D / vibe.d backend ────────────────────────────────────────────────────
+  # Users and BI tools go through the approuter (XSUAA); the health check is public.
+  - name: integration-suite-srv
+    type: custom
+    path: backend
+    build-parameters:
+      builder: custom
+      commands:
+        - dub build --build=release --config=defaultRun --compiler=ldc2
+        - dub build --build=release --config=cli --compiler=ldc2
+        - rm -rf dist && mkdir -p dist/config
+        - cp build/uim-integration-suite-platform-service build/uim-integration-suite-cli dist/
+        - cp config/default.json dist/config/
+      build-result: dist
+    parameters:
+      buildpack: binary_buildpack
+      command: ./uim-integration-suite-platform-service
+      memory: 256M
+      disk-quota: 512M
+      health-check-type: http
+      health-check-http-endpoint: /health
+    properties:
+      INTEGRATION_SUITE_HOST: 0.0.0.0
+      # The bound MongoDB service ("integration-suite-mongodb") provides mongoUri;
+      # with several instances only mongodb is a shared storage.
+      INTEGRATION_SUITE_STORAGE: mongodb
+      INTEGRATION_SUITE_MONGO_DATABASE: uim_integration_suite
+      INTEGRATION_SUITE_FRONTEND_DIR: ""
+      # authentication: the XSUAA binding below switches the service to xsuaa mode
+      INTEGRATION_SUITE_AUTH_MODE: open
+    provides:
+      - name: integration-suite-srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: integration-suite-xsuaa
+      - name: integration-suite-mongodb
+      - name: integration-suite-config
+
+  # ── Approuter (serves the Fiori app from resources/) ──────────────────────
+  - name: integration-suite-approuter
+    type: approuter.nodejs
+    path: approuter
+    build-parameters:
+      builder: custom
+      commands:
+        - rm -rf resources
+        - cp -r ../frontend resources
+        - rm -rf resources/test resources/localService resources/node_modules resources/dist
+        - npm install --omit=dev
+    parameters:
+      memory: 256M
+      disk-quota: 512M
+      keep-existing-routes: true
+    requires:
+      - name: integration-suite-xsuaa
+      - name: integration-suite-srv-api
+        group: destinations
+        properties:
+          name: integration-suite-srv
+          url: ~{srv-url}
+          forwardAuthToken: true
+          timeout: 60000
+
+resources:
+  - name: integration-suite-xsuaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: approuter/xs-security.json
+      config:
+        xsappname: uim-integration-suite-${space}
+
+  # A MongoDB instance (e.g. a user-provided service with {"uri": "mongodb://…"},
+  # tagged "mongodb"): cf cups integration-suite-mongodb -p '{"uri":"mongodb://user:pw@host:27017"}' -t mongodb
+  - name: integration-suite-mongodb
+    type: org.cloudfoundry.existing-service
+    parameters:
+      service-name: integration-suite-mongodb
+
+  # Runtime overrides read from VCAP_SERVICES (credentials of the service named
+  # "integration-suite-config"), e.g.:
+  #   cf update-user-provided-service integration-suite-config \
+  #     -p '{"jwtSecret":"<openssl rand -base64 48>","allowOutboundHttp":true,
+  #          "messageRetentionDays":30,"maxRequestBytes":8388608,"defaultLanguage":"de"}'
+  # allowOutboundHttp: webhooks are really delivered (default: simulated).
+  # workerTenants: the tenants whose messages, events and audit log the housekeeping handles.
+  - name: integration-suite-config
+    type: org.cloudfoundry.user-provided-service
+    parameters:
+      service-name: integration-suite-config
+      config:
+        workerTenants: ["default"]
