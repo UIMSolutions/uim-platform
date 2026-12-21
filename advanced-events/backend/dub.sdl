@@ -1,0 +1,49 @@
+name "advanced-events"
+description "Advanced event mesh service — broker services, queues, topics, subscriptions with topic filters and selectors, event schemas, applications and mesh bridges; messages are published, routed over bridges, received, acknowledged, redelivered, dead-lettered and expired. Multi-tenant (tenant registry, plans, quotas). D/vibe.d backend with REST, OData v4 (SAP Fiori), built-in JWT login with users and roles, XSUAA, notifications, central search and a CLI; storage in memory, a JSON file, SQLite or MongoDB"
+homepage "https://github.com/UIMSolutions/uim-platform"
+authors "Ozan Nurettin Süel" "UI Manufaktur (R.I.P)"
+copyright "Copyright © 2018-2026, Ozan Nurettin Süel"
+license "Apache-2.0"
+
+targetPath "build"
+sourcePaths "source"
+importPaths "source"
+
+// uim-framework brings uim.service: generic OData v4 engine, document stores,
+// HS256/RS256 token verification, configuration loader and the CLI framework.
+// vibe-d includes vibe.db.mongo (storage "mongodb").
+dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-foundation.git" version="~main"
+dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="~main"
+dependency "vibe-d" version="~>0.10.7"
+
+// storage "sqlite" (etc.c.sqlite3 of Phobos)
+libs "sqlite3"
+
+buildRequirements "allowWarnings" "silenceDeprecations"
+
+// ── HTTP server: REST (/api/v1/event-mesh) + OData v4 (/odata/v4/event-mesh) + Fiori (/app) + /auth ──
+// dub build --compiler=dmd            (or --config=defaultRun)
+// ./build/uim-event-mesh-platform-service
+configuration "defaultRun" {
+	targetType "executable"
+	targetName "uim-event-mesh-platform-service"
+	mainSourceFile "source/app.d"
+	excludedSourceFiles "source/cli.d"
+}
+
+// ── Command line interface ──────────────────────────────────────────────────
+// dub build --compiler=dmd --config=cli
+// ./build/uim-event-mesh-cli help
+configuration "cli" {
+	targetType "executable"
+	targetName "uim-event-mesh-cli"
+	mainSourceFile "source/cli.d"
+	excludedSourceFiles "source/app.d"
+}
+
+// ── Unit and flow tests (dub test --compiler=dmd) ───────────────────────────
+configuration "defaultTest" {
+	targetType "library"
+	sourcePaths "tests"
+	excludedSourceFiles "source/app.d" "source/cli.d"
+}

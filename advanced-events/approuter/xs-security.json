@@ -1,0 +1,28 @@
+{
+  "xsappname": "uim-event-mesh",
+  "tenant-mode": "dedicated",
+  "description": "UIM Event Mesh — event brokers, queues, topics, subscriptions, messages, schemas and mesh bridges",
+  "scopes": [
+    { "name": "$XSAPPNAME.Read", "description": "Read the mesh, its messages and the key figures" },
+    { "name": "$XSAPPNAME.Publish", "description": "Publish, receive, acknowledge and reject messages (includes Read)" },
+    { "name": "$XSAPPNAME.Manage", "description": "Create, change and delete brokers, queues, topics, subscriptions, schemas, applications and bridges; purge queues, demo content and housekeeping (includes Publish)" },
+    { "name": "$XSAPPNAME.Admin", "description": "Users and roles of the built-in login, the tenant registry and the audit log" }
+  ],
+  "authorities": ["$XSAPPNAME.Read", "$XSAPPNAME.Publish"],
+  "role-templates": [
+    { "name": "Viewer", "description": "Read only", "scope-references": ["$XSAPPNAME.Read"] },
+    { "name": "Publisher", "description": "Publish and consume messages",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Publish"] },
+    { "name": "Operator", "description": "Operate the mesh",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Publish", "$XSAPPNAME.Manage"] },
+    { "name": "Administrator", "description": "Everything",
+      "scope-references": ["$XSAPPNAME.Read", "$XSAPPNAME.Publish", "$XSAPPNAME.Manage", "$XSAPPNAME.Admin"] }
+  ],
+  "role-collections": [
+    { "name": "EventMeshViewer", "role-template-references": ["$XSAPPNAME.Viewer"] },
+    { "name": "EventMeshPublisher", "role-template-references": ["$XSAPPNAME.Publisher"] },
+    { "name": "EventMeshOperator", "role-template-references": ["$XSAPPNAME.Operator"] },
+    { "name": "EventMeshAdministrator", "role-template-references": ["$XSAPPNAME.Administrator"] }
+  ],
+  "oauth2-configuration": { "redirect-uris": ["https://*.hana.ondemand.com/**", "https://*.cfapps.*.hana.ondemand.com/**", "http://localhost:5000/**"] }
+}
