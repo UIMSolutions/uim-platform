@@ -1,0 +1,16 @@
+tr(id="role-" ~ role.id.value)
+  td
+    a.fw-bold(href=page.base ~ "/roles/" ~ page.url(role.id.value))= role.name
+    - if (role.builtIn)
+      span.badge.bg-secondary-lt.ms-2= page.t("common.builtIn")
+  - foreach (s; page.allScopes)
+    - bool locked = role.builtIn && role.id.value == "Administrator";
+    - if (locked)
+      td.rights-cell(aria-disabled="true", title=page.t("scope." ~ s))
+        i.ti.ti-lock.text-secondary
+    - else
+      td.rights-cell(hx-post=page.base ~ "/rights/toggle", hx-vals=`{"role": "` ~ role.id.value ~ `", "scope": "` ~ s ~ `"}`, hx-target="closest tr", hx-swap="outerHTML", role="button", tabindex="0", aria-pressed=role.grants(s) ? "true" : "false", title=page.t("scope." ~ s), hx-trigger="click, keyup[key=='Enter']")
+        - if (role.grants(s))
+          i.ti.ti-circle-check-filled.text-green(style="font-size: 1.4rem")
+        - else
+          i.ti.ti-circle.text-secondary(style="font-size: 1.4rem")

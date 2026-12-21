@@ -1,0 +1,77 @@
+extends layout
+
+block content
+  .row.row-cards
+    .col-lg-8
+      .card
+        .table-responsive
+          table.table.table-vcenter.card-table
+            thead
+              tr
+                th= page.t("users.user")
+                th= page.t("users.roles")
+                th= page.t("users.effective")
+                th= page.t("users.lastLogin")
+                th.w-1
+            tbody
+              - foreach (row; rows)
+                - auto u = row.user;
+                tr
+                  td
+                    .d-flex.align-items-center
+                      span.avatar.avatar-sm.me-2.bg-secondary-lt= u.id.value.length ? u.id.value[0 .. 1] : "?"
+                      div
+                        a.fw-bold(href=page.base ~ "/users/" ~ page.url(u.id.value))= u.displayName.length ? u.displayName : u.id.value
+                        .small.text-secondary #{u.id.value} · #{u.email} · #{u.language}
+                        - if (page.isLocked(u))
+                          span.badge.bg-red-lt.mt-1
+                            i.ti.ti-lock.me-1
+                            | #{page.t("users.locked")}
+                  td
+                    - foreach (r; u.roles)
+                      span.badge.bg-azure-lt.me-1.mb-1= r
+                  td
+                    - foreach (s; row.scopes)
+                      span.badge.me-1.mb-1(class=page.scopeBadge(s), title=page.t("scope." ~ s))= s
+                  td.text-secondary= page.time(u.lastLoginAt)
+                  td.text-nowrap
+                    a.btn.btn-sm.btn-icon.btn-ghost-primary(href=page.base ~ "/users/" ~ page.url(u.id.value), title=page.t("common.edit"))
+                      i.ti.ti-edit
+                    - if (u.id.value != page.user)
+                      form.d-inline(method="post", action=page.base ~ "/users/" ~ page.url(u.id.value) ~ "/delete", onsubmit="return confirm(this.dataset.confirm)", data-confirm=page.t("common.confirmDelete"))
+                        input(type="hidden", name="_csrf", value=page.csrf)
+                        button.btn.btn-sm.btn-icon.btn-ghost-danger(type="submit", title=page.t("common.delete"))
+                          i.ti.ti-trash
+    .col-lg-4
+      .card
+        .card-header
+          h3.card-title= page.t("users.new")
+        .card-body
+          - if (!page.loginEnabled)
+            .alert.alert-info= page.t("session.openMode")
+          form(method="post", action=page.base ~ "/users", autocomplete="off")
+            input(type="hidden", name="_csrf", value=page.csrf)
+            .mb-2
+              label.form-label.required(for="u-id")= page.t("users.user")
+              input#u-id.form-control(type="text", name="id", required, pattern="[A-Za-z0-9][A-Za-z0-9._\\-]{0,63}")
+            .mb-2
+              label.form-label(for="u-name")= page.t("users.displayName")
+              input#u-name.form-control(type="text", name="displayName", maxlength="256")
+            .mb-2
+              label.form-label(for="u-mail")= page.t("users.email")
+              input#u-mail.form-control(type="email", name="email")
+            .mb-2
+              label.form-label(for="u-lang")= page.t("users.language")
+              select#u-lang.form-select(name="language")
+                - foreach (l; page.languages)
+                  option(value=l, selected=l == page.lang)= page.t("lang." ~ l)
+            .mb-2
+              label.form-label.required(for="u-pw")= page.t("users.password")
+              input#u-pw.form-control(type="password", name="password", required, autocomplete="new-password")
+            .mb-3
+              label.form-label= page.t("users.roles")
+              - foreach (r; roles)
+                label.form-check
+                  input.form-check-input(type="checkbox", name="roles", value=r.id.value, checked=r.id.value == "Viewer")
+                  span.form-check-label #{r.name}
+            button.btn.btn-primary.w-100(type="submit", disabled=!page.loginEnabled)= page.t("common.create")

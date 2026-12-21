@@ -1,0 +1,61 @@
+extends layout
+
+block content
+  .card.mb-3
+    .card-header
+      h3.card-title= page.t("topics.topics")
+    - if (items.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("topics.address")
+              th= page.t("common.broker")
+              th= page.t("common.status")
+              th= page.t("topics.schema")
+          tbody
+            - foreach (x; items)
+              tr
+                td.fw-bold= x.name
+                td
+                  code= x.topicString
+                td= brokers.get(x.brokerServiceId.value, x.brokerServiceId.value)
+                td
+                  span.badge(class=page.statusBadge(x.status))= page.statusText(x.status)
+                td= x.schemaId.value.length ? schemas.get(x.schemaId.value, x.schemaId.value) : "–"
+  .card
+    .card-header
+      h3.card-title= page.t("topics.subscriptions")
+    - if (subscriptions.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("topics.filter")
+              th= page.t("topics.selector")
+              th= page.t("common.broker")
+              th= page.t("messages.queue")
+              th= page.t("common.status")
+              th.text-end= page.t("topics.received")
+          tbody
+            - foreach (s; subscriptions)
+              tr
+                td.fw-bold= s.name
+                td
+                  code= s.topicFilter
+                td
+                  - if (s.selector.length)
+                    code= s.selector
+                  - else
+                    | –
+                td= brokers.get(s.brokerServiceId.value, s.brokerServiceId.value)
+                td= s.queueId.value.length ? targets.get("queue:" ~ s.queueId.value, s.queueId.value) : "–"
+                td
+                  span.badge(class=page.statusBadge(s.status))= page.statusText(s.status)
+                td.text-end= s.messageCount

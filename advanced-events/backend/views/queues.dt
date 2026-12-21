@@ -1,0 +1,46 @@
+extends layout
+
+block content
+  .card
+    - if (rows.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("common.broker")
+              th= page.t("common.status")
+              th.text-end= page.t("queues.depth")
+              th(style="min-width: 10rem")= page.t("queues.fill")
+              th= page.t("queues.dead")
+              th.w-1
+          tbody
+            - foreach (r; rows)
+              - auto q = r.queue;
+              tr
+                td
+                  a.fw-bold(href=page.base ~ "/messages?queue=" ~ page.url(q.id.value))= q.name
+                  .small.text-secondary= q.description.length ? q.description : q.id.value
+                td= r.broker
+                td
+                  span.badge(class=page.statusBadge(q.status))= page.statusText(q.status)
+                td.text-end= r.depth
+                td
+                  .d-flex.align-items-center
+                    .progress.progress-sm.me-2.flex-fill
+                      .progress-bar(class=page.fillColor(r.percent), style="width: " ~ r.percent.to!string ~ "%", role="progressbar", aria-label=page.t("queues.fill"), aria-valuenow=r.percent.to!string, aria-valuemin="0", aria-valuemax="100")
+                    span.small.text-nowrap #{page.size(r.bytes)} / #{q.maxMsgSpoolUsage} MB
+                td= q.deadMessageQueue.value.length ? queueNames.get(q.deadMessageQueue.value, q.deadMessageQueue.value) : "–"
+                td.text-nowrap
+                  - if (page.can("Publish"))
+                    form.d-inline(method="post", action=page.base ~ "/queues/" ~ page.url(q.id.value) ~ "/receive")
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.btn.btn-sm.btn-icon.btn-ghost-primary(type="submit", title=page.t("queues.receive"), aria-label=page.t("queues.receive"))
+                        i.ti.ti-mail-down
+                  - if (page.can("Manage") && r.depth > 0)
+                    form.d-inline(method="post", action=page.base ~ "/queues/" ~ page.url(q.id.value) ~ "/purge", onsubmit="return confirm(this.dataset.confirm)", data-confirm=page.t("queues.purge") ~ ": " ~ q.name ~ " – " ~ page.t("common.confirm"))
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.btn.btn-sm.btn-icon.btn-ghost-danger(type="submit", title=page.t("queues.purge"), aria-label=page.t("queues.purge"))
+                        i.ti.ti-eraser

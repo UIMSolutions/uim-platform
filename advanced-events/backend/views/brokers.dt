@@ -1,0 +1,33 @@
+extends layout
+
+block content
+  .card
+    - if (items.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("common.status")
+              th= page.t("brokers.class")
+              th= page.t("brokers.region")
+              th= page.t("brokers.version")
+              th.text-end= page.t("nav.queues")
+              th.text-end= page.t("topics.topics")
+              th.text-end= page.t("topics.subscriptions")
+          tbody
+            - foreach (b; items)
+              tr
+                td
+                  .fw-bold= b.name
+                  .small.text-secondary= b.description.length ? b.description : b.id.value
+                td
+                  span.badge(class=page.statusBadge(b.status))= page.statusText(b.status)
+                td= page.statusText(b.serviceClass)
+                td #{b.cloudProvider}#{b.region.length ? " · " ~ b.region : ""}
+                td= b.version_.length ? b.version_ : "–"
+                td.text-end= queueCount.get(b.id.value, 0)
+                td.text-end= topicCount.get(b.id.value, 0)
+                td.text-end= subscriptionCount.get(b.id.value, 0)

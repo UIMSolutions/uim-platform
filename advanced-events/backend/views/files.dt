@@ -1,0 +1,49 @@
+extends layout
+
+block actions
+  span.text-secondary= page.t("files.usage", usage[0].to!string, page.size(usage[1]))
+
+block content
+  .row.row-cards
+    - if (page.can("Manage"))
+      .col-lg-4
+        .card
+          .card-header
+            h3.card-title= page.t("files.upload")
+          .card-body
+            form(method="post", action=page.base ~ "/files", enctype="multipart/form-data")
+              input(type="hidden", name="_csrf", value=page.csrf)
+              .mb-3
+                label.form-label(for="file")= page.t("files.file")
+                input#file.form-control(type="file", name="file", required)
+              .mb-3
+                label.form-label(for="folder")= page.t("files.folder")
+                input#folder.form-control(type="text", name="folder", value=folder, placeholder=page.t("files.folderHint"), list="folder-list")
+                datalist#folder-list
+                  - foreach (f; folders)
+                    option(value=f)
+              .mb-3
+                label.form-label(for="brokerServiceId")= page.t("common.broker")
+                select#brokerServiceId.form-select(name="brokerServiceId")
+                  option(value="")= page.t("common.none")
+                  - foreach (id, name; brokers)
+                    option(value=id)= name
+              .mb-3
+                label.form-label(for="description")= page.t("common.description")
+                textarea#description.form-control(name="description", rows="2", maxlength="1000")
+              button.btn.btn-primary.w-100(type="submit")
+                i.ti.ti-upload.me-2
+                | #{page.t("files.upload")}
+    .col
+      .card
+        .card-header
+          .d-flex.flex-wrap.gap-1(data-filter-group="1")
+            a.btn.btn-sm(href=page.base ~ "/files", class=folder.length == 0 ? "btn-primary" : "", hx-get=page.base ~ "/files", hx-target="#file-table", hx-push-url="true")
+              i.ti.ti-folders.me-1
+              | #{page.t("files.root")}
+            - foreach (f; folders)
+              a.btn.btn-sm(href=page.base ~ "/files?folder=" ~ page.url(f), class=f == folder ? "btn-primary" : "", hx-get=page.base ~ "/files?folder=" ~ page.url(f), hx-target="#file-table", hx-push-url="true")
+                i.ti.ti-folder.me-1
+                | #{f}
+        #file-table
+          include files_table

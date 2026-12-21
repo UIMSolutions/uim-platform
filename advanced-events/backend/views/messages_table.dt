@@ -1,0 +1,40 @@
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th= page.t("messages.topic")
+          th= page.t("common.status")
+          th= page.t("messages.priority")
+          th= page.t("messages.target")
+          th.text-end= page.t("common.size")
+          th= page.t("messages.publishedAt")
+      tbody
+        - foreach (m; items)
+          tr
+            td
+              a.fw-bold(href=page.base ~ "/messages/" ~ page.url(m.id.value))= m.topicString.length ? m.topicString : m.id.value
+              .small.text-secondary= m.correlationId.length ? m.correlationId : m.id.value
+            td
+              span.badge(class=page.statusBadge(m.status))= page.statusText(m.status)
+              - if (m.redeliveryCount > 0)
+                span.badge.bg-secondary-lt.ms-1(title=page.t("messages.redeliveries")) ×#{m.redeliveryCount}
+              - if (m.statusReason.length)
+                .small.text-secondary= page.reason(m.statusReason)
+            td
+              span.badge(class=page.priorityBadge(m.priority))= page.t("priority." ~ m.priority)
+            td
+              - if (m.queueId.value.length)
+                i.ti.ti-stack-2.me-1.text-secondary
+                | #{targets.get("queue:" ~ m.queueId.value, m.queueId.value)}
+              - else if (m.subscriptionId.value.length)
+                i.ti.ti-bell.me-1.text-secondary
+                | #{targets.get("subscription:" ~ m.subscriptionId.value, m.subscriptionId.value)}
+              - else
+                | –
+            td.text-end.text-nowrap= page.size(m.payloadBytes)
+            td.text-secondary.text-nowrap= page.time(m.publishedAt)
+  - if (total > items.length)
+    .card-footer.text-secondary= page.t("common.more", items.length.to!string, total.to!string)

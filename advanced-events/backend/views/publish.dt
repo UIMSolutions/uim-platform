@@ -1,0 +1,47 @@
+extends layout
+
+block content
+  .card
+    .card-body
+      form(method="post", action=page.base ~ "/publish", hx-post=page.base ~ "/publish", hx-target="#publish-result", hx-disabled-elt="find button[type=submit]")
+        input(type="hidden", name="_csrf", value=page.csrf)
+        #publish-result(aria-live="polite")
+        .row.g-3
+          .col-md-4
+            label.form-label(for="p-broker")= page.t("common.broker")
+            select#p-broker.form-select(name="brokerServiceId")
+              - foreach (b; brokers)
+                option(value=b.id.value) #{b.name} (#{page.statusText(b.status)})
+          .col-md-4
+            label.form-label(for="p-topic")= page.t("publish.toTopic")
+            input#p-topic.form-control(type="text", name="topicString", maxlength="250", list="topic-list", placeholder="orders/eu/created")
+            datalist#topic-list
+              - foreach (x; topics)
+                option(value=x)
+          .col-md-4
+            label.form-label(for="p-queue")= page.t("publish.toQueue")
+            select#p-queue.form-select(name="queueId")
+              option(value="")= page.t("common.none")
+              - foreach (q; queues)
+                option(value=q.id.value)= q.name
+          .col-12
+            label.form-label.required(for="p-payload")= page.t("messages.payload")
+            textarea#p-payload.form-control.font-monospace(name="payload", rows="8", required, spellcheck="false") {}
+          .col-md-3
+            label.form-label(for="p-type")= page.t("messages.contentType")
+            input#p-type.form-control(type="text", name="contentType", value="application/json", maxlength="200")
+          .col-md-3
+            label.form-label(for="p-priority")= page.t("messages.priority")
+            select#p-priority.form-select(name="priority")
+              - foreach (x; page.priorities)
+                option(value=x, selected=x == "normal")= page.t("priority." ~ x)
+          .col-md-3
+            label.form-label(for="p-correlation")= page.t("messages.correlation")
+            input#p-correlation.form-control(type="text", name="correlationId", maxlength="200")
+          .col-md-3
+            label.form-label(for="p-ttl")= page.t("publish.ttl")
+            input#p-ttl.form-control(type="number", name="timeToLive", min="0", value="0")
+          .col-12.text-end
+            button.btn.btn-primary(type="submit")
+              i.ti.ti-send.me-2
+              | #{page.t("nav.publish")}

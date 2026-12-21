@@ -1,0 +1,27 @@
+extends layout
+
+block actions
+  - if (page.can("Publish"))
+    a.btn.btn-primary(href=page.base ~ "/publish")
+      i.ti.ti-send.me-2
+      | #{page.t("nav.publish")}
+
+block content
+  .card
+    .card-header
+      .d-flex.flex-wrap.gap-1(data-filter-group="1")
+        - foreach (s; statuses)
+          - string[] parts;
+          - if (s.length) parts ~= "status=" ~ s;
+          - if (queue.length) parts ~= "queue=" ~ page.url(queue);
+          - auto href = page.base ~ "/messages" ~ (parts.length ? "?" ~ page.query(parts) : "");
+          a.btn.btn-sm(href=href, class=s == status ? "btn-primary" : "", hx-get=href, hx-target="#message-table", hx-push-url="true")
+            = s.length ? page.statusText(s) : page.t("common.all")
+      - if (queue.length)
+        .card-actions
+          a.btn.btn-sm(href=page.base ~ "/messages", title=page.t("common.all"))
+            i.ti.ti-stack-2.me-1
+            | #{targets.get("queue:" ~ queue, queue)}
+            i.ti.ti-x.ms-1
+    #message-table
+      include messages_table

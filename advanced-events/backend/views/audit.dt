@@ -1,0 +1,12 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      .d-flex.flex-wrap.gap-1(data-filter-group="1")
+        - foreach (c; categories)
+          - auto href = page.base ~ "/audit" ~ (c.length ? "?category=" ~ c : "");
+          a.btn.btn-sm(href=href, class=c == category ? "btn-primary" : "", hx-get=href, hx-target="#audit-table", hx-push-url="true")
+            = c.length ? page.t("category." ~ c) : page.t("common.all")
+    #audit-table
+      include audit_table
