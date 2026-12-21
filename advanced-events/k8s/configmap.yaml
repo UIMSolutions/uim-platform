@@ -9,3 +9,15 @@ metadata:
 data:
   EVENT_MESH_HOST: "0.0.0.0"
   EVENT_MESH_PORT: "8108"
+  # sqlite on the volume /data (one replica) | mongodb (several replicas, EVENT_MESH_MONGO_URI in the secret)
+  EVENT_MESH_STORAGE: "sqlite"
+  EVENT_MESH_DATABASE_FILE: "/data/event-mesh.db"
+  # file storage: on the volume; several replicas need a shared (ReadWriteMany) volume
+  EVENT_MESH_FILE_STORAGE_DIR: "/data/files"
+  # tabler.io web console under /ui
+  EVENT_MESH_WEB_CONSOLE: "true"
+  EVENT_MESH_FRONTEND_DIR: "/app/frontend"
+  # jwt: built-in login (users, roles, tenants); xsuaa: behind the approuter on SAP BTP
+  EVENT_MESH_AUTH_MODE: "jwt"
+  EVENT_MESH_DEFAULT_LANGUAGE: "en"
+  EVENT_MESH_MESSAGE_RETENTION_DAYS: "7"

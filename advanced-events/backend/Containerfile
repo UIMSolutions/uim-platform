@@ -38,6 +38,7 @@ ENV EVENT_MESH_HOST=0.0.0.0 \
     EVENT_MESH_STORAGE=sqlite \
     EVENT_MESH_DATABASE_FILE=/data/event-mesh.db \
     EVENT_MESH_DATA_FILE=/data/event-mesh.json \
+    EVENT_MESH_FILE_STORAGE_DIR=/data/files \
     EVENT_MESH_FRONTEND_DIR=/app/frontend \
     EVENT_MESH_AUTH_MODE=jwt
 VOLUME ["/data"]

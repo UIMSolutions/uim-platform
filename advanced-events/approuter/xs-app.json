@@ -26,6 +26,14 @@
       "authenticationType": "xsuaa"
     },
     {
+      "source": "^/ui(/.*)?$",
+      "target": "/ui$1",
+      "destination": "event-mesh-srv",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false,
+      "scope": "$XSAPPNAME.Read"
+    },
+    {
       "source": "^/health$",
       "destination": "event-mesh-srv",
       "authenticationType": "none"

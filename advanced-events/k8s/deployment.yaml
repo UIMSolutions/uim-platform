@@ -8,6 +8,8 @@ metadata:
     part-of: uim-platform
 spec:
   replicas: 1
+  strategy:
+    type: Recreate   # the SQLite volume has one writer
   selector:
     matchLabels:
       app: event-mesh
@@ -16,6 +18,10 @@ spec:
       labels:
         app: event-mesh
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
       containers:
       - name: event-mesh
         image: uim-platform/event-mesh:latest
@@ -25,6 +31,8 @@ spec:
         envFrom:
         - configMapRef:
             name: event-mesh-config
+        - secretRef:
+            name: event-mesh-secret   # see secret.example.yaml
         livenessProbe:
           httpGet:
             path: /health
@@ -44,3 +52,17 @@ spec:
           limits:
             memory: "256Mi"
             cpu: "500m"
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: event-mesh-data
+      - name: tmp
+        emptyDir: {}
