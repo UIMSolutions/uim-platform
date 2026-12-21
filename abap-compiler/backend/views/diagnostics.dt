@@ -1,0 +1,22 @@
+- if (job.diagnostics.length == 0)
+  .card-body
+    .text-green
+      i.ti.ti-circle-check.me-2
+      | #{page.t("jobs.clean")}
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table.table-sm
+      thead
+        tr
+          th.w-1= page.t("diag.severity")
+          th.w-1= page.t("diag.code")
+          th.w-1.text-end= page.t("diag.line")
+          th= page.t("diag.message")
+      tbody
+        - foreach (d; job.diagnostics)
+          tr
+            td
+              span.badge(class=page.severityBadge(cast(string) d.severity))= page.statusText(cast(string) d.severity)
+            td.font-monospace.text-nowrap= d.code
+            td.text-end.font-monospace.text-nowrap= d.line > 0 ? d.line.to!string ~ (d.column > 0 ? ":" ~ d.column.to!string : "") : "–"
+            td= d.text(page.lang)

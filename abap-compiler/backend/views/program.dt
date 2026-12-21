@@ -1,0 +1,98 @@
+extends layout
+
+block actions
+  .btn-list
+    a.btn(href=page.base ~ "/programs")
+      i.ti.ti-arrow-left.me-1
+      | #{page.t("common.back")}
+    a.btn(href=page.base ~ "/programs/" ~ page.url(program.id.value) ~ "/source", title=page.t("programs.download"))
+      i.ti.ti-download.me-1
+      | .abap
+
+block content
+  .row.row-cards
+    .col-lg-8
+      form.card(method="post", action=page.base ~ "/programs/" ~ page.url(program.id.value))
+        input(type="hidden", name="_csrf", value=page.csrf)
+        .card-header
+          h3.card-title.font-monospace= program.name
+          span.badge.ms-2(class=page.statusBadge(cast(string) program.compileState))= page.statusText(cast(string) program.compileState)
+          .card-actions.btn-list
+            - if (page.can("Compile"))
+              button.btn.btn-sm(type="submit", formaction=page.base ~ "/programs/" ~ page.url(program.id.value) ~ "/check", title="Ctrl+F2")
+                i.ti.ti-checklist.me-1
+                | #{page.t("programs.check")}
+              button.btn.btn-sm.btn-primary(type="submit", formaction=page.base ~ "/programs/" ~ page.url(program.id.value) ~ "/compile")
+                i.ti.ti-player-play.me-1
+                | #{page.t("programs.compile")}
+        .card-body
+          .row.g-2.mb-2
+            .col-md-6
+              label.form-label(for="p-title")= page.t("programs.title")
+              input#p-title.form-control(type="text", name="title", value=program.title, maxlength="70", readonly=!page.can("Develop"))
+            .col-md-3
+              label.form-label(for="p-type")= page.t("programs.type")
+              select#p-type.form-select(name="programType", disabled=!page.can("Develop"))
+                - foreach (t; page.programTypes)
+                  option(value=t, selected=t == cast(string) program.programType)= page.programTypeText(t)
+            .col-md-3
+              label.form-label(for="p-pkg")= page.t("programs.package")
+              input#p-pkg.form-control.font-monospace(type="text", name="packageName", value=program.packageName, maxlength="30", readonly=!page.can("Develop"))
+          label.form-label(for="p-source")= page.t("programs.source")
+          textarea#p-source.form-control.code-editor(name="sourceCode", rows="22", spellcheck="false", readonly=!page.can("Develop"))= program.sourceCode
+        - if (page.can("Develop"))
+          .card-footer.d-flex
+            button.btn.btn-outline-danger(type="submit", formaction=page.base ~ "/programs/" ~ page.url(program.id.value) ~ "/delete", formnovalidate, onclick="return confirm(this.dataset.confirm)", data-confirm=page.t("common.confirmDelete"))
+              i.ti.ti-trash.me-1
+              | #{page.t("common.delete")}
+            button.btn.btn-primary.ms-auto(type="submit")
+              i.ti.ti-device-floppy.me-1
+              | #{page.t("common.save")}
+      - if (last.id.value.length)
+        .card.mt-3
+          .card-header
+            h3.card-title #{page.t("programs.lastResult")} · #{page.statusText(cast(string) last.status)}
+            .card-actions
+              a.btn.btn-sm(href=page.base ~ "/jobs/" ~ page.url(last.id.value))= page.t("jobs.details")
+          - auto job = last;
+          include diagnostics
+    .col-lg-4
+      .card.mb-3
+        .card-body
+          dl.row.mb-0
+            dt.col-6= page.t("programs.language")
+            dd.col-6= program.language
+            dt.col-6= page.t("programs.compilations")
+            dd.col-6= program.compilations.to!string
+            dt.col-6= page.t("programs.lastCompiled")
+            dd.col-6= page.time(program.lastCompiledAt)
+            dt.col-6= page.t("common.createdBy")
+            dd.col-6= program.createdBy.value
+            dt.col-6= page.t("common.changedAt")
+            dd.col-6= page.time(program.updatedAt)
+      .card.mb-3
+        .card-header
+          h3.card-title #{page.t("nav.jobs")} (#{jobs.length})
+        .list-group.list-group-flush
+          - if (jobs.length == 0)
+            .list-group-item.text-secondary= page.t("common.empty")
+          - foreach (j; jobs.length > 10 ? jobs[0 .. 10] : jobs)
+            a.list-group-item.list-group-item-action.d-flex.align-items-center(href=page.base ~ "/jobs/" ~ page.url(j.id.value))
+              span.badge.me-2(class=page.statusBadge(cast(string) j.status))= page.statusText(cast(string) j.status)
+              span.small= j.checkOnly ? page.t("jobs.check") : page.t("jobs.compile")
+              span.small.text-secondary.ms-auto= page.time(j.startedAt)
+      .card
+        .card-header
+          h3.card-title #{page.t("nav.files")} (#{files.length})
+          .card-actions
+            a.btn.btn-sm(href=page.base ~ "/files?program=" ~ page.url(program.id.value))
+              i.ti.ti-paperclip.me-1
+              | #{page.t("files.attach")}
+        .list-group.list-group-flush
+          - if (files.length == 0)
+            .list-group-item.text-secondary= page.t("common.empty")
+          - foreach (f; files)
+            a.list-group-item.list-group-item-action.d-flex(href=page.base ~ "/files/" ~ f.id.value ~ "/download")
+              i.ti.ti-file.me-2
+              span.text-truncate= f.path
+              span.small.text-secondary.ms-auto= page.size(f.sizeBytes)

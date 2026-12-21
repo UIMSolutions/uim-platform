@@ -1,0 +1,53 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:u="sap.ui.unified"
+  xmlns:ce="sap.ui.codeeditor">
+  <Dialog id="compileDialog" title="{i18n>compileSource}" contentWidth="56rem" contentHeight="80%" draggable="true" resizable="true">
+    <VBox class="sapUiSmallMargin">
+      <MessageStrip text="{i18n>compileSourceHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear">
+        <Select selectedKey="{view>/form/compile/programType}" items="{path: 'view>/lists/programTypes', templateShareable: false}"
+          tooltip="{i18n>colType}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </Select>
+        <Input value="{view>/form/compile/programName}" placeholder="{i18n>colProgram}" width="14rem" maxLength="40"/>
+        <CheckBox text="{i18n>syntaxCheckOnly}" selected="{view>/form/compile/checkOnly}"/>
+        <ToolbarSpacer/>
+        <u:FileUploader buttonOnly="true" buttonText="{i18n>chooseFile}" icon="sap-icon://upload" sameFilenameAllowed="true"
+          fileType="abap,txt,prog" maximumFileSize="0.5" change=".onFileChosen" fileSizeExceed=".onFileTooLarge">
+          <u:customData><core:CustomData key="target" value="/form/compile"/></u:customData>
+        </u:FileUploader>
+      </OverflowToolbar>
+      <ce:CodeEditor id="compileEditor" type="abap" height="18rem" value="{view>/form/compile/sourceCode}" lineNumbers="true"/>
+      <MessageStrip visible="{= !!${view>/adHoc} }" class="sapUiSmallMarginTop" showIcon="true"
+        type="{= ${view>/adHoc/status} === 'succeeded' ? 'Success' : 'Error' }"
+        text="{parts: ['view>/adHoc/status', 'view>/adHoc/errors', 'view>/adHoc/warnings', 'view>/adHoc/statements'], formatter: '.adHocText'}"/>
+      <Table noDataText="{i18n>noDiagnostics}" visible="{= !!${view>/adHoc} }"
+        items="{path: 'view>/adHoc/diagnosticList', templateShareable: false}">
+        <columns>
+          <Column width="7rem"><Text text="{i18n>colSeverity}"/></Column>
+          <Column width="7rem"><Text text="{i18n>colCode}"/></Column>
+          <Column width="9rem"><Text text="{i18n>colPosition}"/></Column>
+          <Column><Text text="{i18n>colMessage}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem highlight="{path: 'view>severity', formatter: '.formatter.state'}">
+            <ObjectStatus text="{path: 'view>severity', formatter: '.enumText'}" state="{path: 'view>severity', formatter: '.formatter.state'}"
+              icon="{path: 'view>severity', formatter: '.formatter.icon'}"/>
+            <Text text="{view>code}"/>
+            <Text text="{parts: ['view>line', 'view>column'], formatter: '.positionText'}"/>
+            <Text text="{view>message}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Panel headerText="{i18n>tabIntermediateCode}" expandable="true" expanded="false"
+        visible="{= !!${view>/adHoc/generatedCode} }" class="sapUiSmallMarginTop">
+        <Text text="{view>/adHoc/generatedCode}" class="abcMono abcPre abcCode"/>
+      </Panel>
+    </VBox>
+    <buttons>
+      <Button id="compileRun" text="{= ${view>/form/compile/checkOnly} ? ${i18n>check} : ${i18n>compile} }" type="Emphasized"
+        icon="sap-icon://process" press=".onSave"/>
+      <Button text="{i18n>openJob}" press=".onOpenAdHocJob" visible="{= !!${view>/adHoc} }"/>
+      <Button text="{i18n>close}" press=".onCloseDialog"/>
+    </buttons>
+  </Dialog>
+</core:FragmentDefinition>

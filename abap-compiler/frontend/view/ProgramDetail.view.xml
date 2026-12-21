@@ -1,0 +1,118 @@
+<mvc:View controllerName="uim.abap.controller.ProgramDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form"
+  xmlns:ce="sap.ui.codeeditor">
+  <Page id="programPage" showHeader="false">
+    <content>
+      <ObjectHeader id="programHeader" title="{name}" icon="{path: 'programType', formatter: '.formatter.icon'}"
+        number="{path: 'sourceLines', formatter: '.formatter.count'}" numberUnit="{i18n>colLines}" responsive="true"
+        backgroundDesign="Solid" class="sapUiResponsivePadding--header">
+        <statuses>
+          <ObjectStatus title="{i18n>colCompileState}" text="{path: 'compileState', formatter: '.enumText'}"
+            state="{path: 'compileState', formatter: '.formatter.state'}" icon="{path: 'compileState', formatter: '.formatter.icon'}"/>
+          <ObjectStatus title="{i18n>colOutcome}" visible="{= %{compileState} !== 'notCompiled' }"
+            text="{parts: [{path: 'errors', targetType: 'any'}, {path: 'warnings', targetType: 'any'}], formatter: '.outcomeText'}"/>
+          <ObjectStatus text="{i18n>unsavedChanges}" state="Warning" icon="sap-icon://edit" visible="{view>/editor/dirty}"/>
+        </statuses>
+        <attributes>
+          <ObjectAttribute title="{i18n>colTitle}" text="{title}"/>
+          <ObjectAttribute title="{i18n>colType}" text="{path: 'programType', formatter: '.enumText'}"/>
+          <ObjectAttribute title="{i18n>colPackage}" text="{packageName}"/>
+          <ObjectAttribute title="{i18n>colLastCompiled}" text="{path: 'lastCompiledAt', targetType: 'any', formatter: '.formatter.dateTime'}"
+            visible="{= !!%{lastCompiledAt} }"/>
+        </attributes>
+      </ObjectHeader>
+      <OverflowToolbar class="sapUiTinyMarginTop">
+        <Button icon="sap-icon://nav-back" tooltip="{i18n>back}" press=".onNavBack"/>
+        <Text text="{view>/editor/cursor}" class="sapUiSmallMarginBegin"/>
+        <ToolbarSpacer/>
+        <Button id="detailSave" text="{i18n>save}" icon="sap-icon://save" type="Emphasized" press=".onSaveSource"
+          visible="{session>/canDevelop}" enabled="{view>/editor/dirty}"/>
+        <Button id="detailCheck" text="{i18n>check}" icon="sap-icon://inspection" press=".onCheck" visible="{session>/canCompile}"
+          tooltip="{i18n>checkTooltip}"/>
+        <Button id="detailCompile" text="{i18n>compile}" icon="sap-icon://process" press=".onCompile" visible="{session>/canCompile}"
+          tooltip="{i18n>compileTooltip}"/>
+        <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditProgram" visible="{session>/canDevelop}"/>
+        <Button text="{i18n>download}" icon="sap-icon://download" press=".onDownload"/>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteProgram" visible="{session>/canDevelop}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefreshDetail"/>
+      </OverflowToolbar>
+      <IconTabBar id="programTabs" selectedKey="{view>/tab}" select=".onDetailTab" expandable="false"
+        class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="source" icon="sap-icon://syntax" text="{i18n>tabSource}">
+            <ce:CodeEditor id="sourceEditor" type="abap" height="60vh" lineNumbers="true" syntaxHints="false"
+              value="{view>/editor/source}" editable="{session>/canDevelop}" liveChange=".onSourceChange"/>
+          </IconTabFilter>
+          <IconTabFilter key="diagnostics" icon="sap-icon://message-popup" text="{i18n>tabDiagnostics}"
+            count="{= ${view>/diagnostics}.length }"
+            iconColor="{= ${view>/job/errors} > 0 ? 'Negative' : (${view>/job/warnings} > 0 ? 'Critical' : 'Default') }">
+            <MessageStrip text="{i18n>noCompilationYet}" showIcon="true" visible="{= !${view>/job} }" class="sapUiSmallMarginBottom"/>
+            <MessageStrip visible="{= !!${view>/job} }" class="sapUiSmallMarginBottom" showIcon="true"
+              type="{= ${view>/job/status} === 'succeeded' ? 'Success' : 'Error' }"
+              text="{parts: ['i18n>jobSummary', 'view>/job/statements', 'view>/job/tokens', 'view>/job/durationMicros', 'view>/job/startedAt'], formatter: '.jobSummary'}"/>
+            <Table id="diagnosticsTable" noDataText="{i18n>noDiagnostics}" itemPress=".onDiagnosticPress"
+              items="{path: 'view>/diagnostics', templateShareable: false}">
+              <columns>
+                <Column width="8rem"><Text text="{i18n>colSeverity}"/></Column>
+                <Column width="7rem"><Text text="{i18n>colCode}"/></Column>
+                <Column width="10rem"><Text text="{i18n>colPosition}"/></Column>
+                <Column><Text text="{i18n>colMessage}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Active" highlight="{path: 'view>severity', formatter: '.formatter.state'}">
+                  <ObjectStatus text="{path: 'view>severity', formatter: '.enumText'}" state="{path: 'view>severity', formatter: '.formatter.state'}"
+                    icon="{path: 'view>severity', formatter: '.formatter.icon'}"/>
+                  <Text text="{view>code}"/>
+                  <Link text="{parts: ['view>line', 'view>column'], formatter: '.positionText'}" press=".onDiagnosticLink"/>
+                  <Text text="{view>message}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="code" icon="sap-icon://source-code" text="{i18n>tabIntermediateCode}">
+            <MessageStrip text="{i18n>intermediateCodeHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+            <Text text="{= ${view>/job/generatedCode} || ${i18n>noIntermediateCode} }" class="abcMono abcPre abcCode"/>
+          </IconTabFilter>
+          <IconTabFilter key="jobs" icon="sap-icon://process" text="{i18n>tabJobs}" count="{path: 'compilations', formatter: '.formatter.count'}">
+            <Table id="programJobsTable" noDataText="{i18n>noJobs}" itemPress=".onOpenJob"
+              items="{path: 'view>/programJobs', templateShareable: false}">
+              <columns>
+                <Column width="12rem"><Text text="{i18n>colStarted}"/></Column>
+                <Column width="10rem"><Text text="{i18n>colKind}"/></Column>
+                <Column width="9rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column><Text text="{i18n>colOutcome}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colUser}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <Text text="{path: 'view>startedAt', formatter: '.formatter.dateTime'}"/>
+                  <Text text="{= ${view>checkOnly} ? ${i18n>syntaxCheck} : ${i18n>compilation} }"/>
+                  <ObjectStatus text="{path: 'view>status', formatter: '.enumText'}" state="{path: 'view>status', formatter: '.formatter.state'}"
+                    icon="{path: 'view>status', formatter: '.formatter.icon'}"/>
+                  <Text text="{parts: ['view>errors', 'view>warnings'], formatter: '.outcomeText'}"/>
+                  <Text text="{view>createdBy}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="info" icon="sap-icon://hint" text="{i18n>tabInfo}">
+            <form:SimpleForm editable="false" layout="ResponsiveGridLayout" labelSpanL="3" labelSpanM="4" columnsL="2" columnsXL="2">
+              <form:content>
+                <core:Title text="{i18n>sectionProgram}"/>
+                <Label text="{i18n>colProgram}"/><Text text="{name}"/>
+                <Label text="{i18n>colTitle}"/><Text text="{title}"/>
+                <Label text="{i18n>colType}"/><Text text="{path: 'programType', formatter: '.enumText'}"/>
+                <Label text="{i18n>colLanguage}"/><Text text="{language}"/>
+                <Label text="{i18n>colPackage}"/><Text text="{packageName}"/>
+                <core:Title text="{i18n>sectionChanges}"/>
+                <Label text="{i18n>colCreated}"/><Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+                <Label text="{i18n>colChanged}"/><Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+                <Label text="{i18n>colCompilations}"/><Text text="{path: 'compilations', formatter: '.formatter.count'}"/>
+              </form:content>
+            </form:SimpleForm>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

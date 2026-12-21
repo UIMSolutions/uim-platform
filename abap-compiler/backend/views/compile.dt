@@ -1,0 +1,29 @@
+extends layout
+
+block content
+  .row.row-cards
+    .col-lg-7
+      form.card(hx-post=page.base ~ "/compile", hx-target="#compile-result", hx-swap="innerHTML", hx-indicator="#compile-spinner")
+        input(type="hidden", name="_csrf", value=page.csrf)
+        .card-header
+          h3.card-title= page.t("compile.source")
+          .card-actions
+            select.form-select.form-select-sm(name="programType", aria-label=page.t("programs.type"))
+              - foreach (t; page.programTypes)
+                option(value=t)= page.programTypeText(t)
+        .card-body.p-0
+          textarea.form-control.code-editor.border-0.rounded-0(name="sourceCode", rows="24", spellcheck="false", required, aria-label=page.t("compile.source"))= sample
+        .card-footer.d-flex.gap-2
+          span#compile-spinner.spinner-border.spinner-border-sm.htmx-indicator.me-auto.align-self-center(role="status")
+          button.btn(type="submit", name="checkOnly", value="true")
+            i.ti.ti-checklist.me-1
+            | #{page.t("programs.check")}
+          button.btn.btn-primary(type="submit", name="checkOnly", value="false")
+            i.ti.ti-player-play.me-1
+            | #{page.t("programs.compile")}
+    .col-lg-5
+      .card
+        .card-header
+          h3.card-title= page.t("compile.result")
+        #compile-result
+          .card-body.text-secondary= page.t("compile.hint")

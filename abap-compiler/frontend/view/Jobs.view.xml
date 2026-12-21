@@ -1,0 +1,60 @@
+<mvc:View controllerName="uim.abap.controller.Jobs" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="jobsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>jobsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="jobsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/jobStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="10rem" items="{path: 'view>/lists/jobStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/jobProgram}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allPrograms}"
+          width="16rem" items="{path: '/Programs', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="jobsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        noDataText="{i18n>noJobs}" itemPress=".onOpenJob" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Jobs', parameters: {$orderby: 'startedAt desc', $select: 'id,programId,adHoc,checkOnly,tokens,sourceLines'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navJobs}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="jobsCompile" text="{i18n>compileSource}" icon="sap-icon://process" type="Emphasized" press=".onOpenCompile"
+              visible="{session>/canCompile}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+              <customData><core:CustomData key="table" value="jobsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="12rem"><Text text="{i18n>colStarted}"/></Column>
+          <Column width="16rem"><Text text="{i18n>colProgram}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colOutcome}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colStatements}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colDuration}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colUser}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <Text text="{path: 'startedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <ObjectIdentifier title="{= ${programName} || ${i18n>adHocSource} }"
+              text="{= %{checkOnly} ? ${i18n>syntaxCheck} : ${i18n>compilation} }"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{parts: [{path: 'errors', targetType: 'any'}, {path: 'warnings', targetType: 'any'}], formatter: '.outcomeText'}"/>
+            <Text text="{path: 'statements', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'durationMicros', targetType: 'any', formatter: '.formatter.duration'}"/>
+            <Text text="{createdBy}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

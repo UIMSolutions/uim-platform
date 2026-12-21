@@ -1,0 +1,79 @@
+extends layout
+
+block actions
+  - if (stats.programs == 0 && page.can("Develop"))
+    form(method="post", action=page.base ~ "/demo-data")
+      input(type="hidden", name="_csrf", value=page.csrf)
+      button.btn.btn-primary(type="submit")
+        i.ti.ti-wand.me-2
+        | #{page.t("dashboard.seed")}
+
+block content
+  - if (stats.programs == 0)
+    .alert.alert-info(role="status")
+      i.ti.ti-info-circle.me-2
+      | #{page.t("dashboard.emptyTenant")}
+  .row.row-deck.row-cards.mb-3
+    - import std.typecons : tuple;
+    - auto kpis = [tuple("kpi.programs", stats.programs.to!string, "file-code", "azure", "/programs"), tuple("kpi.sourceLines", stats.sourceLines.to!string, "list-numbers", "azure", "/programs"), tuple("kpi.compiled", stats.compiledPrograms.to!string, "circle-check", "green", "/programs?state=succeeded"), tuple("kpi.failedPrograms", stats.failedPrograms.to!string, "alert-triangle", stats.failedPrograms > 0 ? "red" : "secondary", "/programs?state=failed"), tuple("kpi.notCompiled", stats.notCompiledPrograms.to!string, "clock", stats.notCompiledPrograms > 0 ? "orange" : "secondary", "/programs?state=notCompiled"), tuple("kpi.jobs24h", stats.jobsLast24h.to!string, "player-play", "primary", "/jobs"), tuple("kpi.failedJobs24h", stats.failedJobsLast24h.to!string, "bug", stats.failedJobsLast24h > 0 ? "red" : "secondary", "/jobs?status=failed"), tuple("kpi.successRate", stats.successRatePercent.to!string ~ " %", "chart-pie", "green", "/jobs"), tuple("kpi.files", usage[0].to!string, "folders", "green", "/files"), tuple("kpi.storage", page.size(usage[1]), "database", "green", "/files")];
+    - foreach (k; kpis)
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ k[4])
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar(class="bg-" ~ k[3] ~ "-lt")
+                  i(class="ti ti-" ~ k[2])
+              .col
+                .h2.m-0= k[1]
+                .text-secondary= page.t(k[0])
+    - if (page.can("Admin"))
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ "/users")
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar.bg-indigo-lt
+                  i.ti.ti-users
+              .col
+                .h2.m-0 #{stats.users.to!string}
+                  - if (stats.lockedUsers > 0)
+                    span.badge.bg-red-lt.ms-2(title=page.t("users.locked")) #{stats.lockedUsers.to!string}
+                .text-secondary= page.t("kpi.users")
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ "/roles")
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar.bg-indigo-lt
+                  i.ti.ti-id-badge-2
+              .col
+                .h2.m-0= stats.roles.to!string
+                .text-secondary= page.t("kpi.roles")
+  - if (stats.programQuota > 0 || stats.compilationQuota > 0)
+    .card.mb-3
+      .card-body
+        .row.g-3
+          - if (stats.programQuota > 0)
+            - long p = stats.programs * 100 / stats.programQuota;
+            .col-md-6
+              .d-flex.mb-1
+                span= page.t("dashboard.programQuota")
+                span.ms-auto.text-secondary #{stats.programs.to!string} / #{stats.programQuota.to!string}
+              .progress.progress-sm
+                .progress-bar(class=page.fillColor(p), style="width: " ~ (p > 100 ? 100 : p).to!string ~ "%")
+          - if (stats.compilationQuota > 0)
+            - long q = stats.jobsLast24h * 100 / stats.compilationQuota;
+            .col-md-6
+              .d-flex.mb-1
+                span= page.t("dashboard.compilationQuota")
+                span.ms-auto.text-secondary #{stats.jobsLast24h.to!string} / #{stats.compilationQuota.to!string}
+              .progress.progress-sm
+                .progress-bar(class=page.fillColor(q), style="width: " ~ (q > 100 ? 100 : q).to!string ~ "%")
+  .card
+    .card-header
+      h3.card-title= page.t("dashboard.recentJobs")
+      .card-actions
+        a.btn.btn-sm(href=page.base ~ "/jobs")= page.t("nav.jobs")
+    - auto items = recent;
+    include jobs_table

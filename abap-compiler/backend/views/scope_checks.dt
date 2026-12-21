@@ -1,0 +1,6 @@
+- foreach (s; page.allScopes)
+  label.form-check
+    input.form-check-input(type="checkbox", name="scopes", value=s, checked=selectedScopes.canFind(s), disabled=lockedScopes)
+    span.form-check-label
+      span.badge(class=page.scopeBadge(s))= s
+      .small.text-secondary= page.t("scope." ~ s)

@@ -1,0 +1,36 @@
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th= page.t("jobs.program")
+          th= page.t("common.status")
+          th= page.t("jobs.kind")
+          th.text-end= page.t("jobs.errors")
+          th.text-end= page.t("jobs.warnings")
+          th.text-end= page.t("jobs.lines")
+          th.text-end= page.t("jobs.duration")
+          th= page.t("jobs.startedAt")
+          th.w-1
+      tbody
+        - foreach (j; items)
+          tr
+            td
+              - if (j.programId.value.length)
+                a.fw-bold(href=page.base ~ "/programs/" ~ page.url(j.programId.value))= j.programName
+              - else
+                span.fw-bold= j.programName.length ? j.programName : page.t("jobs.adhoc")
+              .small.text-secondary= page.programTypeText(cast(string) j.programType)
+            td
+              span.badge(class=page.statusBadge(cast(string) j.status))= page.statusText(cast(string) j.status)
+            td= j.checkOnly ? page.t("jobs.check") : page.t("jobs.compile")
+            td.text-end(class=j.errors > 0 ? "text-red fw-bold" : "")= j.errors.to!string
+            td.text-end(class=j.warnings > 0 ? "text-orange" : "")= j.warnings.to!string
+            td.text-end= j.sourceLines.to!string
+            td.text-end.text-secondary= page.micros(j.durationMicros)
+            td.text-secondary= page.time(j.startedAt)
+            td
+              a.btn.btn-sm.btn-icon.btn-ghost-primary(href=page.base ~ "/jobs/" ~ page.url(j.id.value), title=page.t("jobs.details"))
+                i.ti.ti-list-details

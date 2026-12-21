@@ -1,0 +1,12 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      .d-flex.flex-wrap.gap-1
+        - foreach (s; ["", "succeeded", "failed"])
+          - auto href = page.base ~ "/jobs" ~ (s.length ? "?status=" ~ s : "");
+          a.btn.btn-sm(href=href, class=s == status ? "btn-primary" : "", hx-get=href, hx-target="#job-table", hx-push-url="true", onclick="this.parentNode.querySelectorAll('.btn-primary').forEach(function(b){b.classList.remove('btn-primary')});this.classList.add('btn-primary')")
+            = s.length ? page.statusText(s) : page.t("common.all")
+    #job-table
+      include jobs_table

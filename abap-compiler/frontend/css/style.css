@@ -1,0 +1,13 @@
+/* Keystore — small additions to SAP Fiori 3 */
+.abcKpiTile { margin: 0 1rem 1rem 0; }
+.abcLoginLogo { margin-bottom: 0.25rem; }
+.abcMono, .abcMono .sapMText, .abcMono .sapMObjStatusText, .abcMono textarea {
+  font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+.abcNotifications .sapMNLI { border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); }
+.abcMono .sapMObjStatusText, .abcMono.sapMText { white-space: normal; overflow-wrap: anywhere; }
+.abcPre { white-space: pre-wrap; }
+/* ABAP source: intermediate code and diagnostics */
+.abcCode { display: block; padding: 0.75rem; background: var(--sapField_Background, #fff);
+  border: 1px solid var(--sapField_BorderColor, #ccc); border-radius: 0.25rem; max-height: 60vh; overflow: auto; }
+.sapUiCodeEditor { border: 1px solid var(--sapField_BorderColor, #ccc); }

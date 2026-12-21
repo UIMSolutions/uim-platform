@@ -1,0 +1,52 @@
+extends layout
+
+block actions
+  a.btn(href=page.base ~ "/jobs")
+    i.ti.ti-arrow-left.me-1
+    | #{page.t("common.back")}
+
+block content
+  .row.row-cards
+    .col-lg-4
+      .card
+        .card-header
+          h3.card-title= job.programName.length ? job.programName : page.t("jobs.adhoc")
+          .card-actions
+            span.badge(class=page.statusBadge(cast(string) job.status))= page.statusText(cast(string) job.status)
+        .card-body
+          dl.row.mb-0
+            dt.col-6= page.t("common.id")
+            dd.col-6.font-monospace.small= job.id.value
+            dt.col-6= page.t("programs.type")
+            dd.col-6= page.programTypeText(cast(string) job.programType)
+            dt.col-6= page.t("jobs.kind")
+            dd.col-6= job.checkOnly ? page.t("jobs.check") : page.t("jobs.compile")
+            dt.col-6= page.t("jobs.errors")
+            dd.col-6= job.errors.to!string
+            dt.col-6= page.t("jobs.warnings")
+            dd.col-6= job.warnings.to!string
+            dt.col-6= page.t("jobs.lines")
+            dd.col-6= job.sourceLines.to!string
+            dt.col-6= page.t("jobs.tokens")
+            dd.col-6= job.tokens.to!string
+            dt.col-6= page.t("jobs.statements")
+            dd.col-6= job.statements.to!string
+            dt.col-6= page.t("jobs.duration")
+            dd.col-6= page.micros(job.durationMicros)
+            dt.col-6= page.t("jobs.startedAt")
+            dd.col-6= page.time(job.startedAt)
+          - if (job.programId.value.length)
+            a.btn.btn-outline-primary.w-100.mt-3(href=page.base ~ "/programs/" ~ page.url(job.programId.value))
+              i.ti.ti-file-code.me-1
+              | #{page.t("jobs.openProgram")}
+    .col-lg-8
+      .card.mb-3
+        .card-header
+          h3.card-title #{page.t("jobs.diagnostics")} (#{job.diagnostics.length})
+        include diagnostics
+      - if (job.generatedCode.length)
+        .card
+          .card-header
+            h3.card-title #{page.t("jobs.generated")} (#{job.generatedCode.length})
+          .card-body.p-0
+            pre.m-0.p-3.code-view= page.lines(job.generatedCode)

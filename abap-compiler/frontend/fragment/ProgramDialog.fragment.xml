@@ -1,0 +1,43 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:u="sap.ui.unified">
+  <Dialog id="programDialog" title="{= %{view>/form/program/edit} ? ${i18n>editProgram} : ${i18n>newProgram} }" contentWidth="40rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colProgram}" required="true"/>
+      <Input id="programName" value="{view>/form/program/name}" enabled="{= !%{view>/form/program/edit} }"
+        placeholder="ZUIM_HELLO" maxLength="40" liveChange=".onProgramTypeChange"/>
+      <Label text=""/>
+      <Text text="{i18n>programNameRule}"/>
+      <Label text="{i18n>colTitle}"/>
+      <Input value="{view>/form/program/title}" maxLength="70"/>
+      <Label text="{i18n>colType}" required="true"/>
+      <Select selectedKey="{view>/form/program/programType}" enabled="{= !%{view>/form/program/edit} }" change=".onProgramTypeChange"
+        items="{path: 'view>/lists/programTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colPackage}"/>
+      <Input value="{view>/form/program/packageName}" placeholder="$TMP" maxLength="30"/>
+      <Label text="{i18n>colLanguage}"/>
+      <SegmentedButton selectedKey="{view>/form/program/language}">
+        <items>
+          <SegmentedButtonItem key="EN" text="EN"/>
+          <SegmentedButtonItem key="DE" text="DE"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>sourceFile}" visible="{= !%{view>/form/program/edit} }"/>
+      <u:FileUploader buttonOnly="true" buttonText="{i18n>chooseFile}" icon="sap-icon://upload" sameFilenameAllowed="true"
+        fileType="abap,txt,prog" maximumFileSize="0.5" change=".onFileChosen" fileSizeExceed=".onFileTooLarge"
+        visible="{= !%{view>/form/program/edit} }">
+        <u:customData><core:CustomData key="target" value="/form/program"/></u:customData>
+      </u:FileUploader>
+      <Label text="" visible="{= !!%{view>/form/program/fileName} }"/>
+      <Text text="{view>/form/program/fileName}" visible="{= !!%{view>/form/program/fileName} }"/>
+      <Label text="{i18n>tabSource}" visible="{= !%{view>/form/program/edit} }"/>
+      <TextArea value="{view>/form/program/sourceCode}" rows="8" width="100%" class="abcMono" growing="false"
+        visible="{= !%{view>/form/program/edit} }"/>
+      <Label text="" visible="{= !!%{view>/form/program/edit} }"/>
+      <Text text="{i18n>sourceEditedOnPage}" visible="{= !!%{view>/form/program/edit} }"/>
+    </form:SimpleForm>
+    <beginButton><Button id="programSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

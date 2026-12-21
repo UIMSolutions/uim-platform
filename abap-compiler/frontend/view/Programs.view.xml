@@ -1,0 +1,74 @@
+<mvc:View controllerName="uim.abap.controller.Programs" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="programsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>programsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="programsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/progType}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTypes}"
+          width="12rem" items="{path: 'view>/lists/programTypes', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/progState}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allCompileStates}"
+          width="12rem" items="{path: 'view>/lists/compileStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Input value="{view>/progPackage}" submit=".onFilter" change=".onFilter" placeholder="{i18n>colPackage}" width="10rem"/>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="programsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        noDataText="{i18n>noPrograms}" itemPress=".onOpenProgram" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Programs', parameters: {$orderby: 'name', $select: 'id,title,language,lastCompiledAt,compilations,updatedAt,updatedBy'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navPrograms}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createProgram" text="{i18n>newProgram}" icon="sap-icon://add-document" type="Emphasized"
+              press=".onOpenDialog" visible="{session>/canDevelop}">
+              <customData><core:CustomData key="dialog" value="program"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDevelop}">
+              <customData><core:CustomData key="table" value="programsTable"/><core:CustomData key="dialog" value="program"/></customData>
+            </Button>
+            <Button id="compileSelected" text="{i18n>compile}" icon="sap-icon://process" press=".onCompileSelected"
+              visible="{session>/canCompile}">
+              <customData><core:CustomData key="table" value="programsTable"/></customData>
+            </Button>
+            <Button text="{i18n>download}" icon="sap-icon://download" press=".onDownloadSelected">
+              <customData><core:CustomData key="table" value="programsTable"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDevelop}">
+              <customData><core:CustomData key="table" value="programsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colProgram}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colType}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colPackage}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colLines}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colCompileState}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colOutcome}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{title}"/>
+            <ObjectStatus text="{path: 'programType', formatter: '.enumText'}" icon="{path: 'programType', formatter: '.formatter.icon'}"/>
+            <Text text="{packageName}"/>
+            <Text text="{path: 'sourceLines', formatter: '.formatter.count'}"/>
+            <ObjectStatus text="{path: 'compileState', formatter: '.enumText'}" state="{path: 'compileState', formatter: '.formatter.state'}"
+              icon="{path: 'compileState', formatter: '.formatter.icon'}"
+              tooltip="{path: 'lastCompiledAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <Text text="{parts: [{path: 'errors', targetType: 'any'}, {path: 'warnings', targetType: 'any'}], formatter: '.outcomeText'}"
+              visible="{= %{compileState} !== 'notCompiled' }"/>
+            <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

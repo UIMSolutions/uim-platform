@@ -1,0 +1,82 @@
+extends layout
+
+block actions
+  - if (page.can("Develop"))
+    a.btn.btn-primary(href="#new-program", data-bs-toggle="collapse", role="button", aria-expanded="false", aria-controls="new-program")
+      i.ti.ti-plus.me-1
+      | #{page.t("programs.new")}
+
+block content
+  - if (page.can("Develop"))
+    .collapse.mb-3#new-program
+      form.card(method="post", action=page.base ~ "/programs")
+        input(type="hidden", name="_csrf", value=page.csrf)
+        .card-body
+          .row.g-2
+            .col-md-3
+              label.form-label.required(for="p-name")= page.t("programs.name")
+              input#p-name.form-control.text-uppercase(type="text", name="name", required, maxlength="40", placeholder="ZREPORT")
+            .col-md-5
+              label.form-label(for="p-title")= page.t("programs.title")
+              input#p-title.form-control(type="text", name="title", maxlength="70")
+            .col-md-2
+              label.form-label(for="p-type")= page.t("programs.type")
+              select#p-type.form-select(name="programType")
+                - foreach (t; page.programTypes)
+                  option(value=t)= page.programTypeText(t)
+            .col-md-2
+              label.form-label(for="p-pkg")= page.t("programs.package")
+              input#p-pkg.form-control(type="text", name="packageName", value="$TMP", maxlength="30")
+        .card-footer.text-end
+          button.btn.btn-primary(type="submit")= page.t("common.create")
+  .card
+    .card-header
+      .d-flex.flex-wrap.gap-1.me-auto
+        - foreach (s; ["", "succeeded", "failed", "notCompiled"])
+          - auto href = page.base ~ "/programs" ~ (s.length ? "?state=" ~ s : "");
+          a.btn.btn-sm(href=href, class=s == state ? "btn-primary" : "")= s.length ? page.statusText(s) : page.t("common.all")
+      form.ms-2(method="get", action=page.base ~ "/programs", role="search")
+        - if (state.length)
+          input(type="hidden", name="state", value=state)
+        .input-icon
+          span.input-icon-addon
+            i.ti.ti-search
+          input.form-control.form-control-sm(type="search", name="q", value=query, placeholder=page.t("common.search"), aria-label=page.t("common.search"))
+    - if (items.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("programs.name")
+              th= page.t("programs.type")
+              th= page.t("programs.package")
+              th= page.t("programs.state")
+              th.text-end= page.t("jobs.errors")
+              th.text-end= page.t("jobs.warnings")
+              th= page.t("programs.lastCompiled")
+              th.w-1
+          tbody
+            - foreach (p; items)
+              tr
+                td
+                  a.fw-bold.font-monospace(href=page.base ~ "/programs/" ~ page.url(p.id.value))= p.name
+                  .small.text-secondary= p.title
+                td= page.programTypeText(cast(string) p.programType)
+                td.font-monospace= p.packageName
+                td
+                  span.badge(class=page.statusBadge(cast(string) p.compileState))= page.statusText(cast(string) p.compileState)
+                td.text-end(class=p.errors > 0 ? "text-red fw-bold" : "")= p.errors.to!string
+                td.text-end(class=p.warnings > 0 ? "text-orange" : "")= p.warnings.to!string
+                td.text-secondary= page.time(p.lastCompiledAt)
+                td.text-nowrap
+                  - if (page.can("Compile"))
+                    form.d-inline(method="post", action=page.base ~ "/programs/" ~ page.url(p.id.value) ~ "/check")
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.btn.btn-sm.btn-icon.btn-ghost-secondary(type="submit", title=page.t("programs.check"))
+                        i.ti.ti-checklist
+                    form.d-inline(method="post", action=page.base ~ "/programs/" ~ page.url(p.id.value) ~ "/compile")
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.btn.btn-sm.btn-icon.btn-ghost-primary(type="submit", title=page.t("programs.compile"))
+                        i.ti.ti-player-play

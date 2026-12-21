@@ -1,0 +1,6 @@
+.card-body.border-bottom
+  .d-flex.align-items-center
+    span.badge.me-2(class=page.statusBadge(cast(string) job.status))= page.statusText(cast(string) job.status)
+    span.text-secondary #{job.errors.to!string} #{page.t("jobs.errors")} · #{job.warnings.to!string} #{page.t("jobs.warnings")} · #{page.micros(job.durationMicros)}
+    a.btn.btn-sm.ms-auto(href=page.base ~ "/jobs/" ~ page.url(job.id.value))= page.t("jobs.details")
+include diagnostics
