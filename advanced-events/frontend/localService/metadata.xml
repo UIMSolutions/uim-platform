@@ -1,0 +1,906 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.eventmesh" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="BrokerService">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="serviceType" Type="Edm.String"/>
+        <Property Name="serviceClass" Type="Edm.String"/>
+        <Property Name="cloudProvider" Type="Edm.String"/>
+        <Property Name="region" Type="Edm.String"/>
+        <Property Name="datacenter" Type="Edm.String"/>
+        <Property Name="version" Type="Edm.String"/>
+        <Property Name="msgVpnName" Type="Edm.String"/>
+        <Property Name="maxConnections" Type="Edm.Int32"/>
+        <Property Name="maxQueueDepth" Type="Edm.Int32"/>
+        <Property Name="maxMessageSize" Type="Edm.Int32"/>
+        <Property Name="smfUri" Type="Edm.String"/>
+        <Property Name="mqttUri" Type="Edm.String"/>
+        <Property Name="amqpUri" Type="Edm.String"/>
+        <Property Name="restUri" Type="Edm.String"/>
+        <Property Name="webSocketUri" Type="Edm.String"/>
+        <Property Name="adminUrl" Type="Edm.String"/>
+        <Property Name="queues" Type="Edm.Int32"/>
+        <Property Name="topics" Type="Edm.Int32"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="applications" Type="Edm.Int32"/>
+        <Property Name="openMessages" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="EventQueue">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="brokerServiceId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="queueType" Type="Edm.String"/>
+        <Property Name="accessType" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="maxMsgSpoolUsage" Type="Edm.Int32"/>
+        <Property Name="maxBindCount" Type="Edm.Int32"/>
+        <Property Name="maxMsgSize" Type="Edm.Int32"/>
+        <Property Name="maxRedeliveryCount" Type="Edm.Int32"/>
+        <Property Name="maxTtl" Type="Edm.Int32"/>
+        <Property Name="deadMessageQueue" Type="Edm.String"/>
+        <Property Name="owner" Type="Edm.String"/>
+        <Property Name="permission" Type="Edm.String"/>
+        <Property Name="ingressEnabled" Type="Edm.Boolean"/>
+        <Property Name="egressEnabled" Type="Edm.Boolean"/>
+        <Property Name="brokerName" Type="Edm.String"/>
+        <Property Name="deadMessageQueueName" Type="Edm.String"/>
+        <Property Name="openMessages" Type="Edm.Int32"/>
+        <Property Name="spoolPercent" Type="Edm.Int32"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Topic">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="brokerServiceId" Type="Edm.String"/>
+        <Property Name="schemaId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="topicString" Type="Edm.String"/>
+        <Property Name="maxMessageSize" Type="Edm.Int32"/>
+        <Property Name="publishEnabled" Type="Edm.Boolean"/>
+        <Property Name="subscribeEnabled" Type="Edm.Boolean"/>
+        <Property Name="brokerName" Type="Edm.String"/>
+        <Property Name="schemaName" Type="Edm.String"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="EventSubscription">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="brokerServiceId" Type="Edm.String"/>
+        <Property Name="topicId" Type="Edm.String"/>
+        <Property Name="queueId" Type="Edm.String"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="subscriptionType" Type="Edm.String"/>
+        <Property Name="deliveryMode" Type="Edm.String"/>
+        <Property Name="topicFilter" Type="Edm.String"/>
+        <Property Name="selector" Type="Edm.String"/>
+        <Property Name="maxRedeliveryCount" Type="Edm.Int32"/>
+        <Property Name="maxTtl" Type="Edm.Int32"/>
+        <Property Name="messageCount" Type="Edm.Int32"/>
+        <Property Name="lastMessageAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="brokerName" Type="Edm.String"/>
+        <Property Name="topicName" Type="Edm.String"/>
+        <Property Name="queueName" Type="Edm.String"/>
+        <Property Name="applicationName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="EventMessage">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="publicationId" Type="Edm.String"/>
+        <Property Name="brokerServiceId" Type="Edm.String"/>
+        <Property Name="topicId" Type="Edm.String"/>
+        <Property Name="queueId" Type="Edm.String"/>
+        <Property Name="subscriptionId" Type="Edm.String"/>
+        <Property Name="publisherId" Type="Edm.String"/>
+        <Property Name="correlationId" Type="Edm.String"/>
+        <Property Name="contentType" Type="Edm.String"/>
+        <Property Name="payload" Type="Edm.String"/>
+        <Property Name="payloadBytes" Type="Edm.Int32"/>
+        <Property Name="deliveryMode" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="statusReason" Type="Edm.String"/>
+        <Property Name="priority" Type="Edm.String"/>
+        <Property Name="topicString" Type="Edm.String"/>
+        <Property Name="replyTo" Type="Edm.String"/>
+        <Property Name="timeToLive" Type="Edm.Int32"/>
+        <Property Name="expiresAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="sequenceNumber" Type="Edm.Int32"/>
+        <Property Name="redeliveryCount" Type="Edm.Int32"/>
+        <Property Name="publishedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="deliveredAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="acknowledgedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="brokerName" Type="Edm.String"/>
+        <Property Name="queueName" Type="Edm.String"/>
+        <Property Name="subscriptionName" Type="Edm.String"/>
+        <Property Name="publisherName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="EventSchema">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="format" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="version" Type="Edm.String"/>
+        <Property Name="schemaContent" Type="Edm.String"/>
+        <Property Name="applicationDomainId" Type="Edm.String"/>
+        <Property Name="shared" Type="Edm.Boolean"/>
+        <Property Name="topics" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="EventApplication">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="brokerServiceId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="applicationType" Type="Edm.String"/>
+        <Property Name="applicationDomainId" Type="Edm.String"/>
+        <Property Name="clientUsername" Type="Edm.String"/>
+        <Property Name="clientProfile" Type="Edm.String"/>
+        <Property Name="aclProfile" Type="Edm.String"/>
+        <Property Name="version" Type="Edm.String"/>
+        <Property Name="protocol" Type="Edm.String"/>
+        <Property Name="publishTopics" Type="Collection(Edm.String)"/>
+        <Property Name="publishTopicsText" Type="Edm.String"/>
+        <Property Name="subscribeTopics" Type="Collection(Edm.String)"/>
+        <Property Name="subscribeTopicsText" Type="Edm.String"/>
+        <Property Name="webhookUrl" Type="Edm.String"/>
+        <Property Name="maxConnections" Type="Edm.Int32"/>
+        <Property Name="brokerName" Type="Edm.String"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="MeshBridge">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="sourceServiceId" Type="Edm.String"/>
+        <Property Name="targetServiceId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="bridgeType" Type="Edm.String"/>
+        <Property Name="remoteAddress" Type="Edm.String"/>
+        <Property Name="remoteVpnName" Type="Edm.String"/>
+        <Property Name="topicSubscriptions" Type="Collection(Edm.String)"/>
+        <Property Name="topicSubscriptionsText" Type="Edm.String"/>
+        <Property Name="queueBindings" Type="Collection(Edm.String)"/>
+        <Property Name="queueBindingsText" Type="Edm.String"/>
+        <Property Name="tlsEnabled" Type="Edm.Boolean"/>
+        <Property Name="compressedDataEnabled" Type="Edm.Boolean"/>
+        <Property Name="maxTtl" Type="Edm.Int32"/>
+        <Property Name="retryCount" Type="Edm.Int32"/>
+        <Property Name="retryDelay" Type="Edm.Int32"/>
+        <Property Name="sourceName" Type="Edm.String"/>
+        <Property Name="targetName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxBrokers" Type="Edm.Int32"/>
+        <Property Name="maxQueues" Type="Edm.Int32"/>
+        <Property Name="maxMessagesPerDay" Type="Edm.Int32"/>
+        <Property Name="maxUsers" Type="Edm.Int32"/>
+        <Property Name="brokerQuota" Type="Edm.Int32"/>
+        <Property Name="queueQuota" Type="Edm.Int32"/>
+        <Property Name="messageQuota" Type="Edm.Int32"/>
+        <Property Name="userQuota" Type="Edm.Int32"/>
+        <Property Name="brokers" Type="Edm.Int32"/>
+        <Property Name="queues" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="brokers" Type="Edm.Int32"/>
+        <Property Name="runningBrokers" Type="Edm.Int32"/>
+        <Property Name="queues" Type="Edm.Int32"/>
+        <Property Name="topics" Type="Edm.Int32"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="activeSubscriptions" Type="Edm.Int32"/>
+        <Property Name="applications" Type="Edm.Int32"/>
+        <Property Name="schemas" Type="Edm.Int32"/>
+        <Property Name="bridges" Type="Edm.Int32"/>
+        <Property Name="activeBridges" Type="Edm.Int32"/>
+        <Property Name="messages" Type="Edm.Int32"/>
+        <Property Name="pendingMessages" Type="Edm.Int32"/>
+        <Property Name="deliveredMessages" Type="Edm.Int32"/>
+        <Property Name="acknowledgedMessages" Type="Edm.Int32"/>
+        <Property Name="deadLetteredMessages" Type="Edm.Int32"/>
+        <Property Name="rejectedMessages" Type="Edm.Int32"/>
+        <Property Name="expiredMessages" Type="Edm.Int32"/>
+        <Property Name="publicationsLast24h" Type="Edm.Int32"/>
+        <Property Name="brokerQuota" Type="Edm.Int32"/>
+        <Property Name="queueQuota" Type="Edm.Int32"/>
+        <Property Name="messageQuota" Type="Edm.Int32"/>
+        <Property Name="tenants" Type="Edm.Int32"/>
+        <Property Name="suspendedTenants" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="changesLast24h" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="logWarningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="expired" Type="Edm.Int32"/>
+        <Property Name="redelivered" Type="Edm.Int32"/>
+        <Property Name="deadLettered" Type="Edm.Int32"/>
+        <Property Name="messages" Type="Edm.Int32"/>
+        <Property Name="logEntries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="brokers" Type="Edm.Int32"/>
+        <Property Name="queues" Type="Edm.Int32"/>
+        <Property Name="topics" Type="Edm.Int32"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="messages" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="PublishResult">
+        <Property Name="publicationId" Type="Edm.String"/>
+        <Property Name="delivered" Type="Edm.Int32"/>
+        <Property Name="rejected" Type="Edm.Int32"/>
+        <Property Name="brokers" Type="Edm.Int32"/>
+        <Property Name="messageIds" Type="Edm.String"/>
+      </ComplexType>
+      <ComplexType Name="PurgeQueueResult">
+        <Property Name="queueId" Type="Edm.String"/>
+        <Property Name="messages" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="PublishMessage" IsBound="false">
+        <Parameter Name="brokerServiceId" Type="Edm.String"/>
+        <Parameter Name="topicId" Type="Edm.String"/>
+        <Parameter Name="topicString" Type="Edm.String"/>
+        <Parameter Name="queueId" Type="Edm.String"/>
+        <Parameter Name="publisherId" Type="Edm.String"/>
+        <Parameter Name="correlationId" Type="Edm.String"/>
+        <Parameter Name="contentType" Type="Edm.String"/>
+        <Parameter Name="payload" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="deliveryMode" Type="Edm.String"/>
+        <Parameter Name="priority" Type="Edm.String"/>
+        <Parameter Name="replyTo" Type="Edm.String"/>
+        <Parameter Name="timeToLive" Type="Edm.Int32"/>
+        <ReturnType Type="uim.eventmesh.PublishResult"/>
+      </Action>
+      <Action Name="ReceiveMessage" IsBound="false">
+        <Parameter Name="queueId" Type="Edm.String"/>
+        <Parameter Name="subscriptionId" Type="Edm.String"/>
+        <ReturnType Type="uim.eventmesh.EventMessage"/>
+      </Action>
+      <Action Name="AcknowledgeMessage" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.eventmesh.EventMessage"/>
+      </Action>
+      <Action Name="RejectMessage" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.eventmesh.EventMessage"/>
+      </Action>
+      <Action Name="PurgeQueue" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.eventmesh.PurgeQueueResult"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.eventmesh.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.eventmesh.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.eventmesh.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.eventmesh.SeedResult"/>
+      </Action>
+      <EntityContainer Name="EventMeshService">
+        <EntitySet Name="BrokerServices" EntityType="uim.eventmesh.BrokerService"/>
+        <EntitySet Name="Queues" EntityType="uim.eventmesh.EventQueue"/>
+        <EntitySet Name="Topics" EntityType="uim.eventmesh.Topic"/>
+        <EntitySet Name="Subscriptions" EntityType="uim.eventmesh.EventSubscription"/>
+        <EntitySet Name="EventMessages" EntityType="uim.eventmesh.EventMessage"/>
+        <EntitySet Name="EventSchemas" EntityType="uim.eventmesh.EventSchema"/>
+        <EntitySet Name="EventApplications" EntityType="uim.eventmesh.EventApplication"/>
+        <EntitySet Name="MeshBridges" EntityType="uim.eventmesh.MeshBridge"/>
+        <EntitySet Name="Tenants" EntityType="uim.eventmesh.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.eventmesh.User"/>
+        <EntitySet Name="Roles" EntityType="uim.eventmesh.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.eventmesh.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.eventmesh.Statistic"/>
+        <ActionImport Name="PublishMessage" Action="uim.eventmesh.PublishMessage"/>
+        <ActionImport Name="ReceiveMessage" Action="uim.eventmesh.ReceiveMessage"/>
+        <ActionImport Name="AcknowledgeMessage" Action="uim.eventmesh.AcknowledgeMessage"/>
+        <ActionImport Name="RejectMessage" Action="uim.eventmesh.RejectMessage"/>
+        <ActionImport Name="PurgeQueue" Action="uim.eventmesh.PurgeQueue"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.eventmesh.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.eventmesh.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.eventmesh.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.eventmesh.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.eventmesh.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.eventmesh.PublishResult/publicationId"><Annotation Term="Common.Label" String="Publication"/></Annotations>
+      <Annotations Target="uim.eventmesh.PublishResult/delivered"><Annotation Term="Common.Label" String="Delivered"/></Annotations>
+      <Annotations Target="uim.eventmesh.PublishResult/rejected"><Annotation Term="Common.Label" String="Rejected"/></Annotations>
+      <Annotations Target="uim.eventmesh.PublishResult/brokers"><Annotation Term="Common.Label" String="Brokers"/></Annotations>
+      <Annotations Target="uim.eventmesh.PublishResult/messageIds"><Annotation Term="Common.Label" String="Messages"/></Annotations>
+      <Annotations Target="uim.eventmesh.PurgeQueueResult/queueId"><Annotation Term="Common.Label" String="Queue"/></Annotations>
+      <Annotations Target="uim.eventmesh.PurgeQueueResult/messages"><Annotation Term="Common.Label" String="Messages"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/id"><Annotation Term="Common.Label" String="Broker Service"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/serviceType"><Annotation Term="Common.Label" String="Service type"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/serviceClass"><Annotation Term="Common.Label" String="Service class"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/cloudProvider"><Annotation Term="Common.Label" String="Cloud provider"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/region"><Annotation Term="Common.Label" String="Region"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/datacenter"><Annotation Term="Common.Label" String="Data center"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/version"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/msgVpnName"><Annotation Term="Common.Label" String="Message VPN"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/maxConnections"><Annotation Term="Common.Label" String="Max. connections"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/maxQueueDepth"><Annotation Term="Common.Label" String="Max. queue depth"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/maxMessageSize"><Annotation Term="Common.Label" String="Max. message size"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/smfUri"><Annotation Term="Common.Label" String="SMF address"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/mqttUri"><Annotation Term="Common.Label" String="MQTT address"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/amqpUri"><Annotation Term="Common.Label" String="AMQP address"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/restUri"><Annotation Term="Common.Label" String="REST address"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/webSocketUri"><Annotation Term="Common.Label" String="WebSocket address"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/adminUrl"><Annotation Term="Common.Label" String="Console address"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/queues"><Annotation Term="Common.Label" String="Queues"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/topics"><Annotation Term="Common.Label" String="Topics"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/subscriptions"><Annotation Term="Common.Label" String="Subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/applications"><Annotation Term="Common.Label" String="Applications"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/openMessages"><Annotation Term="Common.Label" String="Open Messages"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.BrokerService">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Broker Service"/><PropertyValue Property="TypeNamePlural" String="Broker Services"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="serviceType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="cloudProvider"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="queues"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="topics"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="openMessages"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>serviceType</PropertyPath><PropertyPath>cloudProvider</PropertyPath><PropertyPath>region</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService/BrokerServices">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/id"><Annotation Term="Common.Label" String="Queue"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/brokerServiceId"><Annotation Term="Common.Label" String="Broker service"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/queueType"><Annotation Term="Common.Label" String="Queue type"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/accessType"><Annotation Term="Common.Label" String="Access type"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/maxMsgSpoolUsage"><Annotation Term="Common.Label" String="Max. spool usage"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/maxBindCount"><Annotation Term="Common.Label" String="Max. bind count"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/maxMsgSize"><Annotation Term="Common.Label" String="Max. message size"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/maxRedeliveryCount"><Annotation Term="Common.Label" String="Max. redeliveries"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/maxTtl"><Annotation Term="Common.Label" String="Max. time to live"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/deadMessageQueue"><Annotation Term="Common.Label" String="Dead message queue"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/owner"><Annotation Term="Common.Label" String="Owner"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/permission"><Annotation Term="Common.Label" String="Permission"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/ingressEnabled"><Annotation Term="Common.Label" String="Ingress Enabled"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/egressEnabled"><Annotation Term="Common.Label" String="Egress Enabled"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/brokerName"><Annotation Term="Common.Label" String="Broker Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/deadMessageQueueName"><Annotation Term="Common.Label" String="Dead Message Queue Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/openMessages"><Annotation Term="Common.Label" String="Open Messages"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/spoolPercent"><Annotation Term="Common.Label" String="Spool (%)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/subscriptions"><Annotation Term="Common.Label" String="Subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventQueue">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Queue"/><PropertyValue Property="TypeNamePlural" String="Queues"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="brokerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="queueType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="openMessages"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="spoolPercent"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscriptions"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>brokerServiceId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>queueType</PropertyPath><PropertyPath>accessType</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService/Queues">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.Topic/id"><Annotation Term="Common.Label" String="Topic"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/brokerServiceId"><Annotation Term="Common.Label" String="Broker service"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/schemaId"><Annotation Term="Common.Label" String="Schema"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/topicString"><Annotation Term="Common.Label" String="Topic string"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/maxMessageSize"><Annotation Term="Common.Label" String="Max. message size"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/publishEnabled"><Annotation Term="Common.Label" String="Publish Enabled"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/subscribeEnabled"><Annotation Term="Common.Label" String="Subscribe Enabled"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/brokerName"><Annotation Term="Common.Label" String="Broker Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/schemaName"><Annotation Term="Common.Label" String="Schema Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/subscriptions"><Annotation Term="Common.Label" String="Subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Topic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Topic"/><PropertyValue Property="TypeNamePlural" String="Topics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="topicString"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="topicString"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="brokerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="schemaName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscriptions"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>brokerServiceId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>schemaId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService/Topics">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/id"><Annotation Term="Common.Label" String="Subscription"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/brokerServiceId"><Annotation Term="Common.Label" String="Broker service"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/topicId"><Annotation Term="Common.Label" String="Topic"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/queueId"><Annotation Term="Common.Label" String="Queue"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/subscriptionType"><Annotation Term="Common.Label" String="Subscription type"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/deliveryMode"><Annotation Term="Common.Label" String="Delivery mode"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/topicFilter"><Annotation Term="Common.Label" String="Topic filter"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/selector"><Annotation Term="Common.Label" String="Selector"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/maxRedeliveryCount"><Annotation Term="Common.Label" String="Max. redeliveries"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/maxTtl"><Annotation Term="Common.Label" String="Max. time to live"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/messageCount"><Annotation Term="Common.Label" String="Message Count"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/lastMessageAt"><Annotation Term="Common.Label" String="Last Message At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/brokerName"><Annotation Term="Common.Label" String="Broker Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/topicName"><Annotation Term="Common.Label" String="Topic Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/queueName"><Annotation Term="Common.Label" String="Queue Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/applicationName"><Annotation Term="Common.Label" String="Application Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSubscription">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Subscription"/><PropertyValue Property="TypeNamePlural" String="Subscriptions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="topicFilter"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="topicFilter"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="brokerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="queueName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="messageCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastMessageAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>brokerServiceId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>subscriptionType</PropertyPath><PropertyPath>queueId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService/Subscriptions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/id"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/publicationId"><Annotation Term="Common.Label" String="Publication Id"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/brokerServiceId"><Annotation Term="Common.Label" String="Broker service"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/topicId"><Annotation Term="Common.Label" String="Topic"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/queueId"><Annotation Term="Common.Label" String="Queue"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/subscriptionId"><Annotation Term="Common.Label" String="Subscription"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/publisherId"><Annotation Term="Common.Label" String="Publisher"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/correlationId"><Annotation Term="Common.Label" String="Correlation ID"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/contentType"><Annotation Term="Common.Label" String="Content type"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/payload"><Annotation Term="Common.Label" String="Payload"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/payloadBytes"><Annotation Term="Common.Label" String="Payload Bytes"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/deliveryMode"><Annotation Term="Common.Label" String="Delivery mode"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/statusReason"><Annotation Term="Common.Label" String="Status Reason"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/priority"><Annotation Term="Common.Label" String="Priority"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/topicString"><Annotation Term="Common.Label" String="Topic string"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/replyTo"><Annotation Term="Common.Label" String="Reply to"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/timeToLive"><Annotation Term="Common.Label" String="Time to live"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/expiresAt"><Annotation Term="Common.Label" String="Expires At"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/sequenceNumber"><Annotation Term="Common.Label" String="Sequence Number"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/redeliveryCount"><Annotation Term="Common.Label" String="Redelivery Count"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/publishedAt"><Annotation Term="Common.Label" String="Published At"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/deliveredAt"><Annotation Term="Common.Label" String="Delivered At"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/acknowledgedAt"><Annotation Term="Common.Label" String="Acknowledged At"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/brokerName"><Annotation Term="Common.Label" String="Broker Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/queueName"><Annotation Term="Common.Label" String="Queue Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/subscriptionName"><Annotation Term="Common.Label" String="Subscription Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/publisherName"><Annotation Term="Common.Label" String="Publisher Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventMessage">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Message"/><PropertyValue Property="TypeNamePlural" String="Messages"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="topicString"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="publishedAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="topicString"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="brokerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="queueName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="priority"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="payloadBytes"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>brokerServiceId</PropertyPath><PropertyPath>queueId</PropertyPath><PropertyPath>subscriptionId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>priority</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService/EventMessages">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/id"><Annotation Term="Common.Label" String="Event Schema"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/format"><Annotation Term="Common.Label" String="Format"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/version"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/schemaContent"><Annotation Term="Common.Label" String="Schema content"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/applicationDomainId"><Annotation Term="Common.Label" String="Application domain"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/shared"><Annotation Term="Common.Label" String="Shared"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/topics"><Annotation Term="Common.Label" String="Topics"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventSchema">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Event Schema"/><PropertyValue Property="TypeNamePlural" String="Event Schemas"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="version"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="version"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="format"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="shared"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="topics"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>format</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService/EventSchemas">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/id"><Annotation Term="Common.Label" String="Event Application"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/brokerServiceId"><Annotation Term="Common.Label" String="Broker service"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/applicationType"><Annotation Term="Common.Label" String="Application type"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/applicationDomainId"><Annotation Term="Common.Label" String="Application domain"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/clientUsername"><Annotation Term="Common.Label" String="Client user name"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/clientProfile"><Annotation Term="Common.Label" String="Client profile"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/aclProfile"><Annotation Term="Common.Label" String="ACL profile"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/version"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/protocol"><Annotation Term="Common.Label" String="Protocol"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/publishTopics"><Annotation Term="Common.Label" String="Publish topics"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/publishTopicsText"><Annotation Term="Common.Label" String="Publish topics"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/subscribeTopics"><Annotation Term="Common.Label" String="Subscribe topics"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/subscribeTopicsText"><Annotation Term="Common.Label" String="Subscribe topics"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/webhookUrl"><Annotation Term="Common.Label" String="Webhook address"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/maxConnections"><Annotation Term="Common.Label" String="Max. connections"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/brokerName"><Annotation Term="Common.Label" String="Broker Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/subscriptions"><Annotation Term="Common.Label" String="Subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.EventApplication">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Event Application"/><PropertyValue Property="TypeNamePlural" String="Event Applications"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="brokerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applicationType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="protocol"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscriptions"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>brokerServiceId</PropertyPath><PropertyPath>applicationType</PropertyPath><PropertyPath>protocol</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService/EventApplications">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/id"><Annotation Term="Common.Label" String="Mesh Bridge"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/sourceServiceId"><Annotation Term="Common.Label" String="Source broker"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/targetServiceId"><Annotation Term="Common.Label" String="Target broker"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/bridgeType"><Annotation Term="Common.Label" String="Bridge type"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/remoteAddress"><Annotation Term="Common.Label" String="Remote address"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/remoteVpnName"><Annotation Term="Common.Label" String="Remote VPN"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/topicSubscriptions"><Annotation Term="Common.Label" String="Topic subscriptions"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/topicSubscriptionsText"><Annotation Term="Common.Label" String="Topic subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/queueBindings"><Annotation Term="Common.Label" String="Queue bindings"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/queueBindingsText"><Annotation Term="Common.Label" String="Queue bindings"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/tlsEnabled"><Annotation Term="Common.Label" String="Tls Enabled"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/compressedDataEnabled"><Annotation Term="Common.Label" String="Compressed Data Enabled"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/maxTtl"><Annotation Term="Common.Label" String="Max. time to live"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/retryCount"><Annotation Term="Common.Label" String="Retries"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/retryDelay"><Annotation Term="Common.Label" String="Retry delay"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/sourceName"><Annotation Term="Common.Label" String="Source Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/targetName"><Annotation Term="Common.Label" String="Target Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.MeshBridge">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Mesh Bridge"/><PropertyValue Property="TypeNamePlural" String="Mesh Bridges"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sourceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="targetName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="bridgeType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="topicSubscriptionsText"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>sourceServiceId</PropertyPath><PropertyPath>targetServiceId</PropertyPath><PropertyPath>bridgeType</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService/MeshBridges">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/maxBrokers"><Annotation Term="Common.Label" String="Max. Broker Services"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/maxQueues"><Annotation Term="Common.Label" String="Max. Queues"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/maxMessagesPerDay"><Annotation Term="Common.Label" String="Max. Messages per Day"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/maxUsers"><Annotation Term="Common.Label" String="Max. Users"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/brokerQuota"><Annotation Term="Common.Label" String="Broker Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/queueQuota"><Annotation Term="Common.Label" String="Queue Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/messageQuota"><Annotation Term="Common.Label" String="Message Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/userQuota"><Annotation Term="Common.Label" String="User Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/brokers"><Annotation Term="Common.Label" String="Broker Services"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/queues"><Annotation Term="Common.Label" String="Queues"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="brokers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="queues"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.eventmesh.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.eventmesh.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.eventmesh.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.eventmesh.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.eventmesh.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/brokers"><Annotation Term="Common.Label" String="Brokers"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/runningBrokers"><Annotation Term="Common.Label" String="Running Brokers"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/queues"><Annotation Term="Common.Label" String="Queues"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/topics"><Annotation Term="Common.Label" String="Topics"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/subscriptions"><Annotation Term="Common.Label" String="Subscriptions"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/activeSubscriptions"><Annotation Term="Common.Label" String="Active Subscriptions"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/applications"><Annotation Term="Common.Label" String="Applications"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/schemas"><Annotation Term="Common.Label" String="Schemas"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/bridges"><Annotation Term="Common.Label" String="Bridges"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/activeBridges"><Annotation Term="Common.Label" String="Active Bridges"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/messages"><Annotation Term="Common.Label" String="Messages"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/pendingMessages"><Annotation Term="Common.Label" String="Pending Messages"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/deliveredMessages"><Annotation Term="Common.Label" String="Delivered Messages"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/acknowledgedMessages"><Annotation Term="Common.Label" String="Acknowledged Messages"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/deadLetteredMessages"><Annotation Term="Common.Label" String="Dead Lettered Messages"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/rejectedMessages"><Annotation Term="Common.Label" String="Rejected Messages"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/expiredMessages"><Annotation Term="Common.Label" String="Expired Messages"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/publicationsLast24h"><Annotation Term="Common.Label" String="Publications (24 h)"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/brokerQuota"><Annotation Term="Common.Label" String="Broker Quota"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/queueQuota"><Annotation Term="Common.Label" String="Queue Quota"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/messageQuota"><Annotation Term="Common.Label" String="Message Quota"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/changesLast24h"><Annotation Term="Common.Label" String="Changes (24 h)"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic/logWarningsLast24h"><Annotation Term="Common.Label" String="Log Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.eventmesh.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="brokers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="runningBrokers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="queues"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="topics"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscriptions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeSubscriptions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="schemas"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.eventmesh.EventMeshService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Advanced Event Mesh"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

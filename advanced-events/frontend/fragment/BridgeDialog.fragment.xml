@@ -1,0 +1,58 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="bridgeDialog" title="{= %{view>/form/bridge/edit} ? ${i18n>editBridge} : ${i18n>newBridge} }" contentWidth="42rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionGeneral}"/>
+      <Label text="{i18n>attr_name}" required="true"/>
+      <Input id="bridge-name" value="{view>/form/bridge/name}" placeholder="EU to US"/>
+      <Label text="{i18n>colId}"/>
+      <Input id="bridge-id" value="{view>/form/bridge/id}" placeholder="eu-us" enabled="{= !%{view>/form/bridge/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>idHint}"/>
+      <Label text="{i18n>attr_description}"/>
+      <Input id="bridge-description" value="{view>/form/bridge/description}"/>
+      <Label text="{i18n>attr_sourceName}" required="true"/>
+      <ComboBox id="bridge-sourceServiceId" selectedKey="{view>/form/bridge/sourceServiceId}" enabled="{= !%{view>/form/bridge/edit} }" width="100%"
+        items="{path: '/BrokerServices', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_targetName}" required="true"/>
+      <ComboBox id="bridge-targetServiceId" selectedKey="{view>/form/bridge/targetServiceId}" enabled="{= !%{view>/form/bridge/edit} }" width="100%"
+        items="{path: '/BrokerServices', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_status}"/>
+      <Select id="bridge-status" selectedKey="{view>/form/bridge/status}" items="{path: 'view>/lists/bridgeStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_bridgeType}"/>
+      <Select id="bridge-bridgeType" selectedKey="{view>/form/bridge/bridgeType}" items="{path: 'view>/lists/bridgeTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_topicSubscriptions}"/>
+      <TextArea id="bridge-topicSubscriptions" value="{view>/form/bridge/topicSubscriptions}" rows="3" width="100%" class="aemMono" placeholder="orders/eu/>"/>
+      <Label text=""/>
+      <Text text="{i18n>bridgeTopicsHint}"/>
+      <core:Title text="{i18n>sectionConnection}"/>
+      <Label text="{i18n>attr_remoteAddress}"/>
+      <Input id="bridge-remoteAddress" value="{view>/form/bridge/remoteAddress}" class="aemMono" placeholder="tcps://host:55443"/>
+      <Label text="{i18n>attr_remoteVpnName}"/>
+      <Input id="bridge-remoteVpnName" value="{view>/form/bridge/remoteVpnName}"/>
+      <Label text="{i18n>attr_queueBindings}"/>
+      <TextArea id="bridge-queueBindings" value="{view>/form/bridge/queueBindings}" rows="2" width="100%" class="aemMono"/>
+      <Label text="{i18n>attr_tlsEnabled}"/>
+      <Switch id="bridge-tlsEnabled" state="{view>/form/bridge/tlsEnabled}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>attr_compressedDataEnabled}"/>
+      <Switch id="bridge-compressedDataEnabled" state="{view>/form/bridge/compressedDataEnabled}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>attr_maxHops}"/>
+      <Input id="bridge-maxTtl" value="{view>/form/bridge/maxTtl}" type="Number"/>
+      <Label text=""/>
+      <Text text="{i18n>zeroUnlimited}"/>
+      <Label text="{i18n>attr_retryCount}"/>
+      <Input id="bridge-retryCount" value="{view>/form/bridge/retryCount}" type="Number"/>
+      <Label text="{i18n>attr_retryDelay}"/>
+      <Input id="bridge-retryDelay" value="{view>/form/bridge/retryDelay}" type="Number" description="{i18n>unitSeconds}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="bridgeSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,210 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "uim.eventmesh",
+    "type": "application",
+    "i18n": {
+      "bundleName": "uim.eventmesh.i18n.i18n",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": ""
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "2.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/event-mesh/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0",
+          "localUri": "localService/metadata.xml"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://broadcast"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "uim.eventmesh.view.App",
+      "type": "XML",
+      "id": "root"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "uim.eventmesh.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": ""
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "uim.eventmesh.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true,
+        "bypassed": {
+          "target": "overview"
+        }
+      },
+      "routes": [
+        {
+          "name": "overview",
+          "pattern": "",
+          "target": "overview"
+        },
+        {
+          "name": "brokers",
+          "pattern": "brokers/:id:",
+          "target": "brokers"
+        },
+        {
+          "name": "queues",
+          "pattern": "queues",
+          "target": "queues"
+        },
+        {
+          "name": "queue",
+          "pattern": "queues/{id}/:tab:",
+          "target": "queue"
+        },
+        {
+          "name": "topics",
+          "pattern": "topics/:id:",
+          "target": "topics"
+        },
+        {
+          "name": "subscriptions",
+          "pattern": "subscriptions/:id:",
+          "target": "subscriptions"
+        },
+        {
+          "name": "messages",
+          "pattern": "messages/:id:",
+          "target": "messages"
+        },
+        {
+          "name": "schemas",
+          "pattern": "schemas/:id:",
+          "target": "schemas"
+        },
+        {
+          "name": "applications",
+          "pattern": "applications/:id:",
+          "target": "applications"
+        },
+        {
+          "name": "bridges",
+          "pattern": "bridges/:id:",
+          "target": "bridges"
+        },
+        {
+          "name": "admin",
+          "pattern": "admin/:tab:",
+          "target": "admin"
+        }
+      ],
+      "targets": {
+        "overview": {
+          "id": "overview",
+          "name": "Overview",
+          "level": 1
+        },
+        "brokers": {
+          "id": "brokers",
+          "name": "Brokers",
+          "level": 2
+        },
+        "queues": {
+          "id": "queues",
+          "name": "Queues",
+          "level": 2
+        },
+        "topics": {
+          "id": "topics",
+          "name": "Topics",
+          "level": 2
+        },
+        "subscriptions": {
+          "id": "subscriptions",
+          "name": "Subscriptions",
+          "level": 2
+        },
+        "messages": {
+          "id": "messages",
+          "name": "Messages",
+          "level": 2
+        },
+        "schemas": {
+          "id": "schemas",
+          "name": "Schemas",
+          "level": 2
+        },
+        "applications": {
+          "id": "applications",
+          "name": "Applications",
+          "level": 2
+        },
+        "bridges": {
+          "id": "bridges",
+          "name": "Bridges",
+          "level": 2
+        },
+        "admin": {
+          "id": "admin",
+          "name": "Admin",
+          "level": 2
+        },
+        "queue": {
+          "id": "queue",
+          "name": "QueueDetail",
+          "level": 3
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="publishDialog" title="{i18n>publishMessage}" contentWidth="46rem" draggable="true" resizable="true">
+    <VBox class="sapUiSmallMargin">
+      <Text text="{i18n>publishIntro}" class="sapUiSmallMarginBottom"/>
+      <SegmentedButton id="publishDestination" selectedKey="{view>/form/publish/destination}">
+        <items>
+          <SegmentedButtonItem key="topic" text="{i18n>topic}" icon="sap-icon://tag"/>
+          <SegmentedButtonItem key="queue" text="{i18n>queue}" icon="sap-icon://list"/>
+        </items>
+      </SegmentedButton>
+    </VBox>
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>attr_brokerName}" required="true"/>
+      <ComboBox id="publish-brokerServiceId" selectedKey="{view>/form/publish/brokerServiceId}" change=".onBrokerChange" width="100%"
+        items="{path: '/BrokerServices', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_topicString}" required="true" visible="{= ${view>/form/publish/destination} === 'topic' }"/>
+      <Input id="publish-topicString" value="{view>/form/publish/topicString}" class="aemMono" placeholder="orders/eu/created" visible="{= ${view>/form/publish/destination} === 'topic' }"/>
+      <Label text="{i18n>attr_queueName}" required="true" visible="{= ${view>/form/publish/destination} === 'queue' }"/>
+      <ComboBox id="publish-queueId" selectedKey="{view>/form/publish/queueId}" visible="{= ${view>/form/publish/destination} === 'queue' }" width="100%"
+        items="{path: '/Queues', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_payload}" required="true"/>
+      <TextArea id="publish-payload" value="{view>/form/publish/payload}" rows="8" width="100%" class="aemMono" placeholder="\{&quot;orderId&quot;: &quot;4711&quot;\}"/>
+      <Label text="{i18n>attr_contentType}"/>
+      <Input id="publish-contentType" value="{view>/form/publish/contentType}"/>
+      <Label text="{i18n>attr_priority}"/>
+      <Select id="publish-priority" selectedKey="{view>/form/publish/priority}" items="{path: 'view>/lists/priorities', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_timeToLive}"/>
+      <Input id="publish-timeToLive" value="{view>/form/publish/timeToLive}" type="Number" description="{i18n>unitSeconds}"/>
+      <Label text=""/>
+      <Text text="{i18n>zeroNoExpiry}"/>
+      <Label text="{i18n>attr_deliveryMode}"/>
+      <Select id="publish-deliveryMode" selectedKey="{view>/form/publish/deliveryMode}" items="{path: 'view>/lists/deliveryModes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_publisherName}"/>
+      <ComboBox id="publish-publisherId" selectedKey="{view>/form/publish/publisherId}" width="100%"
+        items="{path: '/EventApplications', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text=""/>
+      <Text text="{i18n>publisherHint}"/>
+      <Label text="{i18n>attr_correlationId}"/>
+      <Input id="publish-correlationId" value="{view>/form/publish/correlationId}"/>
+      <Label text="{i18n>attr_replyTo}"/>
+      <Input id="publish-replyTo" value="{view>/form/publish/replyTo}" class="aemMono"/>
+    </form:SimpleForm>
+    <beginButton><Button id="publishSave" text="{i18n>publish}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

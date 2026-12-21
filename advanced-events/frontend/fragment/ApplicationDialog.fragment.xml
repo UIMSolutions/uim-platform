@@ -1,0 +1,58 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="applicationDialog" title="{= %{view>/form/application/edit} ? ${i18n>editApplication} : ${i18n>newApplication} }" contentWidth="42rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionGeneral}"/>
+      <Label text="{i18n>attr_brokerName}" required="true"/>
+      <ComboBox id="application-brokerServiceId" selectedKey="{view>/form/application/brokerServiceId}" enabled="{= !%{view>/form/application/edit} }" change=".onBrokerChange" width="100%"
+        items="{path: '/BrokerServices', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_name}" required="true"/>
+      <Input id="application-name" value="{view>/form/application/name}" placeholder="Web shop"/>
+      <Label text="{i18n>colId}"/>
+      <Input id="application-id" value="{view>/form/application/id}" placeholder="web-shop" enabled="{= !%{view>/form/application/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>idHint}"/>
+      <Label text="{i18n>attr_description}"/>
+      <Input id="application-description" value="{view>/form/application/description}"/>
+      <Label text="{i18n>attr_status}"/>
+      <Select id="application-status" selectedKey="{view>/form/application/status}" items="{path: 'view>/lists/applicationStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_applicationType}"/>
+      <Select id="application-applicationType" selectedKey="{view>/form/application/applicationType}" items="{path: 'view>/lists/applicationTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_version}"/>
+      <Input id="application-version" value="{view>/form/application/version}"/>
+      <core:Title text="{i18n>sectionTopics}"/>
+      <Label text="{i18n>attr_publishTopics}"/>
+      <TextArea id="application-publishTopics" value="{view>/form/application/publishTopics}" rows="3" width="100%" class="aemMono" placeholder="orders/>"/>
+      <Label text=""/>
+      <Text text="{i18n>topicListHint}"/>
+      <Label text="{i18n>attr_subscribeTopics}"/>
+      <TextArea id="application-subscribeTopics" value="{view>/form/application/subscribeTopics}" rows="3" width="100%" class="aemMono" placeholder="invoices/*/posted"/>
+      <core:Title text="{i18n>sectionConnection}"/>
+      <Label text="{i18n>attr_protocol}"/>
+      <Select id="application-protocol" selectedKey="{view>/form/application/protocol}" items="{path: 'view>/lists/protocols', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_clientUsername}"/>
+      <Input id="application-clientUsername" value="{view>/form/application/clientUsername}"/>
+      <Label text="{i18n>attr_clientProfile}"/>
+      <Input id="application-clientProfile" value="{view>/form/application/clientProfile}"/>
+      <Label text="{i18n>attr_aclProfile}"/>
+      <Input id="application-aclProfile" value="{view>/form/application/aclProfile}"/>
+      <Label text="{i18n>attr_webhookUrl}"/>
+      <Input id="application-webhookUrl" value="{view>/form/application/webhookUrl}" class="aemMono" placeholder="https://shop.example.com/events"/>
+      <Label text=""/>
+      <Text text="{i18n>webhookHint}"/>
+      <Label text="{i18n>attr_maxConnections}"/>
+      <Input id="application-maxConnections" value="{view>/form/application/maxConnections}" type="Number"/>
+      <Label text="{i18n>attr_applicationDomainId}"/>
+      <Input id="application-applicationDomainId" value="{view>/form/application/applicationDomainId}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="applicationSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

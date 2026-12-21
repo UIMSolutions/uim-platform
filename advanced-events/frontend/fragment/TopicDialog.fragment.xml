@@ -1,0 +1,42 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="topicDialog" title="{= %{view>/form/topic/edit} ? ${i18n>editTopic} : ${i18n>newTopic} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>attr_brokerName}" required="true"/>
+      <ComboBox id="topic-brokerServiceId" selectedKey="{view>/form/topic/brokerServiceId}" enabled="{= !%{view>/form/topic/edit} }" change=".onBrokerChange" width="100%"
+        items="{path: '/BrokerServices', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_topicString}" required="true"/>
+      <Input id="topic-topicString" value="{view>/form/topic/topicString}" class="aemMono" placeholder="orders/eu/created" enabled="{= !%{view>/form/topic/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>topicStringHint}"/>
+      <Label text="{i18n>attr_name}" required="true"/>
+      <Input id="topic-name" value="{view>/form/topic/name}" placeholder="Order created"/>
+      <Label text="{i18n>colId}"/>
+      <Input id="topic-id" value="{view>/form/topic/id}" placeholder="order-created" enabled="{= !%{view>/form/topic/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>idHint}"/>
+      <Label text="{i18n>attr_description}"/>
+      <Input id="topic-description" value="{view>/form/topic/description}"/>
+      <Label text="{i18n>attr_status}"/>
+      <Select id="topic-status" selectedKey="{view>/form/topic/status}" items="{path: 'view>/lists/topicStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_schemaName}"/>
+      <ComboBox id="topic-schemaId" selectedKey="{view>/form/topic/schemaId}" width="100%"
+        items="{path: '/EventSchemas', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text=""/>
+      <Text text="{i18n>topicSchemaHint}"/>
+      <Label text="{i18n>attr_publishEnabled}"/>
+      <Switch id="topic-publishEnabled" state="{view>/form/topic/publishEnabled}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>attr_subscribeEnabled}"/>
+      <Switch id="topic-subscribeEnabled" state="{view>/form/topic/subscribeEnabled}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>attr_maxMessageSize}"/>
+      <Input id="topic-maxMessageSize" value="{view>/form/topic/maxMessageSize}" type="Number" description="{i18n>unitBytes}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="topicSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

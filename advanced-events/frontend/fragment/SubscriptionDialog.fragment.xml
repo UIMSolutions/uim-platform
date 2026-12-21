@@ -1,0 +1,61 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="subscriptionDialog" title="{= %{view>/form/subscription/edit} ? ${i18n>editSubscription} : ${i18n>newSubscription} }" contentWidth="42rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionGeneral}"/>
+      <Label text="{i18n>attr_brokerName}" required="true"/>
+      <ComboBox id="subscription-brokerServiceId" selectedKey="{view>/form/subscription/brokerServiceId}" enabled="{= !%{view>/form/subscription/edit} }" change=".onBrokerChange" width="100%"
+        items="{path: '/BrokerServices', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_name}" required="true"/>
+      <Input id="subscription-name" value="{view>/form/subscription/name}" placeholder="Orders for billing"/>
+      <Label text="{i18n>colId}"/>
+      <Input id="subscription-id" value="{view>/form/subscription/id}" placeholder="orders-billing" enabled="{= !%{view>/form/subscription/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>idHint}"/>
+      <Label text="{i18n>attr_description}"/>
+      <Input id="subscription-description" value="{view>/form/subscription/description}"/>
+      <Label text="{i18n>attr_status}"/>
+      <Select id="subscription-status" selectedKey="{view>/form/subscription/status}" items="{path: 'view>/lists/subscriptionStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <core:Title text="{i18n>sectionFilter}"/>
+      <Label text="{i18n>attr_topicFilter}"/>
+      <Input id="subscription-topicFilter" value="{view>/form/subscription/topicFilter}" class="aemMono" placeholder="orders/>"/>
+      <Label text=""/>
+      <Text text="{i18n>topicFilterHint}"/>
+      <Label text="{i18n>attr_topicName}"/>
+      <ComboBox id="subscription-topicId" selectedKey="{view>/form/subscription/topicId}" width="100%"
+        items="{path: '/Topics', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_selector}"/>
+      <Input id="subscription-selector" value="{view>/form/subscription/selector}" class="aemMono" placeholder="priority = 'urgent'"/>
+      <Label text=""/>
+      <Text text="{i18n>selectorHint}"/>
+      <core:Title text="{i18n>sectionDelivery}"/>
+      <Label text="{i18n>attr_subscriptionType}"/>
+      <Select id="subscription-subscriptionType" selectedKey="{view>/form/subscription/subscriptionType}" items="{path: 'view>/lists/subscriptionTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_queueName}" required="true" visible="{= ${view>/form/subscription/subscriptionType} === 'queueBased' }"/>
+      <ComboBox id="subscription-queueId" selectedKey="{view>/form/subscription/queueId}" visible="{= ${view>/form/subscription/subscriptionType} === 'queueBased' }" width="100%"
+        items="{path: '/Queues', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_applicationName}"/>
+      <ComboBox id="subscription-applicationId" selectedKey="{view>/form/subscription/applicationId}" width="100%"
+        items="{path: '/EventApplications', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_maxTtl}"/>
+      <Input id="subscription-maxTtl" value="{view>/form/subscription/maxTtl}" type="Number" description="{i18n>unitSeconds}"/>
+      <Label text=""/>
+      <Text text="{i18n>zeroNoExpiry}"/>
+      <Label text="{i18n>attr_maxRedeliveryCount}" visible="{= ${view>/form/subscription/subscriptionType} !== 'queueBased' }"/>
+      <Input id="subscription-maxRedeliveryCount" value="{view>/form/subscription/maxRedeliveryCount}" type="Number" visible="{= ${view>/form/subscription/subscriptionType} !== 'queueBased' }"/>
+    </form:SimpleForm>
+    <beginButton><Button id="subscriptionSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

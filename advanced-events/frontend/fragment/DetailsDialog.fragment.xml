@@ -1,0 +1,31 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Dialog id="detailsDialog" title="{view>/details/title}" contentWidth="46rem" draggable="true" resizable="true"
+    afterClose=".onDetailsClosed">
+    <content>
+      <VBox class="sapUiSmallMargin" visible="{= !!${view>/details/content} }">
+        <HBox justifyContent="SpaceBetween" alignItems="Center">
+          <Title text="{view>/details/contentLabel}" level="H4"/>
+          <Button icon="sap-icon://copy" tooltip="{i18n>copy}" type="Transparent" press=".onCopyContent"/>
+        </HBox>
+        <Text id="detailsContent" text="{view>/details/content}" class="aemMono aemPre aemCode" renderWhitespace="true"/>
+      </VBox>
+      <List id="detailsList" items="{path: 'view>/details/rows', templateShareable: false}">
+        <CustomListItem>
+          <HBox class="sapUiTinyMargin">
+            <Label text="{view>label}" width="14rem" class="sapUiSmallMarginEnd"/>
+            <Text text="{view>value}"/>
+          </HBox>
+        </CustomListItem>
+      </List>
+    </content>
+    <buttons>
+      <Button id="detailsAcknowledge" text="{i18n>acknowledge}" type="Emphasized" icon="sap-icon://accept" press=".onAcknowledgeDetails"
+        visible="{= ${view>/details/set} === 'EventMessages' &amp;&amp; ${view>/details/status} === 'delivered' &amp;&amp; ${session>/canPublish} }"/>
+      <Button text="{i18n>returnMessage}" icon="sap-icon://undo" press=".onRejectDetails"
+        visible="{= ${view>/details/set} === 'EventMessages' &amp;&amp; ${view>/details/status} === 'delivered' &amp;&amp; ${session>/canPublish} }"/>
+      <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditDetails"
+        visible="{= !!${view>/details/dialog} &amp;&amp; ${session>/canManage} }"/>
+      <Button text="{i18n>close}" press=".onCloseDetails"/>
+    </buttons>
+  </Dialog>
+</core:FragmentDefinition>

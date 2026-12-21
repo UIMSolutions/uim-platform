@@ -1,0 +1,67 @@
+<mvc:View controllerName="uim.eventmesh.controller.Messages" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="page" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>hint_messages}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="table"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/filters/messages/brokerServiceId}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allBrokers}"
+          width="14rem" items="{path: '/BrokerServices', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/messages/queueId}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allQueues}"
+          width="14rem" items="{path: '/Queues', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/messages/status}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="12rem" items="{path: 'view>/lists/messageStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/messages/priority}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allPriorities}"
+          width="12rem" items="{path: 'view>/lists/priorities', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="table" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        noDataText="{i18n>none_messages}" itemPress=".onOpenRow" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/EventMessages', parameters: {$orderby: 'publishedAt desc', $select: 'id,subscriptionName,sequenceNumber'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>nav_messages}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="publish" text="{i18n>publish}" icon="sap-icon://paper-plane" press=".onOpenPublish" type="Emphasized" visible="{session>/canPublish}"/>
+            <Button text="{i18n>acknowledge}" icon="sap-icon://accept" press=".onAcknowledge" visible="{session>/canPublish}"/>
+            <Button text="{i18n>returnMessage}" icon="sap-icon://undo" press=".onReject" visible="{session>/canPublish}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="table"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="11rem"><Text text="{i18n>attr_publishedAt}"/></Column>
+          <Column><Text text="{i18n>attr_topicString}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>attr_queueName}"/></Column>
+          <Column width="10rem"><Text text="{i18n>attr_status}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="7rem"><Text text="{i18n>attr_priority}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>attr_payloadBytes}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <Text text="{path: 'publishedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <ObjectIdentifier title="{topicString}" text="{brokerName}"/>
+            <Text text="{= ${queueName} || ${subscriptionName} || '—' }"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'priority', formatter: '.enumText'}" state="{path: 'priority', formatter: '.formatter.state'}"
+              icon="{path: 'priority', formatter: '.formatter.icon'}"/>
+            <Text text="{path: 'payloadBytes', targetType: 'any', formatter: '.formatter.bytes'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

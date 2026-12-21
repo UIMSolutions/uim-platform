@@ -1,0 +1,65 @@
+<mvc:View controllerName="uim.eventmesh.controller.Brokers" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="page" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>hint_brokers}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="table"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/filters/brokers/status}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="12rem" items="{path: 'view>/lists/brokerStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/brokers/cloudProvider}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allProviders}"
+          width="12rem" items="{path: 'view>/lists/cloudProviders', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="table" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        noDataText="{i18n>none_brokers}" itemPress=".onOpenRow" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/BrokerServices', parameters: {$orderby: 'name', $select: 'id,updatedAt,updatedBy'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>nav_brokers}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="create" text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" type="Emphasized" visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="broker"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="table"/><core:CustomData key="dialog" value="broker"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="table"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>attr_name}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>attr_status}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>attr_region}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>attr_queues}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>attr_topics}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>attr_subscriptions}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>attr_openMessages}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <ObjectIdentifier text="{region}" title="{path: 'cloudProvider', formatter: '.enumText'}"/>
+            <Text text="{path: 'queues', targetType: 'any', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'topics', targetType: 'any', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'subscriptions', targetType: 'any', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'openMessages', targetType: 'any', formatter: '.formatter.count'}"/>
+            <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

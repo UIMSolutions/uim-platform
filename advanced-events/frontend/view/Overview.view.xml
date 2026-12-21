@@ -1,0 +1,212 @@
+<mvc:View controllerName="uim.eventmesh.controller.Overview" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button id="overviewPublish" text="{i18n>publish}" icon="sap-icon://paper-plane" type="Emphasized" press=".onOpenPublish"
+          visible="{session>/canPublish}"/>
+        <Button id="seedButton" text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canManage}"/>
+        <Button text="{i18n>housekeeping}" icon="sap-icon://wrench" press=".onHousekeeping" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <VBox id="kpis" binding="{/Statistics}">
+        <l:HorizontalLayout allowWrapping="true" class="sapUiSmallMargin">
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_runningBrokers}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="brokers?status=running"/></customData>
+            <TileContent><NumericContent value="{path: 'runningBrokers', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://it-host" withMargin="false"
+              valueColor="{parts: [{value: 'runningBrokers'}, {path: 'runningBrokers', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_queues}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="queues"/></customData>
+            <TileContent><NumericContent value="{path: 'queues', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://list" withMargin="false"
+              valueColor="{parts: [{value: 'queues'}, {path: 'queues', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_topics}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="topics"/></customData>
+            <TileContent><NumericContent value="{path: 'topics', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://tag" withMargin="false"
+              valueColor="{parts: [{value: 'topics'}, {path: 'topics', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_activeSubscriptions}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="subscriptions?status=active"/></customData>
+            <TileContent><NumericContent value="{path: 'activeSubscriptions', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://bell" withMargin="false"
+              valueColor="{parts: [{value: 'activeSubscriptions'}, {path: 'activeSubscriptions', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_publicationsLast24h}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="messages"/></customData>
+            <TileContent><NumericContent value="{path: 'publicationsLast24h', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://paper-plane" withMargin="false"
+              valueColor="{parts: [{value: 'publicationsLast24h'}, {path: 'publicationsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_pendingMessages}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="messages?status=pending"/></customData>
+            <TileContent><NumericContent value="{path: 'pendingMessages', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://pending" withMargin="false"
+              valueColor="{parts: [{value: 'pendingMessages'}, {path: 'pendingMessages', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_deliveredMessages}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="messages?status=delivered"/></customData>
+            <TileContent><NumericContent value="{path: 'deliveredMessages', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://outbox" withMargin="false"
+              valueColor="{parts: [{value: 'deliveredMessages'}, {path: 'deliveredMessages', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_acknowledgedMessages}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="messages?status=acknowledged"/></customData>
+            <TileContent><NumericContent value="{path: 'acknowledgedMessages', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://accept" withMargin="false"
+              valueColor="{parts: [{value: 'acknowledgedMessages'}, {path: 'acknowledgedMessages', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_deadLetteredMessages}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="messages?status=deadLettered"/></customData>
+            <TileContent><NumericContent value="{path: 'deadLetteredMessages', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://error" withMargin="false"
+              valueColor="{parts: [{value: 'deadLetteredMessages'}, {path: 'deadLetteredMessages', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_rejectedMessages}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="messages?status=rejected"/></customData>
+            <TileContent><NumericContent value="{path: 'rejectedMessages', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://decline" withMargin="false"
+              valueColor="{parts: [{value: 'rejectedMessages'}, {path: 'rejectedMessages', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_expiredMessages}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="messages?status=expired"/></customData>
+            <TileContent><NumericContent value="{path: 'expiredMessages', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://history" withMargin="false"
+              valueColor="{parts: [{value: 'expiredMessages'}, {path: 'expiredMessages', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_activeBridges}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="bridges?status=active"/></customData>
+            <TileContent><NumericContent value="{path: 'activeBridges', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://chain-link" withMargin="false"
+              valueColor="{parts: [{value: 'activeBridges'}, {path: 'activeBridges', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_applications}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="applications"/></customData>
+            <TileContent><NumericContent value="{path: 'applications', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://add-equipment" withMargin="false"
+              valueColor="{parts: [{value: 'applications'}, {path: 'applications', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_schemas}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="schemas"/></customData>
+            <TileContent><NumericContent value="{path: 'schemas', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://syntax" withMargin="false"
+              valueColor="{parts: [{value: 'schemas'}, {path: 'schemas', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_changesLast24h}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="notifications"/></customData>
+            <TileContent><NumericContent value="{path: 'changesLast24h', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://edit" withMargin="false"
+              valueColor="{parts: [{value: 'changesLast24h'}, {path: 'changesLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_users}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+            <customData><core:CustomData key="target" value="admin:users"/></customData>
+            <TileContent><NumericContent value="{path: 'users', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://employee" withMargin="false"
+              valueColor="{parts: [{value: 'users'}, {path: 'users', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_lockedUsers}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+            <customData><core:CustomData key="target" value="admin:users"/></customData>
+            <TileContent><NumericContent value="{path: 'lockedUsers', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+              valueColor="{parts: [{value: 'lockedUsers'}, {path: 'lockedUsers', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_roles}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+            <customData><core:CustomData key="target" value="admin:roles"/></customData>
+            <TileContent><NumericContent value="{path: 'roles', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://role" withMargin="false"
+              valueColor="{parts: [{value: 'roles'}, {path: 'roles', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_tenants}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isProvider}">
+            <customData><core:CustomData key="target" value="admin:tenants"/></customData>
+            <TileContent><NumericContent value="{path: 'tenants', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://building" withMargin="false"
+              valueColor="{parts: [{value: 'tenants'}, {path: 'tenants', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_logWarningsLast24h}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+            <customData><core:CustomData key="target" value="admin:logs"/></customData>
+            <TileContent><NumericContent value="{path: 'logWarningsLast24h', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://message-warning" withMargin="false"
+              valueColor="{parts: [{value: 'logWarningsLast24h'}, {path: 'logWarningsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+        </l:HorizontalLayout>
+        <Panel headerText="{i18n>quotaTitle}" class="sapUiSmallMarginBeginEnd" expandable="true" expanded="true">
+          <HBox wrap="Wrap">
+            <VBox class="sapUiSmallMarginEnd" width="16rem">
+              <Label text="{i18n>quota_brokers}"/>
+              <ProgressIndicator percentValue="{parts: [{path: 'brokers', targetType: 'any'}, {path: 'brokerQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+                displayValue="{parts: [{path: 'brokers', targetType: 'any'}, {path: 'brokerQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+                state="{parts: [{path: 'brokers', targetType: 'any'}, {path: 'brokerQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+            </VBox>
+            <VBox class="sapUiSmallMarginEnd" width="16rem">
+              <Label text="{i18n>quota_queues}"/>
+              <ProgressIndicator percentValue="{parts: [{path: 'queues', targetType: 'any'}, {path: 'queueQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+                displayValue="{parts: [{path: 'queues', targetType: 'any'}, {path: 'queueQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+                state="{parts: [{path: 'queues', targetType: 'any'}, {path: 'queueQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+            </VBox>
+            <VBox class="sapUiSmallMarginEnd" width="16rem">
+              <Label text="{i18n>quota_messages}"/>
+              <ProgressIndicator percentValue="{parts: [{path: 'publicationsLast24h', targetType: 'any'}, {path: 'messageQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+                displayValue="{parts: [{path: 'publicationsLast24h', targetType: 'any'}, {path: 'messageQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+                state="{parts: [{path: 'publicationsLast24h', targetType: 'any'}, {path: 'messageQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+            </VBox>
+          </HBox>
+          <Text text="{i18n>quotaHint}" class="sapUiTinyMarginTop"/>
+        </Panel>
+      </VBox>
+      <Table id="fullQueues" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="8"
+        items="{path: '/Queues', parameters: {$orderby: 'openMessages desc', $filter: 'openMessages gt 0', $select: 'id,description'}}"
+        noDataText="{i18n>noOpenMessages}" itemPress=".onOpenQueue">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>fullQueues}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>showAll}" press=".onAllQueues"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>attr_name}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>attr_brokerName}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>attr_status}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>attr_openMessages}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>attr_spoolPercent}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <Text text="{brokerName}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{path: 'openMessages', targetType: 'any', formatter: '.formatter.count'}"/>
+            <ProgressIndicator percentValue="{path: 'spoolPercent', targetType: 'any', formatter: '.formatter.num'}"
+              displayValue="{path: 'spoolPercent', targetType: 'any', formatter: '.formatter.percentText'}"
+              state="{parts: [{path: 'spoolPercent', targetType: 'any'}, {value: 100}], formatter: '.formatter.quotaState'}" showValue="true"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table id="recentMessages" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="8"
+        items="{path: '/EventMessages', parameters: {$orderby: 'publishedAt desc', $select: 'id,subscriptionName'}}"
+        noDataText="{i18n>none_messages}" itemPress=".onOpenMessage">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>recentMessages}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>showAll}" press=".onAllMessages"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="11rem"><Text text="{i18n>attr_publishedAt}"/></Column>
+          <Column><Text text="{i18n>attr_topicString}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>attr_queueName}"/></Column>
+          <Column width="10rem"><Text text="{i18n>attr_status}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="7rem"><Text text="{i18n>attr_priority}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>attr_payloadBytes}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <Text text="{path: 'publishedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <ObjectIdentifier title="{topicString}" text="{brokerName}"/>
+            <Text text="{= ${queueName} || ${subscriptionName} || '—' }"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'priority', formatter: '.enumText'}" state="{path: 'priority', formatter: '.formatter.state'}"
+              icon="{path: 'priority', formatter: '.formatter.icon'}"/>
+            <Text text="{path: 'payloadBytes', targetType: 'any', formatter: '.formatter.bytes'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

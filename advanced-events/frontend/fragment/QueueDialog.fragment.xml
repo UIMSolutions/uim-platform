@@ -1,0 +1,67 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="queueDialog" title="{= %{view>/form/queue/edit} ? ${i18n>editQueue} : ${i18n>newQueue} }" contentWidth="42rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionGeneral}"/>
+      <Label text="{i18n>attr_brokerName}" required="true"/>
+      <ComboBox id="queue-brokerServiceId" selectedKey="{view>/form/queue/brokerServiceId}" enabled="{= !%{view>/form/queue/edit} }" change=".onBrokerChange" width="100%"
+        items="{path: '/BrokerServices', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_name}" required="true"/>
+      <Input id="queue-name" value="{view>/form/queue/name}" placeholder="billing.orders"/>
+      <Label text="{i18n>colId}"/>
+      <Input id="queue-id" value="{view>/form/queue/id}" placeholder="billing" enabled="{= !%{view>/form/queue/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>idHint}"/>
+      <Label text="{i18n>attr_description}"/>
+      <Input id="queue-description" value="{view>/form/queue/description}"/>
+      <Label text="{i18n>attr_status}"/>
+      <Select id="queue-status" selectedKey="{view>/form/queue/status}" items="{path: 'view>/lists/queueStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_queueType}"/>
+      <Select id="queue-queueType" selectedKey="{view>/form/queue/queueType}" items="{path: 'view>/lists/queueTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <core:Title text="{i18n>sectionDelivery}"/>
+      <Label text="{i18n>attr_ingressEnabled}"/>
+      <Switch id="queue-ingressEnabled" state="{view>/form/queue/ingressEnabled}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>attr_egressEnabled}"/>
+      <Switch id="queue-egressEnabled" state="{view>/form/queue/egressEnabled}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>attr_maxRedeliveryCount}"/>
+      <Input id="queue-maxRedeliveryCount" value="{view>/form/queue/maxRedeliveryCount}" type="Number"/>
+      <Label text=""/>
+      <Text text="{i18n>zeroForever}"/>
+      <Label text="{i18n>attr_maxTtl}"/>
+      <Input id="queue-maxTtl" value="{view>/form/queue/maxTtl}" type="Number" description="{i18n>unitSeconds}"/>
+      <Label text=""/>
+      <Text text="{i18n>zeroNoExpiry}"/>
+      <Label text="{i18n>attr_deadMessageQueueName}"/>
+      <ComboBox id="queue-deadMessageQueue" selectedKey="{view>/form/queue/deadMessageQueue}" width="100%"
+        items="{path: '/Queues', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </ComboBox>
+      <Label text=""/>
+      <Text text="{i18n>deadMessageQueueHint}"/>
+      <core:Title text="{i18n>sectionLimits}"/>
+      <Label text="{i18n>attr_maxMsgSpoolUsage}"/>
+      <Input id="queue-maxMsgSpoolUsage" value="{view>/form/queue/maxMsgSpoolUsage}" type="Number" description="{i18n>unitMegabytes}"/>
+      <Label text="{i18n>attr_maxMsgSize}"/>
+      <Input id="queue-maxMsgSize" value="{view>/form/queue/maxMsgSize}" type="Number" description="{i18n>unitBytes}"/>
+      <Label text="{i18n>attr_maxBindCount}"/>
+      <Input id="queue-maxBindCount" value="{view>/form/queue/maxBindCount}" type="Number"/>
+      <Label text="{i18n>attr_accessType}"/>
+      <Select id="queue-accessType" selectedKey="{view>/form/queue/accessType}" items="{path: 'view>/lists/accessTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_permission}"/>
+      <Select id="queue-permission" selectedKey="{view>/form/queue/permission}" items="{path: 'view>/lists/permissions', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_owner}"/>
+      <Input id="queue-owner" value="{view>/form/queue/owner}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="queueSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

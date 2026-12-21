@@ -1,0 +1,63 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="brokerDialog" title="{= %{view>/form/broker/edit} ? ${i18n>editBroker} : ${i18n>newBroker} }" contentWidth="42rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionGeneral}"/>
+      <Label text="{i18n>attr_name}" required="true"/>
+      <Input id="broker-name" value="{view>/form/broker/name}" placeholder="EU production"/>
+      <Label text="{i18n>colId}"/>
+      <Input id="broker-id" value="{view>/form/broker/id}" placeholder="eu-prod" enabled="{= !%{view>/form/broker/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>idHint}"/>
+      <Label text="{i18n>attr_description}"/>
+      <Input id="broker-description" value="{view>/form/broker/description}"/>
+      <Label text="{i18n>attr_status}"/>
+      <Select id="broker-status" selectedKey="{view>/form/broker/status}" items="{path: 'view>/lists/brokerStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_serviceType}"/>
+      <Select id="broker-serviceType" selectedKey="{view>/form/broker/serviceType}" items="{path: 'view>/lists/serviceTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_serviceClass}"/>
+      <Select id="broker-serviceClass" selectedKey="{view>/form/broker/serviceClass}" items="{path: 'view>/lists/serviceClasses', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_cloudProvider}"/>
+      <Select id="broker-cloudProvider" selectedKey="{view>/form/broker/cloudProvider}" items="{path: 'view>/lists/cloudProviders', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_region}"/>
+      <Input id="broker-region" value="{view>/form/broker/region}" placeholder="eu10"/>
+      <Label text="{i18n>attr_datacenter}"/>
+      <Input id="broker-datacenter" value="{view>/form/broker/datacenter}"/>
+      <Label text="{i18n>attr_version}"/>
+      <Input id="broker-version" value="{view>/form/broker/version}"/>
+      <Label text="{i18n>attr_msgVpnName}"/>
+      <Input id="broker-msgVpnName" value="{view>/form/broker/msgVpnName}"/>
+      <core:Title text="{i18n>sectionLimits}"/>
+      <Label text="{i18n>attr_maxMessageSize}"/>
+      <Input id="broker-maxMessageSize" value="{view>/form/broker/maxMessageSize}" type="Number" description="{i18n>unitBytes}"/>
+      <Label text="{i18n>attr_maxQueueDepth}"/>
+      <Input id="broker-maxQueueDepth" value="{view>/form/broker/maxQueueDepth}" type="Number"/>
+      <Label text=""/>
+      <Text text="{i18n>zeroUnlimited}"/>
+      <Label text="{i18n>attr_maxConnections}"/>
+      <Input id="broker-maxConnections" value="{view>/form/broker/maxConnections}" type="Number"/>
+      <core:Title text="{i18n>sectionAddresses}"/>
+      <Label text="{i18n>attr_smfUri}"/>
+      <Input id="broker-smfUri" value="{view>/form/broker/smfUri}" class="aemMono" placeholder="tcps://host:55443"/>
+      <Label text="{i18n>attr_mqttUri}"/>
+      <Input id="broker-mqttUri" value="{view>/form/broker/mqttUri}" class="aemMono" placeholder="ssl://host:8883"/>
+      <Label text="{i18n>attr_amqpUri}"/>
+      <Input id="broker-amqpUri" value="{view>/form/broker/amqpUri}" class="aemMono" placeholder="amqps://host:5671"/>
+      <Label text="{i18n>attr_restUri}"/>
+      <Input id="broker-restUri" value="{view>/form/broker/restUri}" class="aemMono" placeholder="https://host:9443"/>
+      <Label text="{i18n>attr_webSocketUri}"/>
+      <Input id="broker-webSocketUri" value="{view>/form/broker/webSocketUri}" class="aemMono" placeholder="wss://host:443"/>
+      <Label text="{i18n>attr_adminUrl}"/>
+      <Input id="broker-adminUrl" value="{view>/form/broker/adminUrl}" class="aemMono" placeholder="https://console.example.com"/>
+    </form:SimpleForm>
+    <beginButton><Button id="brokerSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

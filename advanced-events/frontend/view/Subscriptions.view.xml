@@ -1,0 +1,62 @@
+<mvc:View controllerName="uim.eventmesh.controller.Subscriptions" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="page" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>hint_subscriptions}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="table"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/filters/subscriptions/brokerServiceId}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allBrokers}"
+          width="14rem" items="{path: '/BrokerServices', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/subscriptions/status}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="12rem" items="{path: 'view>/lists/subscriptionStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="table" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        noDataText="{i18n>none_subscriptions}" itemPress=".onOpenRow" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Subscriptions', parameters: {$orderby: 'name', $select: 'id,queueId'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>nav_subscriptions}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="create" text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" type="Emphasized" visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="subscription"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="table"/><core:CustomData key="dialog" value="subscription"/></customData>
+            </Button>
+            <Button id="receive" text="{i18n>receive}" icon="sap-icon://outbox" press=".onReceive" visible="{session>/canPublish}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="table"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>attr_name}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>attr_topicFilter}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>attr_queueName}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>attr_status}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>attr_messageCount}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>attr_lastMessageAt}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{brokerName}"/>
+            <Text text="{topicFilter}" class="aemMono"/>
+            <Text text="{= ${queueName} || ${i18n>ownMessages} }"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{path: 'messageCount', targetType: 'any', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'lastMessageAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

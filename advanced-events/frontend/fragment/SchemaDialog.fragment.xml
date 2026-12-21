@@ -1,0 +1,34 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="schemaDialog" title="{= %{view>/form/schema/edit} ? ${i18n>editSchema} : ${i18n>newSchema} }" contentWidth="48rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>attr_name}" required="true"/>
+      <Input id="schema-name" value="{view>/form/schema/name}" placeholder="OrderCreated"/>
+      <Label text="{i18n>attr_version}" required="true"/>
+      <Input id="schema-version" value="{view>/form/schema/version}" placeholder="1.0.0"/>
+      <Label text="{i18n>colId}"/>
+      <Input id="schema-id" value="{view>/form/schema/id}" placeholder="order-created-v1" enabled="{= !%{view>/form/schema/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>idHint}"/>
+      <Label text="{i18n>attr_description}"/>
+      <Input id="schema-description" value="{view>/form/schema/description}"/>
+      <Label text="{i18n>attr_format}"/>
+      <Select id="schema-format" selectedKey="{view>/form/schema/format}" items="{path: 'view>/lists/schemaFormats', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_status}"/>
+      <Select id="schema-status" selectedKey="{view>/form/schema/status}" items="{path: 'view>/lists/schemaStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text=""/>
+      <Text text="{i18n>schemaStatusHint}"/>
+      <Label text="{i18n>attr_schemaContent}" required="true"/>
+      <TextArea id="schema-schemaContent" value="{view>/form/schema/schemaContent}" rows="14" width="100%" class="aemMono"/>
+      <Label text="{i18n>attr_applicationDomainId}"/>
+      <Input id="schema-applicationDomainId" value="{view>/form/schema/applicationDomainId}"/>
+      <Label text="{i18n>attr_shared}"/>
+      <Switch id="schema-shared" state="{view>/form/schema/shared}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="schemaSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

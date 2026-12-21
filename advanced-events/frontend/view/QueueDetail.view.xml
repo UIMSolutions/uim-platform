@@ -1,0 +1,110 @@
+<mvc:View controllerName="uim.eventmesh.controller.QueueDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="queuePage" showHeader="false">
+    <content>
+      <ObjectHeader id="queueHeader" title="{name}" icon="sap-icon://list" responsive="true" backgroundDesign="Solid"
+        number="{path: 'openMessages', targetType: 'any', formatter: '.formatter.count'}" numberUnit="{i18n>attr_openMessages}"
+        class="sapUiResponsivePadding--header">
+        <statuses>
+          <ObjectStatus title="{i18n>attr_status}" text="{path: 'status', formatter: '.enumText'}"
+            state="{path: 'status', formatter: '.formatter.state'}" icon="{path: 'status', formatter: '.formatter.icon'}"/>
+          <ObjectStatus text="{i18n>ingressStopped}" state="Warning" visible="{= %{ingressEnabled} === false }"/>
+          <ObjectStatus text="{i18n>egressStopped}" state="Warning" visible="{= %{egressEnabled} === false }"/>
+          <ObjectStatus title="{i18n>attr_spoolPercent}" text="{path: 'spoolPercent', targetType: 'any', formatter: '.formatter.percentText'}"
+            state="{parts: [{path: 'spoolPercent', targetType: 'any'}, {value: 100}], formatter: '.formatter.quotaState'}"/>
+        </statuses>
+        <attributes>
+          <ObjectAttribute title="{i18n>attr_brokerName}" text="{brokerName}"/>
+          <ObjectAttribute title="{i18n>attr_description}" text="{description}" visible="{= !!%{description} }"/>
+          <ObjectAttribute title="{i18n>attr_deadMessageQueueName}" text="{deadMessageQueueName}" visible="{= !!%{deadMessageQueueName} }"/>
+        </attributes>
+      </ObjectHeader>
+      <OverflowToolbar class="sapUiTinyMarginTop">
+        <Button icon="sap-icon://nav-back" tooltip="{i18n>back}" press=".onNavBack"/>
+        <ToolbarSpacer/>
+        <Button id="queueReceive" text="{i18n>receive}" icon="sap-icon://outbox" type="Emphasized" press=".onReceive"
+          visible="{session>/canPublish}"/>
+        <Button text="{i18n>publishHere}" icon="sap-icon://paper-plane" press=".onPublishHere" visible="{session>/canPublish}"/>
+        <Button text="{i18n>purge}" icon="sap-icon://clear-all" press=".onPurge" visible="{session>/canManage}"/>
+        <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditQueue" visible="{session>/canManage}"/>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteQueue" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <IconTabBar id="queueTabs" selectedKey="{view>/tab}" select=".onDetailTab" expandable="false"
+        class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="messages" icon="sap-icon://email" text="{i18n>nav_messages}"
+            count="{path: 'openMessages', targetType: 'any', formatter: '.formatter.count'}">
+            <Table id="messagesTable" growing="true" growingThreshold="50" fixedLayout="false" noDataText="{i18n>none_messages}"
+              itemPress=".onOpenMessage"
+              items="{path: '/EventMessages', parameters: {$orderby: 'publishedAt desc', $select: 'id,subscriptionName'}, suspended: true}">
+              <columns>
+                <Column width="11rem"><Text text="{i18n>attr_publishedAt}"/></Column>
+                <Column><Text text="{i18n>attr_topicString}"/></Column>
+                <Column width="10rem"><Text text="{i18n>attr_status}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="7rem"><Text text="{i18n>attr_priority}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>attr_payloadBytes}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <Text text="{path: 'publishedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+                  <ObjectIdentifier title="{topicString}" text="{brokerName}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <ObjectStatus text="{path: 'priority', formatter: '.enumText'}" state="{path: 'priority', formatter: '.formatter.state'}"
+              icon="{path: 'priority', formatter: '.formatter.icon'}"/>
+                  <Text text="{path: 'payloadBytes', targetType: 'any', formatter: '.formatter.bytes'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="subscriptions" icon="sap-icon://bell" text="{i18n>nav_subscriptions}"
+            count="{path: 'subscriptions', targetType: 'any', formatter: '.formatter.count'}">
+            <Table id="subscriptionsTable" fixedLayout="false" noDataText="{i18n>none_subscriptions}" itemPress=".onOpenSubscription"
+              items="{path: '/Subscriptions', parameters: {$orderby: 'name', $select: 'id'}, suspended: true}">
+              <columns>
+                <Column><Text text="{i18n>attr_name}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>attr_topicFilter}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>attr_status}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>attr_messageCount}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>attr_lastMessageAt}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{name}" text="{brokerName}"/>
+                  <Text text="{topicFilter}" class="aemMono"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{path: 'messageCount', targetType: 'any', formatter: '.formatter.count'}"/>
+                  <Text text="{path: 'lastMessageAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="info" icon="sap-icon://hint" text="{i18n>tabInfo}">
+            <form:SimpleForm editable="false" layout="ResponsiveGridLayout" labelSpanL="5" labelSpanM="5" columnsL="2" columnsXL="2">
+              <form:content>
+                <core:Title text="{i18n>sectionProperties}"/>
+                <Label text="{i18n>attr_queueType}"/><Text text="{path: 'queueType', formatter: '.enumText'}"/>
+                <Label text="{i18n>attr_accessType}"/><Text text="{path: 'accessType', formatter: '.enumText'}"/>
+                <Label text="{i18n>attr_permission}"/><Text text="{path: 'permission', formatter: '.enumText'}"/>
+                <Label text="{i18n>attr_owner}"/><Text text="{owner}"/>
+                <Label text="{i18n>attr_ingressEnabled}"/><Text text="{= %{ingressEnabled} ? ${i18n>yes} : ${i18n>no} }"/>
+                <Label text="{i18n>attr_egressEnabled}"/><Text text="{= %{egressEnabled} ? ${i18n>yes} : ${i18n>no} }"/>
+                <core:Title text="{i18n>sectionLimits}"/>
+                <Label text="{i18n>attr_maxMsgSpoolUsage}"/><Text text="{path: 'maxMsgSpoolUsage', targetType: 'any', formatter: '.formatter.count'}"/>
+                <Label text="{i18n>attr_maxMsgSize}"/><Text text="{path: 'maxMsgSize', targetType: 'any', formatter: '.formatter.bytes'}"/>
+                <Label text="{i18n>attr_maxRedeliveryCount}"/><Text text="{path: 'maxRedeliveryCount', targetType: 'any', formatter: '.formatter.count'}"/>
+                <Label text="{i18n>attr_maxTtl}"/><Text text="{path: 'maxTtl', targetType: 'any', formatter: '.formatter.count'}"/>
+                <Label text="{i18n>attr_maxBindCount}"/><Text text="{path: 'maxBindCount', targetType: 'any', formatter: '.formatter.count'}"/>
+                <core:Title text="{i18n>sectionChanges}"/>
+                <Label text="{i18n>colCreated}"/><Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+                <Label text="{i18n>colChanged}"/><Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+              </form:content>
+            </form:SimpleForm>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>
