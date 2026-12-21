@@ -1,328 +1,228 @@
 # UML — ABAP Compiler Service
 
+## Component diagram (hexagonal layers)
 
-## Documentation update
+```mermaid
+flowchart LR
+  subgraph Presentation
+    OData[OData v4 controller<br/>AbapODataEngine]
+    REST[AbapApiController<br/>/api/v1/abap]
+    Auth[AuthController /auth]
+    Health[AbapHealthController]
+    Web[FrontendController /app]
+    Console[WebConsoleController /ui<br/>tabler.io + htmx, en/de]
+    CLI[CLI commands]
+  end
+  subgraph Application
+    UC[ManageProgramsUseCase<br/>CompileUseCase<br/>ManageJobsUseCase<br/>Housekeeping, Tenants, Access]
+    SVC[Notifications, Search,<br/>Statistics, DemoData]
+  end
+  subgraph Domain
+    PIPE[CompilerPipeline<br/>Lexer → Parser → SemanticAnalyser → CodeGenerator]
+    ENT[AbapProgram, CompilationJob,<br/>TenantEntry, UserAccount, Role, LogEntry]
+    MSG[Messages en/de]
+  end
+  subgraph Ports
+    DRV[AbapPorts]
+    REPO[AbapRepositories]
+  end
+  subgraph Persistence
+    REPOS[Document repositories + mappers]
+    STORE[(memory / JSON / SQLite / MongoDB)]
+  end
+  subgraph Infrastructure
+    CFG[Config] --- SEC[Security HS256/RS256] --- TEN[Tenant guard] --- I18N[Language]
+    WRK[Housekeeping worker]
+  end
+  OData & REST & CLI & Console --> DRV
+  UC --> FS[IFileStorage<br/>memory / filesystem]
+  Auth --> DRV
+  DRV --> UC & SVC
+  UC --> PIPE & ENT
+  UC --> REPO
+  REPO --> REPOS --> STORE
+  WRK --> DRV
+```
 
-This document is maintained alongside the implementation, deployment manifests, and tests for the same package so the service documentation stays aligned with the codebase.
-
-## Class Diagram — Domain Entities
+## Class diagram — domain
 
 ```mermaid
 classDiagram
-    class AbapProgram {
-        +ProgramId id
-        +TenantId tenantId
-        +ProgramType programType
-        +string title
-        +string language
-        +string sourceCode
-        +long createdAt
-        +long updatedAt
-        +bool isNull()
-        +Json toJson()
-        +static AbapProgram create(...)
-    }
-
-    class Token {
-        +TokenId id
-        +TokenType type
-        +string value
-        +size_t line
-        +size_t column
-        +Json toJson()
-    }
-
-    class Diagnostic {
-        +DiagnosticSeverity severity
-        +string message
-        +size_t line
-        +size_t column
-        +string code
-        +Json toJson()
-    }
-
-    class CompilationJob {
-        +CompilationJobId id
-        +TenantId tenantId
-        +ProgramId programId
-        +CompilationStatus status
-        +Diagnostic[] diagnostics
-        +string[] generatedCode
-        +long startedAt
-        +long finishedAt
-        +bool isNull()
-        +bool hasErrors()
-        +Json toJson()
-        +static CompilationJob create(...)
-    }
-
-    AbapProgram "1" --> "0..*" CompilationJob : compiles to
-    CompilationJob "1" --> "0..*" Diagnostic : produces
+  class AbapProgram {
+    TenantId tenantId
+    AbapProgramId id
+    string name
+    string title
+    ProgramType programType
+    string language
+    string packageName
+    string sourceCode
+    CompileState compileState
+    string lastJobId
+    long errors
+    long warnings
+    long compilations
+    sourceLines() size_t
+    recordCompilation(jobId, success, errors, warnings, at)
+    validate()
+  }
+  class CompilationJob {
+    CompilationJobId id
+    AbapProgramId programId
+    CompilationStatus status
+    bool checkOnly
+    string sourceCode
+    Diagnostic[] diagnostics
+    string[] generatedCode
+    long tokens
+    long statements
+    long durationMicros
+    isAdHoc() bool
+    complete(outcome, finished)
+  }
+  class Diagnostic {
+    DiagnosticSeverity severity
+    string code
+    size_t line
+    size_t column
+    text(language) string
+  }
+  class CompilerPipeline {
+    run(source, type, name, checkOnly) CompilationOutcome
+  }
+  class AbapLexer { tokenise(source) }
+  class AbapParser { parse(tokens) }
+  class SemanticAnalyser { analyse(statements, type) }
+  class CodeGenerator { generate(statements, name) string[] }
+  class TenantEntry {
+    TenantPlan plan
+    TenantStatus status
+    long maxPrograms
+    long maxCompilationsPerDay
+    long maxUsers
+    quota() TenantQuota
+  }
+  class UserAccount { string[] roles; string language; bool locked }
+  class Role { string[] scopes; bool builtIn }
+  AbapProgram "1" --> "*" CompilationJob : jobs
+  CompilationJob "1" *-- "*" Diagnostic
+  CompilerPipeline --> AbapLexer
+  CompilerPipeline --> AbapParser
+  CompilerPipeline --> SemanticAnalyser
+  CompilerPipeline --> CodeGenerator
+  UserAccount "*" --> "*" Role
+  TenantEntry "1" --> "*" AbapProgram : tenantId
 ```
 
----
-
-## Class Diagram — Domain Services
-
-```mermaid
-classDiagram
-    class AbapLexer {
-        +Token[] tokenise(string source)
-        -bool isKeyword(string word)
-    }
-
-    class AbapParser {
-        +ParseResult parse(Token[] tokens)
-        -ParsedStatement collectStatement()
-    }
-
-    class SemanticAnalyser {
-        +Diagnostic[] analyse(ParsedStatement[] stmts)
-    }
-
-    class CodeGenerator {
-        +string[] generate(ParsedStatement[] stmts)
-    }
-
-    class ParsedStatement {
-        +string statementType
-        +string[] tokens
-        +size_t startLine
-        +size_t endLine
-        +Json toJson()
-    }
-
-    class ParseResult {
-        +ParsedStatement[] statements
-        +Diagnostic[] diagnostics
-        +bool hasErrors()
-    }
-
-    AbapLexer ..> Token : produces
-    AbapParser ..> ParsedStatement : produces
-    AbapParser ..> ParseResult : returns
-    SemanticAnalyser ..> Diagnostic : emits
-    CodeGenerator ..> ParsedStatement : consumes
-```
-
----
-
-## Class Diagram — Application Layer
-
-```mermaid
-classDiagram
-    class CompileUseCase {
-        -AbapProgramRepository programRepo
-        -CompilationJobRepository jobRepo
-        -AbapLexer lexer
-        -AbapParser parser
-        -SemanticAnalyser analyser
-        -CodeGenerator codeGen
-        +CompileResponse compile(CompileRequest req)
-    }
-
-    class ManageProgramsUseCase {
-        -AbapProgramRepository repo
-        +UsecaseResult createProgram(CreateProgramRequest)
-        +AbapProgram getProgram(tenantId, id)
-        +AbapProgram[] listPrograms(tenantId)
-        +UsecaseResult updateProgram(UpdateProgramRequest)
-        +UsecaseResult deleteProgram(tenantId, id)
-        +size_t countPrograms(tenantId)
-    }
-
-    class ManageJobsUseCase {
-        -CompilationJobRepository repo
-        +CompilationJob getJob(tenantId, id)
-        +CompilationJob[] listJobs(tenantId)
-        +CompilationJob[] listJobsForProgram(tenantId, pid)
-        +UsecaseResult deleteJob(tenantId, id)
-    }
-
-    CompileUseCase --> AbapProgramRepository : reads source
-    CompileUseCase --> CompilationJobRepository : saves job
-    ManageProgramsUseCase --> AbapProgramRepository
-    ManageJobsUseCase --> CompilationJobRepository
-```
-
----
-
-## Class Diagram — Ports (Hexagonal Interfaces)
-
-```mermaid
-classDiagram
-    class AbapProgramRepository {
-        <<interface>>
-        +AbapProgram findById(tenantId, id)
-        +AbapProgram[] findByTenant(tenantId)
-        +void save(AbapProgram)
-        +void update(AbapProgram)
-        +void remove(AbapProgram)
-        +size_t countByTenant(tenantId)
-    }
-
-    class CompilationJobRepository {
-        <<interface>>
-        +CompilationJob findById(tenantId, id)
-        +CompilationJob[] findByProgram(tenantId, pid)
-        +CompilationJob[] findByTenant(tenantId)
-        +void save(CompilationJob)
-        +void update(CompilationJob)
-        +void remove(CompilationJob)
-        +size_t countByTenant(tenantId)
-    }
-
-    class AbapProgramRepository {
-        -AbapProgram[string] _store
-    }
-
-    class CompilationJobRepository {
-        -CompilationJob[string] _store
-    }
-
-    AbapProgramRepository <|.. MemoryAbapProgramRepository
-    CompilationJobRepository <|.. MemoryCompilationJobRepository
-```
-
----
-
-## Component Diagram — Hexagonal Architecture
-
-```mermaid
-flowchart TB
-    subgraph Driving["Driving Adapters (Left / Primary)"]
-        HTTP["HTTP Controllers\n(ProgramController\nCompileController\nJobController\nHealthController)"]
-        CLI["CLI (AbapCliRunner)"]
-    end
-
-    subgraph Application["Application Layer (Use Cases)"]
-        UC1["CompileUseCase\n(Lex → Parse → Analyse → Generate)"]
-        UC2["ManageProgramsUseCase"]
-        UC3["ManageJobsUseCase"]
-    end
-
-    subgraph Domain["Domain (Pure Business Logic)"]
-        Services["Domain Services\n(AbapLexer, AbapParser\nSemanticAnalyser, CodeGenerator)"]
-        Entities["Entities\n(AbapProgram, Token\nDiagnostic, CompilationJob)"]
-        Ports["Ports\n(AbapProgramRepository\nCompilationJobRepository)"]
-    end
-
-    subgraph Driven["Driven Adapters (Right / Secondary)"]
-        Memory["In-Memory Repos\n(MemoryAbapProgramRepository\nMemoryCompilationJobRepository)"]
-    end
-
-    HTTP --> UC1
-    HTTP --> UC2
-    HTTP --> UC3
-    CLI  --> UC1
-
-    UC1 --> Services
-    UC1 --> Ports
-    UC2 --> Ports
-    UC3 --> Ports
-
-    Ports <|.. Memory
-    Services --> Entities
-```
-
----
-
-## Sequence Diagram — Compile Request
+## Sequence — compile a program from the editor
 
 ```mermaid
 sequenceDiagram
-    participant Client
-    participant CompileController
-    participant CompileUseCase
-    participant AbapProgramRepository
-    participant AbapLexer
-    participant AbapParser
-    participant SemanticAnalyser
-    participant CodeGenerator
-    participant CompilationJobRepository
-
-    Client->>CompileController: POST /api/v1/abap/compile
-    CompileController->>CompileUseCase: compile(CompileRequest)
-    CompileUseCase->>AbapProgramRepository: findById(tenantId, programId)
-    AbapProgramRepository-->>CompileUseCase: AbapProgram
-    CompileUseCase->>CompilationJobRepository: save(job{status=running})
-    CompileUseCase->>AbapLexer: tokenise(source)
-    AbapLexer-->>CompileUseCase: Token[]
-    CompileUseCase->>AbapParser: parse(tokens)
-    AbapParser-->>CompileUseCase: ParseResult
-    CompileUseCase->>SemanticAnalyser: analyse(statements)
-    SemanticAnalyser-->>CompileUseCase: Diagnostic[]
-    CompileUseCase->>CodeGenerator: generate(statements)
-    CodeGenerator-->>CompileUseCase: string[] (IR)
-    CompileUseCase->>CompilationJobRepository: update(job{status=succeeded|failed})
-    CompileUseCase-->>CompileController: CompileResponse
-    CompileController-->>Client: 200/422 JSON
+  actor Dev as Developer
+  participant UI as ProgramDetail (Fiori)
+  participant API as OData engine
+  participant UC as CompileUseCase
+  participant P as CompilerPipeline
+  participant R as Repositories
+  Dev->>UI: Ctrl+F3 (Compile)
+  UI->>API: PATCH Programs('id') {sourceCode} (unsaved changes)
+  API->>R: save program (compile state → notCompiled)
+  UI->>API: POST Compile {programId}
+  API->>UC: compile(CompileRequest) [scope Compile]
+  UC->>R: daily quota (jobs since 24 h)
+  UC->>P: run(source, type, name)
+  P-->>UC: outcome (diagnostics, IR, figures)
+  UC->>R: store job, program.recordCompilation(…), audit
+  UC-->>API: job
+  API-->>UI: job row (diagnostics in the UI language)
+  UI-->>Dev: diagnostics tab, toast
 ```
 
----
-
-## State Diagram — CompilationJob Lifecycle
+## Sequence — login and tenant guard
 
 ```mermaid
-stateDiagram-v2
-    [*] --> pending : create()
-    pending --> running : compile() starts
-    running --> succeeded : no errors in diagnostics
-    running --> failed : errors found
-    running --> aborted : exception / timeout
-    succeeded --> [*]
-    failed --> [*]
-    aborted --> [*]
+sequenceDiagram
+  participant B as Browser
+  participant A as AuthController
+  participant S as Security / tenant guard
+  participant U as Users use case
+  B->>A: POST /auth/login {user, password, tenant}
+  A->>U: login (PBKDF2 check, lockout)
+  U-->>A: token (HS256, scopes, tenant)
+  B->>S: GET /odata/v4/abap/Programs (Bearer)
+  S->>S: verify token, tenant active?, Accept-Language
+  S-->>B: rows of the token's tenant only
 ```
 
----
+## Frontend structure
 
-## Enum Overview
+```
+frontend/
+├── Component.js, manifest.json       routes: overview, programs, program/{id}/{tab}, jobs, job/{id}/{tab}, admin/{tab}
+├── view/       App (ShellBar: search, notifications, help, avatar; side navigation)
+│               Overview, Programs, ProgramDetail (CodeEditor type abap), Jobs, JobDetail, Admin
+├── controller/ BaseController (navigation, dialogs, compiler, downloads), one controller per view
+├── fragment/   Login, Password, Profile, Settings, UserMenu, Notifications, Search, Help,
+│               ProgramDialog, CompileDialog, UserDialog, RoleDialog, TenantDialog
+├── model/      models (KPIs, lists, templates, forms), dialogs, formatter, session, settings, notifications
+├── i18n/       i18n.properties (en), i18n_de.properties (de)
+├── localService/metadata.xml
+└── test/       unit (QUnit), integration (OPA5)
+```
+
+## Class diagram — file storage and rights
 
 ```mermaid
 classDiagram
-    class ProgramType {
-        <<enumeration>>
-        report
-        includeProgram
-        modulePool
-        functionGroup
-        classPool
-        interfacePool
-        subroutinePool
-        typePool
-        transformation
-        unknown
-    }
+  class StoredFile {
+    TenantId tenantId
+    StoredFileId id
+    string name
+    string folder
+    string programId
+    string mimeType
+    long sizeBytes
+    string sha256
+    string uploadedBy
+    path()
+    validate()
+  }
+  class IManageFiles {
+    <<interface>>
+    upload(UploadFileCommand)
+    get() list() content() remove()
+    folders() usage()
+  }
+  class IFileStorage {
+    <<interface>>
+    put() find() read() list() remove() removeTenant()
+  }
+  IManageFiles <|.. ManageFilesUseCase
+  IFileStorage <|.. MemoryFileStorage
+  IFileStorage <|.. FilesystemFileStorage
+  ManageFilesUseCase --> IFileStorage
+  ManageFilesUseCase --> IManagePrograms : validates programId
+  ManageTenantsUseCase --> IFileStorage : offboarding
+  class WebConsoleController
+  WebConsoleController --> WebPage : renders views/*.dt
+  WebConsoleController ..> grantScope : rights matrix
+  WebConsoleController ..> revokeScope : rights matrix
+```
 
-    class TokenType {
-        <<enumeration>>
-        keyword
-        identifier
-        literal_integer
-        literal_string
-        operator
-        comment
-        period
-        comma
-        colon
-        eof
-    }
+## Sequence — toggle a right in the matrix
 
-    class CompilationStatus {
-        <<enumeration>>
-        pending
-        running
-        succeeded
-        failed
-        aborted
-    }
-
-    class DiagnosticSeverity {
-        <<enumeration>>
-        error
-        warning
-        info
-        hint
-    }
+```mermaid
+sequenceDiagram
+  actor Admin
+  participant B as Browser (htmx)
+  participant C as WebConsoleController
+  participant R as ManageRolesUseCase
+  Admin->>B: click a cell (role, scope)
+  B->>C: POST /ui/rights/toggle (X-CSRF-Token)
+  C->>C: CSRF + Admin check
+  C->>R: get(role)
+  C->>R: update(scopes = grantScope / revokeScope)
+  R-->>C: role (normalized)
+  C-->>B: rights_row.dt (or HX-Trigger abap-error)
+  B-->>Admin: row swapped in place
 ```

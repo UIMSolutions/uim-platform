@@ -1,0 +1,15 @@
+.yamlink/
+# local development secrets (simulated VCAP_SERVICES of the approuter)
+approuter/default-env.json
+approuter/node_modules/
+approuter/resources/
+# backend build output, dub cache and local data
+backend/build/
+backend/.dub/
+backend/data/*.json
+backend/data/*.db
+backend/*.lst
+frontend/node_modules/
+frontend/dist/
+mta_archives/
+k8s/secret.yaml

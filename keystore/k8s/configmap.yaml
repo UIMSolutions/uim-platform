@@ -8,3 +8,10 @@ metadata:
 data:
   KEYSTORE_HOST: "0.0.0.0"
   KEYSTORE_PORT: "8115"
+  # mongodb: shared by every replica (file/sqlite need a writable volume)
+  KEYSTORE_STORAGE: "mongodb"
+  KEYSTORE_MONGO_DATABASE: "uim_keystore"
+  KEYSTORE_AUTH_MODE: "jwt"
+  KEYSTORE_DEFAULT_TENANT: "default"
+  KEYSTORE_CERTIFICATE_WARNING_DAYS: "30"
+  KEYSTORE_FRONTEND_DIR: "/app/frontend"

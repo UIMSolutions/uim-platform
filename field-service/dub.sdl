@@ -6,7 +6,9 @@ license "Apache-2.0"
 targetName "uim-field-service-platform-service"
 targetPath "build"
 
-dependency "uim-platform:service" path=".."
+dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-foundation.git" version="~main"
+dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="~main"
+dependency "uim-domains" repository="git+https://github.com/UIMSolutions/uim-domains.git" version="~main"
 
 sourcePaths "source"
 importPaths "source"

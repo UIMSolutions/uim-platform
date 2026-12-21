@@ -8,3 +8,11 @@ metadata:
 data:
   ABAPCOMPILER_HOST: "0.0.0.0"
   ABAPCOMPILER_PORT: "8093"
+  # sqlite on the volume /data (one replica) | mongodb (several replicas, ABAPCOMPILER_MONGO_URI in the secret)
+  ABAPCOMPILER_STORAGE: "sqlite"
+  ABAPCOMPILER_DATABASE_FILE: "/data/abap-compiler.db"
+  ABAPCOMPILER_FRONTEND_DIR: "/app/frontend"
+  # jwt: built-in login (users, roles, tenants); xsuaa: behind the approuter on SAP BTP
+  ABAPCOMPILER_AUTH_MODE: "jwt"
+  ABAPCOMPILER_DEFAULT_LANGUAGE: "en"
+  ABAPCOMPILER_JOB_RETENTION_DAYS: "14"

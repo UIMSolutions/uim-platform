@@ -9,12 +9,12 @@ license "Apache-2.0"
 targetType "library"
 targetName "neko-service-platform"
 // External dependencies
+dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-foundation.git" version="~main"
 dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="~main"
-dependency "vibe-d" version="~>0.10.5"
+dependency "vibe-d" version="~>0.10.7"
 dependency "gtk-d" version="~>3.11.0"
 
 // Internal Dependencies
-dependency ":service" version="*"
 
 dependency ":abap-compiler" version="*"
 dependency ":abap-environment" version="*"
@@ -77,7 +77,6 @@ dependency ":service-manager" version="*"
 // Source files
 sourceFiles "./source/uim/platform/all.d"
 // Subpackages
-subPackage "service"
 
 subPackage "abap-compiler"
 subPackage "abap-environment/backend"
@@ -123,7 +122,7 @@ subPackage "identity-provisioning/backend"
 // subPackage "integration-automation" 
 subPackage "integration-suite/backend"
 subPackage "job-scheduling"
-subPackage "keystore"
+subPackage "keystore/backend"
 subPackage "kyma/backend"
 subPackage "logistic-management/backend"
 subPackage "logging"

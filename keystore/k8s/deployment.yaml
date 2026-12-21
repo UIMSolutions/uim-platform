@@ -15,36 +15,49 @@ spec:
       labels:
         app: keystore
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
       containers:
       - name: keystore
         image: uim-platform/keystore:latest
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8115
           protocol: TCP
         envFrom:
         - configMapRef:
             name: keystore-config
+        - secretRef:
+            name: keystore-secret
         livenessProbe:
           httpGet:
             path: /api/v1/health
             port: 8115
-          initialDelaySeconds: 5
+          initialDelaySeconds: 10
           periodSeconds: 30
-          timeoutSeconds: 3
+          timeoutSeconds: 5
+          failureThreshold: 3
         readinessProbe:
           httpGet:
             path: /api/v1/health
             port: 8115
-          initialDelaySeconds: 3
+          initialDelaySeconds: 5
           periodSeconds: 10
           timeoutSeconds: 3
+          failureThreshold: 3
         resources:
           requests:
-            memory: "64Mi"
             cpu: "100m"
+            memory: "128Mi"
           limits:
-            memory: "256Mi"
             cpu: "500m"
+            memory: "512Mi"
         securityContext:
-          runAsNonRoot: true
+          allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      restartPolicy: Always
