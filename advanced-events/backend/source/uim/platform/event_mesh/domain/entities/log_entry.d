@@ -56,6 +56,7 @@ LogCategory categoryOf(string eventType) pure {
   case "schema":
   case "application":
   case "bridge":
+  case "file":
     return LogCategory.configuration;
   case "message":
   case "messages":

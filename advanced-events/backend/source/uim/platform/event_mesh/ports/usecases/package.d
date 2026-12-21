@@ -6,6 +6,7 @@
 module uim.platform.event_mesh.ports.usecases;
 
 public {
+  import uim.platform.event_mesh.ports.usecases.files;
   import uim.platform.event_mesh.ports.usecases.access;
   import uim.platform.event_mesh.ports.usecases.event_mesh;
   import uim.platform.event_mesh.ports.usecases.logging;

@@ -24,6 +24,7 @@ struct EventMeshPorts {
   IManageBridges bridges;
   IMessaging messages;
   IHousekeeping housekeeping;
+  IManageFiles files; /// file storage
   // multi tenancy
   IManageTenants tenants;
   // identity and access management

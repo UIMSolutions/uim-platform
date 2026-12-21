@@ -6,6 +6,7 @@
 module uim.platform.event_mesh.application.usecases;
 
 public {
+  import uim.platform.event_mesh.application.usecases.files;
   import uim.platform.event_mesh.application.usecases.access;
   import uim.platform.event_mesh.application.usecases.resources;
   import uim.platform.event_mesh.application.usecases.messaging;

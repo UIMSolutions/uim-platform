@@ -45,6 +45,8 @@ struct EventMessageId { mixin IdTemplate!EventMessageId; }
 struct EventSchemaId { mixin IdTemplate!EventSchemaId; }
 struct EventApplicationId { mixin IdTemplate!EventApplicationId; }
 struct MeshBridgeId { mixin IdTemplate!MeshBridgeId; }
+/// A file of the file storage.
+struct StoredFileId { mixin IdTemplate!StoredFileId; }
 // ── tenants, identity and access management ─────────────────────────────────
 /// The registry entry of a tenant (its value is the tenant id).
 struct TenantEntryId { mixin IdTemplate!TenantEntryId; }

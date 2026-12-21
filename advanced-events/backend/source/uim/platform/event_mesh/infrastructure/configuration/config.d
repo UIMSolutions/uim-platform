@@ -46,6 +46,9 @@ struct EventMeshConfig {
   uint passwordIterations = 120_000; /// PBKDF2 rounds
   bool persistAuditLog = true; /// audit trail also into the persistent audit log
   string frontendDir = "../frontend";
+  string fileStorageDir = "data/files"; /// file storage root (storage "memory": in memory)
+  size_t maxFileBytes = 16 * 1024 * 1024; /// largest file of the file storage
+  bool webConsole = true; /// tabler.io web console under /ui
   uint housekeepingIntervalSeconds = 60; /// expiry, redelivery and retention; 0 = only on demand
   string[] workerTenants = ["default"];
   EventMeshPolicy policy;
@@ -109,6 +112,9 @@ Json defaultConfigJson() {
   j["ackTimeoutSeconds"] = d.policy.ackTimeoutSeconds;
   j["persistAuditLog"] = d.persistAuditLog;
   j["frontendDir"] = d.frontendDir;
+  j["fileStorageDir"] = d.fileStorageDir;
+  j["maxFileBytes"] = d.maxFileBytes;
+  j["webConsole"] = d.webConsole;
   j["housekeepingIntervalSeconds"] = d.housekeepingIntervalSeconds;
   auto tenants = Json.emptyArray;
   foreach (t; d.workerTenants)
@@ -184,6 +190,9 @@ EventMeshConfig loadEventMeshConfig(Json[string] overrides = null, string config
   c.policy.providerTenant = c.defaultTenant;
   c.persistAuditLog = flag(j, "persistAuditLog", c.persistAuditLog);
   c.frontendDir = text(j, "frontendDir", c.frontendDir);
+  c.fileStorageDir = text(j, "fileStorageDir", c.fileStorageDir);
+  c.maxFileBytes = cast(size_t) number(j, "maxFileBytes", c.maxFileBytes);
+  c.webConsole = flag(j, "webConsole", c.webConsole);
   c.housekeepingIntervalSeconds = cast(uint) number(j, "housekeepingIntervalSeconds", c.housekeepingIntervalSeconds);
   if ("workerTenants" in j && j["workerTenants"].type == Json.Type.array) {
     c.workerTenants = null;
@@ -204,6 +213,9 @@ void validateConfig(const EventMeshConfig c) {
   enforce(supportedLanguages.canFind(c.defaultLanguage), "defaultLanguage must be one of " ~ supportedLanguages.join(", "));
   enforce(c.apiPath != c.odataPath, "apiPath and odataPath must differ");
   enforce(c.maxRequestBytes >= 4096, "maxRequestBytes must be at least 4096");
+  enforce(c.fileStorageDir.length > 0, "fileStorageDir must not be empty");
+  enforce(c.maxFileBytes >= 1 && c.maxFileBytes <= maxStoredFileBytes,
+    "maxFileBytes must be between 1 and " ~ maxStoredFileBytes.to!string);
   enforce(["open", "jwt"].canFind(c.authMode), "authMode must be 'open' or 'jwt', not '" ~ c.authMode ~ "'");
   enforce(c.jwtSecret.length == 0 || c.jwtSecret.length >= 32, "jwtSecret must have at least 32 characters");
   enforce(c.tokenTtlSeconds >= 60 && c.tokenTtlSeconds <= 7 * 86_400, "tokenTtlSeconds must be between 60 and 604800");
@@ -245,6 +257,7 @@ unittest {
   assert(c.port == 9001 && c.storage.kind == "sqlite" && c.odataPath == "/odata/v4/abc");
   assert(c.policy.providerTenant == "provider" && c.policy.messageRetentionDays == 7);
   assert(c.authMode == "open" && c.defaultLanguage == "en" && c.policy.ackTimeoutSeconds == 300);
+  assert(c.webConsole && c.fileStorageDir == "data/files" && c.maxFileBytes == maxStoredFileBytes);
   o["requireAuthentication"] = true;
   assert(loadEventMeshConfig(o, "/nonexistent").authMode == "jwt");
   o.remove("requireAuthentication");

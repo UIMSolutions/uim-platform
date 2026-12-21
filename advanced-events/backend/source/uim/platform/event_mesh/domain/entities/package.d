@@ -6,6 +6,7 @@
 module uim.platform.event_mesh.domain.entities;
 
 public {
+  import uim.platform.event_mesh.domain.entities.stored_file;
   import uim.platform.event_mesh.domain.entities.base;
   import uim.platform.event_mesh.domain.entities.broker_service;
   import uim.platform.event_mesh.domain.entities.event_queue;

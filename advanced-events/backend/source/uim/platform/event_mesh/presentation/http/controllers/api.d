@@ -25,6 +25,10 @@
 ///   POST   /queues/{id}/purge                                   → removed messages
 ///   GET    /queues/{id}/messages, /broker-services/{id}/queues | topics | subscriptions | applications,
 ///          /topics/{id}/subscriptions
+///   File storage (Read; upload: Manage; delete: uploader or Admin)
+///   GET    /files[?folder=…]        → {count, resources}
+///   POST   /files  raw content ?fileName=…&folder=…&brokerServiceId=…&description=… → 201
+///   GET    /files/{id}  |  GET /files/{id}/content  |  DELETE /files/{id}
 ///   Operations
 ///   POST   /users/{id}/unlock | /logs/purge | /housekeeping | /demo-data
 ///   Header of the UI
@@ -39,7 +43,7 @@ module uim.platform.event_mesh.presentation.http.controllers.api;
 import std.uuid : randomUUID;
 import vibe.http.router : URLRouter;
 import vibe.http.server : HTTPServerRequest, HTTPServerResponse;
-import vibe.stream.operations : readAllUTF8;
+import vibe.stream.operations : readAll, readAllUTF8;
 import uim.platform.event_mesh;
 
 mixin(ShowModule!());
@@ -59,6 +63,7 @@ struct ApiCall {
   HTTPServerRequest req;
   HTTPServerResponse res;
   Json body;
+  immutable(ubyte)[] raw; /// the request body of raw routes (file uploads)
   int status = 200;
 
   string param(string name) @trusted {
@@ -134,6 +139,20 @@ class EventMeshApiController {
       }
       return list(ports.search.search(tenantOf(c.ctx), c.query("q"), top, caller(c)).map!(h => searchHitRow(h)).array);
     });
+    // file storage
+    route(router, "GET", "/files", (ref ApiCall c) @trusted => list(ports.files.list(tenantOf(c.ctx), caller(c),
+      "folder" in c.req.query ? c.query("folder") : null).map!(f => storedFileJson(f)).array));
+    router.post(root ~ "/files", (HTTPServerRequest req, HTTPServerResponse res) @safe {
+      serve(req, res, true, (ref ApiCall c) => uploadFile(c), true);
+    });
+    route(router, "GET", "/files/:id", (ref ApiCall c) => storedFileJson(ports.files.get(tenantOf(c.ctx),
+      StoredFileId(c.param("id")), caller(c))));
+    route(router, "DELETE", "/files/:id", (ref ApiCall c) {
+      ports.files.remove(tenantOf(c.ctx), StoredFileId(c.param("id")), caller(c));
+      c.status = 204;
+      return Json(null);
+    });
+    router.get(root ~ "/files/:id/content", &downloadFile);
     // operations
     operation(router, "users", "unlock", "UnlockUser");
     // children
@@ -244,6 +263,44 @@ class EventMeshApiController {
     return j;
   }
 
+  /// POST /files: the raw body is the file.
+  protected Json uploadFile(ref ApiCall c) @trusted {
+    UploadFileCommand cmd;
+    cmd.tenantId = tenantOf(c.ctx);
+    cmd.caller = caller(c);
+    cmd.fileName = c.query("fileName", c.header("X-File-Name"));
+    if (cmd.fileName.length == 0)
+      cmd.fileName = "upload.bin";
+    cmd.folder = c.query("folder");
+    cmd.brokerServiceId = c.query("brokerServiceId");
+    cmd.description = c.query("description");
+    cmd.content = c.raw;
+    cmd.channel = "api";
+    auto f = ports.files.upload(cmd);
+    c.status = 201;
+    return storedFileJson(f);
+  }
+
+  /// GET /files/{id}/content: the bytes as attachment.
+  protected void downloadFile(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    void fail(int status, string message) {
+      res.writeJsonBody(errorBody(status.to!string, message, randomUUID.toString, req.requestPath.toString), status);
+    }
+
+    auto ctx = security.resolve(req, "rest");
+    if (security.requireAuthentication && !ctx.authenticated) {
+      fail(401, localizedMessage(new Exception("A valid bearer token is required")));
+      return;
+    }
+    try {
+      auto c = callerOf(ctx, engine.enforceScopes);
+      auto id = StoredFileId(req.params.get("id", ""));
+      auto f = ports.files.get(tenantOf(ctx), id, c);
+      writeFileDownload(res, f, ports.files.content(tenantOf(ctx), id, c));
+    } catch (EventMeshException e)
+      fail(statusOf(e.kind), localizedMessage(e));
+  }
+
   // ── routing ───────────────────────────────────────────────────────────────
 
   protected void route(URLRouter router, string method, string path, Json delegate(ref ApiCall) @safe action) {
@@ -272,7 +329,7 @@ class EventMeshApiController {
   }
 
   protected void serve(HTTPServerRequest req, HTTPServerResponse res, bool withBody,
-    scope Json delegate(ref ApiCall) @safe action) @trusted {
+    scope Json delegate(ref ApiCall) @safe action, bool rawBody = false) @trusted {
     Json body;
     int status;
     auto requestId = randomUUID.toString;
@@ -286,7 +343,13 @@ class EventMeshApiController {
         status = 401;
         body = errorBody("401", localizedMessage(new Exception("A valid bearer token is required")), requestId, target);
       } else {
-        if (withBody) {
+        if (rawBody) {
+          try
+            c.raw = cast(immutable(ubyte)[]) req.bodyReader.readAll(maxBody);
+          catch (Exception e)
+            throw new EntitySetException(413, "PayloadTooLarge", "The request body exceeds " ~ maxBody.to!string ~ " bytes");
+          c.body = Json.emptyObject;
+        } else if (withBody) {
           string text;
           try
             text = req.bodyReader.readAllUTF8(false, maxBody);

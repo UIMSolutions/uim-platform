@@ -6,5 +6,8 @@
 module uim.platform.event_mesh.presentation.web;
 
 public {
+  import uim.platform.event_mesh.presentation.web.page;
+  import uim.platform.event_mesh.presentation.web.i18n;
+  import uim.platform.event_mesh.presentation.web.console;
   import uim.platform.event_mesh.presentation.web.frontend;
 }

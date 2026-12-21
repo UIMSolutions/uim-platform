@@ -6,6 +6,7 @@
 module uim.platform.event_mesh.persistence.storages;
 
 public {
+  import uim.platform.event_mesh.persistence.storages.files;
   import uim.platform.event_mesh.persistence.storages.batching;
   import uim.platform.event_mesh.persistence.storages.sqlite;
   import uim.platform.event_mesh.persistence.storages.mongo;

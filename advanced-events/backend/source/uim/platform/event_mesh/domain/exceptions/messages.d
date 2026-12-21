@@ -23,6 +23,16 @@ private immutable string[string] german;
 
 shared static this() {
   english = [
+    "term.file": "File",
+    "field.fileId": "File ID",
+    "field.fileName": "File name",
+    "field.folder": "Folder",
+    "error.invalidFileName": "'{0}' is not a valid file name",
+    "error.invalidFolder": "'{0}' is not a valid folder",
+    "error.fileEncoding": "The file name, folder and description must be valid UTF-8",
+    "error.fileEmpty": "The file is empty",
+    "error.fileTooLarge": "The file has {0} bytes; at most {1} bytes are allowed",
+    "rule.fileNotOwner": "Only the uploader or an administrator may delete '{0}'",
     // ── term ────────────────────────────────────────────────────────────────────
     "term.tenant": "Tenant",
     "term.role": "Role",
@@ -300,6 +310,16 @@ shared static this() {
   ];
 
   german = [
+    "term.file": "Datei",
+    "field.fileId": "Datei-ID",
+    "field.fileName": "Dateiname",
+    "field.folder": "Ordner",
+    "error.invalidFileName": "'{0}' ist kein gültiger Dateiname",
+    "error.invalidFolder": "'{0}' ist kein gültiger Ordner",
+    "error.fileEncoding": "Dateiname, Ordner und Beschreibung müssen gültiges UTF-8 sein",
+    "error.fileEmpty": "Die Datei ist leer",
+    "error.fileTooLarge": "Die Datei hat {0} Bytes; erlaubt sind höchstens {1} Bytes",
+    "rule.fileNotOwner": "Nur der Hochladende oder ein Administrator darf '{0}' löschen",
     // ── term ────────────────────────────────────────────────────────────────────
     "term.tenant": "Mandant",
     "term.role": "Rolle",

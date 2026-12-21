@@ -9,6 +9,7 @@
 ///                                   search, statistics, users, roles, logs)
 ///   OData   /odata/v4/event-mesh    ($metadata, $batch — SAP Fiori)
 ///   Fiori   /app/index.html         (local development; approuter on BTP)
+///   Console /ui                     (tabler.io + htmx: mesh, messages, file storage, users, roles, rights)
 ///   Auth    /auth/config, /auth/login, /auth/me, /auth/password, /auth/logout (built-in JWT login)
 ///   Health  /health, /api/v1/health
 /// Every request runs in the language of its Accept-Language header (en, de);
@@ -49,6 +50,13 @@ version (unittest) {
 
     auto frontend = new FrontendController(config.frontendDir);
     frontend.registerRoutes(router);
+    // "/" opens the Fiori app; without it the web console
+    if (config.webConsole) {
+      new WebConsoleController(container.ports, security, config.defaultLanguage,
+        frontend.available ? "/app/index.html" : "").registerRoutes(router);
+      if (!frontend.available)
+        router.get("/", (HTTPServerRequest req, HTTPServerResponse res) { res.redirect("/ui"); });
+    }
     auto worker = new HousekeepingWorker(container.ports, config.workerTenants, container.metrics);
     worker.start(config.housekeepingIntervalSeconds);
 
@@ -70,6 +78,7 @@ version (unittest) {
         "location": Json(maskUriCredentials(container.storage.location)), "security": Json(security.mode),
         "api": Json(config.apiPath ~ "/event-mesh"), "odata": Json(config.odataPath),
         "fiori": Json(frontend.available ? "/app/index.html" : ""),
+        "console": Json(config.webConsole ? "/ui" : ""), "files": Json(container.fileStorage.location),
         "language": Json(config.defaultLanguage),
         "sources": Json(config.sources.map!(s => Json(s)).array)
       ]));

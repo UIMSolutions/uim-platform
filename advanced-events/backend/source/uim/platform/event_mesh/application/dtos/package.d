@@ -6,6 +6,7 @@
 module uim.platform.event_mesh.application.dtos;
 
 public {
+  import uim.platform.event_mesh.application.dtos.files;
   import uim.platform.event_mesh.application.dtos.access;
   import uim.platform.event_mesh.application.dtos.changes;
   import uim.platform.event_mesh.application.dtos.inputs;

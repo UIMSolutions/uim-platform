@@ -10,7 +10,7 @@
 ///             first administrator (adminUser / adminPassword)
 ///   change    name, plan, quotas; status suspended locks the tenant out
 ///             (login and every call), active resumes it
-///   offboard  delete the entry: every record of the tenant is removed
+///   offboard  delete the entry: every record and file of the tenant is removed
 ///
 /// The provider tenant itself is never registered.
 module uim.platform.event_mesh.application.usecases.tenants;
@@ -24,12 +24,14 @@ mixin(ShowModule!());
 class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, TenantInput), IManageTenants {
   protected IManageRoles roles;
   protected IManageUsers users;
+  protected IFileStorage files; /// offboarding removes the stored files too (null: none)
 
   this(EventMeshRepositories repos, IClock clock, IAuditTrail audit, IEventMeshUnitOfWork unitOfWork, EventMeshPolicy policy,
-    IManageRoles roles, IManageUsers users) {
+    IManageRoles roles, IManageUsers users, IFileStorage files = null) {
     super(repos, clock, audit, unitOfWork, policy);
     this.roles = roles;
     this.users = users;
+    this.files = files;
   }
 
   protected override IEventMeshRepository!(TenantEntry, TenantEntryId) store() {
@@ -106,6 +108,8 @@ class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, Ten
   /// Offboarding removes every record of the tenant.
   protected override Json beforeRemove(TenantId t, const TenantEntry e, const Caller caller) {
     auto records = repos.tenants.purgeTenant(TenantId(e.id.value));
+    if (files !is null)
+      records += files.removeTenant(TenantId(e.id.value));
     emit("tenant.offboarded", t, caller.user, e.id.value, Json(["records": Json(records)]));
     return Json(["records": Json(records)]);
   }

@@ -6,5 +6,6 @@
 module uim.platform.event_mesh.ports.storages;
 
 public {
+  import uim.platform.event_mesh.ports.storages.files;
   import uim.platform.event_mesh.ports.storages.unit_of_work;
 }
