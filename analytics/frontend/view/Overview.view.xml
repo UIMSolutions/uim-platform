@@ -1,0 +1,195 @@
+<mvc:View controllerName="uim.analytics.controller.Overview" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button id="overviewCreate" text="{i18n>newAsset}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+          visible="{session>/canManage}">
+          <customData><core:CustomData key="dialog" value="asset"/></customData>
+        </Button>
+        <Button id="seedButton" text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canManage}"/>
+        <Button text="{i18n>housekeeping}" icon="sap-icon://wrench" press=".onHousekeeping" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <VBox id="kpis" binding="{/Statistics}">
+        <l:HorizontalLayout allowWrapping="true" class="sapUiSmallMargin">
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_connections}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="connections"/></customData>
+            <TileContent><NumericContent value="{path: 'connections', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://connected" withMargin="false"
+              valueColor="{parts: [{value: 'connections'}, {path: 'connections', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_activeConnections}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="connections?status=active"/></customData>
+            <TileContent><NumericContent value="{path: 'activeConnections', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://status-positive" withMargin="false"
+              valueColor="{parts: [{value: 'activeConnections'}, {path: 'activeConnections', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_failedConnections}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="connections?status=error"/></customData>
+            <TileContent><NumericContent value="{path: 'failedConnections', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://disconnected" withMargin="false"
+              valueColor="{parts: [{value: 'failedConnections'}, {path: 'failedConnections', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_assets}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="assets"/></customData>
+            <TileContent><NumericContent value="{path: 'assets', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://business-objects-experience" withMargin="false"
+              valueColor="{parts: [{value: 'assets'}, {path: 'assets', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_draftAssets}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="assets?status=draft"/></customData>
+            <TileContent><NumericContent value="{path: 'draftAssets', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://edit" withMargin="false"
+              valueColor="{parts: [{value: 'draftAssets'}, {path: 'draftAssets', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_publishedAssets}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="assets?status=published"/></customData>
+            <TileContent><NumericContent value="{path: 'publishedAssets', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://world" withMargin="false"
+              valueColor="{parts: [{value: 'publishedAssets'}, {path: 'publishedAssets', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_archivedAssets}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="assets?status=archived"/></customData>
+            <TileContent><NumericContent value="{path: 'archivedAssets', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://inbox" withMargin="false"
+              valueColor="{parts: [{value: 'archivedAssets'}, {path: 'archivedAssets', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_stories}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="assets?kind=story"/></customData>
+            <TileContent><NumericContent value="{path: 'stories', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://vertical-bar-chart" withMargin="false"
+              valueColor="{parts: [{value: 'stories'}, {path: 'stories', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_dashboards}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="assets?kind=dashboard"/></customData>
+            <TileContent><NumericContent value="{path: 'dashboards', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://bbyd-dashboard" withMargin="false"
+              valueColor="{parts: [{value: 'dashboards'}, {path: 'dashboards', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_models}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="assets?kind=model"/></customData>
+            <TileContent><NumericContent value="{path: 'models', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://database" withMargin="false"
+              valueColor="{parts: [{value: 'models'}, {path: 'models', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_planningViews}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="assets?kind=planning"/></customData>
+            <TileContent><NumericContent value="{path: 'planningViews', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://simulate" withMargin="false"
+              valueColor="{parts: [{value: 'planningViews'}, {path: 'planningViews', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_datasets}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="assets?kind=dataset"/></customData>
+            <TileContent><NumericContent value="{path: 'datasets', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://table-view" withMargin="false"
+              valueColor="{parts: [{value: 'datasets'}, {path: 'datasets', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_publicationsLast24h}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="assets?status=published"/></customData>
+            <TileContent><NumericContent value="{path: 'publicationsLast24h', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://paper-plane" withMargin="false"
+              valueColor="{parts: [{value: 'publicationsLast24h'}, {path: 'publicationsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_changesLast24h}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="notifications"/></customData>
+            <TileContent><NumericContent value="{path: 'changesLast24h', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://edit" withMargin="false"
+              valueColor="{parts: [{value: 'changesLast24h'}, {path: 'changesLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_users}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+            <customData><core:CustomData key="target" value="admin:users"/></customData>
+            <TileContent><NumericContent value="{path: 'users', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://employee" withMargin="false"
+              valueColor="{parts: [{value: 'users'}, {path: 'users', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_lockedUsers}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+            <customData><core:CustomData key="target" value="admin:users"/></customData>
+            <TileContent><NumericContent value="{path: 'lockedUsers', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+              valueColor="{parts: [{value: 'lockedUsers'}, {path: 'lockedUsers', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_roles}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+            <customData><core:CustomData key="target" value="admin:roles"/></customData>
+            <TileContent><NumericContent value="{path: 'roles', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://role" withMargin="false"
+              valueColor="{parts: [{value: 'roles'}, {path: 'roles', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_tenants}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isProvider}">
+            <customData><core:CustomData key="target" value="admin:tenants"/></customData>
+            <TileContent><NumericContent value="{path: 'tenants', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://building" withMargin="false"
+              valueColor="{parts: [{value: 'tenants'}, {path: 'tenants', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_logWarningsLast24h}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+            <customData><core:CustomData key="target" value="admin:logs"/></customData>
+            <TileContent><NumericContent value="{path: 'logWarningsLast24h', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://message-warning" withMargin="false"
+              valueColor="{parts: [{value: 'logWarningsLast24h'}, {path: 'logWarningsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+        </l:HorizontalLayout>
+        <Panel headerText="{i18n>quotaTitle}" class="sapUiSmallMarginBeginEnd" expandable="true" expanded="true">
+          <HBox wrap="Wrap">
+            <VBox class="sapUiSmallMarginEnd" width="16rem">
+              <Label text="{i18n>quota_connections}"/>
+              <ProgressIndicator percentValue="{parts: [{path: 'connections', targetType: 'any'}, {path: 'connectionQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+                displayValue="{parts: [{path: 'connections', targetType: 'any'}, {path: 'connectionQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+                state="{parts: [{path: 'connections', targetType: 'any'}, {path: 'connectionQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+            </VBox>
+            <VBox class="sapUiSmallMarginEnd" width="16rem">
+              <Label text="{i18n>quota_assets}"/>
+              <ProgressIndicator percentValue="{parts: [{path: 'assets', targetType: 'any'}, {path: 'assetQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+                displayValue="{parts: [{path: 'assets', targetType: 'any'}, {path: 'assetQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+                state="{parts: [{path: 'assets', targetType: 'any'}, {path: 'assetQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+            </VBox>
+          </HBox>
+          <Text text="{i18n>quotaHint}" class="sapUiTinyMarginTop"/>
+        </Panel>
+      </VBox>
+      <Table id="failedConnections" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="8"
+        items="{path: '/Connections', parameters: {$filter: 'status eq \'error\'', $orderby: 'name', $select: 'id,description'}}"
+        noDataText="{i18n>noFailedConnections}" itemPress=".onOpenConnection">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>failedConnectionsTitle}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>showAll}" press=".onAllConnections"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>attr_name}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>attr_connectionType}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>attr_lastError}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>attr_lastCheckedAt}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{sourceSystem}"/>
+            <Text text="{path: 'connectionType', formatter: '.enumText'}"/>
+            <ObjectStatus text="{lastError}" state="Error" icon="sap-icon://error"/>
+            <Text text="{path: 'lastCheckedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table id="recentAssets" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="8"
+        items="{path: '/Assets', parameters: {$orderby: 'updatedAt desc', $select: 'id,folder'}}"
+        noDataText="{i18n>none_assets}" itemPress=".onOpenAsset">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>recentAssets}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>showAll}" press=".onAllAssets"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>attr_name}"/></Column>
+          <Column width="9rem"><Text text="{i18n>attr_kind}"/></Column>
+          <Column width="9rem"><Text text="{i18n>attr_status}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>attr_connectionId}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>attr_updatedAt}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{folder}"/>
+            <ObjectStatus text="{path: 'kind', formatter: '.enumText'}" icon="{path: 'kind', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{connectionName}"/>
+            <Text text="{path: 'updatedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

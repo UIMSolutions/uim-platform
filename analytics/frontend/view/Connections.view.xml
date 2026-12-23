@@ -1,0 +1,65 @@
+<mvc:View controllerName="uim.analytics.controller.Connections" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="page" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>hint_connections}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="table"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/filters/connections/connectionType}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTypes}"
+          width="12rem" items="{path: 'view>/lists/connectionTypes', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/connections/status}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="12rem" items="{path: 'view>/lists/connectionStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="table" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        noDataText="{i18n>none_connections}" itemPress=".onOpenRow" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Connections', parameters: {$orderby: 'name', $select: 'id,description,updatedAt,updatedBy'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>nav_connections}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="create" text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" type="Emphasized" visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="connection"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="table"/><core:CustomData key="dialog" value="connection"/></customData>
+            </Button>
+            <Button text="{i18n>check}" icon="sap-icon://connected" press=".onCheck" visible="{session>/canManage}"/>
+            <Button text="{i18n>showAssets}" icon="sap-icon://business-objects-experience" press=".onShowAssets"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="table"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>attr_name}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>attr_connectionType}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>attr_status}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>attr_sourceSystem}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>attr_assets}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>attr_lastCheckedAt}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <ObjectIdentifier title="{path: 'connectionType', formatter: '.enumText'}" text="{path: 'mode', formatter: '.enumText'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}" tooltip="{lastError}"/>
+            <ObjectIdentifier title="{sourceSystem}" text="{url}"/>
+            <Text text="{path: 'assets', targetType: 'any', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'lastCheckedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

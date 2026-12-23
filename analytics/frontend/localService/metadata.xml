@@ -1,0 +1,460 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.analytics" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="DataConnection">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="connectionType" Type="Edm.String"/>
+        <Property Name="mode" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="authentication" Type="Edm.String"/>
+        <Property Name="sourceSystem" Type="Edm.String"/>
+        <Property Name="url" Type="Edm.String"/>
+        <Property Name="technicalUser" Type="Edm.String"/>
+        <Property Name="defaultSchema" Type="Edm.String"/>
+        <Property Name="lastCheckedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="lastError" Type="Edm.String"/>
+        <Property Name="assets" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="InsightAsset">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="kind" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="visibility" Type="Edm.String"/>
+        <Property Name="connectionId" Type="Edm.String"/>
+        <Property Name="sourceSystem" Type="Edm.String"/>
+        <Property Name="folder" Type="Edm.String"/>
+        <Property Name="dimensions" Type="Collection(Edm.String)"/>
+        <Property Name="dimensionsText" Type="Edm.String"/>
+        <Property Name="measures" Type="Collection(Edm.String)"/>
+        <Property Name="measuresText" Type="Edm.String"/>
+        <Property Name="tags" Type="Collection(Edm.String)"/>
+        <Property Name="tagsText" Type="Edm.String"/>
+        <Property Name="version" Type="Edm.Int32"/>
+        <Property Name="publishedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="publishedBy" Type="Edm.String"/>
+        <Property Name="connectionName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxConnections" Type="Edm.Int32"/>
+        <Property Name="maxAssets" Type="Edm.Int32"/>
+        <Property Name="maxUsers" Type="Edm.Int32"/>
+        <Property Name="connectionQuota" Type="Edm.Int32"/>
+        <Property Name="assetQuota" Type="Edm.Int32"/>
+        <Property Name="userQuota" Type="Edm.Int32"/>
+        <Property Name="connections" Type="Edm.Int32"/>
+        <Property Name="assets" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="connections" Type="Edm.Int32"/>
+        <Property Name="activeConnections" Type="Edm.Int32"/>
+        <Property Name="failedConnections" Type="Edm.Int32"/>
+        <Property Name="assets" Type="Edm.Int32"/>
+        <Property Name="draftAssets" Type="Edm.Int32"/>
+        <Property Name="publishedAssets" Type="Edm.Int32"/>
+        <Property Name="archivedAssets" Type="Edm.Int32"/>
+        <Property Name="stories" Type="Edm.Int32"/>
+        <Property Name="dashboards" Type="Edm.Int32"/>
+        <Property Name="models" Type="Edm.Int32"/>
+        <Property Name="planningViews" Type="Edm.Int32"/>
+        <Property Name="datasets" Type="Edm.Int32"/>
+        <Property Name="publicationsLast24h" Type="Edm.Int32"/>
+        <Property Name="connectionQuota" Type="Edm.Int32"/>
+        <Property Name="assetQuota" Type="Edm.Int32"/>
+        <Property Name="tenants" Type="Edm.Int32"/>
+        <Property Name="suspendedTenants" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="changesLast24h" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="logWarningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="checkedConnections" Type="Edm.Int32"/>
+        <Property Name="failedConnections" Type="Edm.Int32"/>
+        <Property Name="logEntries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="connections" Type="Edm.Int32"/>
+        <Property Name="assets" Type="Edm.Int32"/>
+        <Property Name="published" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="ConnectionCheckResult">
+        <Property Name="connectionId" Type="Edm.String"/>
+        <Property Name="ok" Type="Edm.Boolean"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+      </ComplexType>
+      <Action Name="CheckConnection" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.analytics.ConnectionCheckResult"/>
+      </Action>
+      <Action Name="PublishAsset" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.analytics.InsightAsset"/>
+      </Action>
+      <Action Name="UnpublishAsset" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.analytics.InsightAsset"/>
+      </Action>
+      <Action Name="ArchiveAsset" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.analytics.InsightAsset"/>
+      </Action>
+      <Action Name="RestoreAsset" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.analytics.InsightAsset"/>
+      </Action>
+      <Action Name="CopyAsset" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="name" Type="Edm.String"/>
+        <ReturnType Type="uim.analytics.InsightAsset"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.analytics.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.analytics.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.analytics.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.analytics.SeedResult"/>
+      </Action>
+      <EntityContainer Name="AnalyticsService">
+        <EntitySet Name="Connections" EntityType="uim.analytics.DataConnection"/>
+        <EntitySet Name="Assets" EntityType="uim.analytics.InsightAsset"/>
+        <EntitySet Name="Tenants" EntityType="uim.analytics.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.analytics.User"/>
+        <EntitySet Name="Roles" EntityType="uim.analytics.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.analytics.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.analytics.Statistic"/>
+        <ActionImport Name="CheckConnection" Action="uim.analytics.CheckConnection"/>
+        <ActionImport Name="PublishAsset" Action="uim.analytics.PublishAsset"/>
+        <ActionImport Name="UnpublishAsset" Action="uim.analytics.UnpublishAsset"/>
+        <ActionImport Name="ArchiveAsset" Action="uim.analytics.ArchiveAsset"/>
+        <ActionImport Name="RestoreAsset" Action="uim.analytics.RestoreAsset"/>
+        <ActionImport Name="CopyAsset" Action="uim.analytics.CopyAsset"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.analytics.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.analytics.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.analytics.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.analytics.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.analytics.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.analytics.ConnectionCheckResult/connectionId"><Annotation Term="Common.Label" String="Connection"/></Annotations>
+      <Annotations Target="uim.analytics.ConnectionCheckResult/ok"><Annotation Term="Common.Label" String="OK"/></Annotations>
+      <Annotations Target="uim.analytics.ConnectionCheckResult/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.analytics.ConnectionCheckResult/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/id"><Annotation Term="Common.Label" String="Connection"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/connectionType"><Annotation Term="Common.Label" String="Connection type"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/mode"><Annotation Term="Common.Label" String="Mode"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/authentication"><Annotation Term="Common.Label" String="Authentication"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/sourceSystem"><Annotation Term="Common.Label" String="Source system"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/url"><Annotation Term="Common.Label" String="Address"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/technicalUser"><Annotation Term="Common.Label" String="Technical user"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/defaultSchema"><Annotation Term="Common.Label" String="Default schema"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/lastCheckedAt"><Annotation Term="Common.Label" String="Last check"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/lastError"><Annotation Term="Common.Label" String="Last problem"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/assets"><Annotation Term="Common.Label" String="Assets"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.DataConnection">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Connection"/><PropertyValue Property="TypeNamePlural" String="Connections"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="connectionType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mode"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sourceSystem"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="assets"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastCheckedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>connectionType</PropertyPath><PropertyPath>mode</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>authentication</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.AnalyticsService/Connections">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/id"><Annotation Term="Common.Label" String="Asset"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/kind"><Annotation Term="Common.Label" String="Kind"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/visibility"><Annotation Term="Common.Label" String="Visibility"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/connectionId"><Annotation Term="Common.Label" String="Connection"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/sourceSystem"><Annotation Term="Common.Label" String="Source system"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/folder"><Annotation Term="Common.Label" String="Folder"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/dimensions"><Annotation Term="Common.Label" String="Dimensions"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/dimensionsText"><Annotation Term="Common.Label" String="Dimensions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/measures"><Annotation Term="Common.Label" String="Measures"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/measuresText"><Annotation Term="Common.Label" String="Measures"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/tags"><Annotation Term="Common.Label" String="Tags"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/tagsText"><Annotation Term="Common.Label" String="Tags"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/version"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/publishedAt"><Annotation Term="Common.Label" String="Published at"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/publishedBy"><Annotation Term="Common.Label" String="Published by"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/connectionName"><Annotation Term="Common.Label" String="Connection Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.InsightAsset">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Asset"/><PropertyValue Property="TypeNamePlural" String="Assets"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="kind"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="folder"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="connectionName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="version"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="publishedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>kind</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>visibility</PropertyPath><PropertyPath>connectionId</PropertyPath><PropertyPath>folder</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.AnalyticsService/Assets">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/maxConnections"><Annotation Term="Common.Label" String="Max. Connections"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/maxAssets"><Annotation Term="Common.Label" String="Max. Assets"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/maxUsers"><Annotation Term="Common.Label" String="Max. Users"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/connectionQuota"><Annotation Term="Common.Label" String="Connection Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/assetQuota"><Annotation Term="Common.Label" String="Asset Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/userQuota"><Annotation Term="Common.Label" String="User Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/connections"><Annotation Term="Common.Label" String="Connections"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/assets"><Annotation Term="Common.Label" String="Assets"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="connections"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="assets"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.AnalyticsService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.analytics.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.analytics.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.analytics.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.analytics.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.analytics.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.analytics.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.analytics.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.AnalyticsService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.analytics.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.analytics.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.analytics.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.analytics.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.AnalyticsService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.analytics.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.AnalyticsService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/connections"><Annotation Term="Common.Label" String="Connections"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/activeConnections"><Annotation Term="Common.Label" String="Active Connections"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/failedConnections"><Annotation Term="Common.Label" String="Failed Connections"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/assets"><Annotation Term="Common.Label" String="Assets"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/draftAssets"><Annotation Term="Common.Label" String="Draft Assets"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/publishedAssets"><Annotation Term="Common.Label" String="Published Assets"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/archivedAssets"><Annotation Term="Common.Label" String="Archived Assets"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/stories"><Annotation Term="Common.Label" String="Stories"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/dashboards"><Annotation Term="Common.Label" String="Dashboards"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/models"><Annotation Term="Common.Label" String="Models"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/planningViews"><Annotation Term="Common.Label" String="Planning Views"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/datasets"><Annotation Term="Common.Label" String="Datasets"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/publicationsLast24h"><Annotation Term="Common.Label" String="Publications (24 h)"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/connectionQuota"><Annotation Term="Common.Label" String="Connection Quota"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/assetQuota"><Annotation Term="Common.Label" String="Asset Quota"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/changesLast24h"><Annotation Term="Common.Label" String="Changes (24 h)"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic/logWarningsLast24h"><Annotation Term="Common.Label" String="Log Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.analytics.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="connections"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeConnections"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedConnections"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="assets"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="draftAssets"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="publishedAssets"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="archivedAssets"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="stories"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.analytics.AnalyticsService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Analytics"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

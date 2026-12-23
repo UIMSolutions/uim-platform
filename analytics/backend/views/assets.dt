@@ -1,0 +1,14 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      .d-flex.flex-wrap.gap-1(data-filter-group="1")
+        a.btn.btn-sm(href=page.base ~ "/assets", class=kind.length == 0 && status.length == 0 ? "btn-primary" : "", hx-get=page.base ~ "/assets", hx-target="#asset-table", hx-push-url="true")= page.t("common.all")
+        - foreach (k; kinds)
+          a.btn.btn-sm(href=page.base ~ "/assets?kind=" ~ k, class=k == kind ? "btn-primary" : "", hx-get=page.base ~ "/assets?kind=" ~ k, hx-target="#asset-table", hx-push-url="true")= page.kindText(k)
+        span.mx-2
+        - foreach (st; statuses)
+          a.btn.btn-sm(href=page.base ~ "/assets?status=" ~ st, class=st == status ? "btn-primary" : "", hx-get=page.base ~ "/assets?status=" ~ st, hx-target="#asset-table", hx-push-url="true")= page.statusText(st)
+    #asset-table
+      include assets_table

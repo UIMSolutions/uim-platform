@@ -1,0 +1,44 @@
+extends layout
+
+block content
+  .card
+    - if (items.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("connections.type")
+              th= page.t("connections.mode")
+              th= page.t("connections.source")
+              th= page.t("common.status")
+              th.text-end= page.t("connections.assets")
+              th= page.t("connections.lastCheck")
+              th.w-1
+          tbody
+            - foreach (c; items)
+              tr
+                td
+                  .fw-bold= c.name
+                  .small.text-secondary= c.description.length ? c.description : c.id.value
+                td= cast(string) c.connectionType
+                td= cast(string) c.mode
+                td
+                  | #{c.sourceSystem}
+                  - if (c.url.length)
+                    .small.text-secondary(style="overflow-wrap: anywhere")= c.url
+                td
+                  span.badge(class=page.statusBadge(c.status))= page.statusText(c.status)
+                  - if (c.lastError.length)
+                    .small.text-danger= page.reason(c.lastError)
+                td.text-end= assetCount.get(c.id.value, 0)
+                td.text-secondary= c.lastCheckedAt > 0 ? page.time(c.lastCheckedAt) : "–"
+                td
+                  - if (page.can("Manage"))
+                    form.d-inline(method="post", action=page.base ~ "/connections/" ~ page.url(c.id.value) ~ "/check")
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.btn.btn-sm(type="submit")
+                        i.ti.ti-plug-connected.me-1
+                        | #{page.t("connections.check")}

@@ -1,0 +1,52 @@
+- import std.array;
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  - if (total > items.length)
+    .card-body.small.text-secondary= page.t("common.more", items.length.to!string, total.to!string)
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th= page.t("common.name")
+          th= page.t("assets.kind")
+          th= page.t("common.status")
+          th= page.t("assets.folder")
+          th= page.t("common.connection")
+          th= page.t("assets.measures")
+          th.text-end= page.t("assets.version")
+          th= page.t("assets.publishedAt")
+          th.w-1
+      tbody
+        - foreach (a; items)
+          tr
+            td
+              .fw-bold= a.name
+              .small.text-secondary= a.description.length ? a.description : a.id.value
+            td= page.kindText(a.kind)
+            td
+              span.badge(class=page.statusBadge(a.status))= page.statusText(a.status)
+            td.text-secondary= a.folder.length ? a.folder : "/"
+            td= a.connectionId.isNull ? "–" : connections.get(a.connectionId.value, a.connectionId.value)
+            td.small= std.array.join(a.measures, ", ")
+            td.text-end= a.version_
+            td.text-secondary= a.publishedAt > 0 ? page.time(a.publishedAt) : "–"
+            td.text-nowrap
+              - string[] verbs;
+              - if (page.can("Publish") && cast(string) a.status == "draft")
+                - verbs ~= "publish";
+              - if (page.can("Publish") && cast(string) a.status == "published")
+                - verbs ~= "unpublish";
+              - if (page.can("Manage") && cast(string) a.status != "archived")
+                - verbs ~= "archive";
+              - if (page.can("Manage") && cast(string) a.status == "archived")
+                - verbs ~= "restore";
+              - foreach (v; verbs)
+                form.d-inline(method="post", action=page.base ~ "/assets/" ~ page.url(a.id.value) ~ "/" ~ v)
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  button.btn.btn-sm.me-1(type="submit")= page.t("assets." ~ v)
+              - if (page.can("Manage") && cast(string) a.status != "published")
+                form.d-inline(method="post", action=page.base ~ "/assets/" ~ page.url(a.id.value) ~ "/delete", onsubmit="return confirm(this.dataset.confirm)", data-confirm=page.t("common.confirmDelete"))
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  button.btn.btn-sm.btn-ghost-danger(type="submit", title=page.t("common.delete"))
+                    i.ti.ti-trash

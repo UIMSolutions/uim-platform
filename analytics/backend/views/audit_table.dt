@@ -1,0 +1,22 @@
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th= page.t("audit.when")
+          th= page.t("audit.actor")
+          th= page.t("audit.event")
+          th= page.t("audit.message")
+      tbody
+        - foreach (e; items)
+          tr
+            td.text-secondary.text-nowrap= page.time(e.createdAt)
+            td= e.createdBy.value
+            td
+              span.badge(class=page.severityBadge(e.severity), title=page.t("severity." ~ e.severity))= e.eventType
+              .small.text-secondary= page.t("category." ~ e.category)
+            td(style="overflow-wrap: anywhere")= e.message
+  - if (total > items.length)
+    .card-footer.text-secondary= page.t("common.more", items.length.to!string, total.to!string)

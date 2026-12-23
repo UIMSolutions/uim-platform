@@ -1,0 +1,43 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="assetDialog" title="{= %{view>/form/asset/edit} ? ${i18n>editAsset} : ${i18n>newAsset} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionGeneral}"/>
+      <Label text="{i18n>attr_name}" required="true"/>
+      <Input id="asset-name" value="{view>/form/asset/name}" placeholder="Revenue by region"/>
+      <Label text="{i18n>colId}"/>
+      <Input id="asset-id" value="{view>/form/asset/id}" placeholder="revenue-by-region" enabled="{= !%{view>/form/asset/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>idHint}"/>
+      <Label text="{i18n>attr_description}"/>
+      <TextArea id="asset-description" value="{view>/form/asset/description}" rows="2" width="100%"/>
+      <Label text="{i18n>attr_kind}" required="true"/>
+      <Select id="asset-kind" selectedKey="{view>/form/asset/kind}" items="{path: 'view>/lists/assetKinds', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_visibility}"/>
+      <Select id="asset-visibility" selectedKey="{view>/form/asset/visibility}" items="{path: 'view>/lists/visibilities', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_folder}"/>
+      <Input id="asset-folder" value="{view>/form/asset/folder}" placeholder="Finance/Monthly"/>
+      <core:Title text="{i18n>sectionData}"/>
+      <Label text="{i18n>attr_connectionId}"/>
+      <Select id="asset-connectionId" selectedKey="{view>/form/asset/connectionId}" forceSelection="false"
+        items="{path: '/Connections', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>attr_sourceSystem}"/>
+      <Input id="asset-sourceSystem" value="{view>/form/asset/sourceSystem}"/>
+      <Label text="{i18n>attr_dimensions}"/>
+      <Input id="asset-dimensions" value="{view>/form/asset/dimensions}" placeholder="Region, Product, Month"/>
+      <Label text="{i18n>attr_measures}"/>
+      <Input id="asset-measures" value="{view>/form/asset/measures}" placeholder="Revenue, Margin"/>
+      <Label text="{i18n>attr_tags}"/>
+      <Input id="asset-tags" value="{view>/form/asset/tags}" placeholder="finance, kpi"/>
+      <Label text=""/>
+      <Text text="{i18n>listHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="assetSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

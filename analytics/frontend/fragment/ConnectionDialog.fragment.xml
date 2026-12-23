@@ -1,0 +1,46 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="connectionDialog" title="{= %{view>/form/connection/edit} ? ${i18n>editConnection} : ${i18n>newConnection} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionGeneral}"/>
+      <Label text="{i18n>attr_name}" required="true"/>
+      <Input id="connection-name" value="{view>/form/connection/name}" placeholder="HANA Sales"/>
+      <Label text="{i18n>colId}"/>
+      <Input id="connection-id" value="{view>/form/connection/id}" placeholder="hana-sales" enabled="{= !%{view>/form/connection/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>idHint}"/>
+      <Label text="{i18n>attr_description}"/>
+      <Input id="connection-description" value="{view>/form/connection/description}"/>
+      <Label text="{i18n>attr_connectionType}"/>
+      <Select id="connection-connectionType" selectedKey="{view>/form/connection/connectionType}" enabled="{= !%{view>/form/connection/edit} }"
+        items="{path: 'view>/lists/connectionTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_mode}"/>
+      <SegmentedButton id="connection-mode" selectedKey="{view>/form/connection/mode}">
+        <items>
+          <SegmentedButtonItem key="live" text="{i18n>enum_live}"/>
+          <SegmentedButtonItem key="import" text="{i18n>enum_import}"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>attr_status}"/>
+      <Select id="connection-status" selectedKey="{view>/form/connection/status}" items="{path: 'view>/lists/connectionStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <core:Title text="{i18n>sectionSource}"/>
+      <Label text="{i18n>attr_sourceSystem}" required="true"/>
+      <Input id="connection-sourceSystem" value="{view>/form/connection/sourceSystem}" placeholder="HDB (production)"/>
+      <Label text="{i18n>attr_url}" required="{= %{view>/form/connection/connectionType} !== 'file' }"/>
+      <Input id="connection-url" value="{view>/form/connection/url}" class="aemMono" placeholder="https://host:443 · hdb://host:30015 · jdbc:..."/>
+      <Label text="{i18n>attr_defaultSchema}"/>
+      <Input id="connection-defaultSchema" value="{view>/form/connection/defaultSchema}" placeholder="SALES"/>
+      <Label text="{i18n>attr_authentication}"/>
+      <Select id="connection-authentication" selectedKey="{view>/form/connection/authentication}" items="{path: 'view>/lists/authentications', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_technicalUser}" required="{= %{view>/form/connection/authentication} === 'basic' || %{view>/form/connection/authentication} === 'oauth2' }"/>
+      <Input id="connection-technicalUser" value="{view>/form/connection/technicalUser}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="connectionSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

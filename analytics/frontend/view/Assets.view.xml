@@ -1,0 +1,80 @@
+<mvc:View controllerName="uim.analytics.controller.Assets" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="page" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>hint_assets}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="table"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/filters/assets/kind}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allKinds}"
+          width="11rem" items="{path: 'view>/lists/assetKinds', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/assets/status}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="11rem" items="{path: 'view>/lists/assetStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/assets/connectionId}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allConnections}"
+          width="13rem" items="{path: '/Connections', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="table" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        noDataText="{i18n>none_assets}" itemPress=".onOpenRow" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Assets', parameters: {$orderby: 'name', $select: 'id,description,updatedAt,updatedBy'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>nav_assets}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="create" text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" type="Emphasized" visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="asset"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="table"/><core:CustomData key="dialog" value="asset"/></customData>
+            </Button>
+            <Button text="{i18n>publish}" icon="sap-icon://world" press=".onAssetAction" visible="{session>/canPublish}">
+              <customData><core:CustomData key="action" value="publish"/></customData>
+            </Button>
+            <Button text="{i18n>unpublish}" icon="sap-icon://undo" press=".onAssetAction" visible="{session>/canPublish}">
+              <customData><core:CustomData key="action" value="unpublish"/></customData>
+            </Button>
+            <Button text="{i18n>archive}" icon="sap-icon://inbox" press=".onAssetAction" visible="{session>/canManage}">
+              <customData><core:CustomData key="action" value="archive"/></customData>
+            </Button>
+            <Button text="{i18n>restore}" icon="sap-icon://reset" press=".onAssetAction" visible="{session>/canManage}">
+              <customData><core:CustomData key="action" value="restore"/></customData>
+            </Button>
+            <Button text="{i18n>copy}" icon="sap-icon://copy" press=".onCopy" visible="{session>/canManage}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="table"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>attr_name}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>attr_kind}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>attr_status}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>attr_connectionId}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>attr_visibility}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="5rem"><Text text="{i18n>attr_version}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{folder}"/>
+            <ObjectStatus text="{path: 'kind', formatter: '.enumText'}" icon="{path: 'kind', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <ObjectIdentifier title="{connectionName}" text="{sourceSystem}"/>
+            <Text text="{path: 'visibility', formatter: '.enumText'}"/>
+            <Text text="{path: 'version', targetType: 'any', formatter: '.formatter.count'}"/>
+            <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>
