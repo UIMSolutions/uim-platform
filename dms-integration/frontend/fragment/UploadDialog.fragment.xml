@@ -1,0 +1,15 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:u="sap.ui.unified">
+  <Dialog id="uploadDialog" title="{i18n>uploadTitle}" contentWidth="32rem" draggable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>document}"/>
+      <Text text="{view>/form/upload/name}"/>
+      <Label text="{i18n>attr_fileName}" required="true"/>
+      <u:FileUploader id="upload-file" width="100%" sendXHR="false" useMultipart="false" change=".onFileChange"
+        placeholder="{i18n>chooseFile}" buttonText="{i18n>browse}"/>
+      <Label text=""/>
+      <Text text="{i18n>uploadHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="uploadSave" text="{i18n>upload}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

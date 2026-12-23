@@ -1,0 +1,96 @@
+{
+  "xsappname": "uim-datasphere-composer",
+  "tenant-mode": "dedicated",
+  "description": "UIM Datasphere Composer — unified customer profiles from data providers, data products, mappings and unification rules",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Read",
+      "description": "Read providers, data products, rules, runs, profiles and the key figures"
+    },
+    {
+      "name": "$XSAPPNAME.Compose",
+      "description": "Check the composition and start composition runs (includes Read)"
+    },
+    {
+      "name": "$XSAPPNAME.Configure",
+      "description": "Maintain providers, data products, source configurations, mappings, rules and records, demo content and housekeeping (includes Compose)"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Users and roles of the built-in login, the tenant registry and the audit log"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "Read only",
+      "scope-references": [
+        "$XSAPPNAME.Read"
+      ]
+    },
+    {
+      "name": "Operator",
+      "description": "Check the composition and start runs",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Compose"
+      ]
+    },
+    {
+      "name": "Modeler",
+      "description": "Maintain the catalog, mappings and rules",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Compose",
+        "$XSAPPNAME.Configure"
+      ]
+    },
+    {
+      "name": "Administrator",
+      "description": "Everything",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Compose",
+        "$XSAPPNAME.Configure",
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "ComposerViewer",
+      "role-template-references": [
+        "$XSAPPNAME.Viewer"
+      ]
+    },
+    {
+      "name": "ComposerOperator",
+      "role-template-references": [
+        "$XSAPPNAME.Operator"
+      ]
+    },
+    {
+      "name": "ComposerModeler",
+      "role-template-references": [
+        "$XSAPPNAME.Modeler"
+      ]
+    },
+    {
+      "name": "ComposerAdministrator",
+      "role-template-references": [
+        "$XSAPPNAME.Administrator"
+      ]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.hana.ondemand.com/**",
+      "https://*.cfapps.*.hana.ondemand.com/**",
+      "http://localhost:5000/**"
+    ]
+  },
+  "authorities": [
+    "$XSAPPNAME.Read",
+    "$XSAPPNAME.Compose"
+  ]
+}

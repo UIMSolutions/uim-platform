@@ -1,0 +1,14 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <!-- the result of the composition check (view>/check): summary and the findings, each opens its object -->
+  <VBox>
+    <MessageStrip showIcon="true" class="sapUiSmallMarginBottom"
+      type="{= ${view>/check/errors} > 0 ? 'Error' : ${view>/check/warnings} > 0 ? 'Warning' : 'Success' }"
+      text="{= ${view>/check/valid} ? (${view>/check/warnings} > 0 ? ${i18n>checkValidWarnings} : ${i18n>checkValid}) : ${i18n>checkInvalid} }"/>
+    <List items="{path: 'view>/check/findings', templateShareable: false}" noDataText="{i18n>noFindings}" showSeparators="Inner">
+      <StandardListItem title="{view>message}" type="Navigation" press=".onFindingPress" wrapping="true"
+        icon="{path: 'view>severity', formatter: '.formatter.icon'}" highlight="{path: 'view>severity', formatter: '.formatter.state'}"
+        description="{parts: [{path: 'view>objectType'}, {path: 'view>objectId'}], formatter: '.objectText'}"
+        info="{path: 'view>severity', formatter: '.enumText'}" infoState="{path: 'view>severity', formatter: '.formatter.state'}"/>
+    </List>
+  </VBox>
+</core:FragmentDefinition>

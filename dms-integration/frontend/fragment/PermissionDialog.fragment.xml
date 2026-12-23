@@ -1,0 +1,55 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="permissionDialog" title="{= %{view>/form/permission/edit} ? ${i18n>editPermission} : ${i18n>newPermission} }"
+    contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionTarget}"/>
+      <Label text="{i18n>attr_targetKind}"/>
+      <SegmentedButton id="permission-target" selectedKey="{view>/form/permission/target}" enabled="{= !%{view>/form/permission/edit} }">
+        <items>
+          <SegmentedButtonItem key="repository" text="{i18n>enum_repository}"/>
+          <SegmentedButtonItem key="folder" text="{i18n>enum_folder}"/>
+          <SegmentedButtonItem key="document" text="{i18n>enum_document}"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>attr_repositoryId}" required="true"/>
+      <Select id="permission-repository" selectedKey="{view>/form/permission/repositoryId}" forceSelection="false"
+        enabled="{= !%{view>/form/permission/edit} }"
+        items="{path: '/Repositories', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>attr_folderId}" required="true" visible="{= %{view>/form/permission/target} === 'folder' }"/>
+      <ComboBox id="permission-folder" selectedKey="{view>/form/permission/folderId}" visible="{= %{view>/form/permission/target} === 'folder' }"
+        enabled="{= !%{view>/form/permission/edit} }"
+        items="{path: '/Folders', parameters: {$select: 'id,path,repositoryId', $orderby: 'path'}, templateShareable: false}">
+        <core:ListItem key="{id}" text="{path}" additionalText="{repositoryName}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_documentId}" required="true" visible="{= %{view>/form/permission/target} === 'document' }"/>
+      <ComboBox id="permission-document" selectedKey="{view>/form/permission/documentId}" visible="{= %{view>/form/permission/target} === 'document' }"
+        enabled="{= !%{view>/form/permission/edit} }"
+        items="{path: '/Documents', parameters: {$select: 'id,name,folderPath', $orderby: 'name'}, templateShareable: false}">
+        <core:ListItem key="{id}" text="{name}" additionalText="{folderPath}"/>
+      </ComboBox>
+      <core:Title text="{i18n>sectionPrincipal}"/>
+      <Label text="{i18n>attr_principalType}"/>
+      <Select id="permission-principalType" selectedKey="{view>/form/permission/principalType}"
+        items="{path: 'view>/lists/principalTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_principalId}" required="true" visible="{= %{view>/form/permission/principalType} !== 'everyone' }"/>
+      <Input id="permission-principal" value="{view>/form/permission/principalId}" visible="{= %{view>/form/permission/principalType} !== 'everyone' }"
+        placeholder="{i18n>principalHint}"/>
+      <Label text="{i18n>attr_level}"/>
+      <Select id="permission-level" selectedKey="{view>/form/permission/level}" items="{path: 'view>/lists/permissionLevels', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_validTo}"/>
+      <DatePicker id="permission-validTo" value="{view>/form/permission/validTo}" valueFormat="yyyy-MM-dd"/>
+      <Label text="{i18n>attr_description}"/>
+      <TextArea value="{view>/form/permission/description}" rows="2" width="100%"/>
+      <Label text=""/>
+      <Text text="{i18n>permissionHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="permissionSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

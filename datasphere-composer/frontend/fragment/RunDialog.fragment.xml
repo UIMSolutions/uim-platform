@@ -1,0 +1,19 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="runDialog" title="{i18n>newRun}" contentWidth="36rem" draggable="true" resizable="true" icon="sap-icon://media-play">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}"/>
+      <Input id="runName" value="{view>/form/run/name}" placeholder="{i18n>runNamePlaceholder}"/>
+      <Label text="{i18n>colDescription}"/>
+      <Input value="{view>/form/run/description}"/>
+      <Label text="{i18n>colProducts}"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/run/dataProductIds', formatter: '.formatter.splitList'}" selectionFinish=".onRunProducts"
+        placeholder="{i18n>allEnabledProducts}" items="{path: 'view>/productChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}" enabled="{view>enabled}"/>
+      </MultiComboBox>
+      <Label text=""/>
+      <Text text="{i18n>runHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>start}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

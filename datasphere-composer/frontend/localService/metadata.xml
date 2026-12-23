@@ -1,0 +1,769 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.datasphere.composer" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Provider">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="systemType" Type="Edm.String"/>
+        <Property Name="connectionUrl" Type="Edm.String"/>
+        <Property Name="region" Type="Edm.String"/>
+        <Property Name="dataProductCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Product">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="providerId" Type="Edm.String"/>
+        <Property Name="providerName" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="namespace" Type="Edm.String"/>
+        <Property Name="schemaVersion" Type="Edm.String"/>
+        <Property Name="schema" Type="Edm.String"/>
+        <Property Name="enabled" Type="Edm.Boolean"/>
+        <Property Name="attributeCount" Type="Edm.Int32"/>
+        <Property Name="recordCount" Type="Edm.Int32"/>
+        <Property Name="configId" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Rule">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="priority" Type="Edm.Int32"/>
+        <Property Name="model" Type="Edm.String"/>
+        <Property Name="identifierAttributes" Type="Collection(Edm.String)"/>
+        <Property Name="identifierAttributesText" Type="Edm.String"/>
+        <Property Name="unique" Type="Edm.Boolean"/>
+        <Property Name="triggerMerge" Type="Edm.Boolean"/>
+        <Property Name="preventMerge" Type="Edm.Boolean"/>
+        <Property Name="active" Type="Edm.Boolean"/>
+        <Property Name="matchThreshold" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Config">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="dataProductId" Type="Edm.String"/>
+        <Property Name="dataProductName" Type="Edm.String"/>
+        <Property Name="providerId" Type="Edm.String"/>
+        <Property Name="qualityRank" Type="Edm.String"/>
+        <Property Name="timestampFormat" Type="Edm.String"/>
+        <Property Name="timestampField" Type="Edm.String"/>
+        <Property Name="timestampPattern" Type="Edm.String"/>
+        <Property Name="identifierMappings" Type="Edm.String"/>
+        <Property Name="enabled" Type="Edm.Boolean"/>
+        <Property Name="disabledRuleIds" Type="Collection(Edm.String)"/>
+        <Property Name="disabledRuleIdsText" Type="Edm.String"/>
+        <Property Name="mappingCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Mapping">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="configId" Type="Edm.String"/>
+        <Property Name="sourceAttributeName" Type="Edm.String"/>
+        <Property Name="sourceDataType" Type="Edm.String"/>
+        <Property Name="targetAttributeName" Type="Edm.String"/>
+        <Property Name="targetDataType" Type="Edm.String"/>
+        <Property Name="transformation" Type="Edm.String"/>
+        <Property Name="transformationParameter" Type="Edm.String"/>
+        <Property Name="delimiter" Type="Edm.String"/>
+        <Property Name="sortOrder" Type="Edm.Int32"/>
+        <Property Name="active" Type="Edm.Boolean"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Record">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="dataProductId" Type="Edm.String"/>
+        <Property Name="externalId" Type="Edm.String"/>
+        <Property Name="attributes" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Profile">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="externalId" Type="Edm.String"/>
+        <Property Name="firstName" Type="Edm.String"/>
+        <Property Name="lastName" Type="Edm.String"/>
+        <Property Name="fullName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="phone" Type="Edm.String"/>
+        <Property Name="street" Type="Edm.String"/>
+        <Property Name="city" Type="Edm.String"/>
+        <Property Name="postalCode" Type="Edm.String"/>
+        <Property Name="country" Type="Edm.String"/>
+        <Property Name="countryCode" Type="Edm.String"/>
+        <Property Name="birthDate" Type="Edm.String"/>
+        <Property Name="company" Type="Edm.String"/>
+        <Property Name="sourceProductIds" Type="Collection(Edm.String)"/>
+        <Property Name="sourceProductIdsText" Type="Edm.String"/>
+        <Property Name="sourceRecordIds" Type="Collection(Edm.String)"/>
+        <Property Name="sourceRecordIdsText" Type="Edm.String"/>
+        <Property Name="mergedRecords" Type="Edm.Int32"/>
+        <Property Name="runId" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Run">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="startedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="finishedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="durationMicros" Type="Edm.Int32"/>
+        <Property Name="dataProductIds" Type="Collection(Edm.String)"/>
+        <Property Name="dataProductIdsText" Type="Edm.String"/>
+        <Property Name="ruleIds" Type="Collection(Edm.String)"/>
+        <Property Name="ruleIdsText" Type="Edm.String"/>
+        <Property Name="totalInputRecords" Type="Edm.Int32"/>
+        <Property Name="processedRecords" Type="Edm.Int32"/>
+        <Property Name="failedRecords" Type="Edm.Int32"/>
+        <Property Name="createdProfiles" Type="Edm.Int32"/>
+        <Property Name="mergedProfiles" Type="Edm.Int32"/>
+        <Property Name="matches" Type="Edm.Int32"/>
+        <Property Name="preventedMerges" Type="Edm.Int32"/>
+        <Property Name="mergeRatePercent" Type="Edm.Int32"/>
+        <Property Name="errors" Type="Edm.Int32"/>
+        <Property Name="warnings" Type="Edm.Int32"/>
+        <Property Name="findings" Type="Edm.String"/>
+        <Property Name="runLog" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxDataProducts" Type="Edm.Int32"/>
+        <Property Name="maxRunsPerDay" Type="Edm.Int32"/>
+        <Property Name="maxUsers" Type="Edm.Int32"/>
+        <Property Name="productQuota" Type="Edm.Int32"/>
+        <Property Name="runQuota" Type="Edm.Int32"/>
+        <Property Name="userQuota" Type="Edm.Int32"/>
+        <Property Name="dataProducts" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="providers" Type="Edm.Int32"/>
+        <Property Name="activeProviders" Type="Edm.Int32"/>
+        <Property Name="dataProducts" Type="Edm.Int32"/>
+        <Property Name="enabledDataProducts" Type="Edm.Int32"/>
+        <Property Name="rules" Type="Edm.Int32"/>
+        <Property Name="activeRules" Type="Edm.Int32"/>
+        <Property Name="configs" Type="Edm.Int32"/>
+        <Property Name="mappings" Type="Edm.Int32"/>
+        <Property Name="sourceRecords" Type="Edm.Int32"/>
+        <Property Name="profiles" Type="Edm.Int32"/>
+        <Property Name="mergedProfiles" Type="Edm.Int32"/>
+        <Property Name="mergeRatePercent" Type="Edm.Int32"/>
+        <Property Name="runs" Type="Edm.Int32"/>
+        <Property Name="runsLast24h" Type="Edm.Int32"/>
+        <Property Name="failedRunsLast24h" Type="Edm.Int32"/>
+        <Property Name="successRatePercent" Type="Edm.Int32"/>
+        <Property Name="findings" Type="Edm.Int32"/>
+        <Property Name="productQuota" Type="Edm.Int32"/>
+        <Property Name="runQuota" Type="Edm.Int32"/>
+        <Property Name="tenants" Type="Edm.Int32"/>
+        <Property Name="suspendedTenants" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="changesLast24h" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="logWarningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="CheckResult">
+        <Property Name="valid" Type="Edm.Boolean"/>
+        <Property Name="errors" Type="Edm.Int32"/>
+        <Property Name="warnings" Type="Edm.Int32"/>
+        <Property Name="findings" Type="Edm.String"/>
+      </ComplexType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="IngestResult">
+        <Property Name="records" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+        <Property Name="runs" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="providers" Type="Edm.Int32"/>
+        <Property Name="dataProducts" Type="Edm.Int32"/>
+        <Property Name="rules" Type="Edm.Int32"/>
+        <Property Name="records" Type="Edm.Int32"/>
+        <Property Name="profiles" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="CheckComposition" IsBound="false">
+        <Parameter Name="dataProductIds" Type="Edm.String"/>
+        <ReturnType Type="uim.datasphere.composer.CheckResult"/>
+      </Action>
+      <Action Name="StartRun" IsBound="false">
+        <Parameter Name="name" Type="Edm.String"/>
+        <Parameter Name="description" Type="Edm.String"/>
+        <Parameter Name="dataProductIds" Type="Edm.String"/>
+        <ReturnType Type="uim.datasphere.composer.Run"/>
+      </Action>
+      <Action Name="IngestRecords" IsBound="false">
+        <Parameter Name="dataProductId" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="records" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="externalIdAttribute" Type="Edm.String"/>
+        <ReturnType Type="uim.datasphere.composer.IngestResult"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.datasphere.composer.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.datasphere.composer.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.datasphere.composer.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.datasphere.composer.SeedResult"/>
+      </Action>
+      <EntityContainer Name="ComposerService">
+        <EntitySet Name="Providers" EntityType="uim.datasphere.composer.Provider"/>
+        <EntitySet Name="Products" EntityType="uim.datasphere.composer.Product"/>
+        <EntitySet Name="Rules" EntityType="uim.datasphere.composer.Rule"/>
+        <EntitySet Name="Configs" EntityType="uim.datasphere.composer.Config"/>
+        <EntitySet Name="Mappings" EntityType="uim.datasphere.composer.Mapping"/>
+        <EntitySet Name="Records" EntityType="uim.datasphere.composer.Record"/>
+        <EntitySet Name="Profiles" EntityType="uim.datasphere.composer.Profile"/>
+        <EntitySet Name="Runs" EntityType="uim.datasphere.composer.Run"/>
+        <EntitySet Name="Tenants" EntityType="uim.datasphere.composer.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.datasphere.composer.User"/>
+        <EntitySet Name="Roles" EntityType="uim.datasphere.composer.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.datasphere.composer.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.datasphere.composer.Statistic"/>
+        <ActionImport Name="CheckComposition" Action="uim.datasphere.composer.CheckComposition"/>
+        <ActionImport Name="StartRun" Action="uim.datasphere.composer.StartRun"/>
+        <ActionImport Name="IngestRecords" Action="uim.datasphere.composer.IngestRecords"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.datasphere.composer.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.datasphere.composer.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.datasphere.composer.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.datasphere.composer.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.datasphere.composer.CheckResult/valid"><Annotation Term="Common.Label" String="Runnable"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.CheckResult/errors"><Annotation Term="Common.Label" String="Errors"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.CheckResult/warnings"><Annotation Term="Common.Label" String="Warnings"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.CheckResult/findings"><Annotation Term="Common.Label" String="Findings (JSON)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.IngestResult/records"><Annotation Term="Common.Label" String="Records"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/systemType"><Annotation Term="Common.Label" String="System Type"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/connectionUrl"><Annotation Term="Common.Label" String="Connection URL"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/region"><Annotation Term="Common.Label" String="Region"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/dataProductCount"><Annotation Term="Common.Label" String="Data Products"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Provider">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Data Provider"/><PropertyValue Property="TypeNamePlural" String="Data Providers"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="systemType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dataProductCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>systemType</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>region</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService/Providers">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/providerId"><Annotation Term="Common.Label" String="Data Provider"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/providerName"><Annotation Term="Common.Label" String="Provider Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/namespace"><Annotation Term="Common.Label" String="Namespace"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/schemaVersion"><Annotation Term="Common.Label" String="Schema Version"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/schema"><Annotation Term="Common.Label" String="Schema (JSON)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/enabled"><Annotation Term="Common.Label" String="Enabled"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/attributeCount"><Annotation Term="Common.Label" String="Attributes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/recordCount"><Annotation Term="Common.Label" String="Records"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/configId"><Annotation Term="Common.Label" String="Source Configuration"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Product">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Data Product"/><PropertyValue Property="TypeNamePlural" String="Data Products"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="namespace"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="providerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="enabled"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="attributeCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="recordCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>providerId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>enabled</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService/Products">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/priority"><Annotation Term="Common.Label" String="Priority"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/model"><Annotation Term="Common.Label" String="Model"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/identifierAttributes"><Annotation Term="Common.Label" String="Identifier Attributes"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/identifierAttributesText"><Annotation Term="Common.Label" String="Identifier Attributes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/unique"><Annotation Term="Common.Label" String="Unique"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/triggerMerge"><Annotation Term="Common.Label" String="Trigger Merge"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/preventMerge"><Annotation Term="Common.Label" String="Prevent Merge"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/active"><Annotation Term="Common.Label" String="Active"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/matchThreshold"><Annotation Term="Common.Label" String="Match Threshold (%)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Rule">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Unification Rule"/><PropertyValue Property="TypeNamePlural" String="Unification Rules"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="priority"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="model"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="identifierAttributesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="triggerMerge"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="preventMerge"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="active"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>model</PropertyPath><PropertyPath>active</PropertyPath><PropertyPath>triggerMerge</PropertyPath><PropertyPath>preventMerge</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService/Rules">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/dataProductId"><Annotation Term="Common.Label" String="Data Product"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/dataProductName"><Annotation Term="Common.Label" String="Data Product Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/providerId"><Annotation Term="Common.Label" String="Data Provider"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/qualityRank"><Annotation Term="Common.Label" String="Quality Rank"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/timestampFormat"><Annotation Term="Common.Label" String="Timestamp Format"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/timestampField"><Annotation Term="Common.Label" String="Timestamp Attribute"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/timestampPattern"><Annotation Term="Common.Label" String="Timestamp Pattern"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/identifierMappings"><Annotation Term="Common.Label" String="Identifier Mappings (JSON)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/enabled"><Annotation Term="Common.Label" String="Enabled"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/disabledRuleIds"><Annotation Term="Common.Label" String="Disabled Rules"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/disabledRuleIdsText"><Annotation Term="Common.Label" String="Disabled Rules"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/mappingCount"><Annotation Term="Common.Label" String="Mappings"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Config">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Source Configuration"/><PropertyValue Property="TypeNamePlural" String="Source Configurations"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dataProductName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dataProductName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="qualityRank"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="timestampField"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="enabled"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mappingCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>dataProductId</PropertyPath><PropertyPath>providerId</PropertyPath><PropertyPath>qualityRank</PropertyPath><PropertyPath>enabled</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService/Configs">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/configId"><Annotation Term="Common.Label" String="Source Configuration"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/sourceAttributeName"><Annotation Term="Common.Label" String="Source Attribute"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/sourceDataType"><Annotation Term="Common.Label" String="Source Data Type"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/targetAttributeName"><Annotation Term="Common.Label" String="Target Attribute"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/targetDataType"><Annotation Term="Common.Label" String="Target Data Type"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/transformation"><Annotation Term="Common.Label" String="Transformation"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/transformationParameter"><Annotation Term="Common.Label" String="Parameter"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/delimiter"><Annotation Term="Common.Label" String="Delimiter"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/sortOrder"><Annotation Term="Common.Label" String="Order"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/active"><Annotation Term="Common.Label" String="Active"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/name"><Annotation Term="Common.Label" String="Mapping"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Mapping">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Attribute Mapping"/><PropertyValue Property="TypeNamePlural" String="Attribute Mappings"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="transformation"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sortOrder"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sourceAttributeName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="targetAttributeName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="transformation"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="active"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>configId</PropertyPath><PropertyPath>targetAttributeName</PropertyPath><PropertyPath>transformation</PropertyPath><PropertyPath>active</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService/Mappings">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.Record/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Record/dataProductId"><Annotation Term="Common.Label" String="Data Product"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Record/externalId"><Annotation Term="Common.Label" String="External ID"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Record/attributes"><Annotation Term="Common.Label" String="Attributes (JSON)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Record/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Record/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Record/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Record/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Record/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Record">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Source Record"/><PropertyValue Property="TypeNamePlural" String="Source Records"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="externalId"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dataProductId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="externalId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dataProductId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>dataProductId</PropertyPath><PropertyPath>externalId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService/Records">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/name"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/externalId"><Annotation Term="Common.Label" String="External ID"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/firstName"><Annotation Term="Common.Label" String="First Name"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/lastName"><Annotation Term="Common.Label" String="Last Name"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/fullName"><Annotation Term="Common.Label" String="Full Name"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/phone"><Annotation Term="Common.Label" String="Phone"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/street"><Annotation Term="Common.Label" String="Street"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/city"><Annotation Term="Common.Label" String="City"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/postalCode"><Annotation Term="Common.Label" String="Postal Code"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/country"><Annotation Term="Common.Label" String="Country"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/countryCode"><Annotation Term="Common.Label" String="Country Code"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/birthDate"><Annotation Term="Common.Label" String="Birth Date"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/company"><Annotation Term="Common.Label" String="Company"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/sourceProductIds"><Annotation Term="Common.Label" String="Data Products"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/sourceProductIdsText"><Annotation Term="Common.Label" String="Data Products"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/sourceRecordIds"><Annotation Term="Common.Label" String="Records"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/sourceRecordIdsText"><Annotation Term="Common.Label" String="Records"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/mergedRecords"><Annotation Term="Common.Label" String="Merged Records"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/runId"><Annotation Term="Common.Label" String="Run"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Profile">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Customer Profile"/><PropertyValue Property="TypeNamePlural" String="Customer Profiles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="phone"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="city"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="countryCode"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mergedRecords"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>city</PropertyPath><PropertyPath>countryCode</PropertyPath><PropertyPath>mergedRecords</PropertyPath><PropertyPath>runId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService/Profiles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/startedAt"><Annotation Term="Common.Label" String="Started"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/finishedAt"><Annotation Term="Common.Label" String="Finished"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/durationMicros"><Annotation Term="Common.Label" String="Duration (µs)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/dataProductIds"><Annotation Term="Common.Label" String="Data Products"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/dataProductIdsText"><Annotation Term="Common.Label" String="Data Products"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/ruleIds"><Annotation Term="Common.Label" String="Rules"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/ruleIdsText"><Annotation Term="Common.Label" String="Rules"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/totalInputRecords"><Annotation Term="Common.Label" String="Input Records"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/processedRecords"><Annotation Term="Common.Label" String="Processed"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/failedRecords"><Annotation Term="Common.Label" String="Failed"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/createdProfiles"><Annotation Term="Common.Label" String="Profiles"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/mergedProfiles"><Annotation Term="Common.Label" String="Merged Profiles"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/matches"><Annotation Term="Common.Label" String="Matches"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/preventedMerges"><Annotation Term="Common.Label" String="Prevented Merges"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/mergeRatePercent"><Annotation Term="Common.Label" String="Merge Rate (%)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/errors"><Annotation Term="Common.Label" String="Errors"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/warnings"><Annotation Term="Common.Label" String="Warnings"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/findings"><Annotation Term="Common.Label" String="Findings (JSON)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/runLog"><Annotation Term="Common.Label" String="Log"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Run">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Composition Run"/><PropertyValue Property="TypeNamePlural" String="Composition Runs"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="startedAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="totalInputRecords"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdProfiles"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mergedProfiles"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="errors"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="warnings"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>createdBy</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService/Runs">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/maxDataProducts"><Annotation Term="Common.Label" String="Max. Data Products"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/maxRunsPerDay"><Annotation Term="Common.Label" String="Max. Runs per Day"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/maxUsers"><Annotation Term="Common.Label" String="Max. Users"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/productQuota"><Annotation Term="Common.Label" String="Data Product Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/runQuota"><Annotation Term="Common.Label" String="Run Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/userQuota"><Annotation Term="Common.Label" String="User Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/dataProducts"><Annotation Term="Common.Label" String="Data Products"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dataProducts"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/providers"><Annotation Term="Common.Label" String="Providers"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/activeProviders"><Annotation Term="Common.Label" String="Active Providers"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/dataProducts"><Annotation Term="Common.Label" String="Data Products"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/enabledDataProducts"><Annotation Term="Common.Label" String="Enabled Data Products"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/rules"><Annotation Term="Common.Label" String="Rules"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/activeRules"><Annotation Term="Common.Label" String="Active Rules"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/configs"><Annotation Term="Common.Label" String="Configs"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/mappings"><Annotation Term="Common.Label" String="Mappings"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/sourceRecords"><Annotation Term="Common.Label" String="Source Records"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/profiles"><Annotation Term="Common.Label" String="Profiles"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/mergedProfiles"><Annotation Term="Common.Label" String="Merged Profiles"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/mergeRatePercent"><Annotation Term="Common.Label" String="Merge Rate (%)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/runs"><Annotation Term="Common.Label" String="Runs"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/runsLast24h"><Annotation Term="Common.Label" String="Runs (24 h)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/failedRunsLast24h"><Annotation Term="Common.Label" String="Failed Runs (24 h)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/successRatePercent"><Annotation Term="Common.Label" String="Success Rate (%)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/findings"><Annotation Term="Common.Label" String="Findings"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/productQuota"><Annotation Term="Common.Label" String="Product Quota"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/runQuota"><Annotation Term="Common.Label" String="Run Quota"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/changesLast24h"><Annotation Term="Common.Label" String="Changes (24 h)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic/logWarningsLast24h"><Annotation Term="Common.Label" String="Log Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.datasphere.composer.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="providers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeProviders"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dataProducts"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="enabledDataProducts"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rules"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeRules"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="configs"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mappings"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.datasphere.composer.ComposerService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Datasphere Data Composer"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

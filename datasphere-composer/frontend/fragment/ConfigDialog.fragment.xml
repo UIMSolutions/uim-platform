@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="configDialog" title="{= %{view>/form/config/edit} ? ${i18n>editConfig} : ${i18n>newConfig} }" contentWidth="42rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>configGeneral}"/>
+      <Label text="{i18n>colName}"/>
+      <Input value="{view>/form/config/name}" placeholder="{i18n>configNamePlaceholder}"/>
+      <Label text="{i18n>colQualityRank}" required="true"/>
+      <Select selectedKey="{view>/form/config/qualityRank}" width="100%" items="{path: 'view>/lists/qualityRanks', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text=""/>
+      <Text text="{i18n>qualityRankHint}"/>
+      <Label text="{i18n>colEnabled}"/>
+      <Switch state="{view>/form/config/enabled}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>colDisabledRules}"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/config/disabledRuleIds', formatter: '.formatter.splitList'}"
+        selectionFinish=".onListSelect" items="{path: '/Rules', parameters: {$orderby: 'priority,name', $select: 'id,name'}, templateShareable: false}">
+        <customData><core:CustomData key="target" value="/form/config/disabledRuleIds"/></customData>
+        <core:Item key="{id}" text="{name}"/>
+      </MultiComboBox>
+      <core:Title text="{i18n>configTimestamp}"/>
+      <Label text="{i18n>colTimestampFormat}"/>
+      <Select selectedKey="{view>/form/config/timestampFormat}" width="100%" items="{path: 'view>/lists/timestampFormats', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colTimestampField}"/>
+      <Input value="{view>/form/config/timestampField}" placeholder="changedAt"/>
+      <Label text="{i18n>colTimestampPattern}" visible="{= %{view>/form/config/timestampFormat} === 'custom' }"/>
+      <Input value="{view>/form/config/timestampPattern}" placeholder="yyyy-MM-dd HH:mm" visible="{= %{view>/form/config/timestampFormat} === 'custom' }"/>
+      <core:Title text="{i18n>json_identifierMappings}"/>
+      <Label text="{i18n>json_identifierMappings}"/>
+      <TextArea value="{view>/form/config/identifierMappings}" rows="6" width="100%" change=".onJsonChange" class="baMono"
+        placeholder='[{"ruleId": "email", "ruleAttributeName": "email", "sourceAttributeName": "mail", "transformationType": "lower"}]'/>
+      <Label text=""/>
+      <Text text="{i18n>identifierMappingsHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

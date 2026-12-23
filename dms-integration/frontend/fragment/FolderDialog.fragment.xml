@@ -1,0 +1,35 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="folderDialog" title="{= %{view>/form/folder/edit} ? ${i18n>editFolder} : ${i18n>newFolder} }"
+    contentWidth="36rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>attr_repositoryId}" required="true"/>
+      <Select id="folder-repository" selectedKey="{view>/form/folder/repositoryId}" forceSelection="false" enabled="{= !%{view>/form/folder/edit} }"
+        items="{path: '/Repositories', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>attr_parentFolderId}"/>
+      <ComboBox id="folder-parent" selectedKey="{view>/form/folder/parentFolderId}" placeholder="{i18n>rootFolder}"
+        items="{path: '/Folders', parameters: {$select: 'id,path,repositoryId', $orderby: 'path'}, templateShareable: false}">
+        <core:ListItem key="{id}" text="{path}" additionalText="{repositoryName}"/>
+      </ComboBox>
+      <Label text="{i18n>attr_name}" required="true"/>
+      <Input id="folder-name" value="{view>/form/folder/name}" placeholder="Contracts"/>
+      <Label text="{i18n>colId}"/>
+      <Input id="folder-id" value="{view>/form/folder/id}" enabled="{= !%{view>/form/folder/edit} }"/>
+      <Label text="{i18n>attr_description}"/>
+      <TextArea id="folder-description" value="{view>/form/folder/description}" rows="2" width="100%"/>
+      <Label text="{i18n>attr_folderType}"/>
+      <Select id="folder-type" selectedKey="{view>/form/folder/folderType}" items="{path: 'view>/lists/folderTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_inheritPermissions}"/>
+      <Switch state="{view>/form/folder/inheritPermissions}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>attr_isReadOnly}"/>
+      <Switch state="{view>/form/folder/isReadOnly}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text=""/>
+      <Text text="{i18n>folderHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="folderSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,16 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="checkinDialog" title="{i18n>checkInTitle}" contentWidth="30rem" draggable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>document}"/>
+      <Text text="{view>/form/checkin/name}"/>
+      <Label text="{i18n>attr_isMajorVersion}"/>
+      <Switch id="checkin-major" state="{view>/form/checkin/major}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>attr_comment}"/>
+      <TextArea id="checkin-comment" value="{view>/form/checkin/comment}" rows="3" width="100%"/>
+      <Label text=""/>
+      <Text text="{i18n>checkInHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="checkinSave" text="{i18n>checkIn}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

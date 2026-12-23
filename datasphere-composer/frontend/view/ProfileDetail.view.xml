@@ -1,0 +1,54 @@
+<mvc:View controllerName="uim.datasphere.composer.controller.ProfileDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="profilePage" title="{view>/profile/name}" showNavButton="true" navButtonPress=".onNavBack" class="sapUiResponsiveContentPadding">
+    <headerContent>
+      <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+    </headerContent>
+    <content>
+      <ObjectHeader title="{view>/profile/name}" intro="{view>/profile/company}" icon="sap-icon://customer-view"
+        number="{view>/profile/mergedRecords}" numberUnit="{i18n>colMergedRecords}" responsive="true" backgroundDesign="Transparent">
+        <attributes>
+          <ObjectAttribute title="{i18n>colProfileId}" text="{view>/profile/id}"/>
+          <ObjectAttribute title="{i18n>colRun}" text="{view>/profile/runId}" active="true" press=".onOpenRun"/>
+          <ObjectAttribute title="{i18n>colSources}" text="{view>/profile/sourceProductIdsText}"/>
+          <ObjectAttribute title="{i18n>colChanged}" text="{path: 'view>/profile/updatedAt', formatter: '.formatter.dateTime'}"/>
+        </attributes>
+      </ObjectHeader>
+      <form:SimpleForm editable="false" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4" columnsL="2" columnsXL="2"
+        title="{i18n>goldenRecord}">
+        <core:Title text="{i18n>profilePerson}"/>
+        <Label text="{i18n>attr_externalId}"/><Text text="{view>/profile/externalId}"/>
+        <Label text="{i18n>attr_firstName}"/><Text text="{view>/profile/firstName}"/>
+        <Label text="{i18n>attr_lastName}"/><Text text="{view>/profile/lastName}"/>
+        <Label text="{i18n>attr_fullName}"/><Text text="{view>/profile/fullName}"/>
+        <Label text="{i18n>attr_birthDate}"/><Text text="{view>/profile/birthDate}"/>
+        <Label text="{i18n>attr_company}"/><Text text="{view>/profile/company}"/>
+        <core:Title text="{i18n>profileContact}"/>
+        <Label text="{i18n>attr_email}"/><Link text="{view>/profile/email}" href="{= 'mailto:' + ${view>/profile/email} }" enabled="{= !!${view>/profile/email} }"/>
+        <Label text="{i18n>attr_phone}"/><Text text="{view>/profile/phone}"/>
+        <Label text="{i18n>attr_street}"/><Text text="{view>/profile/street}"/>
+        <Label text="{i18n>attr_postalCode}"/><Text text="{view>/profile/postalCode}"/>
+        <Label text="{i18n>attr_city}"/><Text text="{view>/profile/city}"/>
+        <Label text="{i18n>attr_country}"/><Text text="{= ${view>/profile/country} ? ${view>/profile/country} + (${view>/profile/countryCode} ? ' (' + ${view>/profile/countryCode} + ')' : '') : ${view>/profile/countryCode} }"/>
+      </form:SimpleForm>
+      <Table id="profileSources" class="sapUiSmallMarginTop" items="{path: 'view>/profile/sources', templateShareable: false}"
+        noDataText="{i18n>noRecords}" itemPress=".onOpenSource">
+        <headerToolbar>
+          <OverflowToolbar><Title text="{i18n>sourceRecords}" level="H3"/></OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="14rem"><Text text="{i18n>colExternalId}"/></Column>
+          <Column width="12rem"><Text text="{i18n>colProduct}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAttributes}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <Text text="{view>externalId}" class="baMono"/>
+            <Text text="{view>dataProductId}"/>
+            <Text text="{view>summary}" class="baMono"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

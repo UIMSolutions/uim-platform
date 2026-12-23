@@ -1,0 +1,58 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="productDialog" title="{= %{view>/form/product/edit} ? ${i18n>editProduct} : ${i18n>newProduct} }" contentWidth="48rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/product/id}" enabled="{= !%{view>/form/product/edit} }" placeholder="{i18n>idGenerated}"/>
+      <Label text="{i18n>colProvider}" required="true"/>
+      <Select selectedKey="{view>/form/product/providerId}" width="100%" enabled="{= !%{view>/form/product/edit} }" forceSelection="false"
+        items="{path: '/Providers', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="productName" value="{view>/form/product/name}" placeholder="Business Partners"/>
+      <Label text="{i18n>colDescription}"/>
+      <Input value="{view>/form/product/description}"/>
+      <Label text="{i18n>colNamespace}"/>
+      <Input value="{view>/form/product/namespace}" placeholder="sap.s4.bp"/>
+      <Label text="{i18n>colSchemaVersion}"/>
+      <Input value="{view>/form/product/schemaVersion}" placeholder="1.0.0"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/product/status}" width="100%" items="{path: 'view>/lists/productStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colEnabled}"/>
+      <Switch state="{view>/form/product/enabled}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+    </form:SimpleForm>
+    <Table items="{path: 'view>/form/product/schemaRows', templateShareable: false}" class="sapUiSmallMarginBeginEnd" width="auto"
+      noDataText="{i18n>noAttributes}">
+      <headerToolbar>
+        <OverflowToolbar>
+          <Title text="{i18n>tabSchema}" level="H4"/>
+          <ToolbarSpacer/>
+          <Button text="{i18n>addAttribute}" icon="sap-icon://add" press=".onAddAttribute"/>
+        </OverflowToolbar>
+      </headerToolbar>
+      <columns>
+        <Column><Text text="{i18n>colAttribute}"/></Column>
+        <Column width="9rem"><Text text="{i18n>colDataType}"/></Column>
+        <Column width="5rem"><Text text="{i18n>colRequired}"/></Column>
+        <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colDescription}"/></Column>
+        <Column width="3rem"/>
+      </columns>
+      <items>
+        <ColumnListItem>
+          <Input value="{view>name}"/>
+          <Select selectedKey="{view>dataType}" width="100%" items="{path: 'view>/lists/dataTypes', templateShareable: false}">
+            <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+          </Select>
+          <CheckBox selected="{view>required}"/>
+          <Input value="{view>description}"/>
+          <Button icon="sap-icon://less" type="Transparent" tooltip="{i18n>remove}" press=".onRemoveAttribute"/>
+        </ColumnListItem>
+      </items>
+    </Table>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

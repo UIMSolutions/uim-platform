@@ -1,0 +1,36 @@
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th= page.t("common.name")
+          th= page.t("common.document")
+          th.text-end= page.t("common.size")
+          th= page.t("files.uploadedAt")
+          th.w-1
+      tbody
+        - foreach (f; items)
+          tr
+            td(style="overflow-wrap: anywhere")
+              .fw-bold(title="SHA-256 " ~ f.sha256)= f.name
+              .small.text-secondary
+                - if (f.folder.length)
+                  span.me-2
+                    i.ti.ti-folder.me-1
+                    | #{f.folder}
+                | #{f.description.length ? f.description : f.mimeType}
+            td= f.documentId.length ? documents.get(f.documentId, f.documentId) : "–"
+            td.text-end.text-nowrap= page.size(f.sizeBytes)
+            td
+              .text-nowrap= page.time(f.uploadedAt)
+              .small.text-secondary(title=page.t("files.uploadedBy"))= f.uploadedBy
+            td.text-nowrap
+              a.btn.btn-sm.btn-icon.btn-ghost-primary(href=page.base ~ "/files/" ~ f.id.value ~ "/download", title=page.t("files.download"), aria-label=page.t("files.download"))
+                i.ti.ti-download
+              - if (page.can("Admin") || (page.can("Write") && f.uploadedBy == page.user))
+                form.d-inline(method="post", action=page.base ~ "/files/" ~ f.id.value ~ "/delete", onsubmit="return confirm(this.dataset.confirm)", data-confirm=f.name ~ ": " ~ page.t("common.confirmDelete"))
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  button.btn.btn-sm.btn-icon.btn-ghost-danger(type="submit", title=page.t("common.delete"), aria-label=page.t("common.delete"))
+                    i.ti.ti-trash

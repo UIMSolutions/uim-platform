@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="mappingDialog" title="{= %{view>/form/mapping/edit} ? ${i18n>editMapping} : ${i18n>newMapping} }" contentWidth="38rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>mappingSource}"/>
+      <Label text="{i18n>colSourceAttribute}" required="true"/>
+      <Input id="mappingSource" value="{view>/form/mapping/sourceAttributeName}" placeholder="EmailAddress"/>
+      <Label text="{i18n>colDataType}"/>
+      <Select selectedKey="{view>/form/mapping/sourceDataType}" width="100%" items="{path: 'view>/lists/dataTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <core:Title text="{i18n>mappingTarget}"/>
+      <Label text="{i18n>colTargetAttribute}" required="true"/>
+      <Select selectedKey="{view>/form/mapping/targetAttributeName}" width="100%" items="{path: 'view>/lists/profileAttributes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.attributeText'}"/>
+      </Select>
+      <Label text="{i18n>colDataType}"/>
+      <Select selectedKey="{view>/form/mapping/targetDataType}" width="100%" items="{path: 'view>/lists/dataTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <core:Title text="{i18n>colTransformation}"/>
+      <Label text="{i18n>colTransformation}"/>
+      <Select selectedKey="{view>/form/mapping/transformation}" width="100%" items="{path: 'view>/lists/transformations', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colParameter}" visible="{= %{view>/form/mapping/transformation} === 'prefix' || %{view>/form/mapping/transformation} === 'suffix' }"/>
+      <Input value="{view>/form/mapping/transformationParameter}" placeholder="+49"
+        visible="{= %{view>/form/mapping/transformation} === 'prefix' || %{view>/form/mapping/transformation} === 'suffix' }"/>
+      <Label text="{i18n>colDelimiter}"/>
+      <Input value="{view>/form/mapping/delimiter}" width="6rem" class="baMono"/>
+      <Label text="{i18n>colSortOrder}"/>
+      <Input value="{view>/form/mapping/sortOrder}" type="Number" placeholder="{i18n>sortOrderAuto}"/>
+      <Label text=""/>
+      <Text text="{i18n>mappingJoinHint}"/>
+      <Label text="{i18n>colActive}"/>
+      <Switch state="{view>/form/mapping/active}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

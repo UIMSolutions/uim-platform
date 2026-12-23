@@ -1,0 +1,53 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="documentDialog" title="{= %{view>/form/document/edit} ? ${i18n>editDocument} : ${i18n>newDocument} }"
+    contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionGeneral}"/>
+      <Label text="{i18n>attr_name}" required="true"/>
+      <Input id="document-name" value="{view>/form/document/name}" placeholder="Master Service Agreement"/>
+      <Label text="{i18n>colId}"/>
+      <Input id="document-id" value="{view>/form/document/id}" enabled="{= !%{view>/form/document/edit} }"/>
+      <Label text="{i18n>attr_description}"/>
+      <TextArea id="document-description" value="{view>/form/document/description}" rows="2" width="100%"/>
+      <Label text="{i18n>attr_documentType}"/>
+      <Select id="document-type" selectedKey="{view>/form/document/documentType}" items="{path: 'view>/lists/documentTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_confidentiality}"/>
+      <Select id="document-confidentiality" selectedKey="{view>/form/document/confidentiality}"
+        items="{path: 'view>/lists/confidentialities', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text=""/>
+      <Text text="{i18n>confidentialityHint}"/>
+      <core:Title text="{i18n>sectionPlacement}"/>
+      <Label text="{i18n>attr_repositoryId}"/>
+      <Select id="document-repository" selectedKey="{view>/form/document/repositoryId}" forceSelection="false" enabled="{= !%{view>/form/document/edit} }"
+        items="{path: '/Repositories', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+        <core:Item key="{id}" text="{name}"/>
+      </Select>
+      <Label text=""/>
+      <Text text="{i18n>defaultRepositoryHint}"/>
+      <Label text="{i18n>attr_folderId}"/>
+      <ComboBox id="document-folder" selectedKey="{view>/form/document/folderId}" placeholder="{i18n>rootFolder}"
+        items="{path: '/Folders', parameters: {$select: 'id,path,repositoryId', $orderby: 'path'}, templateShareable: false}">
+        <core:ListItem key="{id}" text="{path}" additionalText="{repositoryName}"/>
+      </ComboBox>
+      <core:Title text="{i18n>sectionValidity}"/>
+      <Label text="{i18n>attr_validFrom}"/>
+      <DatePicker id="document-validFrom" value="{view>/form/document/validFrom}" valueFormat="yyyy-MM-dd"/>
+      <Label text="{i18n>attr_validTo}"/>
+      <DatePicker id="document-validTo" value="{view>/form/document/validTo}" valueFormat="yyyy-MM-dd"/>
+      <Label text="{i18n>attr_language}"/>
+      <Input id="document-language" value="{view>/form/document/language}" placeholder="en"/>
+      <Label text="{i18n>attr_externalId}"/>
+      <Input id="document-externalId" value="{view>/form/document/externalId}"/>
+      <Label text="{i18n>attr_tags}"/>
+      <Input id="document-tags" value="{view>/form/document/tags}" placeholder="legal, acme"/>
+      <Label text=""/>
+      <Text text="{i18n>listHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="documentSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

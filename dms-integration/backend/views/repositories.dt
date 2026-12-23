@@ -1,0 +1,52 @@
+extends layout
+
+block content
+  .card
+    - if (items.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("repositories.type")
+              th= page.t("repositories.cmis")
+              th= page.t("common.status")
+              th.text-end= page.t("repositories.documents")
+              th.text-end= page.t("repositories.used")
+              th= page.t("repositories.lastCheck")
+              th.w-1
+          tbody
+            - foreach (r; items)
+              tr
+                td
+                  .fw-bold
+                    | #{r.name}
+                    - if (r.isDefault)
+                      span.badge.bg-blue-lt.ms-2= page.t("repositories.default")
+                  .small.text-secondary= r.description.length ? r.description : r.id.value
+                td= cast(string) r.repositoryType
+                td
+                  - if (r.externalUrl.length)
+                    | #{cast(string) r.cmisVersion}
+                    .small.text-secondary(style="overflow-wrap: anywhere")= r.externalUrl
+                  - else
+                    | –
+                td
+                  span.badge(class=page.statusBadge(r.status))= page.statusText(r.status)
+                  - if (r.lastError.length)
+                    .small.text-danger= page.reason(r.lastError)
+                td.text-end= documentCount.get(r.id.value, 0)
+                td.text-end.text-nowrap
+                  | #{page.size(used.get(r.id.value, 0))}
+                  - if (r.capacityLimitBytes > 0)
+                    .small.text-secondary / #{page.size(r.capacityLimitBytes)}
+                td.text-secondary= r.lastCheckedAt > 0 ? page.time(r.lastCheckedAt) : "–"
+                td
+                  - if (page.can("Manage"))
+                    form.d-inline(method="post", action=page.base ~ "/repositories/" ~ page.url(r.id.value) ~ "/check")
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.btn.btn-sm(type="submit")
+                        i.ti.ti-plug-connected.me-1
+                        | #{page.t("repositories.check")}

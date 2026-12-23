@@ -1,0 +1,7 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Dialog id="checkDialog" title="{i18n>checkTitle}" contentWidth="44rem" resizable="true" draggable="true" icon="sap-icon://inspection"
+    class="sapUiContentPadding">
+    <core:Fragment fragmentName="uim.datasphere.composer.fragment.Findings" type="XML"/>
+    <endButton><Button text="{i18n>close}" press=".onCloseCheck"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

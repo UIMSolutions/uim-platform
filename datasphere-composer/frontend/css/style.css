@@ -1,0 +1,12 @@
+/* Datasphere Composer — small additions to SAP Fiori 3 */
+.baKpiTile { margin: 0 1rem 1rem 0; }
+.baLoginLogo { margin-bottom: 0.25rem; }
+.baMono, .baMono .sapMText, .baMono .sapMObjStatusText, .baMono textarea {
+  font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+.baNotifications .sapMNLI { border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); }
+.baMono .sapMObjStatusText, .baMono.sapMText { white-space: normal; overflow-wrap: anywhere; }
+.baPre { white-space: pre-wrap; }
+/* build log and JSON documents */
+.baCode { display: block; padding: 0.75rem; background: var(--sapField_Background, #fff);
+  border: 1px solid var(--sapField_BorderColor, #ccc); border-radius: 0.25rem; max-height: 60vh; overflow: auto; }

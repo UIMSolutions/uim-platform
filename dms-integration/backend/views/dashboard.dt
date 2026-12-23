@@ -1,0 +1,72 @@
+extends layout
+
+block actions
+  - if (stats.repositories == 0 && stats.documents == 0 && page.can("Manage"))
+    form(method="post", action=page.base ~ "/demo-data")
+      input(type="hidden", name="_csrf", value=page.csrf)
+      button.btn.btn-primary(type="submit")
+        i.ti.ti-wand.me-2
+        | #{page.t("dashboard.seed")}
+
+block content
+  - if (stats.repositories == 0 && stats.documents == 0)
+    .alert.alert-info(role="status")
+      i.ti.ti-info-circle.me-2
+      | #{page.t("dashboard.emptyTenant")}
+  .row.row-deck.row-cards.mb-3
+    - import std.typecons : tuple;
+    - auto kpis = [tuple("kpi.repositories", stats.activeRepositories.to!string ~ " / " ~ stats.repositories.to!string, "building-warehouse", stats.activeRepositories < stats.repositories ? "orange" : "green", "/repositories"), tuple("kpi.failedRepositories", stats.failedRepositories.to!string, "plug-connected-x", stats.failedRepositories > 0 ? "red" : "secondary", "/repositories"), tuple("kpi.active", stats.activeDocuments.to!string ~ " / " ~ stats.documents.to!string, "file-check", "green", "/documents?status=active"), tuple("kpi.drafts", stats.draftDocuments.to!string, "pencil", "primary", "/documents?status=draft"), tuple("kpi.checkedOut", stats.checkedOutDocuments.to!string, "lock", stats.checkedOutDocuments > 0 ? "orange" : "secondary", "/documents?status=checkedOut"), tuple("kpi.expiring", stats.expiringDocuments.to!string, "calendar-due", stats.expiringDocuments > 0 ? "orange" : "secondary", "/documents?status=active"), tuple("kpi.versions", stats.versions.to!string, "versions", "azure", "/documents"), tuple("kpi.checkIns24h", stats.checkInsLast24h.to!string, "file-upload", "green", "/documents"), tuple("kpi.storage", page.size(stats.storageBytes), "database", "green", "/files")];
+    - foreach (k; kpis)
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ k[4])
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar(class="bg-" ~ k[3] ~ "-lt")
+                  i(class="ti ti-" ~ k[2])
+              .col
+                .h2.m-0= k[1]
+                .text-secondary= page.t(k[0])
+    - if (page.can("Admin"))
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ "/users")
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar.bg-indigo-lt
+                  i.ti.ti-users
+              .col
+                .h2.m-0 #{stats.users.to!string}
+                  - if (stats.lockedUsers > 0)
+                    span.badge.bg-red-lt.ms-2(title=page.t("users.locked")) #{stats.lockedUsers.to!string}
+                .text-secondary= page.t("kpi.users")
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ "/roles")
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar.bg-indigo-lt
+                  i.ti.ti-id-badge-2
+              .col
+                .h2.m-0= stats.roles.to!string
+                .text-secondary= page.t("kpi.roles")
+  - auto quotas = [tuple("dashboard.repositoryQuota", stats.repositories, stats.repositoryQuota), tuple("dashboard.documentQuota", stats.documents, stats.documentQuota)];
+  - if (stats.repositoryQuota > 0 || stats.documentQuota > 0)
+    .card.mb-3
+      .card-body
+        .row.g-3
+          - foreach (q; quotas)
+            - if (q[2] > 0)
+              - long percent = q[1] * 100 / q[2];
+              .col-md-6
+                .d-flex.mb-1
+                  span= page.t(q[0])
+                  span.ms-auto.text-secondary #{q[1].to!string} / #{q[2].to!string}
+                .progress.progress-sm
+                  .progress-bar(class=page.fillColor(percent), style="width: " ~ (percent > 100 ? 100 : percent).to!string ~ "%")
+  .card
+    .card-header
+      h3.card-title= page.t("dashboard.recent")
+      .card-actions
+        a.btn.btn-sm(href=page.base ~ "/documents")= page.t("nav.documents")
+    include documents_table

@@ -1,0 +1,91 @@
+<mvc:View controllerName="uim.datasphere.composer.controller.RunDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="runPage" title="{view>/run/name}" showNavButton="true" navButtonPress=".onNavBack" class="sapUiResponsiveContentPadding">
+    <headerContent>
+      <Button text="{i18n>runAgain}" icon="sap-icon://media-play" type="Emphasized" press=".onRunAgain" visible="{session>/canCompose}"/>
+      <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+    </headerContent>
+    <content>
+      <ObjectHeader title="{view>/run/name}" number="{view>/run/createdProfiles}" numberUnit="{i18n>colProfiles}" responsive="true"
+        backgroundDesign="Transparent">
+        <statuses>
+          <ObjectStatus text="{path: 'view>/run/status', formatter: '.enumText'}" state="{path: 'view>/run/status', formatter: '.formatter.state'}"
+            icon="{path: 'view>/run/status', formatter: '.formatter.icon'}"/>
+          <ObjectStatus text="{parts: [{path: 'view>/run/errors'}, {path: 'view>/run/warnings'}], formatter: '.outcomeText'}"/>
+        </statuses>
+        <attributes>
+          <ObjectAttribute title="{i18n>colStarted}" text="{path: 'view>/run/startedAt', formatter: '.formatter.dateTime'}"/>
+          <ObjectAttribute title="{i18n>colDuration}" text="{path: 'view>/run/durationMicros', formatter: '.formatter.duration'}"/>
+          <ObjectAttribute title="{i18n>colUser}" text="{view>/run/createdBy}"/>
+          <ObjectAttribute title="{i18n>colProducts}" text="{view>/run/dataProductIdsText}"/>
+          <ObjectAttribute title="{i18n>navRules}" text="{view>/run/ruleIdsText}"/>
+          <ObjectAttribute title="{i18n>colDescription}" text="{view>/run/description}"/>
+        </attributes>
+      </ObjectHeader>
+      <IconTabBar id="runTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" applyContentPadding="true">
+        <items>
+          <IconTabFilter key="figures" icon="sap-icon://bar-chart" text="{i18n>tabFigures}">
+            <l:HorizontalLayout allowWrapping="true">
+              <GenericTile class="baKpiTile" header="{i18n>fig_totalInputRecords}" frameType="OneByOne">
+                <TileContent><NumericContent value="{path: 'view>/run/totalInputRecords', formatter: '.formatter.count'}" icon="sap-icon://document" withMargin="false"/></TileContent>
+              </GenericTile>
+              <GenericTile class="baKpiTile" header="{i18n>fig_processedRecords}" frameType="OneByOne">
+                <TileContent><NumericContent value="{path: 'view>/run/processedRecords', formatter: '.formatter.count'}" icon="sap-icon://accept" withMargin="false"/></TileContent>
+              </GenericTile>
+              <GenericTile class="baKpiTile" header="{i18n>fig_failedRecords}" frameType="OneByOne">
+                <TileContent><NumericContent value="{path: 'view>/run/failedRecords', formatter: '.formatter.count'}" icon="sap-icon://error" withMargin="false"
+                  valueColor="{= ${view>/run/failedRecords} > 0 ? 'Error' : 'Neutral' }"/></TileContent>
+              </GenericTile>
+              <GenericTile class="baKpiTile" header="{i18n>fig_createdProfiles}" frameType="OneByOne" press=".onShowProfiles">
+                <TileContent><NumericContent value="{path: 'view>/run/createdProfiles', formatter: '.formatter.count'}" icon="sap-icon://customer-view" withMargin="false"/></TileContent>
+              </GenericTile>
+              <GenericTile class="baKpiTile" header="{i18n>fig_mergedProfiles}" frameType="OneByOne" press=".onShowProfiles">
+                <TileContent><NumericContent value="{path: 'view>/run/mergedProfiles', formatter: '.formatter.count'}" icon="sap-icon://combine" withMargin="false"
+                  valueColor="{= ${view>/run/mergedProfiles} > 0 ? 'Good' : 'Neutral' }"/></TileContent>
+              </GenericTile>
+              <GenericTile class="baKpiTile" header="{i18n>fig_matches}" frameType="OneByOne">
+                <TileContent><NumericContent value="{path: 'view>/run/matches', formatter: '.formatter.count'}" icon="sap-icon://chain-link" withMargin="false"/></TileContent>
+              </GenericTile>
+              <GenericTile class="baKpiTile" header="{i18n>fig_preventedMerges}" frameType="OneByOne">
+                <TileContent><NumericContent value="{path: 'view>/run/preventedMerges', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+                  valueColor="{= ${view>/run/preventedMerges} > 0 ? 'Critical' : 'Neutral' }"/></TileContent>
+              </GenericTile>
+              <GenericTile class="baKpiTile" header="{i18n>fig_mergeRatePercent}" frameType="OneByOne">
+                <TileContent><NumericContent value="{path: 'view>/run/mergeRatePercent', formatter: '.formatter.count'}" scale="%" icon="sap-icon://pie-chart" withMargin="false"/></TileContent>
+              </GenericTile>
+            </l:HorizontalLayout>
+          </IconTabFilter>
+          <IconTabFilter key="findings" icon="sap-icon://message-warning" text="{i18n>tabFindings}" count="{= ${view>/run/findingList}.length }">
+            <List items="{path: 'view>/run/findingList', templateShareable: false}" noDataText="{i18n>noFindings}">
+              <StandardListItem title="{view>message}" type="Navigation" press=".onFindingPress" wrapping="true"
+                icon="{path: 'view>severity', formatter: '.formatter.icon'}" highlight="{path: 'view>severity', formatter: '.formatter.state'}"
+                description="{parts: [{path: 'view>objectType'}, {path: 'view>objectId'}], formatter: '.objectText'}"/>
+            </List>
+          </IconTabFilter>
+          <IconTabFilter key="log" icon="sap-icon://activity-items" text="{i18n>tabLog}">
+            <Text text="{view>/run/runLog}" class="baMono baPre baCode"/>
+          </IconTabFilter>
+          <IconTabFilter key="profiles" icon="sap-icon://customer-view" text="{i18n>navProfiles}">
+            <Table id="runProfilesTable" growing="true" growingThreshold="50" itemPress=".onOpenProfile" noDataText="{i18n>noRunProfiles}"
+              items="{path: '/Profiles', parameters: {$orderby: 'name', $select: 'id,sourceProductIdsText'}, suspended: true}">
+              <columns>
+                <Column><Text text="{i18n>colProfile}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colEmail}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colCity}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="8rem" hAlign="End"><Text text="{i18n>colMergedRecords}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{name}" text="{sourceProductIdsText}"/>
+                  <Text text="{email}"/>
+                  <Text text="{city}"/>
+                  <ObjectNumber number="{mergedRecords}" state="{= ${mergedRecords} > 1 ? 'Success' : 'None' }"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

@@ -1,0 +1,106 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Dialog id="detailsDialog" title="{view>/details/title}" contentWidth="50rem" draggable="true" resizable="true"
+    afterClose=".onDetailsClosed">
+    <content>
+      <VBox class="sapUiSmallMargin" visible="{= !!${view>/details/content} }">
+        <HBox justifyContent="SpaceBetween" alignItems="Center">
+          <Title text="{view>/details/contentLabel}" level="H4"/>
+          <Button icon="sap-icon://copy" tooltip="{i18n>copy}" type="Transparent" press=".onCopyContent"/>
+        </HBox>
+        <Text id="detailsContent" text="{view>/details/content}" class="aemMono aemPre" renderWhitespace="true"/>
+      </VBox>
+      <MessageStrip class="sapUiSmallMargin" type="Warning" showIcon="true"
+        text="{parts: ['i18n>checkedOutBy', 'view>/details/checkedOutBy'], formatter: '.formatText'}"
+        visible="{= ${view>/details/set} === 'Documents' &amp;&amp; ${view>/details/checkedOut} }"/>
+      <List id="detailsList" items="{path: 'view>/details/rows', templateShareable: false}">
+        <CustomListItem>
+          <HBox class="sapUiTinyMargin">
+            <Label text="{view>label}" width="14rem" class="sapUiSmallMarginEnd"/>
+            <Text text="{view>value}"/>
+          </HBox>
+        </CustomListItem>
+      </List>
+      <Table id="detailsVersions" class="sapUiSmallMarginTop" visible="{= ${view>/details/set} === 'Documents' }"
+        items="{path: 'view>/details/versions', templateShareable: false}" noDataText="{i18n>noVersions}">
+        <headerToolbar><OverflowToolbar><Title text="{i18n>versions}" level="H4"/></OverflowToolbar></headerToolbar>
+        <columns>
+          <Column width="5rem"><Text text="{i18n>attr_versionLabel}"/></Column>
+          <Column><Text text="{i18n>attr_fileName}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>attr_comment}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="12rem"><Text text="{i18n>attr_createdAt}"/></Column>
+          <Column width="3rem"/>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <ObjectStatus text="{view>versionLabel}" state="{= ${view>isMajorVersion} ? 'Success' : 'None' }"/>
+            <ObjectIdentifier title="{view>fileName}" text="{path: 'view>sizeBytes', formatter: '.formatter.bytes'}"/>
+            <Text text="{view>comment}"/>
+            <Text text="{= ${view>createdBy} + ' · ' + ${path: 'view>createdAt', formatter: '.formatter.dateTime'} }"/>
+            <Button icon="sap-icon://download" type="Transparent" tooltip="{i18n>download}" press=".onDownloadVersion"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table id="detailsPermissions" class="sapUiSmallMarginTop"
+        visible="{= ${view>/details/set} === 'Documents' &amp;&amp; ${view>/details/permissions}.length > 0 }"
+        items="{path: 'view>/details/permissions', templateShareable: false}">
+        <headerToolbar><OverflowToolbar><Title text="{i18n>nav_permissions}" level="H4"/></OverflowToolbar></headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>attr_principalId}"/></Column>
+          <Column width="9rem"><Text text="{i18n>attr_level}"/></Column>
+          <Column width="9rem"><Text text="{i18n>attr_validTo}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <ObjectIdentifier title="{= ${view>principalType} === 'everyone' ? ${i18n>enum_everyone} : ${view>principalId} }"
+              text="{path: 'view>principalType', formatter: '.enumText'}"/>
+            <ObjectStatus text="{path: 'view>level', formatter: '.enumText'}" state="{path: 'view>level', formatter: '.formatter.state'}"/>
+            <Text text="{view>validTo}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+    <buttons>
+      <Button id="detailsCheck" text="{i18n>check}" icon="sap-icon://connected" press=".onCheckDetails"
+        visible="{= ${view>/details/set} === 'Repositories' &amp;&amp; ${session>/canManage} }"/>
+      <Button id="detailsDownload" text="{i18n>download}" icon="sap-icon://download" press=".onDocumentDetails"
+        visible="{= ${view>/details/set} === 'Documents' &amp;&amp; ${view>/details/hasContent} }">
+        <customData><core:CustomData key="action" value="download"/></customData>
+      </Button>
+      <Button id="detailsUpload" text="{i18n>upload}" icon="sap-icon://upload" press=".onDocumentDetails"
+        visible="{= ${view>/details/set} === 'Documents' &amp;&amp; ${view>/details/status} !== 'archived' &amp;&amp; ${session>/canWrite} }">
+        <customData><core:CustomData key="action" value="upload"/></customData>
+      </Button>
+      <Button id="detailsCheckOut" text="{i18n>checkOut}" icon="sap-icon://locked" press=".onDocumentDetails"
+        visible="{= ${view>/details/set} === 'Documents' &amp;&amp; !${view>/details/checkedOut} &amp;&amp; ${view>/details/status} !== 'archived' &amp;&amp; ${session>/canWrite} }">
+        <customData><core:CustomData key="action" value="checkout"/></customData>
+      </Button>
+      <Button id="detailsCheckIn" text="{i18n>checkIn}" type="Emphasized" icon="sap-icon://unlocked" press=".onDocumentDetails"
+        visible="{= ${view>/details/set} === 'Documents' &amp;&amp; ${view>/details/checkedOut} &amp;&amp; ${session>/canWrite} }">
+        <customData><core:CustomData key="action" value="checkin"/></customData>
+      </Button>
+      <Button text="{i18n>cancelCheckOut}" icon="sap-icon://undo" press=".onDocumentDetails"
+        visible="{= ${view>/details/set} === 'Documents' &amp;&amp; ${view>/details/checkedOut} &amp;&amp; ${session>/canWrite} }">
+        <customData><core:CustomData key="action" value="cancel"/></customData>
+      </Button>
+      <Button id="detailsActivate" text="{i18n>activate}" icon="sap-icon://accept" press=".onDocumentDetails"
+        visible="{= ${view>/details/set} === 'Documents' &amp;&amp; (${view>/details/status} === 'draft' || ${view>/details/status} === 'obsolete') &amp;&amp; !${view>/details/checkedOut} &amp;&amp; ${session>/canWrite} }">
+        <customData><core:CustomData key="action" value="activate"/></customData>
+      </Button>
+      <Button text="{i18n>obsolete}" icon="sap-icon://past" press=".onDocumentDetails"
+        visible="{= ${view>/details/set} === 'Documents' &amp;&amp; ${view>/details/status} === 'active' &amp;&amp; ${session>/canWrite} }">
+        <customData><core:CustomData key="action" value="obsolete"/></customData>
+      </Button>
+      <Button text="{i18n>archive}" icon="sap-icon://inbox" press=".onDocumentDetails"
+        visible="{= ${view>/details/set} === 'Documents' &amp;&amp; ${view>/details/status} !== 'archived' &amp;&amp; ${session>/canManage} }">
+        <customData><core:CustomData key="action" value="archive"/></customData>
+      </Button>
+      <Button text="{i18n>restore}" icon="sap-icon://reset" press=".onDocumentDetails"
+        visible="{= ${view>/details/set} === 'Documents' &amp;&amp; ${view>/details/status} === 'archived' &amp;&amp; ${session>/canManage} }">
+        <customData><core:CustomData key="action" value="restore"/></customData>
+      </Button>
+      <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditDetails"
+        visible="{= !!${view>/details/dialog} &amp;&amp; ${view>/details/status} !== 'archived' &amp;&amp; (${view>/details/set} === 'Repositories' || ${view>/details/set} === 'Permissions' ? ${session>/canManage} : ${session>/canWrite}) }"/>
+      <Button text="{i18n>close}" press=".onCloseDetails"/>
+    </buttons>
+  </Dialog>
+</core:FragmentDefinition>

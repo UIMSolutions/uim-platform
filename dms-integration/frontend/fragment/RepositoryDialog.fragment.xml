@@ -1,0 +1,55 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="repositoryDialog" title="{= %{view>/form/repository/edit} ? ${i18n>editRepository} : ${i18n>newRepository} }"
+    contentWidth="42rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionGeneral}"/>
+      <Label text="{i18n>attr_name}" required="true"/>
+      <Input id="repository-name" value="{view>/form/repository/name}" placeholder="Corporate Documents"/>
+      <Label text="{i18n>colId}"/>
+      <Input id="repository-id" value="{view>/form/repository/id}" placeholder="corporate" enabled="{= !%{view>/form/repository/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>idHint}"/>
+      <Label text="{i18n>attr_description}"/>
+      <TextArea id="repository-description" value="{view>/form/repository/description}" rows="2" width="100%"/>
+      <Label text="{i18n>attr_repositoryType}" required="true"/>
+      <Select id="repository-type" selectedKey="{view>/form/repository/repositoryType}" enabled="{= !%{view>/form/repository/edit} }"
+        items="{path: 'view>/lists/repositoryTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_status}"/>
+      <Select id="repository-status" selectedKey="{view>/form/repository/status}" items="{path: 'view>/lists/repositoryStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_isDefault}"/>
+      <Switch id="repository-default" state="{view>/form/repository/isDefault}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <core:Title text="{i18n>sectionConnection}"/>
+      <Label text="{i18n>attr_externalUrl}" required="{= %{view>/form/repository/repositoryType} !== 'managed' }"/>
+      <Input id="repository-url" value="{view>/form/repository/externalUrl}" placeholder="https://contoso.sharepoint.com/sites/legal"
+        enabled="{= %{view>/form/repository/repositoryType} !== 'managed' }"/>
+      <Label text="{i18n>attr_cmisVersion}"/>
+      <Select id="repository-cmis" selectedKey="{view>/form/repository/cmisVersion}" enabled="{= %{view>/form/repository/repositoryType} !== 'managed' }"
+        items="{path: 'view>/lists/cmisVersions', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>attr_externalRepositoryId}"/>
+      <Input id="repository-externalId" value="{view>/form/repository/externalRepositoryId}" enabled="{= %{view>/form/repository/repositoryType} !== 'managed' }"/>
+      <Label text="{i18n>attr_technicalUser}" required="{= %{view>/form/repository/repositoryType} !== 'managed' }"/>
+      <Input id="repository-user" value="{view>/form/repository/technicalUser}" enabled="{= %{view>/form/repository/repositoryType} !== 'managed' }"/>
+      <core:Title text="{i18n>sectionStorage}"/>
+      <Label text="{i18n>attr_versioningEnabled}"/>
+      <Switch state="{view>/form/repository/versioningEnabled}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>attr_encryptionEnabled}"/>
+      <Switch state="{view>/form/repository/encryptionEnabled}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>attr_fullTextSearchEnabled}"/>
+      <Switch state="{view>/form/repository/fullTextSearchEnabled}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>capacityMb}"/>
+      <Input id="repository-capacity" value="{view>/form/repository/capacityMb}" type="Number" placeholder="{i18n>unlimited}"/>
+      <Label text="{i18n>attr_allowedMimeTypes}"/>
+      <Input id="repository-mime" value="{view>/form/repository/allowedMimeTypes}" placeholder="application/pdf, image/png"/>
+      <Label text=""/>
+      <Text text="{i18n>mimeHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="repositorySave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

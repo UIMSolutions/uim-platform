@@ -1,0 +1,22 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="ingestDialog" title="{i18n>ingestTitle}" contentWidth="44rem" draggable="true" resizable="true" icon="sap-icon://upload">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3">
+      <Label text="{i18n>colProduct}" required="true"/>
+      <Select selectedKey="{view>/form/ingest/dataProductId}" width="100%" forceSelection="false"
+        items="{path: 'view>/productChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}"/>
+      </Select>
+      <Label text="{i18n>colExternalIdAttribute}"/>
+      <Input value="{view>/form/ingest/externalIdAttribute}" placeholder="id" width="12rem"/>
+      <Label text="{i18n>colRecords}" required="true"/>
+      <TextArea id="ingestRecords" value="{view>/form/ingest/records}" rows="12" width="100%" class="baMono" change=".onJsonChange"
+        placeholder='[{"id": "4711", "mail": "anna@example.com", "first": "Anna", "last": "Schmidt"}]'/>
+      <Label text=""/>
+      <Text text="{i18n>ingestHint}"/>
+      <Label text=""/>
+      <Button text="{i18n>chooseFile}" icon="sap-icon://open-folder" press=".onChooseRecordsFile"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>ingest}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

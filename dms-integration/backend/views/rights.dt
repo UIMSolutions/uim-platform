@@ -1,0 +1,24 @@
+extends layout
+
+block content
+  .card
+    .table-responsive
+      table.table.table-vcenter.card-table.table-bordered
+        thead
+          tr
+            th= page.t("rights.role")
+            - foreach (s; page.allScopes)
+              th.text-center(title=page.t("scope." ~ s))
+                span.badge(class=page.scopeBadge(s))= s
+        tbody
+          - foreach (role; roles)
+            include rights_row
+  .card.mt-3
+    .card-header
+      h3.card-title= page.t("rights.legend")
+    .card-body
+      dl.row.mb-0
+        - foreach (s; page.allScopes)
+          dt.col-sm-2
+            span.badge(class=page.scopeBadge(s))= s
+          dd.col-sm-10= page.t("scope." ~ s)

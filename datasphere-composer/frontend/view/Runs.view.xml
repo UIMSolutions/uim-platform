@@ -1,0 +1,58 @@
+<mvc:View controllerName="uim.datasphere.composer.controller.Runs" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="runsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>runsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="runsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/runStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allResults}"
+          width="10rem" items="{path: 'view>/lists/runStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="runsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50" itemPress=".onOpenRunPage"
+        sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noRuns}"
+        items="{path: '/Runs', parameters: {$orderby: 'startedAt desc', $select: 'id,description,durationMicros'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navRuns}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createRun" text="{i18n>newRun}" icon="sap-icon://media-play" type="Emphasized" press=".onOpenRun"
+              visible="{session>/canCompose}"/>
+            <Button text="{i18n>checkComposition}" icon="sap-icon://inspection" press=".onCheck"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+              <customData><core:CustomData key="table" value="runsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="16rem"><Text text="{i18n>colRun}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem" hAlign="End"><Text text="{i18n>colRecords}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem" hAlign="End"><Text text="{i18n>colProfiles}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>colFindings}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="7rem" hAlign="End"><Text text="{i18n>colDuration}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>colStarted}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colUser}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{dataProductIdsText}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <ObjectNumber number="{processedRecords}"/>
+            <ObjectNumber number="{createdProfiles}" unit="{parts: ['i18n>mergedUnit', 'mergedProfiles'], formatter: '.formatText'}"/>
+            <Text text="{parts: [{path: 'errors', targetType: 'any'}, {path: 'warnings', targetType: 'any'}], formatter: '.outcomeText'}"/>
+            <Text text="{path: 'durationMicros', targetType: 'any', formatter: '.formatter.duration'}"/>
+            <Text text="{path: 'startedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <Text text="{createdBy}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

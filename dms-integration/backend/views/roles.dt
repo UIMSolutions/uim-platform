@@ -1,0 +1,61 @@
+extends layout
+
+block actions
+  a.btn(href=page.base ~ "/rights")
+    i.ti.ti-table-options.me-1
+    | #{page.t("nav.rights")}
+
+block content
+  .row.row-cards
+    .col-lg-8
+      .card
+        .table-responsive
+          table.table.table-vcenter.card-table
+            thead
+              tr
+                th= page.t("common.name")
+                th= page.t("roles.scopes")
+                th= page.t("roles.users")
+                th.w-1
+            tbody
+              - foreach (row; rows)
+                - auto r = row.role;
+                tr
+                  td
+                    a.fw-bold(href=page.base ~ "/roles/" ~ page.url(r.id.value))= r.name
+                    - if (r.builtIn)
+                      span.badge.bg-secondary-lt.ms-2= page.t("common.builtIn")
+                    .small.text-secondary= page.roleDescription(r)
+                  td
+                    - foreach (s; r.scopes)
+                      span.badge.me-1.mb-1(class=page.scopeBadge(s), title=page.t("scope." ~ s))= s
+                  td= row.users
+                  td.text-nowrap
+                    a.btn.btn-sm.btn-icon.btn-ghost-primary(href=page.base ~ "/roles/" ~ page.url(r.id.value), title=page.t("common.edit"))
+                      i.ti.ti-edit
+                    - if (!r.builtIn)
+                      form.d-inline(method="post", action=page.base ~ "/roles/" ~ page.url(r.id.value) ~ "/delete", onsubmit="return confirm(this.dataset.confirm)", data-confirm=page.t("common.confirmDelete"))
+                        input(type="hidden", name="_csrf", value=page.csrf)
+                        button.btn.btn-sm.btn-icon.btn-ghost-danger(type="submit", title=page.t("common.delete"))
+                          i.ti.ti-trash
+    .col-lg-4
+      form.card(method="post", action=page.base ~ "/roles")
+        input(type="hidden", name="_csrf", value=page.csrf)
+        .card-header
+          h3.card-title= page.t("roles.new")
+        .card-body
+          .mb-2
+            label.form-label(for="r-id")= page.t("common.id")
+            input#r-id.form-control(type="text", name="id", pattern="[A-Za-z0-9][A-Za-z0-9._\\-]{0,63}")
+          .mb-2
+            label.form-label.required(for="r-name")= page.t("common.name")
+            input#r-name.form-control(type="text", name="name", required, maxlength="100")
+          .mb-2
+            label.form-label(for="r-desc")= page.t("common.description")
+            textarea#r-desc.form-control(name="description", rows="2", maxlength="1000")
+          label.form-label= page.t("roles.scopes")
+          - string[] selectedScopes = ["Read"];
+          - bool lockedScopes = false;
+          include scope_checks
+        .card-footer.text-end
+          button.btn.btn-primary(type="submit")= page.t("common.create")

@@ -1,0 +1,81 @@
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  - if (total > items.length)
+    .card-body.small.text-secondary= page.t("common.more", items.length.to!string, total.to!string)
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th= page.t("common.name")
+          th= page.t("documents.type")
+          th= page.t("common.status")
+          th= page.t("documents.folder")
+          th= page.t("documents.version")
+          th= page.t("documents.file")
+          th= page.t("documents.checkedOutBy")
+          th.w-1
+      tbody
+        - foreach (d; items)
+          - auto st = cast(string) d.status;
+          - auto mine = d.checkedOutBy.value == page.user;
+          tr
+            td
+              .fw-bold
+                | #{d.name}
+                - if (d.isRestricted)
+                  i.ti.ti-lock.ms-1.text-orange(title=cast(string) d.confidentiality)
+              .small.text-secondary= d.description.length ? d.description : d.id.value
+            td= page.kindText(d.documentType)
+            td
+              span.badge(class=page.statusBadge(st))= page.statusText(st)
+            td.text-secondary
+              | #{paths.get(d.repositoryId.value, d.repositoryId.value)}
+              .small= d.folderId.isNull ? "/" : paths.get(d.folderId.value, d.folderId.value)
+            td= d.versionLabel
+            td.small
+              - if (d.hasContent)
+                a(href=page.base ~ "/documents/" ~ page.url(d.id.value) ~ "/download", title=page.t("documents.download"))
+                  i.ti.ti-download.me-1
+                  | #{d.fileName}
+                .text-secondary= page.size(d.sizeBytes)
+              - else
+                | –
+            td
+              - if (d.isCheckedOut)
+                span.badge.bg-orange-lt
+                  i.ti.ti-lock.me-1
+                  | #{d.checkedOutBy.value}
+              - else
+                | –
+            td.text-nowrap
+              - string[] verbs;
+              - if (page.can("Write") && st != "archived" && !d.isCheckedOut)
+                - verbs ~= "checkout";
+              - if (page.can("Write") && d.isCheckedOut && (mine || page.can("Manage")))
+                - verbs ~= "cancel-checkout";
+              - if (page.can("Write") && d.isCheckedOut && mine)
+                - verbs ~= "checkin";
+              - if (page.can("Write") && !d.isCheckedOut && (st == "draft" || st == "obsolete") && d.hasContent)
+                - verbs ~= "activate";
+              - if (page.can("Write") && !d.isCheckedOut && st == "active")
+                - verbs ~= "obsolete";
+              - if (page.can("Manage") && !d.isCheckedOut && st != "archived")
+                - verbs ~= "archive";
+              - if (page.can("Manage") && st == "archived")
+                - verbs ~= "restore";
+              - foreach (v; verbs)
+                form.d-inline(method="post", action=page.base ~ "/documents/" ~ page.url(d.id.value) ~ "/" ~ v)
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  button.btn.btn-sm.me-1(type="submit")= page.t("documents." ~ v)
+              - if (page.can("Write") && st != "archived" && (!d.isCheckedOut || mine))
+                form.d-inline(method="post", action=page.base ~ "/documents/" ~ page.url(d.id.value) ~ "/content", enctype="multipart/form-data")
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  label.btn.btn-sm.me-1(title=page.t("documents.upload"))
+                    i.ti.ti-upload
+                    input.d-none(type="file", name="file", onchange="this.form.submit()")
+              - if (page.can("Manage"))
+                form.d-inline(method="post", action=page.base ~ "/documents/" ~ page.url(d.id.value) ~ "/delete", onsubmit="return confirm(this.dataset.confirm)", data-confirm=page.t("common.confirmDelete"))
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  button.btn.btn-sm.btn-ghost-danger(type="submit", title=page.t("common.delete"))
+                    i.ti.ti-trash

@@ -1,0 +1,45 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="ruleDialog" title="{= %{view>/form/rule/edit} ? ${i18n>editRule} : ${i18n>newRule} }" contentWidth="38rem"
+    draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/rule/id}" enabled="{= !%{view>/form/rule/edit} }" placeholder="{i18n>idGenerated}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="ruleName" value="{view>/form/rule/name}" placeholder="{i18n>ruleNamePlaceholder}"/>
+      <Label text="{i18n>colDescription}"/>
+      <Input value="{view>/form/rule/description}"/>
+      <Label text="{i18n>colPriority}"/>
+      <Input value="{view>/form/rule/priority}" type="Number" width="8rem" placeholder="100"/>
+      <Label text="{i18n>colIdentifiers}" required="true"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/rule/identifierAttributes', formatter: '.formatter.splitList'}"
+        selectionFinish=".onListSelect" items="{path: 'view>/lists/profileAttributes', templateShareable: false}">
+        <customData><core:CustomData key="target" value="/form/rule/identifierAttributes"/></customData>
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.attributeText'}"/>
+      </MultiComboBox>
+      <Label text=""/>
+      <Text text="{i18n>identifiersHint}"/>
+      <Label text="{i18n>colModel}" required="true"/>
+      <SegmentedButton selectedKey="{view>/form/rule/model}">
+        <items>
+          <SegmentedButtonItem key="deterministic" text="{i18n>enum_deterministic}"/>
+          <SegmentedButtonItem key="probabilistic" text="{i18n>enum_probabilistic}"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>colMatchThreshold}" visible="{= %{view>/form/rule/model} === 'probabilistic' }"/>
+      <Input value="{view>/form/rule/matchThreshold}" type="Number" width="8rem" description="%" placeholder="90"
+        visible="{= %{view>/form/rule/model} === 'probabilistic' }"/>
+      <Label text="{i18n>ruleUnique}"/>
+      <Switch state="{view>/form/rule/unique}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>ruleTriggerMerge}"/>
+      <Switch state="{view>/form/rule/triggerMerge}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>rulePreventMerge}"/>
+      <Switch state="{view>/form/rule/preventMerge}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text=""/>
+      <Text text="{i18n>ruleFlagsHint}"/>
+      <Label text="{i18n>colActive}"/>
+      <Switch state="{view>/form/rule/active}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+    </form:SimpleForm>
+    <beginButton><Button text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

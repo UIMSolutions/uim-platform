@@ -1,0 +1,14 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      .d-flex.flex-wrap.gap-1(data-filter-group="1")
+        a.btn.btn-sm(href=page.base ~ "/documents", class=type.length == 0 && status.length == 0 ? "btn-primary" : "", hx-get=page.base ~ "/documents", hx-target="#document-table", hx-push-url="true")= page.t("common.all")
+        - foreach (k; types)
+          a.btn.btn-sm(href=page.base ~ "/documents?type=" ~ k, class=k == type ? "btn-primary" : "", hx-get=page.base ~ "/documents?type=" ~ k, hx-target="#document-table", hx-push-url="true")= page.kindText(k)
+        span.mx-2
+        - foreach (st; statuses)
+          a.btn.btn-sm(href=page.base ~ "/documents?status=" ~ st, class=st == status ? "btn-primary" : "", hx-get=page.base ~ "/documents?status=" ~ st, hx-target="#document-table", hx-push-url="true")= st == "checkedOut" ? page.t("kpi.checkedOut") : page.statusText(st)
+    #document-table
+      include documents_table

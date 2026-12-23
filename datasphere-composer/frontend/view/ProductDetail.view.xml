@@ -1,0 +1,174 @@
+<mvc:View controllerName="uim.datasphere.composer.controller.ProductDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:l="sap.ui.layout">
+  <Page id="productPage" title="{view>/product/name}" showNavButton="true" navButtonPress=".onNavBack" class="sapUiResponsiveContentPadding">
+    <headerContent>
+      <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditProduct" visible="{session>/canConfigure}"/>
+      <Button text="{i18n>ingest}" icon="sap-icon://upload" press=".onIngest" visible="{session>/canConfigure}"/>
+      <Button text="{i18n>checkComposition}" icon="sap-icon://inspection" press=".onCheckProduct"/>
+      <Button text="{i18n>newRun}" icon="sap-icon://media-play" type="Emphasized" press=".onRunProduct" visible="{session>/canCompose}"/>
+      <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+    </headerContent>
+    <content>
+      <ObjectHeader title="{view>/product/name}" number="{view>/product/recordCount}" numberUnit="{i18n>colRecords}" responsive="true"
+        backgroundDesign="Transparent">
+        <statuses>
+          <ObjectStatus text="{path: 'view>/product/status', formatter: '.enumText'}" state="{path: 'view>/product/status', formatter: '.formatter.state'}"/>
+          <ObjectStatus text="{= ${view>/product/enabled} ? ${i18n>enabled} : ${i18n>disabled} }" state="{= ${view>/product/enabled} ? 'Success' : 'Warning' }"/>
+        </statuses>
+        <attributes>
+          <ObjectAttribute title="{i18n>colProvider}" text="{view>/product/providerName}" active="true" press=".onOpenProvider"/>
+          <ObjectAttribute title="{i18n>colNamespace}" text="{view>/product/namespace}"/>
+          <ObjectAttribute title="{i18n>colSchemaVersion}" text="{view>/product/schemaVersion}"/>
+          <ObjectAttribute title="{i18n>colDescription}" text="{view>/product/description}"/>
+        </attributes>
+      </ObjectHeader>
+      <IconTabBar id="productTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" applyContentPadding="true">
+        <items>
+          <!-- schema -->
+          <IconTabFilter key="schema" icon="sap-icon://list" text="{i18n>tabSchema}" count="{view>/product/attributeCount}">
+            <Table noDataText="{i18n>noAttributes}" items="{path: 'view>/product/schemaRows', templateShareable: false}">
+              <columns>
+                <Column><Text text="{i18n>colAttribute}"/></Column>
+                <Column width="10rem"><Text text="{i18n>colDataType}"/></Column>
+                <Column width="7rem"><Text text="{i18n>colRequired}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colDescription}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <Text text="{view>name}" class="baMono"/>
+                  <Text text="{path: 'view>dataType', formatter: '.enumText'}"/>
+                  <core:Icon src="{= ${view>required} ? 'sap-icon://accept' : '' }"/>
+                  <Text text="{view>description}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- source configuration and attribute mappings -->
+          <IconTabFilter key="config" icon="sap-icon://settings" text="{i18n>tabConfig}" count="{view>/config/mappingCount}">
+            <MessageStrip text="{i18n>noConfigHint}" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"
+              visible="{= !${view>/product/configId} }"/>
+            <OverflowToolbar style="Clear">
+              <Title text="{i18n>configTitle}" level="H3"/>
+              <ToolbarSpacer/>
+              <Button id="createConfig" text="{i18n>newConfig}" icon="sap-icon://add" type="Emphasized" press=".onCreateConfig"
+                visible="{= ${session>/canConfigure} &amp;&amp; !${view>/product/configId} }"/>
+              <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditConfig"
+                visible="{= ${session>/canConfigure} &amp;&amp; !!${view>/product/configId} }"/>
+              <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteConfig"
+                visible="{= ${session>/canConfigure} &amp;&amp; !!${view>/product/configId} }"/>
+            </OverflowToolbar>
+            <form:SimpleForm editable="false" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="3" columnsL="2" columnsXL="2"
+              visible="{= !!${view>/product/configId} }">
+              <core:Title text="{i18n>configGeneral}"/>
+              <Label text="{i18n>colName}"/>
+              <Text text="{view>/config/name}"/>
+              <Label text="{i18n>colQualityRank}"/>
+              <ObjectStatus text="{path: 'view>/config/qualityRank', formatter: '.enumText'}" state="{path: 'view>/config/qualityRank', formatter: '.formatter.state'}"/>
+              <Label text="{i18n>colEnabled}"/>
+              <Text text="{= ${view>/config/enabled} ? ${i18n>yes} : ${i18n>no} }"/>
+              <Label text="{i18n>colDisabledRules}"/>
+              <Text text="{= ${view>/config/disabledRuleIdsText} || '—' }"/>
+              <core:Title text="{i18n>configTimestamp}"/>
+              <Label text="{i18n>colTimestampFormat}"/>
+              <Text text="{path: 'view>/config/timestampFormat', formatter: '.enumText'}"/>
+              <Label text="{i18n>colTimestampField}"/>
+              <Text text="{= ${view>/config/timestampField} || '—' }" class="baMono"/>
+              <Label text="{i18n>colTimestampPattern}"/>
+              <Text text="{= ${view>/config/timestampPattern} || '—' }" class="baMono"/>
+              <Label text="{i18n>json_identifierMappings}"/>
+              <Text text="{path: 'view>/config/identifierMappings', formatter: '.formatter.prettyJson'}" class="baMono baPre"/>
+            </form:SimpleForm>
+            <Table id="mappingsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="100" class="sapUiSmallMarginTop"
+              noDataText="{i18n>noMappings}" visible="{= !!${view>/product/configId} }"
+              items="{path: '/Mappings', parameters: {$orderby: 'targetAttributeName,sortOrder'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Title text="{i18n>mappingsTitle}" level="H3"/>
+                  <ToolbarSpacer/>
+                  <Button id="createMapping" text="{i18n>newMapping}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="dialog" value="mapping"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="table" value="mappingsTable"/><core:CustomData key="dialog" value="mapping"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+                    <customData><core:CustomData key="table" value="mappingsTable"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colSourceAttribute}"/></Column>
+                <Column width="2rem"/>
+                <Column><Text text="{i18n>colTargetAttribute}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colTransformation}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="7rem"><Text text="{i18n>colDelimiter}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="6rem" hAlign="End"><Text text="{i18n>colSortOrder}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="6rem"><Text text="{i18n>colActive}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{sourceAttributeName}" text="{path: 'sourceDataType', formatter: '.enumText'}"/>
+                  <core:Icon src="sap-icon://arrow-right"/>
+                  <ObjectIdentifier title="{targetAttributeName}" text="{path: 'targetDataType', formatter: '.enumText'}"/>
+                  <Text text="{parts: [{path: 'transformation'}, {path: 'transformationParameter'}], formatter: '.transformationText'}"/>
+                  <Text text="{path: 'delimiter', formatter: '.delimiterText'}" class="baMono"/>
+                  <ObjectNumber number="{sortOrder}"/>
+                  <ObjectStatus text="{= ${active} ? ${i18n>yes} : ${i18n>no} }" state="{= ${active} ? 'Success' : 'None' }"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <!-- source records -->
+          <IconTabFilter key="records" icon="sap-icon://document" text="{i18n>tabRecords}" count="{view>/product/recordCount}">
+            <l:Splitter height="32rem">
+              <Table id="recordsTable" mode="SingleSelectMaster" fixedLayout="false" growing="true" growingThreshold="50"
+                selectionChange=".onRecordSelect" noDataText="{i18n>noRecords}"
+                items="{path: '/Records', parameters: {$orderby: 'externalId', $select: 'id,attributes,updatedAt'}, suspended: true}">
+                <layoutData><l:SplitterLayoutData size="55%"/></layoutData>
+                <headerToolbar>
+                  <OverflowToolbar>
+                    <Title text="{i18n>recordsTitle}" level="H3"/>
+                    <ToolbarSpacer/>
+                    <SearchField width="12rem" search=".onTableSearch" placeholder="{i18n>search}">
+                      <customData><core:CustomData key="table" value="recordsTable"/></customData>
+                    </SearchField>
+                    <Button text="{i18n>ingest}" icon="sap-icon://upload" press=".onIngest" visible="{session>/canConfigure}"/>
+                    <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+                      <customData><core:CustomData key="table" value="recordsTable"/></customData>
+                    </Button>
+                  </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                  <Column><Text text="{i18n>colExternalId}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAttributes}"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <ObjectIdentifier title="{externalId}" text="{path: 'updatedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+                    <Text text="{path: 'attributes', formatter: '.formatter.shortValue'}" class="baMono" wrapping="false"/>
+                  </ColumnListItem>
+                </items>
+              </Table>
+              <VBox class="sapUiSmallMarginBegin">
+                <layoutData><l:SplitterLayoutData size="auto"/></layoutData>
+                <Title text="{= ${view>/record/id} ? ${view>/record/externalId} : ${i18n>selectRecord} }" level="H4" class="sapUiTinyMarginBottom"/>
+                <Table items="{path: 'view>/record/rows', templateShareable: false}" noDataText="{i18n>selectRecord}">
+                  <columns>
+                    <Column width="40%"><Text text="{i18n>colAttribute}"/></Column>
+                    <Column><Text text="{i18n>colValue}"/></Column>
+                  </columns>
+                  <items>
+                    <ColumnListItem>
+                      <Text text="{view>name}" class="baMono"/>
+                      <Text text="{view>value}"/>
+                    </ColumnListItem>
+                  </items>
+                </Table>
+              </VBox>
+            </l:Splitter>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

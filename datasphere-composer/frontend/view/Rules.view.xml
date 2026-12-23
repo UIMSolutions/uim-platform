@@ -1,0 +1,63 @@
+<mvc:View controllerName="uim.datasphere.composer.controller.Rules" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="rulesPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>rulesHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="rulesTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/ruleModel}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allModels}"
+          width="12rem" items="{path: 'view>/lists/unificationModels', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Select selectedKey="{view>/ruleActive}" change=".onFilter" width="10rem">
+          <core:Item key="" text="{i18n>allRules}"/>
+          <core:Item key="true" text="{i18n>activeOnly}"/>
+          <core:Item key="false" text="{i18n>inactiveOnly}"/>
+        </Select>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="rulesTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noRules}"
+        items="{path: '/Rules', parameters: {$orderby: 'priority,name', $select: 'id,description'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navRules}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createRule" text="{i18n>newRule}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canConfigure}">
+              <customData><core:CustomData key="dialog" value="rule"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canConfigure}">
+              <customData><core:CustomData key="table" value="rulesTable"/><core:CustomData key="dialog" value="rule"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canConfigure}">
+              <customData><core:CustomData key="table" value="rulesTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="5rem" hAlign="End"><Text text="{i18n>colPriority}"/></Column>
+          <Column><Text text="{i18n>colRule}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colIdentifiers}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colModel}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="13rem"><Text text="{i18n>colBehaviour}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="6rem"><Text text="{i18n>colActive}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <ObjectNumber number="{priority}"/>
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <Text text="{identifierAttributesText}" class="baMono"/>
+            <ObjectStatus text="{parts: [{path: 'model'}, {path: 'matchThreshold', targetType: 'any'}], formatter: '.modelText'}"
+              icon="{path: 'model', formatter: '.formatter.icon'}"/>
+            <Text text="{parts: [{path: 'unique', targetType: 'any'}, {path: 'triggerMerge', targetType: 'any'}, {path: 'preventMerge', targetType: 'any'}], formatter: '.behaviourText'}"/>
+            <ObjectStatus text="{= ${active} ? ${i18n>yes} : ${i18n>no} }" state="{= ${active} ? 'Success' : 'None' }"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

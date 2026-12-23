@@ -1,0 +1,12 @@
+- if (items.length == 0)
+  .text-secondary.small= page.t("panel.noNotifications")
+- else
+  .list-group.list-group-flush
+    - foreach (n; items)
+      .list-group-item.px-0
+        .d-flex
+          span.status-dot.me-2.mt-2(class=n.priority == "high" ? "status-dot-animated bg-red" : n.priority == "medium" ? "bg-orange" : "bg-azure")
+          div
+            .fw-bold.small= n.title
+            .small.text-secondary= n.description
+            .small.text-muted= page.time(n.createdAt)
