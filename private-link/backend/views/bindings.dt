@@ -1,0 +1,30 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      h3.card-title #{page.t("nav.bindings")}
+      .card-actions.text-secondary.small #{page.tf("count", page.num(items.length))}
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th #{page.t("col.name")}
+            th #{page.t("col.application")}
+            th #{page.t("col.instance")}
+            th #{page.t("col.hostname")}
+            th #{page.t("col.status")}
+            th #{page.t("col.created")}
+        tbody
+          - if (items.length == 0)
+            tr
+              td.text-secondary(colspan="6") #{page.t("empty")}
+          - foreach (b; items)
+            tr
+              td.fw-bold #{b.name}
+              td.pl-mono #{b.applicationId}
+              td #{names.get(b.serviceInstanceId.value, b.serviceInstanceId.value)}
+              td.pl-mono #{b.hostname}#{b.port > 0 ? ":" ~ page.num(b.port) : ""}
+              td
+                span(class=page.statusClass(cast(string) b.status)) #{page.statusText(cast(string) b.status)}
+              td.text-secondary.small #{page.date(b.createdAt)}

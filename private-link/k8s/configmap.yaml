@@ -7,9 +7,14 @@ metadata:
     app: uim-private-link-platform-service
     component: private-link
 data:
-  PRIVLINK_HOST: "0.0.0.0"
-  PRIVLINK_PORT: "8087"
-  # Set PRIVLINK_MONGO_URI to enable MongoDB-backed persistence
-  # PRIVLINK_MONGO_URI: "mongodb://user:pass@mongo:27017/private_link"
-  # Set PRIVLINK_DATA_DIR to enable file-based persistence
-  # PRIVLINK_DATA_DIR: "/var/lib/private-link"
+  PRIVATE_LINK_HOST: "0.0.0.0"
+  PRIVATE_LINK_PORT: "8087"
+  # sqlite on the volume /data (one replica) | mongodb (several replicas, PRIVATE_LINK_MONGO_URI in the secret)
+  PRIVATE_LINK_STORAGE: "sqlite"
+  PRIVATE_LINK_DATABASE_FILE: "/data/private-link.db"
+  PRIVATE_LINK_FRONTEND_DIR: "/app/frontend"
+  # built-in login (users, roles, tenants); an XSUAA binding switches to XSUAA
+  PRIVATE_LINK_AUTH_MODE: "jwt"
+  PRIVATE_LINK_DEFAULT_LANGUAGE: "en"
+  PRIVATE_LINK_BINDING_RETENTION_DAYS: "30"
+  PRIVATE_LINK_LOG_RETENTION_DAYS: "30"

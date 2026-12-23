@@ -1,0 +1,48 @@
+- import uim.platform.private_link;
+.card.mb-3.border-primary
+  .card-header
+    h3.card-title.text-truncate
+      i.ti.ti-file.me-2
+      | #{file.name}
+    .card-actions
+      a.btn-close(href="#", data-pl-clear, aria-label=page.t("action.close"))
+  .card-body
+    dl.row.small.mb-3
+      dt.col-5 #{page.term("field.folder")}
+      dd.col-7 #{file.folder.length ? file.folder : "/"}
+      dt.col-5 #{page.term("field.size")}
+      dd.col-7 #{page.size(file.size)}
+      dt.col-5 #{page.term("field.contentType")}
+      dd.col-7.pl-mono #{file.contentType}
+      dt.col-5 #{page.t("files.owner")}
+      dd.col-7 #{file.createdBy.value}
+      dt.col-5 #{page.t("col.created")}
+      dd.col-7 #{page.date(file.createdAt)}
+      dt.col-5 #{page.t("files.checksum")}
+      dd.col-7.pl-mono #{file.sha256}
+    - if (file.description.length)
+      p.small.text-secondary #{file.description}
+    .d-flex.gap-2.mb-3
+      a.btn.btn-primary.btn-sm(href=page.url("/files/" ~ file.id.value ~ "/download"))
+        i.ti.ti-download.me-1
+        | #{page.t("action.download")}
+      - if (isInlineSafe(file.contentType))
+        a.btn.btn-outline-secondary.btn-sm(href=page.url("/files/" ~ file.id.value ~ "/download?inline=true"), target="_blank", rel="noopener")
+          i.ti.ti-eye.me-1
+          | #{page.t("action.view")}
+    - if (mayWrite)
+      form(method="post", action=page.url("/files/" ~ file.id.value))
+        input(type="hidden", name="_csrf", value=page.csrf)
+        .mb-2
+          label.form-label(for="fd-name") #{page.term("field.fileName")}
+          input#fd-name.form-control.form-control-sm(type="text", name="name", value=file.name, required)
+        .mb-2
+          label.form-label(for="fd-folder") #{page.term("field.folder")}
+          input#fd-folder.form-control.form-control-sm(type="text", name="folder", value=file.folder)
+        .mb-2
+          label.form-label(for="fd-description") #{page.term("field.description")}
+          textarea#fd-description.form-control.form-control-sm(name="description", rows="2") #{file.description}
+        .mb-3
+          label.form-label(for="fd-labels") #{page.term("field.labels")}
+          input#fd-labels.form-control.form-control-sm(type="text", name="labels", value=file.labels.join(", "))
+        button.btn.btn-primary.btn-sm(type="submit") #{page.t("action.save")}

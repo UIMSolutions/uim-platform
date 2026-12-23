@@ -1,0 +1,30 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      h3.card-title
+        i.ti.ti-list-details.me-2
+        | #{page.t("audit.title")}
+      .card-actions.text-secondary.small #{page.tf("audit.latest", page.num(entries.length))}
+    .table-responsive
+      table.table.table-vcenter.card-table.table-sm
+        thead
+          tr
+            th #{page.t("col.date")}
+            th #{page.t("col.severity")}
+            th #{page.t("col.event")}
+            th #{page.t("col.subject")}
+            th #{page.t("col.user")}
+        tbody
+          - if (entries.length == 0)
+            tr
+              td.text-secondary(colspan="5") #{page.t("empty")}
+          - foreach (e; entries)
+            tr
+              td.text-nowrap.small #{page.date(e.createdAt)}
+              td
+                span(class=page.severityClass(cast(string) e.severity)) #{cast(string) e.severity}
+              td.pl-mono #{e.eventType}
+              td.small #{e.subject}
+              td.small #{e.createdBy.value}

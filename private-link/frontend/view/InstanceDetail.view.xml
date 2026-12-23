@@ -1,0 +1,155 @@
+<mvc:View controllerName="uim.privatelink.controller.InstanceDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="instancePage" title="{name}" showNavButton="true" navButtonPress=".onNavBack" class="sapUiResponsiveContentPadding">
+    <headerContent>
+      <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditInstance" visible="{session>/canManage}"/>
+      <Button text="{i18n>suspend}" icon="sap-icon://locked" press=".onSuspend" visible="{= ${session>/canManage} &amp;&amp; !${suspended} }"/>
+      <Button text="{i18n>resume}" icon="sap-icon://unlocked" press=".onResume" visible="{= ${session>/canManage} &amp;&amp; !!${suspended} }"/>
+      <Button text="{i18n>resolve}" icon="sap-icon://locate-me" press=".onResolve"/>
+      <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteInstance" visible="{session>/canManage}"/>
+      <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+    </headerContent>
+    <content>
+      <ObjectHeader title="{name}" icon="sap-icon://chain-link" responsive="true" backgroundDesign="Transparent"
+        number="{parts: ['privateIpAddress', 'hostname', {path: 'port', targetType: 'any'}], formatter: '.formatter.address'}">
+        <attributes>
+          <ObjectAttribute title="{i18n>colLocation}" text="{parts: ['iaasProvider', 'region'], formatter: '.formatter.location'}"/>
+          <ObjectAttribute title="{i18n>colPlan}" text="{path: 'plan', formatter: '.enumText'}"/>
+          <ObjectAttribute title="{i18n>colDescription}" text="{description}"/>
+        </attributes>
+        <statuses>
+          <ObjectStatus text="{parts: ['status', {path: 'suspended', targetType: 'any'}], formatter: '.instanceStatusText'}"
+            state="{parts: ['status', {path: 'suspended', targetType: 'any'}], formatter: '.instanceStatusState'}"
+            icon="{parts: ['status', {path: 'suspended', targetType: 'any'}], formatter: '.instanceStatusIcon'}"/>
+          <ObjectStatus text="{statusMessage}"/>
+        </statuses>
+      </ObjectHeader>
+      <MessageStrip text="{i18n>suspendedHint}" type="Error" showIcon="true" class="sapUiSmallMarginBeginEnd"
+        visible="{= !!${suspended} }"/>
+      <IconTabBar id="instanceTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="info" text="{i18n>tabInfo}" icon="sap-icon://hint">
+            <form:SimpleForm layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3" columnsL="2" columnsXL="2">
+              <core:Title text="{i18n>sectionInstance}"/>
+              <Label text="{i18n>colId}"/>
+              <Text text="{id}"/>
+              <Label text="{i18n>colProvider}"/>
+              <Text text="{path: 'iaasProvider', formatter: '.enumText'}"/>
+              <Label text="{i18n>colResourceId}"/>
+              <Text text="{resourceId}" class="plMono"/>
+              <Label text="{i18n>colRegion}"/>
+              <Text text="{region}"/>
+              <Label text="{i18n>colSubaccount}"/>
+              <Text text="{subaccountId}"/>
+              <Label text="{i18n>colLabels}"/>
+              <Text text="{labelsText}"/>
+              <core:Title text="{i18n>sectionConnection}"/>
+              <Label text="{i18n>colHostname}"/>
+              <Text text="{hostname}" class="plMono"/>
+              <Label text="{i18n>colIpAddress}"/>
+              <Text text="{privateIpAddress}" class="plMono"/>
+              <Label text="{i18n>colPort}"/>
+              <Text text="{path: 'port', formatter: '.formatter.count'}"/>
+              <Label text="{i18n>colEndpoints}"/>
+              <Text text="{path: 'endpoints', formatter: '.formatter.count'}"/>
+              <Label text="{i18n>colBindings}"/>
+              <Text text="{path: 'activeBindings', formatter: '.formatter.count'}"/>
+              <Label text="{i18n>colCreated}"/>
+              <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+              <Label text="{i18n>colChanged}"/>
+              <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+            </form:SimpleForm>
+          </IconTabFilter>
+          <IconTabFilter key="endpoints" text="{i18n>tabEndpoints}" icon="sap-icon://connected"
+            count="{path: 'endpoints', formatter: '.formatter.count'}">
+            <Table id="instanceEndpoints" mode="SingleSelectLeft" fixedLayout="false" noDataText="{i18n>noEndpoints}"
+              items="{path: '/PrivateEndpoints', parameters: {$orderby: 'createdAt desc'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Text text="{i18n>endpointsHint}"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>newEndpoint}" icon="sap-icon://add" type="Emphasized" press=".onNewInstanceEndpoint"
+                    visible="{session>/canManage}"/>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="instanceEndpoints"/><core:CustomData key="dialog" value="endpoint"/></customData>
+                  </Button>
+                  <Button text="{i18n>approve}" icon="sap-icon://accept" press=".onApproveSelected" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="instanceEndpoints"/></customData>
+                  </Button>
+                  <Button text="{i18n>reject}" icon="sap-icon://decline" press=".onRejectSelected" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="instanceEndpoints"/></customData>
+                  </Button>
+                  <Button text="{i18n>changeState}" icon="sap-icon://process" press=".onEndpointStatusSelected" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="instanceEndpoints"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="instanceEndpoints"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colEndpoint}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAddress}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colHostname}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colBindings}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colStatusChanged}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{statusMessage}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{parts: ['privateIpAddress', {path: 'port', targetType: 'any'}], formatter: '.formatter.hostPort'}" class="plMono"/>
+                  <Text text="{hostname}" class="plMono"/>
+                  <Text text="{path: 'activeBindings', formatter: '.formatter.count'}"/>
+                  <Text text="{path: 'statusChangedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="bindings" text="{i18n>tabBindings}" icon="sap-icon://key"
+            count="{path: 'activeBindings', formatter: '.formatter.count'}">
+            <Table id="instanceBindings" mode="SingleSelectLeft" fixedLayout="false" noDataText="{i18n>noBindings}"
+              items="{path: '/ServiceBindings', parameters: {$orderby: 'createdAt desc'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Text text="{i18n>bindingsHint}"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>newBinding}" icon="sap-icon://add" type="Emphasized" press=".onNewInstanceBinding"
+                    visible="{session>/canBind}"/>
+                  <Button text="{i18n>credentials}" icon="sap-icon://key" press=".onCredentialsSelected">
+                    <customData><core:CustomData key="table" value="instanceBindings"/></customData>
+                  </Button>
+                  <Button text="{i18n>revoke}" icon="sap-icon://cancel" press=".onRevokeSelected" visible="{session>/canBind}">
+                    <customData><core:CustomData key="table" value="instanceBindings"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canBind}">
+                    <customData><core:CustomData key="table" value="instanceBindings"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colBinding}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colApplication}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAddress}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colCreated}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{description}"/>
+                  <Text text="{applicationId}"/>
+                  <Text text="{parts: ['hostname', {path: 'port', targetType: 'any'}], formatter: '.formatter.hostPort'}" class="plMono"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

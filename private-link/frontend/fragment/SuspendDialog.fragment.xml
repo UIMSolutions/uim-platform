@@ -1,0 +1,15 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="suspendDialog" title="{i18n>suspendInstance}" contentWidth="32rem" draggable="true" resizable="true" type="Message"
+    state="Warning">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colInstance}"/>
+      <Text text="{view>/form/suspend/number}"/>
+      <Label text="{i18n>colReason}"/>
+      <TextArea id="suspendReason" value="{view>/form/suspend/reason}" rows="3"/>
+      <Label text=""/>
+      <Text text="{i18n>suspendHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="suspendSave" text="{i18n>suspend}" type="Reject" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

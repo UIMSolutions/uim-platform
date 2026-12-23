@@ -1,0 +1,113 @@
+<mvc:View controllerName="uim.privatelink.controller.Overview" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button id="overviewCreate" text="{i18n>newInstance}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+          visible="{session>/canManage}">
+          <customData><core:CustomData key="dialog" value="instance"/></customData>
+        </Button>
+        <Button id="overviewEndpoint" text="{i18n>newEndpoint}" icon="sap-icon://connected" press=".onNewEndpoint"
+          visible="{session>/canManage}"/>
+        <Button id="overviewBinding" text="{i18n>newBinding}" icon="sap-icon://key" press=".onNewBinding"
+          visible="{session>/canBind}"/>
+        <Button id="seedButton" text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canManage}"/>
+        <Button text="{i18n>housekeeping}" icon="sap-icon://wrench" press=".onHousekeeping" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <l:HorizontalLayout id="kpis" allowWrapping="true" class="sapUiSmallMargin"
+        content="{path: 'view>/kpis', templateShareable: false}">
+        <GenericTile class="plKpiTile" header="{view>header}" frameType="OneByOne" press=".onKpiPress">
+          <TileContent>
+            <NumericContent value="{view>value}" icon="{view>icon}" valueColor="{view>color}" withMargin="false"/>
+          </TileContent>
+        </GenericTile>
+      </l:HorizontalLayout>
+      <Panel headerText="{i18n>quotaTitle}" class="sapUiSmallMarginBeginEnd" expandable="true" expanded="true">
+        <HBox wrap="Wrap">
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_instances}"/>
+            <ProgressIndicator showValue="true"
+              percentValue="{parts: ['view>/stats/instances', 'view>/stats/instanceQuota'], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: ['view>/stats/instances', 'view>/stats/instanceQuota'], formatter: '.formatter.quota'}"
+              state="{parts: ['view>/stats/instances', 'view>/stats/instanceQuota'], formatter: '.formatter.quotaState'}"/>
+          </VBox>
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_bindings}"/>
+            <ProgressIndicator showValue="true"
+              percentValue="{parts: ['view>/stats/activeBindings', 'view>/stats/bindingQuota'], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: ['view>/stats/activeBindings', 'view>/stats/bindingQuota'], formatter: '.formatter.quota'}"
+              state="{parts: ['view>/stats/activeBindings', 'view>/stats/bindingQuota'], formatter: '.formatter.quotaState'}"/>
+          </VBox>
+        </HBox>
+        <Text text="{i18n>quotaHint}" class="sapUiTinyMarginTop"/>
+      </Panel>
+      <Table id="pendingEndpoints" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="10"
+        itemPress=".onOpenEndpoint" noDataText="{i18n>noPendingEndpoints}"
+        items="{path: '/PrivateEndpoints', parameters: {$orderby: 'createdAt', $filter: &quot;status eq 'pendingAcceptance'&quot;}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>pendingEndpoints}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allEndpoints}" icon="sap-icon://connected" press=".onAllEndpoints"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colEndpoint}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colInstance}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colRequestMessage}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colRequested}"/></Column>
+          <Column hAlign="End" width="13rem" visible="{session>/canManage}"><Text text=""/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <Text text="{serviceInstanceName}"/>
+            <Text text="{requestMessage}"/>
+            <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+            <HBox justifyContent="End">
+              <Button text="{i18n>approve}" icon="sap-icon://accept" type="Accept" press=".onApproveRow" class="sapUiTinyMarginEnd"/>
+              <Button text="{i18n>reject}" icon="sap-icon://decline" type="Reject" press=".onRejectRow"/>
+            </HBox>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table id="attentionInstances" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="10"
+        itemPress=".onOpenInstance" noDataText="{i18n>noAttentionInstances}"
+        items="{path: '/ServiceInstances', parameters: {$orderby: 'name', $filter: &quot;status ne 'ready' or suspended eq true&quot;}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>attentionInstances}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allInstances}" icon="sap-icon://chain-link" press=".onAllInstances"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colInstance}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="12rem"><Text text="{i18n>colLocation}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colStatusMessage}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <Text text="{parts: ['iaasProvider', 'region'], formatter: '.formatter.location'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{statusMessage}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

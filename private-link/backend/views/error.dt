@@ -1,0 +1,11 @@
+extends layout
+
+block content
+  .empty
+    .empty-header #{status}
+    p.empty-title #{page.t("error.title")}
+    p.empty-subtitle.text-secondary #{message}
+    .empty-action
+      a.btn.btn-primary(href=page.url())
+        i.ti.ti-arrow-left.me-1
+        | #{page.t("error.back")}

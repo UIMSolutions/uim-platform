@@ -1,0 +1,96 @@
+{
+  "xsappname": "uim-private-link",
+  "tenant-mode": "dedicated",
+  "description": "UIM Private Link — private connections to IaaS services: service instances, private endpoints and bindings",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Read",
+      "description": "Read service instances, private endpoints, bindings and the key figures"
+    },
+    {
+      "name": "$XSAPPNAME.Bind",
+      "description": "Bind applications to ready service instances and revoke bindings (includes Read)"
+    },
+    {
+      "name": "$XSAPPNAME.Manage",
+      "description": "Create, change and delete service instances and private endpoints, approve and switch endpoints, suspend instances, demo content and housekeeping (includes Bind)"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Users and roles of the built-in login, the tenant registry and the audit log"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "Read only",
+      "scope-references": [
+        "$XSAPPNAME.Read"
+      ]
+    },
+    {
+      "name": "Developer",
+      "description": "Bind applications and revoke bindings",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Bind"
+      ]
+    },
+    {
+      "name": "NetworkAdministrator",
+      "description": "Service instances, private endpoints and their approval",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Bind",
+        "$XSAPPNAME.Manage"
+      ]
+    },
+    {
+      "name": "Administrator",
+      "description": "Everything",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Bind",
+        "$XSAPPNAME.Manage",
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "PrivateLinkViewer",
+      "role-template-references": [
+        "$XSAPPNAME.Viewer"
+      ]
+    },
+    {
+      "name": "PrivateLinkDeveloper",
+      "role-template-references": [
+        "$XSAPPNAME.Developer"
+      ]
+    },
+    {
+      "name": "PrivateLinkNetworkAdministrator",
+      "role-template-references": [
+        "$XSAPPNAME.NetworkAdministrator"
+      ]
+    },
+    {
+      "name": "PrivateLinkAdministrator",
+      "role-template-references": [
+        "$XSAPPNAME.Administrator"
+      ]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.hana.ondemand.com/**",
+      "https://*.cfapps.*.hana.ondemand.com/**",
+      "http://localhost:5000/**"
+    ]
+  },
+  "authorities": [
+    "$XSAPPNAME.Read",
+    "$XSAPPNAME.Bind"
+  ]
+}

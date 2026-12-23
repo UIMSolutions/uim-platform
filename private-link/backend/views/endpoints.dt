@@ -1,0 +1,30 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      h3.card-title #{page.t("nav.endpoints")}
+      .card-actions.text-secondary.small #{page.tf("count", page.num(items.length))}
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th #{page.t("col.name")}
+            th #{page.t("col.instance")}
+            th #{page.t("col.hostname")}
+            th #{page.t("col.ip")}
+            th #{page.t("col.port")}
+            th #{page.t("col.status")}
+        tbody
+          - if (items.length == 0)
+            tr
+              td.text-secondary(colspan="6") #{page.t("empty")}
+          - foreach (e; items)
+            tr
+              td.fw-bold #{e.name}
+              td #{names.get(e.serviceInstanceId.value, e.serviceInstanceId.value)}
+              td.pl-mono #{e.hostname}
+              td.pl-mono #{e.privateIpAddress}
+              td #{e.port > 0 ? page.num(e.port) : ""}
+              td
+                span(class=page.statusClass(cast(string) e.status)) #{page.statusText(cast(string) e.status)}

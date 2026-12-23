@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="instanceDialog" title="{= %{view>/form/instance/edit} ? ${i18n>editInstance} : ${i18n>newInstance} }"
+    contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="instanceName" value="{view>/form/instance/name}" placeholder="orders-db"/>
+      <Label text="{i18n>colDescription}"/>
+      <Input value="{view>/form/instance/description}"/>
+      <Label text="{i18n>colProvider}" required="true"/>
+      <SegmentedButton selectedKey="{view>/form/instance/iaasProvider}" enabled="{= !%{view>/form/instance/edit} }">
+        <items>
+          <SegmentedButtonItem key="azure" text="{i18n>enum_azure}"/>
+          <SegmentedButtonItem key="aws" text="{i18n>enum_aws}"/>
+          <SegmentedButtonItem key="gcp" text="{i18n>enum_gcp}"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>colResourceId}" required="true"/>
+      <Input id="instanceResourceId" value="{view>/form/instance/resourceId}" enabled="{= !%{view>/form/instance/edit} }"
+        placeholder="{path: 'view>/form/instance/iaasProvider', formatter: '.resourceHint'}"/>
+      <Label text=""/>
+      <Text text="{i18n>resourceIdHint}"/>
+      <Label text="{i18n>colRegion}" required="true"/>
+      <Input id="instanceRegion" value="{view>/form/instance/region}" placeholder="westeurope, eu-central-1, europe-west3"/>
+      <Label text="{i18n>colPlan}"/>
+      <SegmentedButton selectedKey="{view>/form/instance/plan}">
+        <items>
+          <SegmentedButtonItem key="standard" text="{i18n>enum_standard}"/>
+          <SegmentedButtonItem key="premium" text="{i18n>enum_premium}"/>
+        </items>
+      </SegmentedButton>
+      <Label text=""/>
+      <Text text="{i18n>servicePlanHint}"/>
+      <Label text="{i18n>colSubaccount}"/>
+      <Input value="{view>/form/instance/subaccountId}"/>
+      <Label text="{i18n>colLabels}"/>
+      <Input value="{view>/form/instance/labels}" placeholder="prod, sql"/>
+    </form:SimpleForm>
+    <beginButton><Button id="instanceSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

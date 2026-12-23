@@ -3,30 +3,17 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Suel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module uim.platform.masterdata_governance.domain.types;
+module uim.platform.masterdata_governance.domain.types.dataqualityrule;
 
 import uim.platform.masterdata_governance;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
-// --- ID Aliases ---
-struct BusinessPartnerId {
-    mixin(IdTemplate);
-}
-
-struct ChangeRequestId {
-    mixin(IdTemplate);
-}
-
-struct DataQualityRuleId {
-    mixin(IdTemplate);
-}
-
-struct DataQualityScoreId {
-    mixin(IdTemplate);
-}
-
-struct ReplicationId {
-    mixin(IdTemplate);
+alias DataQualityRuleId = StringId!"DataQualityRule";
+mixin(stringIdFunctions("DataQualityRuleId"));
+///
+unittest {
+    mixin(testStringId("DataQualityRuleId"));
 }

@@ -1,0 +1,531 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.privatelink" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="ServiceInstance">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="iaasProvider" Type="Edm.String"/>
+        <Property Name="resourceId" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="region" Type="Edm.String"/>
+        <Property Name="subaccountId" Type="Edm.String"/>
+        <Property Name="labels" Type="Collection(Edm.String)"/>
+        <Property Name="labelsText" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="statusMessage" Type="Edm.String"/>
+        <Property Name="suspended" Type="Edm.Boolean"/>
+        <Property Name="privateEndpointId" Type="Edm.String"/>
+        <Property Name="hostname" Type="Edm.String"/>
+        <Property Name="privateIpAddress" Type="Edm.String"/>
+        <Property Name="port" Type="Edm.Int32"/>
+        <Property Name="endpoints" Type="Edm.Int32"/>
+        <Property Name="activeBindings" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="PrivateEndpoint">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="serviceInstanceId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="requestMessage" Type="Edm.String"/>
+        <Property Name="privateIpAddress" Type="Edm.String"/>
+        <Property Name="hostname" Type="Edm.String"/>
+        <Property Name="port" Type="Edm.Int32"/>
+        <Property Name="providerEndpointId" Type="Edm.String"/>
+        <Property Name="iaasProvider" Type="Edm.String"/>
+        <Property Name="region" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="statusMessage" Type="Edm.String"/>
+        <Property Name="approvedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="statusChangedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="activeBindings" Type="Edm.Int32"/>
+        <Property Name="serviceInstanceName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="ServiceBinding">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="serviceInstanceId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="privateEndpointId" Type="Edm.String"/>
+        <Property Name="hostname" Type="Edm.String"/>
+        <Property Name="privateIpAddress" Type="Edm.String"/>
+        <Property Name="port" Type="Edm.Int32"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="revokedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="credentials" Type="Edm.String"/>
+        <Property Name="serviceInstanceName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxInstances" Type="Edm.Int32"/>
+        <Property Name="maxBindings" Type="Edm.Int32"/>
+        <Property Name="maxUsers" Type="Edm.Int32"/>
+        <Property Name="instanceQuota" Type="Edm.Int32"/>
+        <Property Name="bindingQuota" Type="Edm.Int32"/>
+        <Property Name="userQuota" Type="Edm.Int32"/>
+        <Property Name="instances" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="instances" Type="Edm.Int32"/>
+        <Property Name="azureInstances" Type="Edm.Int32"/>
+        <Property Name="awsInstances" Type="Edm.Int32"/>
+        <Property Name="gcpInstances" Type="Edm.Int32"/>
+        <Property Name="readyInstances" Type="Edm.Int32"/>
+        <Property Name="provisioningInstances" Type="Edm.Int32"/>
+        <Property Name="pendingInstances" Type="Edm.Int32"/>
+        <Property Name="failedInstances" Type="Edm.Int32"/>
+        <Property Name="suspendedInstances" Type="Edm.Int32"/>
+        <Property Name="endpoints" Type="Edm.Int32"/>
+        <Property Name="readyEndpoints" Type="Edm.Int32"/>
+        <Property Name="pendingEndpoints" Type="Edm.Int32"/>
+        <Property Name="brokenEndpoints" Type="Edm.Int32"/>
+        <Property Name="bindings" Type="Edm.Int32"/>
+        <Property Name="activeBindings" Type="Edm.Int32"/>
+        <Property Name="revokedBindings" Type="Edm.Int32"/>
+        <Property Name="bindingsLast24h" Type="Edm.Int32"/>
+        <Property Name="availabilityPercent" Type="Edm.Int32"/>
+        <Property Name="instanceQuota" Type="Edm.Int32"/>
+        <Property Name="bindingQuota" Type="Edm.Int32"/>
+        <Property Name="tenants" Type="Edm.Int32"/>
+        <Property Name="suspendedTenants" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="changesLast24h" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="logWarningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+        <Property Name="bindings" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="instances" Type="Edm.Int32"/>
+        <Property Name="endpoints" Type="Edm.Int32"/>
+        <Property Name="bindings" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="ApproveEndpoint" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="privateIpAddress" Type="Edm.String"/>
+        <Parameter Name="hostname" Type="Edm.String"/>
+        <Parameter Name="port" Type="Edm.Int32"/>
+        <Parameter Name="providerEndpointId" Type="Edm.String"/>
+        <Parameter Name="message" Type="Edm.String"/>
+        <ReturnType Type="uim.privatelink.PrivateEndpoint"/>
+      </Action>
+      <Action Name="RejectEndpoint" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="message" Type="Edm.String"/>
+        <ReturnType Type="uim.privatelink.PrivateEndpoint"/>
+      </Action>
+      <Action Name="SetEndpointStatus" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="message" Type="Edm.String"/>
+        <ReturnType Type="uim.privatelink.PrivateEndpoint"/>
+      </Action>
+      <Action Name="SuspendInstance" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="reason" Type="Edm.String"/>
+        <ReturnType Type="uim.privatelink.ServiceInstance"/>
+      </Action>
+      <Action Name="ResumeInstance" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.privatelink.ServiceInstance"/>
+      </Action>
+      <Action Name="ResolveInstance" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.privatelink.PrivateEndpoint"/>
+      </Action>
+      <Action Name="RevokeBinding" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.privatelink.ServiceBinding"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.privatelink.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.privatelink.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.privatelink.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.privatelink.SeedResult"/>
+      </Action>
+      <EntityContainer Name="PrivateLinkService">
+        <EntitySet Name="ServiceInstances" EntityType="uim.privatelink.ServiceInstance"/>
+        <EntitySet Name="PrivateEndpoints" EntityType="uim.privatelink.PrivateEndpoint"/>
+        <EntitySet Name="ServiceBindings" EntityType="uim.privatelink.ServiceBinding"/>
+        <EntitySet Name="Tenants" EntityType="uim.privatelink.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.privatelink.User"/>
+        <EntitySet Name="Roles" EntityType="uim.privatelink.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.privatelink.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.privatelink.Statistic"/>
+        <ActionImport Name="ApproveEndpoint" Action="uim.privatelink.ApproveEndpoint"/>
+        <ActionImport Name="RejectEndpoint" Action="uim.privatelink.RejectEndpoint"/>
+        <ActionImport Name="SetEndpointStatus" Action="uim.privatelink.SetEndpointStatus"/>
+        <ActionImport Name="SuspendInstance" Action="uim.privatelink.SuspendInstance"/>
+        <ActionImport Name="ResumeInstance" Action="uim.privatelink.ResumeInstance"/>
+        <ActionImport Name="ResolveInstance" Action="uim.privatelink.ResolveInstance"/>
+        <ActionImport Name="RevokeBinding" Action="uim.privatelink.RevokeBinding"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.privatelink.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.privatelink.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.privatelink.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.privatelink.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.privatelink.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/iaasProvider"><Annotation Term="Common.Label" String="IaaS Provider"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/resourceId"><Annotation Term="Common.Label" String="Resource ID"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/region"><Annotation Term="Common.Label" String="Region"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/subaccountId"><Annotation Term="Common.Label" String="Subaccount"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/labels"><Annotation Term="Common.Label" String="Labels"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/labelsText"><Annotation Term="Common.Label" String="Labels"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/statusMessage"><Annotation Term="Common.Label" String="Status Message"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/suspended"><Annotation Term="Common.Label" String="Suspended"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/privateEndpointId"><Annotation Term="Common.Label" String="Current Endpoint"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/hostname"><Annotation Term="Common.Label" String="Host Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/privateIpAddress"><Annotation Term="Common.Label" String="Private IP Address"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/port"><Annotation Term="Common.Label" String="Port"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/endpoints"><Annotation Term="Common.Label" String="Endpoints"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/activeBindings"><Annotation Term="Common.Label" String="Active Bindings"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceInstance">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Instance"/><PropertyValue Property="TypeNamePlural" String="Service Instances"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="iaasProvider"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="endpoints"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeBindings"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="updatedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>iaasProvider</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>plan</PropertyPath><PropertyPath>region</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.PrivateLinkService/ServiceInstances">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/serviceInstanceId"><Annotation Term="Common.Label" String="Service Instance"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/requestMessage"><Annotation Term="Common.Label" String="Request Message"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/privateIpAddress"><Annotation Term="Common.Label" String="Private IP Address"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/hostname"><Annotation Term="Common.Label" String="Host Name"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/port"><Annotation Term="Common.Label" String="Port"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/providerEndpointId"><Annotation Term="Common.Label" String="Provider Endpoint"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/iaasProvider"><Annotation Term="Common.Label" String="IaaS Provider"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/region"><Annotation Term="Common.Label" String="Region"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/statusMessage"><Annotation Term="Common.Label" String="Status Message"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/approvedAt"><Annotation Term="Common.Label" String="Approved"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/statusChangedAt"><Annotation Term="Common.Label" String="Status Changed"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/activeBindings"><Annotation Term="Common.Label" String="Active Bindings"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/serviceInstanceName"><Annotation Term="Common.Label" String="Service Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.PrivateEndpoint">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Private Endpoint"/><PropertyValue Property="TypeNamePlural" String="Private Endpoints"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hostname"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="serviceInstanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="privateIpAddress"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hostname"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="port"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="statusChangedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>serviceInstanceId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>iaasProvider</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.PrivateLinkService/PrivateEndpoints">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/serviceInstanceId"><Annotation Term="Common.Label" String="Service Instance"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/privateEndpointId"><Annotation Term="Common.Label" String="Private Endpoint"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/hostname"><Annotation Term="Common.Label" String="Host Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/privateIpAddress"><Annotation Term="Common.Label" String="Private IP Address"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/port"><Annotation Term="Common.Label" String="Port"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/revokedAt"><Annotation Term="Common.Label" String="Revoked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/credentials"><Annotation Term="Common.Label" String="Credentials (JSON)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/serviceInstanceName"><Annotation Term="Common.Label" String="Service Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.ServiceBinding">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Binding"/><PropertyValue Property="TypeNamePlural" String="Service Bindings"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applicationId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applicationId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="serviceInstanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hostname"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="port"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>serviceInstanceId</PropertyPath><PropertyPath>applicationId</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.PrivateLinkService/ServiceBindings">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/maxInstances"><Annotation Term="Common.Label" String="Max. Service Instances"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/maxBindings"><Annotation Term="Common.Label" String="Max. Bindings"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/maxUsers"><Annotation Term="Common.Label" String="Max. Users"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/instanceQuota"><Annotation Term="Common.Label" String="Instance Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/bindingQuota"><Annotation Term="Common.Label" String="Binding Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/userQuota"><Annotation Term="Common.Label" String="User Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/instances"><Annotation Term="Common.Label" String="Service Instances"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.PrivateLinkService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.privatelink.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.privatelink.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.privatelink.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.privatelink.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.privatelink.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.privatelink.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.privatelink.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.PrivateLinkService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.privatelink.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.privatelink.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.privatelink.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.privatelink.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.PrivateLinkService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.privatelink.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.PrivateLinkService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/instances"><Annotation Term="Common.Label" String="Instances"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/azureInstances"><Annotation Term="Common.Label" String="Azure Instances"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/awsInstances"><Annotation Term="Common.Label" String="Aws Instances"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/gcpInstances"><Annotation Term="Common.Label" String="Gcp Instances"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/readyInstances"><Annotation Term="Common.Label" String="Ready Instances"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/provisioningInstances"><Annotation Term="Common.Label" String="Provisioning Instances"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/pendingInstances"><Annotation Term="Common.Label" String="Pending Instances"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/failedInstances"><Annotation Term="Common.Label" String="Failed Instances"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/suspendedInstances"><Annotation Term="Common.Label" String="Suspended Instances"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/endpoints"><Annotation Term="Common.Label" String="Endpoints"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/readyEndpoints"><Annotation Term="Common.Label" String="Ready Endpoints"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/pendingEndpoints"><Annotation Term="Common.Label" String="Pending Endpoints"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/brokenEndpoints"><Annotation Term="Common.Label" String="Broken Endpoints"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/bindings"><Annotation Term="Common.Label" String="Bindings"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/activeBindings"><Annotation Term="Common.Label" String="Active Bindings"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/revokedBindings"><Annotation Term="Common.Label" String="Revoked Bindings"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/bindingsLast24h"><Annotation Term="Common.Label" String="Bindings (24 h)"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/availabilityPercent"><Annotation Term="Common.Label" String="Availability (%)"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/instanceQuota"><Annotation Term="Common.Label" String="Instance Quota"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/bindingQuota"><Annotation Term="Common.Label" String="Binding Quota"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/changesLast24h"><Annotation Term="Common.Label" String="Changes (24 h)"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic/logWarningsLast24h"><Annotation Term="Common.Label" String="Log Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.privatelink.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="azureInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="awsInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="gcpInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="readyInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="provisioningInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="pendingInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedInstances"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.privatelink.PrivateLinkService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Private Link"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

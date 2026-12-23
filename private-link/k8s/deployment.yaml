@@ -20,7 +20,8 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
+        runAsUser: 999
+        fsGroup: 999
       containers:
       - name: private-link
         image: uim-private-link-platform-service:latest
@@ -31,6 +32,11 @@ spec:
         envFrom:
         - configMapRef:
             name: private-link-config
+        - secretRef:
+            name: private-link-secret
+        volumeMounts:
+        - name: data
+          mountPath: /data
         livenessProbe:
           httpGet:
             path: /api/v1/health
@@ -58,3 +64,22 @@ spec:
           capabilities:
             drop:
             - ALL
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: private-link-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: private-link-data
+  namespace: uim-platform
+  labels:
+    app: uim-private-link-platform-service
+    component: private-link
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

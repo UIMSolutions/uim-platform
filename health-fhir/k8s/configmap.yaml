@@ -2,11 +2,21 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: health-fhir-config
+  namespace: uim-platform
   labels:
     app: health-fhir
-    layer: platform
+    part-of: uim-platform
 data:
   HEALTHFHIR_HOST: "0.0.0.0"
   HEALTHFHIR_PORT: "8097"
-  HEALTHFHIR_STORAGE: "memory"
-  HEALTHFHIR_DATA_PATH: "/data/health-fhir"
+  # sqlite on the volume /data (one replica) | mongodb (several replicas, HEALTHFHIR_MONGO_URI in the secret)
+  HEALTHFHIR_STORAGE: "sqlite"
+  HEALTHFHIR_DATABASE_FILE: "/data/health-fhir.db"
+  HEALTHFHIR_FRONTEND_DIR: "/app/frontend"
+  # file storage (documents of patients) on the volume; web console under /ui
+  HEALTHFHIR_FILE_STORAGE_DIR: "/data/files"
+  HEALTHFHIR_MAX_FILE_BYTES: "16777216"
+  # built-in login (users, roles, tenants); an XSUAA binding switches to XSUAA
+  HEALTHFHIR_AUTH_MODE: "jwt"
+  HEALTHFHIR_DEFAULT_LANGUAGE: "en"
+  HEALTHFHIR_LOG_RETENTION_DAYS: "30"

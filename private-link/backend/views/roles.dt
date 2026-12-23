@@ -1,0 +1,60 @@
+extends layout
+
+block content
+  .card.mb-3
+    .card-header
+      h3.card-title
+        i.ti.ti-shield-lock.me-2
+        | #{page.t("roles.matrix")}
+      .card-actions.text-secondary.small #{page.tf("count", page.num(items.length))}
+    .card-body.pb-0
+      p.text-secondary.small #{page.t("roles.matrixHint")}
+    .table-responsive
+      table.table.table-vcenter.card-table.pl-matrix
+        thead
+          tr
+            th #{page.t("col.name")}
+            th.d-none.d-lg-table-cell #{page.t("col.description")}
+            - foreach (s; allScopes)
+              th.pl-right-col(title=page.t("right." ~ s ~ ".desc")) #{page.t("right." ~ s)}
+            th #{page.t("dashboard.users")}
+            th.w-1
+        tbody
+          - foreach (role; items)
+            include _role_row
+  .card
+    .card-header
+      h3.card-title
+        i.ti.ti-plus.me-2
+        | #{page.t("roles.create")}
+    .card-body
+      form(method="post", action=page.url("/roles"))
+        input(type="hidden", name="_csrf", value=page.csrf)
+        .row.g-3
+          .col-md-3
+            label.form-label.required(for="r-id") #{page.t("roles.id")}
+            input#r-id.form-control(type="text", name="id", pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,63}", required)
+          .col-md-3
+            label.form-label(for="r-name") #{page.term("field.name")}
+            input#r-name.form-control(type="text", name="name")
+          .col-md-6
+            label.form-label(for="r-description") #{page.term("field.description")}
+            input#r-description.form-control(type="text", name="description")
+          .col-12
+            .form-label #{page.t("col.rights")}
+            - foreach (s; allScopes)
+              label.form-check.form-check-inline
+                input.form-check-input(type="checkbox", name="scopes", value=s, checked=(s == "Read"))
+                span.form-check-label(title=page.t("right." ~ s ~ ".desc")) #{page.t("right." ~ s)}
+          .col-12
+            button.btn.btn-primary(type="submit") #{page.t("action.create")}
+
+block aside
+  .card.mb-3
+    .card-body
+      .subheader.mb-2 #{page.t("roles.legend")}
+      - foreach (s; allScopes)
+        .mb-2
+          .fw-bold.small #{page.t("right." ~ s)} (#{s})
+          .small.text-secondary #{page.t("right." ~ s ~ ".desc")}
+      .small.text-secondary.mt-2 #{page.t("roles.adminFixed")}

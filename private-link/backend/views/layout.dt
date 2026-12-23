@@ -1,0 +1,120 @@
+- import std.conv : to;
+- import uim.platform.private_link;
+doctype html
+html(lang=page.lang)
+  head
+    meta(charset="utf-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1")
+    meta(name="csrf-token", content=page.csrf)
+    link(rel="icon", href="data:,")
+    title #{page.title} · #{page.t("app.name")}
+    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css")
+    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css")
+    link(rel="stylesheet", href=page.url("/assets/app.css"))
+  body(class=page.bodyClass, data-base=page.base)
+    .pl-shell
+      //- ── left navigation (collapses to an icon rail) ──
+      aside#pl-left.pl-left(aria-label=page.t("nav.overview"))
+        a.pl-brand(href=page.url(), title=page.t("app.tagline"))
+          i.ti.ti-plug-connected
+          span.pl-label #{page.t("app.name")}
+        nav
+          - foreach (section; page.nav)
+            - if (page.sectionVisible(section))
+              .pl-section
+                .pl-section-title #{page.t(section.textKey)}
+                - foreach (item; section.items)
+                  - if (page.canSee(item))
+                    a(href=page.url(item.path), class=page.navClass(item.id), title=page.t(item.textKey))
+                      i(class="ti ti-#{item.icon}")
+                      span.pl-label #{page.t(item.textKey)}
+        .pl-left-footer
+          a(href=page.url("/profile"), class=page.navClass("profile"), title=page.t("nav.profile"))
+            i.ti.ti-user-circle
+            span.pl-label #{page.t("nav.profile")}
+          - if (page.fioriAvailable)
+            a.nav-link(href="/app/index.html", title=page.t("nav.fiori"))
+              i.ti.ti-apps
+              span.pl-label #{page.t("nav.fiori")}
+
+      //- ── main area ──
+      .pl-main
+        header.navbar.bg-white.border-bottom.pl-header
+          .container-fluid.gap-2.flex-nowrap
+            button.btn.btn-ghost-secondary.pl-toggle(type="button", data-pl-toggle="left", aria-controls="pl-left", aria-expanded="true", title=page.t("action.toggleLeft"), aria-label=page.t("action.toggleLeft"))
+              i.ti.ti-layout-sidebar
+            h1.pl-title.h3.me-auto.text-truncate #{page.title}
+            .btn-group.d-none.d-sm-inline-flex(role="group", aria-label=page.t("aside.language"))
+              a(href=page.langUrl("en"), class=page.langClass("en"), hreflang="en", title=page.t("lang.en")) EN
+              a(href=page.langUrl("de"), class=page.langClass("de"), hreflang="de", title=page.t("lang.de")) DE
+            - if (page.loginEnabled && page.authenticated)
+              form.d-none.d-md-inline(method="post", action=page.url("/logout"))
+                input(type="hidden", name="_csrf", value=page.csrf)
+                button.btn.btn-ghost-secondary(type="submit", title=page.t("action.logout"))
+                  i.ti.ti-logout.me-1
+                  span #{page.t("action.logout")}
+            button.btn.btn-ghost-secondary.pl-toggle.position-relative(type="button", data-pl-toggle="right", aria-controls="pl-right", aria-expanded="true", title=page.t("action.toggleRight"), aria-label=page.t("action.toggleRight"))
+              i.ti.ti-layout-sidebar-right
+              - if (page.notifications.length)
+                span.badge.bg-red.badge-notification.badge-pill #{page.notifications.length}
+        #toasts.pl-toasts(aria-live="polite")
+        .page-body
+          .container-xl
+            - if (page.flash.length)
+              div(class=page.flashClass, role="alert")
+                | #{page.flash}
+                a.btn-close(data-bs-dismiss="alert", aria-label=page.t("action.close"))
+            block content
+
+      //- ── right side panel: details, account, language, rights, notifications ──
+      aside#pl-right.pl-right(aria-label=page.t("aside.title"))
+        .pl-right-inner
+          .pl-right-header
+            h3.m-0 #{page.t("aside.title")}
+            button.btn-close(type="button", data-pl-toggle="right", aria-label=page.t("action.close"))
+          #aside-detail
+          block aside
+          .card.mb-3
+            .card-body
+              .d-flex.align-items-center.gap-3
+                span.avatar.avatar-md.bg-blue-lt #{page.initials}
+                div.min-w-0
+                  .fw-bold.text-truncate #{page.displayName}
+                  .text-secondary.small.text-truncate #{page.user} · #{page.t("login.tenant")} #{page.tenant}
+              .mt-2.small.text-secondary #{page.t("mode." ~ page.mode)}
+              - if (page.roles.length)
+                .mt-2
+                  - foreach (r; page.roles)
+                    span.badge.bg-azure-lt.me-1 #{r}
+              - if (page.loginEnabled && page.authenticated)
+                form.mt-3.d-md-none(method="post", action=page.url("/logout"))
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  button.btn.btn-outline-secondary.w-100(type="submit") #{page.t("action.logout")}
+          .card.mb-3
+            .card-body
+              .subheader.mb-2 #{page.t("aside.language")}
+              .btn-group.w-100(role="group")
+                a(href=page.langUrl("en"), class=page.langClass("en"), hreflang="en") #{page.t("lang.en")}
+                a(href=page.langUrl("de"), class=page.langClass("de"), hreflang="de") #{page.t("lang.de")}
+          .card.mb-3
+            .card-body
+              .subheader.mb-2 #{page.t("aside.rights")}
+              - foreach (s; page.scopes)
+                .d-flex.align-items-start.gap-2.mb-2
+                  span.badge.bg-green-lt #{page.t("right." ~ s)}
+                  span.small.text-secondary #{page.t("right." ~ s ~ ".desc")}
+          .card.mb-3
+            .card-body
+              .subheader.mb-2 #{page.t("aside.notifications")}
+              - if (page.notifications.length == 0)
+                .text-secondary.small #{page.t("aside.noNotifications")}
+              - foreach (n; page.notifications)
+                .d-flex.gap-2.mb-2
+                  span(class=page.priorityClass(cast(string) n.priority))
+                  div
+                    .small.fw-bold #{n.title}
+                    .small.text-secondary #{n.description}
+    .pl-backdrop
+    script(src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js")
+    script(src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/js/tabler.min.js")
+    script(src=page.url("/assets/app.js"))

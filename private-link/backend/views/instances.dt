@@ -1,0 +1,34 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      h3.card-title #{page.t("nav.instances")}
+      .card-actions.text-secondary.small #{page.tf("count", page.num(items.length))}
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th #{page.t("col.name")}
+            th #{page.t("col.provider")}
+            th #{page.t("col.region")}
+            th #{page.t("col.status")}
+            th #{page.t("col.labels")}
+            th #{page.t("col.created")}
+        tbody
+          - if (items.length == 0)
+            tr
+              td.text-secondary(colspan="6") #{page.t("empty")}
+          - foreach (i; items)
+            tr
+              td
+                .fw-bold #{i.name}
+                .small.text-secondary #{i.description}
+              td #{page.term("iaasProvider." ~ cast(string) i.iaasProvider)}
+              td #{i.region}
+              td
+                span(class=page.statusClass(cast(string) i.status)) #{page.statusText(cast(string) i.status)}
+              td
+                - foreach (l; i.labels)
+                  span.badge.bg-secondary-lt.me-1 #{l}
+              td.text-secondary.small #{page.date(i.createdAt)}

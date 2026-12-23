@@ -1,0 +1,22 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="endpointStatusDialog" title="{i18n>changeState}" contentWidth="32rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colEndpoint}"/>
+      <Text text="{view>/form/endpointStatus/number}"/>
+      <Label text="{i18n>currentState}"/>
+      <ObjectStatus text="{path: 'view>/form/endpointStatus/current', formatter: '.enumText'}"
+        state="{path: 'view>/form/endpointStatus/current', formatter: '.formatter.state'}"/>
+      <Label text="{i18n>newState}" required="true"/>
+      <Select id="endpointStatusSelect" selectedKey="{view>/form/endpointStatus/status}"
+        items="{path: 'view>/form/endpointStatus/choices', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colMessage}"/>
+      <TextArea value="{view>/form/endpointStatus/message}" rows="2"/>
+      <Label text=""/>
+      <Text text="{i18n>endpointStatusHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="endpointStatusSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

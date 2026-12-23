@@ -1,0 +1,22 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="approveDialog" title="{i18n>approveEndpoint}" contentWidth="36rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colEndpoint}"/>
+      <Text text="{view>/form/approve/number}"/>
+      <Label text="{i18n>colIpAddress}" required="true"/>
+      <Input id="approveIp" value="{view>/form/approve/privateIpAddress}" placeholder="10.20.4.12"/>
+      <Label text="{i18n>colHostname}" required="true"/>
+      <Input value="{view>/form/approve/hostname}" placeholder="orders.privatelink.database.windows.net"/>
+      <Label text="{i18n>colPort}" required="true"/>
+      <Input value="{view>/form/approve/port}" type="Number" placeholder="1433"/>
+      <Label text="{i18n>colProviderEndpoint}"/>
+      <Input value="{view>/form/approve/providerEndpointId}"/>
+      <Label text="{i18n>colMessage}"/>
+      <TextArea value="{view>/form/approve/message}" rows="2"/>
+      <Label text=""/>
+      <Text text="{i18n>approveHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="approveSave" text="{i18n>approve}" type="Accept" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

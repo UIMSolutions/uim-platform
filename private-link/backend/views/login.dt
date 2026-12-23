@@ -1,0 +1,44 @@
+- import uim.platform.private_link;
+doctype html
+html(lang=page.lang)
+  head
+    meta(charset="utf-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1")
+    link(rel="icon", href="data:,")
+    title #{page.t("login.title")} · #{page.t("app.name")}
+    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css")
+    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css")
+    link(rel="stylesheet", href=page.url("/assets/app.css"))
+  body.pl-login(data-base=page.base)
+    .container.container-tight.py-4
+      .text-center.mb-4
+        .h1
+          i.ti.ti-plug-connected.text-primary.me-2
+          | #{page.t("app.name")}
+        .text-secondary #{page.t("app.tagline")}
+      .card.card-md
+        .card-body
+          h2.h2.text-center.mb-4 #{page.t("login.title")}
+          - if (page.flash.length)
+            div(class=page.flashClass, role="alert") #{page.flash}
+          - if (error.length)
+            .alert.alert-danger(role="alert")
+              .fw-bold #{page.t("login.failed")}
+              div #{error}
+          form(method="post", action=page.url("/login"), autocomplete="on")
+            input(type="hidden", name="_csrf", value=page.csrf)
+            .mb-3
+              label.form-label(for="username") #{page.t("login.user")}
+              input#username.form-control(type="text", name="username", value=username, autocomplete="username", required, autofocus)
+            .mb-3
+              label.form-label(for="password") #{page.t("login.password")}
+              input#password.form-control(type="password", name="password", autocomplete="current-password", required)
+            .mb-3
+              label.form-label(for="tenant") #{page.t("login.tenant")}
+              input#tenant.form-control(type="text", name="tenant", placeholder=page.tenant)
+            .form-footer
+              button.btn.btn-primary.w-100(type="submit") #{page.t("action.login")}
+      .text-center.mt-3
+        .btn-group(role="group", aria-label=page.t("aside.language"))
+          a(href=page.langUrl("en"), class=page.langClass("en"), hreflang="en") #{page.t("lang.en")}
+          a(href=page.langUrl("de"), class=page.langClass("de"), hreflang="de") #{page.t("lang.de")}

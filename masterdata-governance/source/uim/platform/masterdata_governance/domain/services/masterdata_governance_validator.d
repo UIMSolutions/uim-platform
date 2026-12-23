@@ -13,34 +13,34 @@ mixin(ShowModule!());
 
 struct MasterdataGovernanceValidator {
     static bool isValidBusinessPartner(BusinessPartner bp) {
-        if (bp.tenantId.isEmpty) return false;
+        if (bp.tenantId.isNull) return false;
         if (bp.category == BPCategory.person)
             return bp.firstName.length > 0 || bp.lastName.length > 0;
         return bp.organizationName.length > 0;
     }
 
     static bool isValidChangeRequest(ChangeRequest cr) {
-        return !cr.tenantId.isEmpty
-            && !cr.businessPartnerId.isEmpty
+        return !cr.tenantId.isNull
+            && !cr.businessPartnerId.isNull
             && cr.subject.length > 0;
     }
 
     static bool isValidDataQualityRule(DataQualityRule rule) {
-        return !rule.tenantId.isEmpty
+        return !rule.tenantId.isNull
             && rule.name.length > 0
             && rule.fieldName.length > 0;
     }
 
     static bool isValidDataQualityScore(DataQualityScore score) {
-        return !score.tenantId.isEmpty
-            && !score.businessPartnerId.isEmpty
+        return !score.tenantId.isNull
+            && !score.businessPartnerId.isNull
             && score.overallScore >= 0
             && score.overallScore <= 100;
     }
 
     static bool isValidReplication(Replication rep) {
-        return !rep.tenantId.isEmpty
-            && !rep.businessPartnerId.isEmpty
+        return !rep.tenantId.isNull
+            && !rep.businessPartnerId.isNull
             && rep.targetSystem.length > 0;
     }
 }

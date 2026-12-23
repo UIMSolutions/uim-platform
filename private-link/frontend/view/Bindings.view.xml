@@ -1,0 +1,67 @@
+<mvc:View controllerName="uim.privatelink.controller.Bindings" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="bindingsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>bindingsPageHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="bindingsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/bindStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="11rem" items="{path: 'view>/lists/bindingStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/bindInstance}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allInstances}"
+          width="14rem" items="{path: '/ServiceInstances', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="bindingsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        itemPress=".onOpenBinding" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noBindings}"
+        items="{path: '/ServiceBindings', parameters: {$orderby: 'createdAt desc'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navBindings}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createBinding" text="{i18n>newBinding}" icon="sap-icon://add" type="Emphasized" press=".onNewBinding"
+              visible="{session>/canBind}"/>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canBind}">
+              <customData><core:CustomData key="table" value="bindingsTable"/><core:CustomData key="dialog" value="binding"/></customData>
+            </Button>
+            <Button text="{i18n>credentials}" icon="sap-icon://key" press=".onCredentialsSelected">
+              <customData><core:CustomData key="table" value="bindingsTable"/></customData>
+            </Button>
+            <Button text="{i18n>revoke}" icon="sap-icon://cancel" press=".onRevokeSelected" visible="{session>/canBind}">
+              <customData><core:CustomData key="table" value="bindingsTable"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canBind}">
+              <customData><core:CustomData key="table" value="bindingsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="16rem"><Text text="{i18n>colBinding}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colApplication}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colInstance}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colAddress}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colCreated}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <Text text="{applicationId}"/>
+            <Text text="{serviceInstanceName}"/>
+            <Text text="{parts: ['hostname', {path: 'port', targetType: 'any'}], formatter: '.formatter.hostPort'}" class="plMono"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"
+              tooltip="{path: 'revokedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

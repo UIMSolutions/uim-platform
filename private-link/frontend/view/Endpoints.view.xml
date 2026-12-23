@@ -1,0 +1,71 @@
+<mvc:View controllerName="uim.privatelink.controller.Endpoints" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="endpointsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>endpointsPageHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="endpointsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/epStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="13rem" items="{path: 'view>/lists/endpointStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/epInstance}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allInstances}"
+          width="14rem" items="{path: '/ServiceInstances', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="endpointsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        itemPress=".onOpenEndpoint" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noEndpoints}"
+        items="{path: '/PrivateEndpoints', parameters: {$orderby: 'name'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navEndpoints}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createEndpoint" text="{i18n>newEndpoint}" icon="sap-icon://add" type="Emphasized" press=".onNewEndpoint"
+              visible="{session>/canManage}"/>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="endpointsTable"/><core:CustomData key="dialog" value="endpoint"/></customData>
+            </Button>
+            <Button text="{i18n>approve}" icon="sap-icon://accept" press=".onApproveSelected" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="endpointsTable"/></customData>
+            </Button>
+            <Button text="{i18n>reject}" icon="sap-icon://decline" press=".onRejectSelected" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="endpointsTable"/></customData>
+            </Button>
+            <Button text="{i18n>changeState}" icon="sap-icon://process" press=".onEndpointStatusSelected" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="endpointsTable"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="endpointsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="16rem"><Text text="{i18n>colEndpoint}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colInstance}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colAddress}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colHostname}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colLocation}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colStatusChanged}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{statusMessage}"/>
+            <Text text="{serviceInstanceName}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{parts: ['privateIpAddress', {path: 'port', targetType: 'any'}], formatter: '.formatter.hostPort'}" class="plMono"/>
+            <Text text="{hostname}" class="plMono"/>
+            <Text text="{parts: ['iaasProvider', 'region'], formatter: '.formatter.location'}"/>
+            <Text text="{path: 'statusChangedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>
