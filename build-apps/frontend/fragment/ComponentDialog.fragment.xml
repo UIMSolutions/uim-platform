@@ -1,0 +1,50 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="componentDialog" title="{= %{view>/form/component/edit} ? ${i18n>editComponent} : ${i18n>newComponent} }" contentWidth="44rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="componentName" value="{view>/form/component/name}" placeholder="Barcode Scanner"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/component/id}" placeholder="barcode-scanner" enabled="{= !%{view>/form/component/edit} }"/>
+      <Label text="" visible="{= !%{view>/form/component/edit} }"/>
+      <Text text="{i18n>idRule}" visible="{= !%{view>/form/component/edit} }"/>
+      <Label text="" visible="{= !%{view>/form/page/edit} }"/>
+      <Text text="{i18n>componentIdHint}" visible="{= !%{view>/form/page/edit} }"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/component/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colCategory}"/>
+      <Select selectedKey="{view>/form/component/category}"
+        items="{path: 'view>/lists/componentCategories', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/component/status}"
+        items="{path: 'view>/lists/componentStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colVersion}"/>
+      <Input value="{view>/form/component/version}" placeholder="1.0.0"/>
+      <Label text="{i18n>colIcon}"/>
+      <Input value="{view>/form/component/iconUrl}" placeholder="https://…"/>
+      <Label text="{i18n>colPreview}"/>
+      <Input value="{view>/form/component/previewUrl}" placeholder="https://…"/>
+      <core:Title text="{i18n>sectionJson}"/>
+      <Label text="{i18n>json_properties}"/>
+      <TextArea id="component_properties" value="{view>/form/component/properties}" rows="4" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ &quot;text&quot;: &quot;&quot; \}"/>
+      <Label text="{i18n>json_styleProperties}"/>
+      <TextArea id="component_styleProperties" value="{view>/form/component/styleProperties}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ \}"/>
+      <Label text="{i18n>json_eventBindings}"/>
+      <TextArea id="component_eventBindings" value="{view>/form/component/eventBindings}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ \}"/>
+      <Label text="{i18n>json_dataBindings}"/>
+      <TextArea id="component_dataBindings" value="{view>/form/component/dataBindings}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ \}"/>
+      <Label text="{i18n>json_childComponents}"/>
+      <TextArea id="component_childComponents" value="{view>/form/component/childComponents}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="[ ]"/>
+    </form:SimpleForm>
+    <beginButton><Button id="componentSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

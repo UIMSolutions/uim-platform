@@ -1,0 +1,30 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="memberDialog" title="{= %{view>/form/member/edit} ? ${i18n>editMember} : ${i18n>newMember} }" contentWidth="36rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colUser}" required="true"/>
+      <Input id="memberUserId" value="{view>/form/member/userId}" placeholder="ada.lovelace" enabled="{= !%{view>/form/member/edit} }"/>
+      <Label text="{i18n>colName}"/>
+      <Input value="{view>/form/member/displayName}"/>
+      <Label text="{i18n>colEmail}"/>
+      <Input value="{view>/form/member/email}" type="Email"/>
+      <Label text="{i18n>colProjectRole}"/>
+      <Select selectedKey="{view>/form/member/role}"
+        items="{path: 'view>/lists/projectRoles', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text=""/>
+      <Text text="{i18n>projectRolesHint}"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/member/status}"
+        items="{path: 'view>/lists/memberStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colPermissions}"/>
+      <Input value="{view>/form/member/permissions}"/>
+      <Label text=""/>
+      <Text text="{i18n>permissionsHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="memberSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

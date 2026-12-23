@@ -1,0 +1,29 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="buildDialog" title="{i18n>newBuild}" contentWidth="36rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colApplication}" required="true"/>
+      <Select id="buildApplication" selectedKey="{view>/form/build/applicationId}" change=".onBuildApplication" width="100%"
+        items="{path: 'view>/appChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}"/>
+      </Select>
+      <Label text="{i18n>colTarget}" required="true"/>
+      <Select id="buildTarget" selectedKey="{view>/form/build/buildTarget}"
+        items="{path: 'view>/targetChoices', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colVersion}"/>
+      <Input value="{view>/form/build/version}" placeholder="1.0.0"/>
+      <Label text="{i18n>colName}"/>
+      <Input value="{view>/form/build/name}" placeholder="{i18n>buildNameHint}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/build/description}" rows="2" width="100%"/>
+      <Label text="{i18n>json_buildConfig}"/>
+      <TextArea id="build_buildConfig" value="{view>/form/build/buildConfig}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ &quot;minify&quot;: true \}"/>
+      <Label text=""/>
+      <Text text="{i18n>buildHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="buildSave" text="{i18n>build}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

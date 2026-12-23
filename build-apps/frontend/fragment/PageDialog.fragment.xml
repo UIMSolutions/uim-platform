@@ -1,0 +1,44 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="pageDialog" title="{= %{view>/form/page/edit} ? ${i18n>editPage} : ${i18n>newPage} }" contentWidth="50rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="pageName" value="{view>/form/page/name}" placeholder="Orders"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/page/id}" placeholder="orders" enabled="{= !%{view>/form/page/edit} }"/>
+      <Label text="" visible="{= !%{view>/form/page/edit} }"/>
+      <Text text="{i18n>idRule}" visible="{= !%{view>/form/page/edit} }"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/page/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colType}"/>
+      <Select selectedKey="{view>/form/page/pageType}"
+        items="{path: 'view>/lists/pageTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colRoute}"/>
+      <Input value="{view>/form/page/route}" placeholder="/orders"/>
+      <Label text=""/>
+      <Text text="{i18n>routeHint}"/>
+      <Label text="{i18n>colOrder}"/>
+      <Input value="{view>/form/page/sortOrder}" placeholder="1" type="Number"/>
+      <Label text="{i18n>startPageMark}"/>
+      <Switch state="{view>/form/page/isStartPage}"/>
+      <core:Title text="{i18n>sectionJson}"/>
+      <Label text="{i18n>json_componentTree}"/>
+      <TextArea id="page_componentTree" value="{view>/form/page/componentTree}" rows="8" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="[\{ &quot;component&quot;: &quot;text&quot;, &quot;props&quot;: \{ &quot;text&quot;: &quot;Hello&quot; \} \}]"/>
+      <Label text=""/>
+      <Text text="{i18n>componentTreeHint}"/>
+      <Label text="{i18n>json_layoutConfig}"/>
+      <TextArea id="page_layoutConfig" value="{view>/form/page/layoutConfig}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ \}"/>
+      <Label text="{i18n>json_styleOverrides}"/>
+      <TextArea id="page_styleOverrides" value="{view>/form/page/styleOverrides}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ \}"/>
+      <Label text="{i18n>json_pageVariables}"/>
+      <TextArea id="page_pageVariables" value="{view>/form/page/pageVariables}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ \}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="pageSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

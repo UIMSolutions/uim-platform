@@ -1,0 +1,61 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="entityDialog" title="{= %{view>/form/entity/edit} ? ${i18n>editEntity} : ${i18n>newEntity} }" contentWidth="50rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="entityName" value="{view>/form/entity/name}" placeholder="Order"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/entity/id}" placeholder="order" enabled="{= !%{view>/form/entity/edit} }"/>
+      <Label text="" visible="{= !%{view>/form/entity/edit} }"/>
+      <Text text="{i18n>idRule}" visible="{= !%{view>/form/entity/edit} }"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/entity/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/entity/status}"
+        items="{path: 'view>/lists/entityStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colPrimaryKey}"/>
+      <Input value="{view>/form/entity/primaryKey}" placeholder="id"/>
+      <Label text="{i18n>colFields}"/>
+      <Table id="fieldsTable" items="{path: 'view>/form/entity/fieldRows', templateShareable: false}" noDataText="{i18n>noFields}">
+        <headerToolbar>
+          <OverflowToolbar style="Clear">
+            <ToolbarSpacer/>
+            <Button id="addField" text="{i18n>addField}" icon="sap-icon://add" type="Transparent" press=".onAddField"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colName}"/></Column>
+          <Column width="11rem"><Text text="{i18n>colType}"/></Column>
+          <Column width="6rem" hAlign="Center"><Text text="{i18n>colRequired}"/></Column>
+          <Column width="3.5rem"/>
+        </columns>
+        <items>
+          <ColumnListItem vAlign="Middle">
+            <Input value="{view>name}" placeholder="customer"/>
+            <Select selectedKey="{view>type}" width="100%" items="{path: 'view>/lists/fieldTypes', templateShareable: false}">
+              <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+            </Select>
+            <CheckBox selected="{view>required}"/>
+            <Button icon="sap-icon://decline" type="Transparent" tooltip="{i18n>removeField}" press=".onRemoveField"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <core:Title text="{i18n>sectionJson}"/>
+      <Label text="{i18n>json_relations}"/>
+      <TextArea id="entity_relations" value="{view>/form/entity/relations}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="[ ]"/>
+      <Label text="{i18n>json_validationRules}"/>
+      <TextArea id="entity_validationRules" value="{view>/form/entity/validationRules}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="[ ]"/>
+      <Label text="{i18n>json_defaultValues}"/>
+      <TextArea id="entity_defaultValues" value="{view>/form/entity/defaultValues}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ \}"/>
+      <Label text="{i18n>json_indexes}"/>
+      <TextArea id="entity_indexes" value="{view>/form/entity/indexes}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="[ ]"/>
+    </form:SimpleForm>
+    <beginButton><Button id="entitySave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

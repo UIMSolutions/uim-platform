@@ -1,0 +1,46 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="flowDialog" title="{= %{view>/form/flow/edit} ? ${i18n>editFlow} : ${i18n>newFlow} }" contentWidth="50rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="flowName" value="{view>/form/flow/name}" placeholder="Load orders"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/flow/id}" placeholder="load-orders" enabled="{= !%{view>/form/flow/edit} }"/>
+      <Label text="" visible="{= !%{view>/form/flow/edit} }"/>
+      <Text text="{i18n>idRule}" visible="{= !%{view>/form/flow/edit} }"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/flow/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colTrigger}"/>
+      <Select selectedKey="{view>/form/flow/trigger}"
+        items="{path: 'view>/lists/flowTriggers', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/flow/status}"
+        items="{path: 'view>/lists/flowStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colPage}"/>
+      <Select selectedKey="{view>/form/flow/pageId}" forceSelection="false" items="{path: 'view>/pageChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}"/>
+      </Select>
+      <core:Title text="{i18n>sectionJson}"/>
+      <Label text="{i18n>json_nodes}"/>
+      <TextArea id="flow_nodes" value="{view>/form/flow/nodes}" rows="5" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="[\{ &quot;id&quot;: &quot;get&quot;, &quot;type&quot;: &quot;httpRequest&quot; \}]"/>
+      <Label text="{i18n>json_connections}"/>
+      <TextArea id="flow_connections" value="{view>/form/flow/connections}" rows="3" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="[\{ &quot;from&quot;: &quot;get&quot;, &quot;to&quot;: &quot;store&quot; \}]"/>
+      <Label text="{i18n>json_triggerConfig}"/>
+      <TextArea id="flow_triggerConfig" value="{view>/form/flow/triggerConfig}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ \}"/>
+      <Label text="{i18n>json_variables}"/>
+      <TextArea id="flow_variables" value="{view>/form/flow/variables}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ \}"/>
+      <Label text="{i18n>json_errorHandler}"/>
+      <TextArea id="flow_errorHandler" value="{view>/form/flow/errorHandler}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ \}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="flowSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

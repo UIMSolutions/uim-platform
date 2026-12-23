@@ -1,0 +1,52 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="connectionDialog" title="{= %{view>/form/connection/edit} ? ${i18n>editConnection} : ${i18n>newConnection} }" contentWidth="44rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="connectionName" value="{view>/form/connection/name}" placeholder="S/4HANA Orders"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/connection/id}" placeholder="s4-orders" enabled="{= !%{view>/form/connection/edit} }"/>
+      <Label text="" visible="{= !%{view>/form/connection/edit} }"/>
+      <Text text="{i18n>idRule}" visible="{= !%{view>/form/connection/edit} }"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/connection/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colType}"/>
+      <Select selectedKey="{view>/form/connection/connectionType}"
+        items="{path: 'view>/lists/connectionTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/connection/status}"
+        items="{path: 'view>/lists/connectionStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colDestination}" visible="{= %{view>/form/connection/connectionType} === 'sapBtpDestination' }"/>
+      <Input value="{view>/form/connection/destinationName}" placeholder="S4_ORDERS" visible="{= %{view>/form/connection/connectionType} === 'sapBtpDestination' }"/>
+      <Label text="{i18n>colBaseUrl}" visible="{= %{view>/form/connection/connectionType} !== 'sapBtpDestination' }"/>
+      <Input value="{view>/form/connection/baseUrl}" placeholder="https://api.example.com" visible="{= %{view>/form/connection/connectionType} !== 'sapBtpDestination' }"/>
+      <Label text="{i18n>colBasePath}"/>
+      <Input value="{view>/form/connection/basePath}" placeholder="/orders"/>
+      <Label text="{i18n>colAuthentication}"/>
+      <Select selectedKey="{view>/form/connection/authMethod}"
+        items="{path: 'view>/lists/authMethods', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colCredentials}" visible="{= %{view>/form/connection/authMethod} !== 'none' &amp;&amp; %{view>/form/connection/authMethod} !== 'sapBtpAuth' }"/>
+      <Input value="{view>/form/connection/credentials}" type="Password" autocomplete="new-password" visible="{= %{view>/form/connection/authMethod} !== 'none' &amp;&amp; %{view>/form/connection/authMethod} !== 'sapBtpAuth' }"
+        placeholder="{path: 'view>/form/connection/hasCredentials', formatter: '.secretPlaceholder'}"/>
+      <Label text="" visible="{= %{view>/form/connection/authMethod} !== 'none' &amp;&amp; %{view>/form/connection/authMethod} !== 'sapBtpAuth' }"/>
+      <Text text="{i18n>credentialsHint}" visible="{= %{view>/form/connection/authMethod} !== 'none' &amp;&amp; %{view>/form/connection/authMethod} !== 'sapBtpAuth' }"/>
+      <core:Title text="{i18n>sectionJson}"/>
+      <Label text="{i18n>json_headers}"/>
+      <TextArea id="connection_headers" value="{view>/form/connection/headers}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ &quot;Accept&quot;: &quot;application/json&quot; \}"/>
+      <Label text="{i18n>json_queryParams}"/>
+      <TextArea id="connection_queryParams" value="{view>/form/connection/queryParams}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ \}"/>
+      <Label text="{i18n>json_responseMapping}"/>
+      <TextArea id="connection_responseMapping" value="{view>/form/connection/responseMapping}" rows="2" width="100%" class="baMono" growing="true" growingMaxLines="24"
+        change=".onJsonChange" placeholder="\{ \}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="connectionSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>
