@@ -1,0 +1,845 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.healthfhir" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Patient">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="active" Type="Edm.Boolean"/>
+        <Property Name="identifierSystem" Type="Edm.String"/>
+        <Property Name="identifier" Type="Edm.String"/>
+        <Property Name="family" Type="Edm.String"/>
+        <Property Name="givenNames" Type="Edm.String"/>
+        <Property Name="prefix" Type="Edm.String"/>
+        <Property Name="gender" Type="Edm.String"/>
+        <Property Name="birthDate" Type="Edm.String"/>
+        <Property Name="phone" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="addressLine" Type="Edm.String"/>
+        <Property Name="city" Type="Edm.String"/>
+        <Property Name="postalCode" Type="Edm.String"/>
+        <Property Name="state" Type="Edm.String"/>
+        <Property Name="country" Type="Edm.String"/>
+        <Property Name="generalPractitionerId" Type="Edm.String"/>
+        <Property Name="generalPractitionerName" Type="Edm.String"/>
+        <Property Name="organizationId" Type="Edm.String"/>
+        <Property Name="organizationName" Type="Edm.String"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="revision" Type="Edm.Int32"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Practitioner">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="active" Type="Edm.Boolean"/>
+        <Property Name="identifierSystem" Type="Edm.String"/>
+        <Property Name="identifier" Type="Edm.String"/>
+        <Property Name="family" Type="Edm.String"/>
+        <Property Name="givenNames" Type="Edm.String"/>
+        <Property Name="prefix" Type="Edm.String"/>
+        <Property Name="gender" Type="Edm.String"/>
+        <Property Name="birthDate" Type="Edm.String"/>
+        <Property Name="phone" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="addressLine" Type="Edm.String"/>
+        <Property Name="city" Type="Edm.String"/>
+        <Property Name="postalCode" Type="Edm.String"/>
+        <Property Name="state" Type="Edm.String"/>
+        <Property Name="country" Type="Edm.String"/>
+        <Property Name="qualification" Type="Edm.String"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="revision" Type="Edm.Int32"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Organization">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="active" Type="Edm.Boolean"/>
+        <Property Name="identifierSystem" Type="Edm.String"/>
+        <Property Name="identifier" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="organizationType" Type="Edm.String"/>
+        <Property Name="phone" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="addressLine" Type="Edm.String"/>
+        <Property Name="city" Type="Edm.String"/>
+        <Property Name="postalCode" Type="Edm.String"/>
+        <Property Name="state" Type="Edm.String"/>
+        <Property Name="country" Type="Edm.String"/>
+        <Property Name="partOfId" Type="Edm.String"/>
+        <Property Name="partOfName" Type="Edm.String"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="revision" Type="Edm.Int32"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Encounter">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="encounterClass" Type="Edm.String"/>
+        <Property Name="encounterType" Type="Edm.String"/>
+        <Property Name="patientId" Type="Edm.String"/>
+        <Property Name="patientName" Type="Edm.String"/>
+        <Property Name="practitionerId" Type="Edm.String"/>
+        <Property Name="practitionerName" Type="Edm.String"/>
+        <Property Name="organizationId" Type="Edm.String"/>
+        <Property Name="organizationName" Type="Edm.String"/>
+        <Property Name="startsAt" Type="Edm.String"/>
+        <Property Name="endsAt" Type="Edm.String"/>
+        <Property Name="reason" Type="Edm.String"/>
+        <Property Name="open" Type="Edm.Boolean"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="revision" Type="Edm.Int32"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Condition">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="clinicalStatus" Type="Edm.String"/>
+        <Property Name="verificationStatus" Type="Edm.String"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="codeSystem" Type="Edm.String"/>
+        <Property Name="code" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="patientId" Type="Edm.String"/>
+        <Property Name="patientName" Type="Edm.String"/>
+        <Property Name="encounterId" Type="Edm.String"/>
+        <Property Name="encounterName" Type="Edm.String"/>
+        <Property Name="practitionerId" Type="Edm.String"/>
+        <Property Name="practitionerName" Type="Edm.String"/>
+        <Property Name="onsetAt" Type="Edm.String"/>
+        <Property Name="abatementAt" Type="Edm.String"/>
+        <Property Name="recordedAt" Type="Edm.String"/>
+        <Property Name="note" Type="Edm.String"/>
+        <Property Name="current" Type="Edm.Boolean"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="revision" Type="Edm.Int32"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Observation">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="codeSystem" Type="Edm.String"/>
+        <Property Name="code" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="patientId" Type="Edm.String"/>
+        <Property Name="patientName" Type="Edm.String"/>
+        <Property Name="encounterId" Type="Edm.String"/>
+        <Property Name="encounterName" Type="Edm.String"/>
+        <Property Name="practitionerId" Type="Edm.String"/>
+        <Property Name="practitionerName" Type="Edm.String"/>
+        <Property Name="effectiveAt" Type="Edm.String"/>
+        <Property Name="value" Type="Edm.String"/>
+        <Property Name="unit" Type="Edm.String"/>
+        <Property Name="valueText" Type="Edm.String"/>
+        <Property Name="interpretation" Type="Edm.String"/>
+        <Property Name="referenceLow" Type="Edm.String"/>
+        <Property Name="referenceHigh" Type="Edm.String"/>
+        <Property Name="note" Type="Edm.String"/>
+        <Property Name="result" Type="Edm.String"/>
+        <Property Name="abnormal" Type="Edm.Boolean"/>
+        <Property Name="critical" Type="Edm.Boolean"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="revision" Type="Edm.Int32"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Medication">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="codeSystem" Type="Edm.String"/>
+        <Property Name="code" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="form" Type="Edm.String"/>
+        <Property Name="ingredient" Type="Edm.String"/>
+        <Property Name="manufacturerId" Type="Edm.String"/>
+        <Property Name="manufacturerName" Type="Edm.String"/>
+        <Property Name="lotNumber" Type="Edm.String"/>
+        <Property Name="expiresAt" Type="Edm.String"/>
+        <Property Name="expired" Type="Edm.Boolean"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="revision" Type="Edm.Int32"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="MedicationRequest">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="intent" Type="Edm.String"/>
+        <Property Name="priority" Type="Edm.String"/>
+        <Property Name="doNotPerform" Type="Edm.Boolean"/>
+        <Property Name="medicationId" Type="Edm.String"/>
+        <Property Name="medicationName" Type="Edm.String"/>
+        <Property Name="medicationText" Type="Edm.String"/>
+        <Property Name="patientId" Type="Edm.String"/>
+        <Property Name="patientName" Type="Edm.String"/>
+        <Property Name="encounterId" Type="Edm.String"/>
+        <Property Name="encounterName" Type="Edm.String"/>
+        <Property Name="practitionerId" Type="Edm.String"/>
+        <Property Name="practitionerName" Type="Edm.String"/>
+        <Property Name="authoredAt" Type="Edm.String"/>
+        <Property Name="reason" Type="Edm.String"/>
+        <Property Name="dosage" Type="Edm.String"/>
+        <Property Name="note" Type="Edm.String"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="revision" Type="Edm.Int32"/>
+        <Property Name="content" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxPatients" Type="Edm.Int32"/>
+        <Property Name="maxRecords" Type="Edm.Int32"/>
+        <Property Name="maxUsers" Type="Edm.Int32"/>
+        <Property Name="patientQuota" Type="Edm.Int32"/>
+        <Property Name="recordQuota" Type="Edm.Int32"/>
+        <Property Name="userQuota" Type="Edm.Int32"/>
+        <Property Name="patients" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="patients" Type="Edm.Int32"/>
+        <Property Name="activePatients" Type="Edm.Int32"/>
+        <Property Name="practitioners" Type="Edm.Int32"/>
+        <Property Name="organizations" Type="Edm.Int32"/>
+        <Property Name="medications" Type="Edm.Int32"/>
+        <Property Name="expiredMedications" Type="Edm.Int32"/>
+        <Property Name="encounters" Type="Edm.Int32"/>
+        <Property Name="openEncounters" Type="Edm.Int32"/>
+        <Property Name="conditions" Type="Edm.Int32"/>
+        <Property Name="activeConditions" Type="Edm.Int32"/>
+        <Property Name="observations" Type="Edm.Int32"/>
+        <Property Name="observationsLast24h" Type="Edm.Int32"/>
+        <Property Name="abnormalObservationsLast7d" Type="Edm.Int32"/>
+        <Property Name="criticalObservationsLast7d" Type="Edm.Int32"/>
+        <Property Name="medicationRequests" Type="Edm.Int32"/>
+        <Property Name="activeMedicationRequests" Type="Edm.Int32"/>
+        <Property Name="records" Type="Edm.Int32"/>
+        <Property Name="patientQuota" Type="Edm.Int32"/>
+        <Property Name="recordQuota" Type="Edm.Int32"/>
+        <Property Name="tenants" Type="Edm.Int32"/>
+        <Property Name="suspendedTenants" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="changesLast24h" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="logWarningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="patients" Type="Edm.Int32"/>
+        <Property Name="practitioners" Type="Edm.Int32"/>
+        <Property Name="organizations" Type="Edm.Int32"/>
+        <Property Name="medications" Type="Edm.Int32"/>
+        <Property Name="records" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.healthfhir.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.healthfhir.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.healthfhir.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.healthfhir.SeedResult"/>
+      </Action>
+      <EntityContainer Name="HealthFhirService">
+        <EntitySet Name="Patients" EntityType="uim.healthfhir.Patient"/>
+        <EntitySet Name="Practitioners" EntityType="uim.healthfhir.Practitioner"/>
+        <EntitySet Name="Organizations" EntityType="uim.healthfhir.Organization"/>
+        <EntitySet Name="Encounters" EntityType="uim.healthfhir.Encounter"/>
+        <EntitySet Name="Conditions" EntityType="uim.healthfhir.Condition"/>
+        <EntitySet Name="Observations" EntityType="uim.healthfhir.Observation"/>
+        <EntitySet Name="Medications" EntityType="uim.healthfhir.Medication"/>
+        <EntitySet Name="MedicationRequests" EntityType="uim.healthfhir.MedicationRequest"/>
+        <EntitySet Name="Tenants" EntityType="uim.healthfhir.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.healthfhir.User"/>
+        <EntitySet Name="Roles" EntityType="uim.healthfhir.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.healthfhir.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.healthfhir.Statistic"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.healthfhir.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.healthfhir.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.healthfhir.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.healthfhir.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.healthfhir.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/active"><Annotation Term="Common.Label" String="Active"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/identifierSystem"><Annotation Term="Common.Label" String="Identifier system"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/identifier"><Annotation Term="Common.Label" String="Identifier"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/family"><Annotation Term="Common.Label" String="Family name"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/givenNames"><Annotation Term="Common.Label" String="Given names"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/prefix"><Annotation Term="Common.Label" String="Title"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/gender"><Annotation Term="Common.Label" String="Gender"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/birthDate"><Annotation Term="Common.Label" String="Date of birth"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/phone"><Annotation Term="Common.Label" String="Phone"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/email"><Annotation Term="Common.Label" String="E-mail"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/addressLine"><Annotation Term="Common.Label" String="Address"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/city"><Annotation Term="Common.Label" String="City"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/postalCode"><Annotation Term="Common.Label" String="Postal code"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/state"><Annotation Term="Common.Label" String="State"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/country"><Annotation Term="Common.Label" String="Country"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/generalPractitionerId"><Annotation Term="Common.Label" String="General practitioner"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/generalPractitionerName"><Annotation Term="Common.Label" String="General practitioner"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/organizationId"><Annotation Term="Common.Label" String="Organization"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/organizationName"><Annotation Term="Common.Label" String="Organization"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/displayName"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/revision"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/content"><Annotation Term="Common.Label" String="FHIR JSON"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Patient">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Patient"/><PropertyValue Property="TypeNamePlural" String="Patients"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="birthDate"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="gender"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="identifier"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="city"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="active"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>gender</PropertyPath><PropertyPath>active</PropertyPath><PropertyPath>city</PropertyPath><PropertyPath>organizationId</PropertyPath><PropertyPath>generalPractitionerId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService/Patients">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/active"><Annotation Term="Common.Label" String="Active"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/identifierSystem"><Annotation Term="Common.Label" String="Identifier system"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/identifier"><Annotation Term="Common.Label" String="Identifier"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/family"><Annotation Term="Common.Label" String="Family name"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/givenNames"><Annotation Term="Common.Label" String="Given names"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/prefix"><Annotation Term="Common.Label" String="Title"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/gender"><Annotation Term="Common.Label" String="Gender"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/birthDate"><Annotation Term="Common.Label" String="Date of birth"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/phone"><Annotation Term="Common.Label" String="Phone"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/email"><Annotation Term="Common.Label" String="E-mail"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/addressLine"><Annotation Term="Common.Label" String="Address"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/city"><Annotation Term="Common.Label" String="City"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/postalCode"><Annotation Term="Common.Label" String="Postal code"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/state"><Annotation Term="Common.Label" String="State"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/country"><Annotation Term="Common.Label" String="Country"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/qualification"><Annotation Term="Common.Label" String="Qualification"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/displayName"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/revision"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/content"><Annotation Term="Common.Label" String="FHIR JSON"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Practitioner">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Practitioner"/><PropertyValue Property="TypeNamePlural" String="Practitioners"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="qualification"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="identifier"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="phone"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="active"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>qualification</PropertyPath><PropertyPath>active</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService/Practitioners">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.Organization/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/active"><Annotation Term="Common.Label" String="Active"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/identifierSystem"><Annotation Term="Common.Label" String="Identifier system"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/identifier"><Annotation Term="Common.Label" String="Identifier"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/organizationType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/phone"><Annotation Term="Common.Label" String="Phone"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/email"><Annotation Term="Common.Label" String="E-mail"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/addressLine"><Annotation Term="Common.Label" String="Address"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/city"><Annotation Term="Common.Label" String="City"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/postalCode"><Annotation Term="Common.Label" String="Postal code"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/state"><Annotation Term="Common.Label" String="State"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/country"><Annotation Term="Common.Label" String="Country"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/partOfId"><Annotation Term="Common.Label" String="Part of"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/partOfName"><Annotation Term="Common.Label" String="Part of"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/displayName"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/revision"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/content"><Annotation Term="Common.Label" String="FHIR JSON"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Organization">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Organization"/><PropertyValue Property="TypeNamePlural" String="Organizations"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="organizationType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="partOfName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="city"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="phone"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="active"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>organizationType</PropertyPath><PropertyPath>active</PropertyPath><PropertyPath>partOfId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService/Organizations">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/encounterClass"><Annotation Term="Common.Label" String="Class"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/encounterType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/patientId"><Annotation Term="Common.Label" String="Patient"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/patientName"><Annotation Term="Common.Label" String="Patient"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/practitionerId"><Annotation Term="Common.Label" String="Practitioner"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/practitionerName"><Annotation Term="Common.Label" String="Practitioner"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/organizationId"><Annotation Term="Common.Label" String="Organization"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/organizationName"><Annotation Term="Common.Label" String="Organization"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/startsAt"><Annotation Term="Common.Label" String="Start"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/endsAt"><Annotation Term="Common.Label" String="End"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/reason"><Annotation Term="Common.Label" String="Reason"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/open"><Annotation Term="Common.Label" String="Open"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/displayName"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/revision"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/content"><Annotation Term="Common.Label" String="FHIR JSON"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Encounter">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Encounter"/><PropertyValue Property="TypeNamePlural" String="Encounters"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="startsAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="patientName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="encounterClass"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="encounterType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="practitionerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="reason"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>patientId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>encounterClass</PropertyPath><PropertyPath>practitionerId</PropertyPath><PropertyPath>organizationId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService/Encounters">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.Condition/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/clinicalStatus"><Annotation Term="Common.Label" String="Clinical status"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/verificationStatus"><Annotation Term="Common.Label" String="Verification status"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/codeSystem"><Annotation Term="Common.Label" String="Code system"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/code"><Annotation Term="Common.Label" String="Code"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/patientId"><Annotation Term="Common.Label" String="Patient"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/patientName"><Annotation Term="Common.Label" String="Patient"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/encounterId"><Annotation Term="Common.Label" String="Encounter"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/encounterName"><Annotation Term="Common.Label" String="Encounter"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/practitionerId"><Annotation Term="Common.Label" String="Practitioner"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/practitionerName"><Annotation Term="Common.Label" String="Practitioner"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/onsetAt"><Annotation Term="Common.Label" String="Onset"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/abatementAt"><Annotation Term="Common.Label" String="Abatement"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/recordedAt"><Annotation Term="Common.Label" String="Recorded"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/note"><Annotation Term="Common.Label" String="Note"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/current"><Annotation Term="Common.Label" String="Current"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/displayName"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/revision"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/content"><Annotation Term="Common.Label" String="FHIR JSON"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Condition">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Condition"/><PropertyValue Property="TypeNamePlural" String="Conditions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="patientName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="clinicalStatus"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="verificationStatus"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="onsetAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>patientId</PropertyPath><PropertyPath>encounterId</PropertyPath><PropertyPath>clinicalStatus</PropertyPath><PropertyPath>verificationStatus</PropertyPath><PropertyPath>category</PropertyPath><PropertyPath>code</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService/Conditions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.Observation/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/codeSystem"><Annotation Term="Common.Label" String="Code system"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/code"><Annotation Term="Common.Label" String="Code"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/patientId"><Annotation Term="Common.Label" String="Patient"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/patientName"><Annotation Term="Common.Label" String="Patient"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/encounterId"><Annotation Term="Common.Label" String="Encounter"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/encounterName"><Annotation Term="Common.Label" String="Encounter"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/practitionerId"><Annotation Term="Common.Label" String="Practitioner"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/practitionerName"><Annotation Term="Common.Label" String="Practitioner"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/effectiveAt"><Annotation Term="Common.Label" String="Time"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/value"><Annotation Term="Common.Label" String="Value"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/unit"><Annotation Term="Common.Label" String="Unit"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/valueText"><Annotation Term="Common.Label" String="Text result"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/interpretation"><Annotation Term="Common.Label" String="Interpretation"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/referenceLow"><Annotation Term="Common.Label" String="Lower limit"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/referenceHigh"><Annotation Term="Common.Label" String="Upper limit"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/note"><Annotation Term="Common.Label" String="Note"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/result"><Annotation Term="Common.Label" String="Result"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/abnormal"><Annotation Term="Common.Label" String="Abnormal"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/critical"><Annotation Term="Common.Label" String="Critical"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/displayName"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/revision"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/content"><Annotation Term="Common.Label" String="FHIR JSON"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Observation">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Observation"/><PropertyValue Property="TypeNamePlural" String="Observations"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="effectiveAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="patientName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="result"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="interpretation"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>patientId</PropertyPath><PropertyPath>encounterId</PropertyPath><PropertyPath>category</PropertyPath><PropertyPath>code</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>abnormal</PropertyPath><PropertyPath>critical</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService/Observations">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.Medication/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/codeSystem"><Annotation Term="Common.Label" String="Code system"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/code"><Annotation Term="Common.Label" String="Code"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/form"><Annotation Term="Common.Label" String="Form"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/ingredient"><Annotation Term="Common.Label" String="Ingredient"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/manufacturerId"><Annotation Term="Common.Label" String="Manufacturer"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/manufacturerName"><Annotation Term="Common.Label" String="Manufacturer"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/lotNumber"><Annotation Term="Common.Label" String="Lot number"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/expiresAt"><Annotation Term="Common.Label" String="Expiry date"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/expired"><Annotation Term="Common.Label" String="Expired"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/displayName"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/revision"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/content"><Annotation Term="Common.Label" String="FHIR JSON"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Medication">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Medication"/><PropertyValue Property="TypeNamePlural" String="Medications"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="code"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="form"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="manufacturerName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expiresAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>status</PropertyPath><PropertyPath>expired</PropertyPath><PropertyPath>manufacturerId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService/Medications">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/intent"><Annotation Term="Common.Label" String="Intent"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/priority"><Annotation Term="Common.Label" String="Priority"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/doNotPerform"><Annotation Term="Common.Label" String="Do not give"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/medicationId"><Annotation Term="Common.Label" String="Medication"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/medicationName"><Annotation Term="Common.Label" String="Medication"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/medicationText"><Annotation Term="Common.Label" String="Medication (text)"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/patientId"><Annotation Term="Common.Label" String="Patient"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/patientName"><Annotation Term="Common.Label" String="Patient"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/encounterId"><Annotation Term="Common.Label" String="Encounter"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/encounterName"><Annotation Term="Common.Label" String="Encounter"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/practitionerId"><Annotation Term="Common.Label" String="Practitioner"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/practitionerName"><Annotation Term="Common.Label" String="Practitioner"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/authoredAt"><Annotation Term="Common.Label" String="Authored"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/reason"><Annotation Term="Common.Label" String="Reason"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/dosage"><Annotation Term="Common.Label" String="Dosage"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/note"><Annotation Term="Common.Label" String="Note"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/displayName"><Annotation Term="Common.Label" String="Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/revision"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/content"><Annotation Term="Common.Label" String="FHIR JSON"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.MedicationRequest">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Medication Request"/><PropertyValue Property="TypeNamePlural" String="Medication requests"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="authoredAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="patientName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dosage"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="practitionerName"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>patientId</PropertyPath><PropertyPath>encounterId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>intent</PropertyPath><PropertyPath>priority</PropertyPath><PropertyPath>medicationId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService/MedicationRequests">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/maxPatients"><Annotation Term="Common.Label" String="Max. Patients"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/maxRecords"><Annotation Term="Common.Label" String="Max. Records"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/maxUsers"><Annotation Term="Common.Label" String="Max. Users"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/patientQuota"><Annotation Term="Common.Label" String="Patient Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/recordQuota"><Annotation Term="Common.Label" String="Record Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/userQuota"><Annotation Term="Common.Label" String="User Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/patients"><Annotation Term="Common.Label" String="Patients"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="patients"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.healthfhir.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.healthfhir.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.healthfhir.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.healthfhir.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.healthfhir.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/patients"><Annotation Term="Common.Label" String="Patients"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/activePatients"><Annotation Term="Common.Label" String="Active Patients"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/practitioners"><Annotation Term="Common.Label" String="Practitioners"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/organizations"><Annotation Term="Common.Label" String="Organizations"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/medications"><Annotation Term="Common.Label" String="Medications"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/expiredMedications"><Annotation Term="Common.Label" String="Expired Medications"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/encounters"><Annotation Term="Common.Label" String="Encounters"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/openEncounters"><Annotation Term="Common.Label" String="Open Encounters"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/conditions"><Annotation Term="Common.Label" String="Conditions"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/activeConditions"><Annotation Term="Common.Label" String="Active Conditions"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/observations"><Annotation Term="Common.Label" String="Observations"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/observationsLast24h"><Annotation Term="Common.Label" String="Observations (24 h)"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/abnormalObservationsLast7d"><Annotation Term="Common.Label" String="Abnormal Observations (7 d)"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/criticalObservationsLast7d"><Annotation Term="Common.Label" String="Critical Observations (7 d)"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/medicationRequests"><Annotation Term="Common.Label" String="Medication Requests"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/activeMedicationRequests"><Annotation Term="Common.Label" String="Active Medication Requests"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/records"><Annotation Term="Common.Label" String="Records"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/patientQuota"><Annotation Term="Common.Label" String="Patient Quota"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/recordQuota"><Annotation Term="Common.Label" String="Record Quota"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/changesLast24h"><Annotation Term="Common.Label" String="Changes (24 h)"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic/logWarningsLast24h"><Annotation Term="Common.Label" String="Log Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.healthfhir.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="patients"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activePatients"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="practitioners"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="organizations"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="medications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expiredMedications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="encounters"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="openEncounters"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.healthfhir.HealthFhirService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Health FHIR"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

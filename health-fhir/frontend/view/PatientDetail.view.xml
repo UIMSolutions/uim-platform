@@ -1,0 +1,259 @@
+<mvc:View controllerName="uim.healthfhir.controller.PatientDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="patientPage" showHeader="false">
+    <content>
+      <ObjectHeader id="patientHeader" title="{displayName}" icon="sap-icon://person-placeholder" responsive="true" backgroundDesign="Solid"
+        number="{path: 'birthDate', formatter: '.formatter.age'}" numberUnit="{i18n>years}">
+        <statuses>
+          <ObjectStatus title="{i18n>colStatus}" text="{= %{active} ? ${i18n>enum_active} : ${i18n>enum_inactive} }" state="{= %{active} ? 'Success' : 'None' }"/>
+        </statuses>
+        <attributes>
+          <ObjectAttribute title="{i18n>colBirthDate}" text="{path: 'birthDate', formatter: '.formatter.fhirDate'}"/>
+          <ObjectAttribute title="{i18n>colGender}" text="{path: 'gender', formatter: '.enumText'}"/>
+          <ObjectAttribute title="{i18n>colIdentifier}" text="{identifier}"/>
+          <ObjectAttribute title="{i18n>colGp}" text="{generalPractitionerName}" visible="{= !!%{generalPractitionerName} }"/>
+        </attributes>
+      </ObjectHeader>
+      <OverflowToolbar class="sapUiTinyMarginTop">
+        <Button icon="sap-icon://nav-back" tooltip="{i18n>back}" press=".onNavBack"/>
+        <ToolbarSpacer/>
+        <Button id="patientEdit" text="{i18n>edit}" icon="sap-icon://edit" press=".onEditPatient" visible="{session>/canWrite}"/>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeletePatient" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <IconTabBar id="patientTabs" selectedKey="{view>/tab}" select=".onDetailTab" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="encounters" icon="sap-icon://stethoscope" text="{i18n>tabEncounters}">
+            <Table id="patientEncounters" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50" sticky="HeaderToolbar,ColumnHeaders" noDataText="{i18n>noEncounters}"
+              items="{path: '/Encounters', parameters: {$orderby: 'startsAt desc', $select: 'id,startsAt,encounterClass,encounterType,reason,open'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="patientEncounters"/></customData>
+                  </SearchField>
+                  <ToolbarSpacer/>
+                  <Button id="patientEncountersCreate" text="{i18n>newEncounter}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/canWrite}">
+                    <customData><core:CustomData key="dialog" value="encounter"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canWrite}">
+                    <customData><core:CustomData key="table" value="patientEncounters"/><core:CustomData key="dialog" value="encounter"/></customData>
+                  </Button>
+                  <Button text="{i18n>fhirJson}" icon="sap-icon://source-code" press=".onShowJson">
+                    <customData><core:CustomData key="table" value="patientEncounters"/><core:CustomData key="set" value="Encounters"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="patientEncounters"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="14rem"><Text text="{i18n>colEncounter}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colClass}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colStart}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>colEnd}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colPractitioner}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{displayName}" text="{reason}"/>
+                  <Text text="{path: 'encounterClass', formatter: '.classText'}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+                  <Text text="{path: 'startsAt', formatter: '.formatter.fhirDate'}"/>
+                  <Text text="{path: 'endsAt', formatter: '.formatter.fhirDate'}"/>
+                  <Text text="{practitionerName}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="conditions" icon="sap-icon://physical-activity" text="{i18n>tabConditions}">
+            <Table id="patientConditions" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50" sticky="HeaderToolbar,ColumnHeaders" noDataText="{i18n>noConditions}"
+              items="{path: '/Conditions', parameters: {$orderby: 'recordedAt desc', $select: 'id,codeSystem'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="patientConditions"/></customData>
+                  </SearchField>
+                  <ToolbarSpacer/>
+                  <Button id="patientConditionsCreate" text="{i18n>newCondition}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/canWrite}">
+                    <customData><core:CustomData key="dialog" value="condition"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canWrite}">
+                    <customData><core:CustomData key="table" value="patientConditions"/><core:CustomData key="dialog" value="condition"/></customData>
+                  </Button>
+                  <Button text="{i18n>fhirJson}" icon="sap-icon://source-code" press=".onShowJson">
+                    <customData><core:CustomData key="table" value="patientConditions"/><core:CustomData key="set" value="Conditions"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="patientConditions"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="14rem"><Text text="{i18n>colCondition}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colClinicalStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colVerification}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colSeverity}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colOnset}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>colAbatement}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colPractitioner}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{displayName}" text="{code}"/>
+                  <ObjectStatus text="{path: 'clinicalStatus', formatter: '.enumText'}" state="{path: 'clinicalStatus', formatter: '.formatter.state'}"/>
+                  <ObjectStatus text="{path: 'verificationStatus', formatter: '.enumText'}" state="{path: 'verificationStatus', formatter: '.formatter.state'}"/>
+                  <Text text="{path: 'severity', formatter: '.enumText'}"/>
+                  <Text text="{path: 'onsetAt', formatter: '.formatter.fhirDate'}"/>
+                  <Text text="{path: 'abatementAt', formatter: '.formatter.fhirDate'}"/>
+                  <Text text="{practitionerName}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="observations" icon="sap-icon://measurement-document" text="{i18n>tabObservations}">
+            <Table id="patientObservations" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50" sticky="HeaderToolbar,ColumnHeaders" noDataText="{i18n>noObservations}"
+              items="{path: '/Observations', parameters: {$orderby: 'effectiveAt desc', $select: 'id,abnormal,critical'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="patientObservations"/></customData>
+                  </SearchField>
+                  <ToolbarSpacer/>
+                  <Button id="patientObservationsCreate" text="{i18n>newObservation}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/canWrite}">
+                    <customData><core:CustomData key="dialog" value="observation"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canWrite}">
+                    <customData><core:CustomData key="table" value="patientObservations"/><core:CustomData key="dialog" value="observation"/></customData>
+                  </Button>
+                  <Button text="{i18n>fhirJson}" icon="sap-icon://source-code" press=".onShowJson">
+                    <customData><core:CustomData key="table" value="patientObservations"/><core:CustomData key="set" value="Observations"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="patientObservations"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="14rem"><Text text="{i18n>colObservation}"/></Column>
+                <Column width="9rem"><Text text="{i18n>colResult}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colInterpretation}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colReference}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colCategory}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colTime}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{displayName}" text="{code}"/>
+                  <ObjectStatus text="{result}" state="{= %{critical} ? 'Error' : %{abnormal} ? 'Warning' : 'None' }"/>
+                  <ObjectStatus text="{path: 'interpretation', formatter: '.interpretationText'}" state="{= %{critical} ? 'Error' : %{abnormal} ? 'Warning' : 'None' }"/>
+                  <Text text="{parts: [{path: 'referenceLow', targetType: 'any'}, {path: 'referenceHigh', targetType: 'any'}], formatter: '.formatter.range'}"/>
+                  <Text text="{path: 'category', formatter: '.enumText'}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+                  <Text text="{path: 'effectiveAt', formatter: '.formatter.fhirDate'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="prescriptions" icon="sap-icon://pharmacy" text="{i18n>tabPrescriptions}">
+            <Table id="patientPrescriptions" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50" sticky="HeaderToolbar,ColumnHeaders" noDataText="{i18n>noPrescriptions}"
+              items="{path: '/MedicationRequests', parameters: {$orderby: 'authoredAt desc', $select: 'id,medicationId,medicationText'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="patientPrescriptions"/></customData>
+                  </SearchField>
+                  <ToolbarSpacer/>
+                  <Button id="patientPrescriptionsCreate" text="{i18n>newPrescription}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/canWrite}">
+                    <customData><core:CustomData key="dialog" value="prescription"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canWrite}">
+                    <customData><core:CustomData key="table" value="patientPrescriptions"/><core:CustomData key="dialog" value="prescription"/></customData>
+                  </Button>
+                  <Button text="{i18n>fhirJson}" icon="sap-icon://source-code" press=".onShowJson">
+                    <customData><core:CustomData key="table" value="patientPrescriptions"/><core:CustomData key="set" value="MedicationRequests"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="patientPrescriptions"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="14rem"><Text text="{i18n>colMedication}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colDosage}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colPriority}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colAuthored}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colNotGiven}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colPractitioner}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{displayName}" text="{reason}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+                  <Text text="{dosage}"/>
+                  <ObjectStatus text="{path: 'priority', formatter: '.enumText'}" state="{path: 'priority', formatter: '.formatter.state'}"/>
+                  <Text text="{path: 'authoredAt', formatter: '.formatter.fhirDate'}"/>
+                  <ObjectStatus text="{= %{doNotPerform} ? ${i18n>doNotGive} : '' }" state="Error"/>
+                  <Text text="{practitionerName}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="info" icon="sap-icon://hint" text="{i18n>tabInfo}">
+            <form:SimpleForm editable="false" layout="ColumnLayout" columnsM="2" columnsL="2" columnsXL="3">
+              <core:Title text="{i18n>sectionPerson}"/>
+              <Label text="{i18n>colFamily}"/>
+              <Text text="{family}"/>
+              <Label text="{i18n>colGivenNames}"/>
+              <Text text="{givenNames}"/>
+              <Label text="{i18n>colPrefix}"/>
+              <Text text="{prefix}"/>
+              <Label text="{i18n>colGender}"/>
+              <Text text="{path: 'gender', formatter: '.enumText'}"/>
+              <Label text="{i18n>colBirthDate}"/>
+              <Text text="{path: 'birthDate', formatter: '.formatter.fhirDate'}"/>
+              <Label text="{i18n>colIdentifier}"/>
+              <Text text="{identifier}"/>
+              <Label text="{i18n>colIdentifierSystem}"/>
+              <Text text="{identifierSystem}"/>
+              <core:Title text="{i18n>sectionContact}"/>
+              <Label text="{i18n>colPhone}"/>
+              <Text text="{phone}"/>
+              <Label text="{i18n>colEmail}"/>
+              <Text text="{email}"/>
+              <Label text="{i18n>colAddress}"/>
+              <Text text="{parts: [{path: 'addressLine'}, {path: 'postalCode'}, {path: 'city'}, {path: 'state'}, {path: 'country'}], formatter: '.formatter.address'}"/>
+              <Label text="{i18n>colGp}"/>
+              <Text text="{generalPractitionerName}"/>
+              <Label text="{i18n>colOrganization}"/>
+              <Text text="{organizationName}"/>
+              <core:Title text="{i18n>sectionChanges}"/>
+              <Label text="{i18n>colId}"/>
+              <Text text="{id}"/>
+              <Label text="{i18n>colRevision}"/>
+              <Text text="{revision}"/>
+              <Label text="{i18n>colCreated}"/>
+              <Text text="{parts: [{path: 'createdBy'}, {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+              <Label text="{i18n>colChanged}"/>
+              <Text text="{parts: [{path: 'updatedBy'}, {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+            </form:SimpleForm>
+          </IconTabFilter>
+          <IconTabFilter key="fhir" icon="sap-icon://source-code" text="{i18n>tabFhir}">
+            <OverflowToolbar>
+              <Text text="{i18n>fhirHint}"/>
+              <ToolbarSpacer/>
+              <Button text="{i18n>downloadRecord}" icon="sap-icon://download" press=".onDownloadRecord"/>
+            </OverflowToolbar>
+            <Text id="patientJson" text="{path: 'content', formatter: '.formatter.prettyJson'}" class="hfMono hfPre hfCode" renderWhitespace="true"/>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

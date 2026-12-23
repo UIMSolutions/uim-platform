@@ -1,0 +1,36 @@
+doctype html
+html(lang=page.lang)
+  head
+    meta(charset="utf-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1")
+    link(rel="icon", href="data:,")
+    title #{page.t("login.title")} · #{page.t("app.name")}
+    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css", integrity="sha384-fkzLEr+R1vlsMqNHsxTOSmtcmf0+LuY6VkpET9w9/SVpXLQQXzUsSuF91EOMmk+n", crossorigin="anonymous")
+    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css", integrity="sha384-hs5SINUk7GPohxRis+rS7grpSWEbtOIJ3sRoseBKg3CDPIKpG55RfSenbvA6ALOt", crossorigin="anonymous")
+  body.d-flex.flex-column
+    .page.page-center
+      .container.container-tight.py-4
+        .text-center.mb-4
+          i.ti.ti-heart-rate-monitor.text-primary(style="font-size: 3rem")
+          h1.mt-2= page.t("app.name")
+        .card.card-md
+          .card-body
+            h2.h2.text-center.mb-4= page.t("login.title")
+            - if (page.flash.length)
+              .alert(class="alert-" ~ page.flashKind, role="alert")= page.flash
+            form(method="post", action=page.base ~ "/login", autocomplete="on")
+              input(type="hidden", name="_csrf", value=page.csrf)
+              .mb-3
+                label.form-label(for="username")= page.t("login.user")
+                input#username.form-control(type="text", name="username", required, autofocus, autocomplete="username")
+              .mb-3
+                label.form-label(for="password")= page.t("login.password")
+                input#password.form-control(type="password", name="password", required, autocomplete="current-password")
+              .mb-3
+                label.form-label(for="tenant")= page.t("login.tenant")
+                input#tenant.form-control(type="text", name="tenant", value=page.tenant)
+              .form-footer
+                button.btn.btn-primary.w-100(type="submit")= page.t("login.submit")
+        .text-center.text-secondary.mt-3
+          - foreach (l; page.languages)
+            a.mx-2(href=page.base ~ "/lang/" ~ l ~ "?back=" ~ page.base ~ "/login", class=l == page.lang ? "fw-bold" : "")= page.t("lang." ~ l)

@@ -1,0 +1,184 @@
+<mvc:View controllerName="uim.healthfhir.controller.Overview" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd" width="auto">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button id="overviewCreate" text="{i18n>newPatient}" icon="sap-icon://add-employee" type="Emphasized" press=".onOpenDialog"
+          visible="{session>/canWrite}">
+          <customData><core:CustomData key="dialog" value="patient"/></customData>
+        </Button>
+        <Button id="seedButton" text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canManage}"/>
+        <Button text="{i18n>housekeeping}" icon="sap-icon://wrench" press=".onHousekeeping" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <VBox id="kpis" binding="{/Statistics}">
+        <l:HorizontalLayout allowWrapping="true" class="sapUiSmallMargin">
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_activePatients}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="patients"/><core:CustomData key="filter" value="patActive=true"/></customData>
+          <TileContent><NumericContent value="{path: 'activePatients', formatter: '.formatter.count'}" icon="sap-icon://group" withMargin="false"
+            valueColor="{parts: [{value: 'activePatients'}, {path: 'activePatients', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_openEncounters}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="records:encounters"/><core:CustomData key="filter" value="encOpen=true"/></customData>
+          <TileContent><NumericContent value="{path: 'openEncounters', formatter: '.formatter.count'}" icon="sap-icon://stethoscope" withMargin="false"
+            valueColor="{parts: [{value: 'openEncounters'}, {path: 'openEncounters', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_activeConditions}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="records:conditions"/><core:CustomData key="filter" value="condCurrent=true"/></customData>
+          <TileContent><NumericContent value="{path: 'activeConditions', formatter: '.formatter.count'}" icon="sap-icon://physical-activity" withMargin="false"
+            valueColor="{parts: [{value: 'activeConditions'}, {path: 'activeConditions', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_activeMedicationRequests}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="records:prescriptions"/><core:CustomData key="filter" value="rxStatus=active"/></customData>
+          <TileContent><NumericContent value="{path: 'activeMedicationRequests', formatter: '.formatter.count'}" icon="sap-icon://pharmacy" withMargin="false"
+            valueColor="{parts: [{value: 'activeMedicationRequests'}, {path: 'activeMedicationRequests', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_criticalObservationsLast7d}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="records:observations"/><core:CustomData key="filter" value="obsAbnormal=true"/></customData>
+          <TileContent><NumericContent value="{path: 'criticalObservationsLast7d', formatter: '.formatter.count'}" icon="sap-icon://alert" withMargin="false"
+            valueColor="{parts: [{value: 'criticalObservationsLast7d'}, {path: 'criticalObservationsLast7d', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_abnormalObservationsLast7d}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="records:observations"/><core:CustomData key="filter" value="obsAbnormal=true"/></customData>
+          <TileContent><NumericContent value="{path: 'abnormalObservationsLast7d', formatter: '.formatter.count'}" icon="sap-icon://measurement-document" withMargin="false"
+            valueColor="{parts: [{value: 'abnormalObservationsLast7d'}, {path: 'abnormalObservationsLast7d', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_observationsLast24h}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="records:observations"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'observationsLast24h', formatter: '.formatter.count'}" icon="sap-icon://lab" withMargin="false"
+            valueColor="{parts: [{value: 'observationsLast24h'}, {path: 'observationsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_expiredMedications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="masterdata:medications"/><core:CustomData key="filter" value="medExpired=true"/></customData>
+          <TileContent><NumericContent value="{path: 'expiredMedications', formatter: '.formatter.count'}" icon="sap-icon://pending" withMargin="false"
+            valueColor="{parts: [{value: 'expiredMedications'}, {path: 'expiredMedications', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_practitioners}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="masterdata:practitioners"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'practitioners', formatter: '.formatter.count'}" icon="sap-icon://doctor" withMargin="false"
+            valueColor="{parts: [{value: 'practitioners'}, {path: 'practitioners', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_organizations}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="masterdata:organizations"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'organizations', formatter: '.formatter.count'}" icon="sap-icon://building" withMargin="false"
+            valueColor="{parts: [{value: 'organizations'}, {path: 'organizations', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_medications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="masterdata:medications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'medications', formatter: '.formatter.count'}" icon="sap-icon://pharmacy" withMargin="false"
+            valueColor="{parts: [{value: 'medications'}, {path: 'medications', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_changesLast24h}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="notifications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'changesLast24h', formatter: '.formatter.count'}" icon="sap-icon://edit" withMargin="false"
+            valueColor="{parts: [{value: 'changesLast24h'}, {path: 'changesLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_users}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:users"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'users', formatter: '.formatter.count'}" icon="sap-icon://employee" withMargin="false"
+            valueColor="{parts: [{value: 'users'}, {path: 'users', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_lockedUsers}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:users"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'lockedUsers', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+            valueColor="{parts: [{value: 'lockedUsers'}, {path: 'lockedUsers', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_roles}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:roles"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'roles', formatter: '.formatter.count'}" icon="sap-icon://role" withMargin="false"
+            valueColor="{parts: [{value: 'roles'}, {path: 'roles', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_tenants}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isProvider}">
+          <customData><core:CustomData key="target" value="admin:tenants"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'tenants', formatter: '.formatter.count'}" icon="sap-icon://building" withMargin="false"
+            valueColor="{parts: [{value: 'tenants'}, {path: 'tenants', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="hfKpiTile" header="{i18n>kpi_logWarningsLast24h}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:logs"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'logWarningsLast24h', formatter: '.formatter.count'}" icon="sap-icon://message-warning" withMargin="false"
+            valueColor="{parts: [{value: 'logWarningsLast24h'}, {path: 'logWarningsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        </l:HorizontalLayout>
+        <Panel headerText="{i18n>quotaTitle}" class="sapUiSmallMarginBeginEnd" width="auto" expandable="true" expanded="true">
+          <HBox wrap="Wrap">
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_patients}"/>
+            <ProgressIndicator percentValue="{parts: [{path: 'patients', targetType: 'any'}, {path: 'patientQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: [{path: 'patients', targetType: 'any'}, {path: 'patientQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+              state="{parts: [{path: 'patients', targetType: 'any'}, {path: 'patientQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+          </VBox>
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_records}"/>
+            <ProgressIndicator percentValue="{parts: [{path: 'records', targetType: 'any'}, {path: 'recordQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: [{path: 'records', targetType: 'any'}, {path: 'recordQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+              state="{parts: [{path: 'records', targetType: 'any'}, {path: 'recordQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+          </VBox>
+          </HBox>
+          <Text text="{i18n>quotaHint}" class="sapUiTinyMarginTop"/>
+        </Panel>
+      </VBox>
+      <Table id="attentionObservations" class="sapUiSmallMargin" width="auto" fixedLayout="false" growing="true" growingThreshold="8" itemPress=".onOpenRecord" noDataText="{i18n>noAttentionObservations}"
+        items="{path: '/Observations', parameters: {$orderby: 'effectiveAt desc', $filter: 'abnormal eq true', $select: 'id,patientId,critical'}}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>attentionObservations}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allObservations}" press=".onAllObservations"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="14rem"><Text text="{i18n>colObservation}"/></Column>
+          <Column><Text text="{i18n>colPatient}"/></Column>
+          <Column width="9rem"><Text text="{i18n>colResult}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colInterpretation}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colTime}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{displayName}" text="{code}"/>
+            <Text text="{patientName}"/>
+            <ObjectStatus text="{result}" state="{= %{critical} ? 'Error' : %{abnormal} ? 'Warning' : 'None' }"/>
+            <ObjectStatus text="{path: 'interpretation', formatter: '.interpretationText'}" state="{= %{critical} ? 'Error' : %{abnormal} ? 'Warning' : 'None' }"/>
+            <Text text="{path: 'effectiveAt', formatter: '.formatter.fhirDate'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table id="openEncounters" class="sapUiSmallMargin" width="auto" fixedLayout="false" growing="true" growingThreshold="8" itemPress=".onOpenRecord" noDataText="{i18n>noOpenEncounters}"
+        items="{path: '/Encounters', parameters: {$orderby: 'startsAt desc', $filter: 'open eq true', $select: 'id,patientId'}}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>openEncountersTitle}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allEncounters}" press=".onAllEncounters"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="14rem"><Text text="{i18n>colEncounter}"/></Column>
+          <Column><Text text="{i18n>colPatient}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colClass}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colStart}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{displayName}" text="{reason}"/>
+            <Text text="{patientName}"/>
+            <Text text="{path: 'encounterClass', formatter: '.classText'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+            <Text text="{path: 'startsAt', formatter: '.formatter.fhirDate'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

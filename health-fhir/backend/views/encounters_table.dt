@@ -1,0 +1,28 @@
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th= page.t("records.period")
+          th= page.t("common.patient")
+          th= page.t("common.type")
+          th= page.t("records.reason")
+          th= page.t("common.practitioner")
+          th= page.t("common.status")
+      tbody
+        - foreach (e; items)
+          tr
+            td.text-nowrap= page.period(e.startsAt, e.endsAt)
+            td
+              a(href=page.base ~ "/patients/" ~ page.url(e.patientId.value))= patients.get(e.patientId.value, e.patientId.value)
+            td
+              .fw-bold= e.encounterType.length ? e.encounterType : e.encounterClass
+              .small.text-secondary= e.encounterClass
+            td= e.reason.length ? e.reason : "–"
+            td= e.practitionerId.isNull ? "–" : practitioners.get(e.practitionerId.value, e.practitionerId.value)
+            td
+              span.badge(class=page.statusBadge(e.status))= page.valueText(e.status)
+  - if (total > items.length)
+    .card-footer.text-secondary= page.t("common.more", items.length.to!string, total.to!string)

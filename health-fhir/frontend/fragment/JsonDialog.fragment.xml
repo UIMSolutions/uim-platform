@@ -1,0 +1,6 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Dialog id="jsonDialog" title="{view>/json/title}" icon="sap-icon://source-code" contentWidth="48rem" contentHeight="32rem" draggable="true" resizable="true">
+    <Text text="{view>/json/text}" class="hfMono hfPre hfCode sapUiSmallMargin" renderWhitespace="true"/>
+    <endButton><Button text="{i18n>close}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,36 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="medicationDialog" title="{= %{view>/form/medication/edit} ? ${i18n>editMedication} : ${i18n>newMedication} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionMedication}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="medicationName" value="{view>/form/medication/name}"/>
+      <Label text="{i18n>colStatus}"/>
+      <Select selectedKey="{view>/form/medication/status}" width="100%" items="{path: 'view>/lists/medicationStatusOptional', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colCodeSystem}"/>
+      <Input id="medicationCodeSystem" value="{view>/form/medication/codeSystem}" placeholder="http://www.whocc.no/atc"/>
+      <Label text="{i18n>colCode}"/>
+      <Input id="medicationCode" value="{view>/form/medication/code}"/>
+      <Label text="{i18n>colForm}"/>
+      <Input id="medicationForm" value="{view>/form/medication/form}"/>
+      <Label text="{i18n>colIngredient}"/>
+      <Input id="medicationIngredient" value="{view>/form/medication/ingredient}"/>
+      <Label text="{i18n>colManufacturer}"/>
+      <Input id="medicationManufacturer" value="{view>/form/medication/manufacturerName}" placeholder="{i18n>referenceHint}" showSuggestion="true" startSuggestion="1" filterSuggests="false" autocomplete="false"
+        suggest=".onSuggestReference" suggestionItemSelected=".onReferenceSelected" change=".onReferenceChange"
+        suggestionItems="{path: 'view>/suggestions', templateShareable: false}">
+        <customData><core:CustomData key="set" value="Organizations"/><core:CustomData key="field" value="manufacturer"/></customData>
+        <suggestionItems><core:Item key="{view>id}" text="{view>displayName}"/></suggestionItems>
+      </Input>
+      <Label text="{i18n>colLot}"/>
+      <Input id="medicationLotNumber" value="{view>/form/medication/lotNumber}"/>
+      <Label text="{i18n>colExpires}"/>
+      <DatePicker value="{view>/form/medication/expiresAt}" valueFormat="yyyy-MM-dd" displayFormat="medium" change=".onDateChange"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/medication/id}" enabled="{= !%{view>/form/medication/edit} }" placeholder="{i18n>idRule}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="medicationSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

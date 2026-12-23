@@ -1,0 +1,43 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="encounterDialog" title="{= %{view>/form/encounter/edit} ? ${i18n>editEncounter} : ${i18n>newEncounter} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionEncounter}"/>
+      <Label text="{i18n>colPatient}"/>
+      <Text text="{view>/form/encounter/patientName}"/>
+      <Label text="{i18n>colStatus}" required="true"/>
+      <Select selectedKey="{view>/form/encounter/status}" width="100%" items="{path: 'view>/lists/encounterStatus', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colClass}" required="true"/>
+      <Select selectedKey="{view>/form/encounter/encounterClass}" width="100%" items="{path: 'view>/lists/encounterClass', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.classText'}"/>
+      </Select>
+      <Label text="{i18n>colType}"/>
+      <Input id="encounterEncounterType" value="{view>/form/encounter/encounterType}"/>
+      <Label text="{i18n>colStart}"/>
+      <DateTimePicker value="{view>/form/encounter/startsAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="medium" change=".onDateChange"/>
+      <Label text="{i18n>colEnd}"/>
+      <DateTimePicker value="{view>/form/encounter/endsAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="medium" change=".onDateChange"/>
+      <Label text="{i18n>colReason}"/>
+      <Input id="encounterReason" value="{view>/form/encounter/reason}"/>
+      <Label text="{i18n>colPractitioner}"/>
+      <Input id="encounterPractitioner" value="{view>/form/encounter/practitionerName}" placeholder="{i18n>referenceHint}" showSuggestion="true" startSuggestion="1" filterSuggests="false" autocomplete="false"
+        suggest=".onSuggestReference" suggestionItemSelected=".onReferenceSelected" change=".onReferenceChange"
+        suggestionItems="{path: 'view>/suggestions', templateShareable: false}">
+        <customData><core:CustomData key="set" value="Practitioners"/><core:CustomData key="field" value="practitioner"/></customData>
+        <suggestionItems><core:Item key="{view>id}" text="{view>displayName}"/></suggestionItems>
+      </Input>
+      <Label text="{i18n>colOrganization}"/>
+      <Input id="encounterOrganization" value="{view>/form/encounter/organizationName}" placeholder="{i18n>referenceHint}" showSuggestion="true" startSuggestion="1" filterSuggests="false" autocomplete="false"
+        suggest=".onSuggestReference" suggestionItemSelected=".onReferenceSelected" change=".onReferenceChange"
+        suggestionItems="{path: 'view>/suggestions', templateShareable: false}">
+        <customData><core:CustomData key="set" value="Organizations"/><core:CustomData key="field" value="organization"/></customData>
+        <suggestionItems><core:Item key="{view>id}" text="{view>displayName}"/></suggestionItems>
+      </Input>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/encounter/id}" enabled="{= !%{view>/form/encounter/edit} }" placeholder="{i18n>idRule}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="encounterSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

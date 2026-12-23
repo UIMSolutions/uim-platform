@@ -1,0 +1,31 @@
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th= page.t("records.effective")
+          th= page.t("common.patient")
+          th= page.t("common.name")
+          th.text-end= page.t("records.result")
+          th= page.t("records.reference")
+          th= page.t("common.status")
+      tbody
+        - foreach (o; items)
+          tr
+            td.text-nowrap= page.fhirTime(o.effectiveAt)
+            td
+              a(href=page.base ~ "/patients/" ~ page.url(o.patientId.value))= patients.get(o.patientId.value, o.patientId.value)
+            td
+              .fw-bold= o.label
+              .small.text-secondary #{o.code} · #{page.valueText(o.category)}
+            td.text-end.text-nowrap.vital-value
+              span.fw-bold= o.resultText.length ? o.resultText : "–"
+              - if (page.resultFlag(o).length)
+                span.badge.ms-2(class=page.resultBadge(o))= page.resultFlag(o)
+            td.text-nowrap.text-secondary= page.referenceRange(o)
+            td
+              span.badge(class=page.statusBadge(o.status))= page.valueText(o.status)
+  - if (total > items.length)
+    .card-footer.text-secondary= page.t("common.more", items.length.to!string, total.to!string)

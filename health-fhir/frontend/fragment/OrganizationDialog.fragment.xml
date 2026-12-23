@@ -1,0 +1,43 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="organizationDialog" title="{= %{view>/form/organization/edit} ? ${i18n>editOrganization} : ${i18n>newOrganization} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionOrganization}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="organizationName" value="{view>/form/organization/name}"/>
+      <Label text="{i18n>colType}"/>
+      <Input id="organizationOrganizationType" value="{view>/form/organization/organizationType}"/>
+      <Label text="{i18n>colPartOf}"/>
+      <Input id="organizationPartOf" value="{view>/form/organization/partOfName}" placeholder="{i18n>referenceHint}" showSuggestion="true" startSuggestion="1" filterSuggests="false" autocomplete="false"
+        suggest=".onSuggestReference" suggestionItemSelected=".onReferenceSelected" change=".onReferenceChange"
+        suggestionItems="{path: 'view>/suggestions', templateShareable: false}">
+        <customData><core:CustomData key="set" value="Organizations"/><core:CustomData key="field" value="partOf"/></customData>
+        <suggestionItems><core:Item key="{view>id}" text="{view>displayName}"/></suggestionItems>
+      </Input>
+      <Label text="{i18n>colActive}"/>
+      <Switch state="{view>/form/organization/active}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/organization/id}" enabled="{= !%{view>/form/organization/edit} }" placeholder="{i18n>idRule}"/>
+      <Label text="{i18n>colIdentifier}"/>
+      <Input id="organizationIdentifier" value="{view>/form/organization/identifier}"/>
+      <Label text="{i18n>colIdentifierSystem}"/>
+      <Input id="organizationIdentifierSystem" value="{view>/form/organization/identifierSystem}" placeholder="urn:oid:…"/>
+      <core:Title text="{i18n>sectionContact}"/>
+      <Label text="{i18n>colPhone}"/>
+      <Input id="organizationPhone" value="{view>/form/organization/phone}" type="Tel"/>
+      <Label text="{i18n>colEmail}"/>
+      <Input id="organizationEmail" value="{view>/form/organization/email}" type="Email"/>
+      <Label text="{i18n>colStreet}"/>
+      <Input id="organizationAddressLine" value="{view>/form/organization/addressLine}"/>
+      <Label text="{i18n>colPostalCode}"/>
+      <Input id="organizationPostalCode" value="{view>/form/organization/postalCode}"/>
+      <Label text="{i18n>colCity}"/>
+      <Input id="organizationCity" value="{view>/form/organization/city}"/>
+      <Label text="{i18n>colState}"/>
+      <Input id="organizationState" value="{view>/form/organization/state}"/>
+      <Label text="{i18n>colCountry}"/>
+      <Input id="organizationCountry" value="{view>/form/organization/country}" placeholder="DE"/>
+    </form:SimpleForm>
+    <beginButton><Button id="organizationSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

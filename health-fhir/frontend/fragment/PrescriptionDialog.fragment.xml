@@ -1,0 +1,57 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="prescriptionDialog" title="{= %{view>/form/prescription/edit} ? ${i18n>editPrescription} : ${i18n>newPrescription} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionPrescription}"/>
+      <Label text="{i18n>colPatient}"/>
+      <Text text="{view>/form/prescription/patientName}"/>
+      <Label text="{i18n>colMedication}"/>
+      <Input id="prescriptionMedication" value="{view>/form/prescription/medicationName}" placeholder="{i18n>referenceHint}" showSuggestion="true" startSuggestion="1" filterSuggests="false" autocomplete="false"
+        suggest=".onSuggestReference" suggestionItemSelected=".onReferenceSelected" change=".onReferenceChange"
+        suggestionItems="{path: 'view>/suggestions', templateShareable: false}">
+        <customData><core:CustomData key="set" value="Medications"/><core:CustomData key="field" value="medication"/></customData>
+        <suggestionItems><core:Item key="{view>id}" text="{view>displayName}"/></suggestionItems>
+      </Input>
+      <Label text="{i18n>colMedicationText}"/>
+      <Input id="prescriptionMedicationText" value="{view>/form/prescription/medicationText}"/>
+      <Label text=""/>
+      <Text text="{i18n>medicationHint}"/>
+      <Label text="{i18n>colDosage}"/>
+      <TextArea value="{view>/form/prescription/dosage}" rows="2" width="100%"/>
+      <Label text="{i18n>colStatus}" required="true"/>
+      <Select selectedKey="{view>/form/prescription/status}" width="100%" items="{path: 'view>/lists/medicationRequestStatus', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colIntent}" required="true"/>
+      <Select selectedKey="{view>/form/prescription/intent}" width="100%" items="{path: 'view>/lists/intent', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colPriority}"/>
+      <Select selectedKey="{view>/form/prescription/priority}" width="100%" items="{path: 'view>/lists/priorityOptional', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colNotGiven}"/>
+      <Switch state="{view>/form/prescription/doNotPerform}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>colAuthored}"/>
+      <DateTimePicker value="{view>/form/prescription/authoredAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="medium" change=".onDateChange"/>
+      <Label text="{i18n>colReason}"/>
+      <Input id="prescriptionReason" value="{view>/form/prescription/reason}"/>
+      <Label text="{i18n>colEncounter}"/>
+      <Select selectedKey="{view>/form/prescription/encounterId}" width="100%" items="{path: 'view>/encounterChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>displayName}"/>
+      </Select>
+      <Label text="{i18n>colPractitioner}"/>
+      <Input id="prescriptionPractitioner" value="{view>/form/prescription/practitionerName}" placeholder="{i18n>referenceHint}" showSuggestion="true" startSuggestion="1" filterSuggests="false" autocomplete="false"
+        suggest=".onSuggestReference" suggestionItemSelected=".onReferenceSelected" change=".onReferenceChange"
+        suggestionItems="{path: 'view>/suggestions', templateShareable: false}">
+        <customData><core:CustomData key="set" value="Practitioners"/><core:CustomData key="field" value="practitioner"/></customData>
+        <suggestionItems><core:Item key="{view>id}" text="{view>displayName}"/></suggestionItems>
+      </Input>
+      <Label text="{i18n>colNote}"/>
+      <TextArea value="{view>/form/prescription/note}" rows="2" width="100%"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/prescription/id}" enabled="{= !%{view>/form/prescription/edit} }" placeholder="{i18n>idRule}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="prescriptionSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

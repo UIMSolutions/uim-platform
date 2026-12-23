@@ -1,0 +1,59 @@
+<mvc:View controllerName="uim.healthfhir.controller.Patients" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="patientsPage" showHeader="false">
+    <content>
+      <VBox class="sapUiSmallMargin">
+            <Table id="patientsTable" mode="SingleSelectLeft" itemPress=".onOpenPatientRow" fixedLayout="false" growing="true" growingThreshold="50" sticky="HeaderToolbar,ColumnHeaders" noDataText="{i18n>noPatients}"
+              items="{path: '/Patients', parameters: {$orderby: 'family,givenNames', $select: 'id'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+                    <customData><core:CustomData key="table" value="patientsTable"/></customData>
+                  </SearchField>
+                  <Select selectedKey="{view>/patGender}" change=".onFilter" width="11rem" items="{path: 'view>/filterLists/patGender', templateShareable: false}">
+                    <core:Item key="{view>key}" text="{parts: [{path: 'view>key'}, {path: 'i18n>allGenders'}], formatter: '.choiceText'}"/>
+                  </Select>
+                  <ToggleButton text="{i18n>onlyActive}" pressed="{view>/patActive}" press=".onFilter"/>
+                  <ToolbarSpacer/>
+                  <Button id="patientsTableCreate" text="{i18n>newPatient}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/canWrite}">
+                    <customData><core:CustomData key="dialog" value="patient"/></customData>
+                  </Button>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canWrite}">
+                    <customData><core:CustomData key="table" value="patientsTable"/><core:CustomData key="dialog" value="patient"/></customData>
+                  </Button>
+                  <Button text="{i18n>fhirJson}" icon="sap-icon://source-code" press=".onShowJson">
+                    <customData><core:CustomData key="table" value="patientsTable"/><core:CustomData key="set" value="Patients"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="patientsTable"/></customData>
+                  </Button>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colName}"/></Column>
+                <Column width="9rem"><Text text="{i18n>colBirthDate}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="5rem"><Text text="{i18n>colAge}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colGender}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colIdentifier}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCity}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colGp}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="7rem"><Text text="{i18n>colStatus}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{displayName}" text="{id}"/>
+                  <Text text="{path: 'birthDate', formatter: '.formatter.fhirDate'}"/>
+                  <Text text="{path: 'birthDate', formatter: '.formatter.age'}"/>
+                  <Text text="{path: 'gender', formatter: '.enumText'}"/>
+                  <Text text="{identifier}"/>
+                  <Text text="{city}"/>
+                  <Text text="{generalPractitionerName}"/>
+                  <ObjectStatus text="{= %{active} ? ${i18n>enum_active} : ${i18n>enum_inactive} }" state="{= %{active} ? 'Success' : 'None' }"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

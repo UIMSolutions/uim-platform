@@ -1,0 +1,26 @@
+extends layout
+
+block content
+  .card
+    .card-body
+      form(method="get", action=page.base ~ "/search")
+        .input-group
+          input.form-control(type="search", name="q", value=q, placeholder=page.t("nav.search"), autofocus)
+          button.btn.btn-primary(type="submit")
+            i.ti.ti-search
+    - if (q.length >= 2 && hits.length == 0)
+      .card-body.text-secondary= page.t("common.noResults")
+    - if (hits.length)
+      .list-group.list-group-flush
+        - foreach (h; hits)
+          - auto href = page.targetHref(h.type, h.id, h.patientId);
+          .list-group-item
+            .d-flex.align-items-start
+              span.avatar.avatar-sm.bg-azure-lt.me-3
+                i(class="ti ti-" ~ page.typeIcon(h.type))
+              div
+                - if (href.length)
+                  a.fw-bold(href=href)= h.title
+                - else
+                  .fw-bold= h.title
+                .small.text-secondary #{page.t("hit." ~ h.type)} · #{h.description}

@@ -1,0 +1,59 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="patientDialog" title="{= %{view>/form/patient/edit} ? ${i18n>editPatient} : ${i18n>newPatient} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionPerson}"/>
+      <Label text="{i18n>colFamily}" required="true"/>
+      <Input id="patientFamily" value="{view>/form/patient/family}"/>
+      <Label text="{i18n>colGivenNames}"/>
+      <Input id="patientGivenNames" value="{view>/form/patient/givenNames}" placeholder="{i18n>givenNamesHint}"/>
+      <Label text="{i18n>colPrefix}"/>
+      <Input id="patientPrefix" value="{view>/form/patient/prefix}"/>
+      <Label text="{i18n>colGender}"/>
+      <Select selectedKey="{view>/form/patient/gender}" width="100%" items="{path: 'view>/lists/genderOptional', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colBirthDate}"/>
+      <DatePicker value="{view>/form/patient/birthDate}" valueFormat="yyyy-MM-dd" displayFormat="medium" change=".onDateChange"/>
+      <Label text="{i18n>colActive}"/>
+      <Switch state="{view>/form/patient/active}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/patient/id}" enabled="{= !%{view>/form/patient/edit} }" placeholder="{i18n>idRule}"/>
+      <Label text="{i18n>colIdentifier}"/>
+      <Input id="patientIdentifier" value="{view>/form/patient/identifier}"/>
+      <Label text="{i18n>colIdentifierSystem}"/>
+      <Input id="patientIdentifierSystem" value="{view>/form/patient/identifierSystem}" placeholder="urn:oid:…"/>
+      <core:Title text="{i18n>sectionCare}"/>
+      <Label text="{i18n>colGp}"/>
+      <Input id="patientGeneralPractitioner" value="{view>/form/patient/generalPractitionerName}" placeholder="{i18n>referenceHint}" showSuggestion="true" startSuggestion="1" filterSuggests="false" autocomplete="false"
+        suggest=".onSuggestReference" suggestionItemSelected=".onReferenceSelected" change=".onReferenceChange"
+        suggestionItems="{path: 'view>/suggestions', templateShareable: false}">
+        <customData><core:CustomData key="set" value="Practitioners"/><core:CustomData key="field" value="generalPractitioner"/></customData>
+        <suggestionItems><core:Item key="{view>id}" text="{view>displayName}"/></suggestionItems>
+      </Input>
+      <Label text="{i18n>colOrganization}"/>
+      <Input id="patientOrganization" value="{view>/form/patient/organizationName}" placeholder="{i18n>referenceHint}" showSuggestion="true" startSuggestion="1" filterSuggests="false" autocomplete="false"
+        suggest=".onSuggestReference" suggestionItemSelected=".onReferenceSelected" change=".onReferenceChange"
+        suggestionItems="{path: 'view>/suggestions', templateShareable: false}">
+        <customData><core:CustomData key="set" value="Organizations"/><core:CustomData key="field" value="organization"/></customData>
+        <suggestionItems><core:Item key="{view>id}" text="{view>displayName}"/></suggestionItems>
+      </Input>
+      <core:Title text="{i18n>sectionContact}"/>
+      <Label text="{i18n>colPhone}"/>
+      <Input id="patientPhone" value="{view>/form/patient/phone}" type="Tel"/>
+      <Label text="{i18n>colEmail}"/>
+      <Input id="patientEmail" value="{view>/form/patient/email}" type="Email"/>
+      <Label text="{i18n>colStreet}"/>
+      <Input id="patientAddressLine" value="{view>/form/patient/addressLine}"/>
+      <Label text="{i18n>colPostalCode}"/>
+      <Input id="patientPostalCode" value="{view>/form/patient/postalCode}"/>
+      <Label text="{i18n>colCity}"/>
+      <Input id="patientCity" value="{view>/form/patient/city}"/>
+      <Label text="{i18n>colState}"/>
+      <Input id="patientState" value="{view>/form/patient/state}"/>
+      <Label text="{i18n>colCountry}"/>
+      <Input id="patientCountry" value="{view>/form/patient/country}" placeholder="DE"/>
+    </form:SimpleForm>
+    <beginButton><Button id="patientSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

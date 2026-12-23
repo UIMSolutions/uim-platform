@@ -1,0 +1,77 @@
+extends layout
+
+block content
+  .row.row-cards
+    .col
+      .card
+        .card-header
+          form.d-flex.flex-wrap.gap-2.w-100(method="get", action=page.base ~ "/patients", hx-get=page.base ~ "/patients", hx-target="#patient-table", hx-push-url="true", hx-trigger="input changed delay:300ms from:input[name=q], change from:input[name=active], submit")
+            .input-icon.flex-grow-1
+              span.input-icon-addon
+                i.ti.ti-search
+              input.form-control(type="search", name="q", value=q, placeholder=page.t("common.search"), aria-label=page.t("common.search"))
+            label.form-check.form-switch.m-0.align-self-center
+              input.form-check-input(type="checkbox", name="active", value="1", checked=onlyActive)
+              span.form-check-label= page.t("patients.onlyActive")
+        #patient-table
+          include patients_table
+    - if (page.can("Write"))
+      .col-lg-4
+        form.card(method="post", action=page.base ~ "/patients", autocomplete="off")
+          input(type="hidden", name="_csrf", value=page.csrf)
+          .card-header
+            h3.card-title= page.t("patients.new")
+          .card-body
+            .row.g-2
+              .col-4
+                label.form-label(for="p-prefix")= page.t("patients.prefix")
+                input#p-prefix.form-control(type="text", name="prefix", maxlength="20")
+              .col-8
+                label.form-label.required(for="p-family")= page.t("patients.family")
+                input#p-family.form-control(type="text", name="family", required, maxlength="100")
+              .col-12
+                label.form-label(for="p-given")= page.t("patients.given")
+                input#p-given.form-control(type="text", name="givenNames", maxlength="200")
+              .col-6
+                label.form-label(for="p-gender")= page.t("patients.gender")
+                select#p-gender.form-select(name="gender")
+                  option(value="")= page.t("common.none")
+                  - foreach (g; page.genders)
+                    option(value=g)= page.valueText(g)
+              .col-6
+                label.form-label(for="p-birth")= page.t("patients.birthDate")
+                input#p-birth.form-control(type="date", name="birthDate")
+              .col-12
+                label.form-label(for="p-ident")= page.t("patients.identifier")
+                input#p-ident.form-control(type="text", name="identifier", placeholder=page.t("patients.identifierHint"), maxlength="100")
+              .col-6
+                label.form-label(for="p-phone")= page.t("patients.phone")
+                input#p-phone.form-control(type="tel", name="phone", maxlength="50")
+              .col-6
+                label.form-label(for="p-mail")= page.t("patients.email")
+                input#p-mail.form-control(type="email", name="email", maxlength="200")
+              .col-12
+                label.form-label(for="p-line")= page.t("patients.address")
+                input#p-line.form-control(type="text", name="addressLine", maxlength="200")
+              .col-4
+                label.form-label(for="p-zip")= page.t("patients.postalCode")
+                input#p-zip.form-control(type="text", name="postalCode", maxlength="20")
+              .col-8
+                label.form-label(for="p-city")= page.t("patients.city")
+                input#p-city.form-control(type="text", name="city", maxlength="100")
+              .col-12
+                label.form-label(for="p-gp")= page.t("patients.gp")
+                select#p-gp.form-select(name="generalPractitionerId")
+                  option(value="")= page.t("common.none")
+                  - foreach (id, name; practitioners)
+                    option(value=id)= name
+              .col-12
+                label.form-label(for="p-org")= page.t("patients.organization")
+                select#p-org.form-select(name="organizationId")
+                  option(value="")= page.t("common.none")
+                  - foreach (id, name; organizations)
+                    option(value=id)= name
+          .card-footer.text-end
+            button.btn.btn-primary(type="submit")
+              i.ti.ti-user-plus.me-2
+              | #{page.t("common.create")}

@@ -1,0 +1,34 @@
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table.table-hover
+      thead
+        tr
+          th= page.t("common.patient")
+          th= page.t("patients.birthDate")
+          th= page.t("patients.identifier")
+          th= page.t("patients.city")
+          th= page.t("patients.gp")
+          th= page.t("common.status")
+      tbody
+        - foreach (p; items)
+          tr
+            td
+              .d-flex.align-items-center
+                span.avatar.avatar-sm.me-2(class=p.gender == "female" ? "bg-pink-lt" : p.gender == "male" ? "bg-blue-lt" : "bg-secondary-lt")
+                  i.ti.ti-user
+                div
+                  a.fw-bold(href=page.base ~ "/patients/" ~ page.url(p.id.value))= p.label
+                  .small.text-secondary #{page.valueText(p.gender)} · #{p.id.value}
+            td.text-nowrap= p.birthDate.length ? p.birthDate : "–"
+            td= p.identifier.length ? p.identifier : "–"
+            td= p.city.length ? p.city : "–"
+            td= p.generalPractitionerId.isNull ? "–" : practitioners.get(p.generalPractitionerId.value, p.generalPractitionerId.value)
+            td
+              - if (p.active)
+                span.badge.bg-green-lt= page.t("common.active")
+              - else
+                span.badge.bg-secondary-lt= page.t("common.inactive")
+  - if (total > items.length)
+    .card-footer.text-secondary= page.t("common.more", items.length.to!string, total.to!string)

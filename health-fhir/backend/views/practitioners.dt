@@ -1,0 +1,36 @@
+extends layout
+
+block content
+  .card
+    - if (items.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("master.qualification")
+              th= page.t("patients.identifier")
+              th= page.t("master.contact")
+              th= page.t("common.status")
+          tbody
+            - foreach (x; items)
+              tr
+                td
+                  .d-flex.align-items-center
+                    span.avatar.avatar-sm.bg-azure-lt.me-2
+                      i.ti.ti-user-heart
+                    div
+                      .fw-bold= x.label
+                      .small.text-secondary= x.id.value
+                td= x.qualification.length ? x.qualification : "–"
+                td= x.identifier.length ? x.identifier : "–"
+                td
+                  div= x.phone.length ? x.phone : "–"
+                  .small.text-secondary= x.email
+                td
+                  - if (x.active)
+                    span.badge.bg-green-lt= page.t("common.active")
+                  - else
+                    span.badge.bg-secondary-lt= page.t("common.inactive")

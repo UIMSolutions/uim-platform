@@ -1,0 +1,196 @@
+extends layout
+
+block actions
+  - auto ap = record.patient;
+  .btn-list
+    a.btn(href=page.base ~ "/patients")
+      i.ti.ti-arrow-left.me-1
+      | #{page.t("common.back")}
+    - if (page.can("Write"))
+      form.d-inline(method="post", action=page.base ~ "/patients/" ~ page.url(ap.id.value) ~ "/active")
+        input(type="hidden", name="_csrf", value=page.csrf)
+        button.btn(type="submit")
+          i.ti.me-1(class=ap.active ? "ti-user-off" : "ti-user-check")
+          | #{ap.active ? page.t("patients.deactivate") : page.t("patients.activate")}
+    - if (page.can("Manage"))
+      form.d-inline(method="post", action=page.base ~ "/patients/" ~ page.url(ap.id.value) ~ "/delete", onsubmit="return confirm(this.dataset.confirm)", data-confirm=ap.label ~ ": " ~ page.t("common.confirmDelete"))
+        input(type="hidden", name="_csrf", value=page.csrf)
+        button.btn.btn-outline-danger(type="submit")
+          i.ti.ti-trash.me-1
+          | #{page.t("common.delete")}
+
+block content
+  - auto p = record.patient;
+  .row.row-cards
+    .col-xl-4
+      .card
+        .card-body.text-center
+          span.avatar.avatar-xl.mb-3(class=p.gender == "female" ? "bg-pink-lt" : p.gender == "male" ? "bg-blue-lt" : "bg-secondary-lt")
+            i.ti.ti-user
+          h3.m-0.mb-1= (p.prefix.length ? p.prefix ~ " " : "") ~ p.label
+          .text-secondary #{page.valueText(p.gender)} · #{p.birthDate.length ? p.birthDate : "–"}
+          .mt-2
+            - if (p.active)
+              span.badge.bg-green-lt= page.t("common.active")
+            - else
+              span.badge.bg-secondary-lt= page.t("common.inactive")
+        .card-body
+          .subheader.mb-2= page.t("patients.demographics")
+          dl.row.mb-0
+            dt.col-5= page.t("common.id")
+            dd.col-7.text-break= p.id.value
+            dt.col-5= page.t("patients.identifier")
+            dd.col-7.text-break= p.identifier.length ? p.identifier : "–"
+            dt.col-5= page.t("patients.phone")
+            dd.col-7= p.phone.length ? p.phone : "–"
+            dt.col-5= page.t("patients.email")
+            dd.col-7.text-break= p.email.length ? p.email : "–"
+            dt.col-5= page.t("patients.address")
+            dd.col-7= page.address(p.addressLine, p.postalCode, p.city, p.country)
+            dt.col-5= page.t("patients.gp")
+            dd.col-7= p.generalPractitionerId.isNull ? "–" : record.practitioners.get(p.generalPractitionerId.value, p.generalPractitionerId.value)
+            dt.col-5= page.t("patients.organization")
+            dd.col-7= p.organizationId.isNull ? "–" : record.organizations.get(p.organizationId.value, p.organizationId.value)
+            dt.col-5= page.t("common.changedAt")
+            dd.col-7 #{page.time(p.updatedAt)} · v#{p.revision.to!string}
+    .col-xl-8
+      .card
+        .card-header
+          ul.nav.nav-tabs.card-header-tabs.record-tabs(role="tablist")
+            - import std.typecons : tuple;
+            - auto tabs = [tuple("encounters", "records.encounters", "stethoscope", record.encounters.length), tuple("conditions", "records.conditions", "virus", record.conditions.length), tuple("observations", "records.observations", "heart-rate-monitor", record.observations.length), tuple("prescriptions", "records.prescriptions", "prescription", record.prescriptions.length), tuple("documents", "records.documents", "folders", record.files.length)];
+            - foreach (i, tab; tabs)
+              li.nav-item(role="presentation")
+                a.nav-link(href="#" ~ tab[0], data-bs-toggle="tab", role="tab", class=i == 0 ? "active" : "", aria-selected=i == 0 ? "true" : "false")
+                  i.me-1(class="ti ti-" ~ tab[2])
+                  | #{page.t(tab[1])}
+                  span.badge.bg-secondary-lt= tab[3].to!string
+        .tab-content
+          //- ── encounters ──
+          #encounters.tab-pane.active.show(role="tabpanel")
+            - if (record.encounters.length == 0)
+              .card-body.text-secondary= page.t("common.empty")
+            - else
+              .table-responsive
+                table.table.table-vcenter.card-table
+                  thead
+                    tr
+                      th= page.t("records.period")
+                      th= page.t("common.type")
+                      th= page.t("records.reason")
+                      th= page.t("common.practitioner")
+                      th= page.t("common.status")
+                  tbody
+                    - foreach (e; record.encounters)
+                      tr
+                        td.text-nowrap= page.period(e.startsAt, e.endsAt)
+                        td
+                          .fw-bold= e.encounterType.length ? e.encounterType : e.encounterClass
+                          .small.text-secondary= e.encounterClass
+                        td= e.reason.length ? e.reason : "–"
+                        td= e.practitionerId.isNull ? "–" : record.practitioners.get(e.practitionerId.value, e.practitionerId.value)
+                        td
+                          span.badge(class=page.statusBadge(e.status))= page.valueText(e.status)
+          //- ── conditions ──
+          #conditions.tab-pane(role="tabpanel")
+            - if (record.conditions.length == 0)
+              .card-body.text-secondary= page.t("common.empty")
+            - else
+              .table-responsive
+                table.table.table-vcenter.card-table
+                  thead
+                    tr
+                      th= page.t("common.name")
+                      th= page.t("records.onset")
+                      th= page.t("records.clinicalStatus")
+                      th= page.t("records.verification")
+                  tbody
+                    - foreach (c; record.conditions)
+                      tr(class=c.isActive ? "" : "text-secondary")
+                        td
+                          .fw-bold= c.label
+                          .small.text-secondary #{c.code} #{c.severity.length ? "· " ~ c.severity : ""} · #{page.valueText(c.category)}
+                        td.text-nowrap= page.period(c.onsetAt, c.abatementAt)
+                        td
+                          span.badge(class=page.statusBadge(c.clinicalStatus))= page.valueText(c.clinicalStatus)
+                        td
+                          span.badge(class=page.statusBadge(c.verificationStatus))= page.valueText(c.verificationStatus)
+          //- ── observations ──
+          #observations.tab-pane(role="tabpanel")
+            - if (record.observations.length == 0)
+              .card-body.text-secondary= page.t("common.empty")
+            - else
+              .table-responsive
+                table.table.table-vcenter.card-table
+                  thead
+                    tr
+                      th= page.t("records.effective")
+                      th= page.t("common.name")
+                      th.text-end= page.t("records.result")
+                      th= page.t("records.reference")
+                      th= page.t("common.status")
+                  tbody
+                    - foreach (o; record.observations)
+                      tr
+                        td.text-nowrap= page.fhirTime(o.effectiveAt)
+                        td
+                          .fw-bold= o.label
+                          .small.text-secondary #{o.code} · #{page.valueText(o.category)}
+                        td.text-end.text-nowrap.vital-value
+                          span.fw-bold= o.resultText.length ? o.resultText : "–"
+                          - if (page.resultFlag(o).length)
+                            span.badge.ms-2(class=page.resultBadge(o))= page.resultFlag(o)
+                        td.text-nowrap.text-secondary= page.referenceRange(o)
+                        td
+                          span.badge(class=page.statusBadge(o.status))= page.valueText(o.status)
+          //- ── prescriptions ──
+          #prescriptions.tab-pane(role="tabpanel")
+            - if (record.prescriptions.length == 0)
+              .card-body.text-secondary= page.t("common.empty")
+            - else
+              .table-responsive
+                table.table.table-vcenter.card-table
+                  thead
+                    tr
+                      th= page.t("records.authored")
+                      th= page.t("records.medication")
+                      th= page.t("records.dosage")
+                      th= page.t("common.practitioner")
+                      th= page.t("common.status")
+                  tbody
+                    - foreach (m; record.prescriptions)
+                      tr
+                        td.text-nowrap= page.fhirTime(m.authoredAt)
+                        td
+                          .fw-bold= m.medicationText.length ? m.medicationText : record.medications.get(m.medicationId.value, m.medicationId.value)
+                          - if (m.doNotPerform)
+                            span.badge.bg-red-lt= page.t("records.doNotPerform")
+                          .small.text-secondary= m.reason
+                        td= m.dosage.length ? m.dosage : "–"
+                        td= m.practitionerId.isNull ? "–" : record.practitioners.get(m.practitionerId.value, m.practitionerId.value)
+                        td
+                          span.badge(class=page.statusBadge(m.status))= page.valueText(m.status)
+                          - if (m.priority.length && m.priority != "routine")
+                            span.badge.ms-1(class=page.priorityBadge(m.priority))= page.valueText(m.priority)
+          //- ── documents ──
+          #documents.tab-pane(role="tabpanel")
+            - if (page.can("Write"))
+              .card-body.border-bottom
+                form.row.g-2.align-items-end(method="post", action=page.base ~ "/patients/" ~ page.url(p.id.value) ~ "/files", enctype="multipart/form-data")
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  .col-md-5
+                    label.form-label(for="d-file") #{page.t("files.file")} (#{page.t("files.maxSize", page.size(page.maxFileBytes))})
+                    input#d-file.form-control(type="file", name="file", required)
+                  .col-md-3
+                    label.form-label(for="d-folder")= page.t("files.folder")
+                    input#d-folder.form-control(type="text", name="folder", placeholder=page.t("files.folderHint"))
+                  .col-md-4
+                    label.form-label(for="d-desc")= page.t("common.description")
+                    .input-group
+                      input#d-desc.form-control(type="text", name="description", maxlength="1000")
+                      button.btn.btn-primary(type="submit", title=page.t("files.upload"))
+                        i.ti.ti-upload
+            - auto items = record.files;
+            - string[string] patients;
+            - string backTo = page.base ~ "/patients/" ~ page.url(p.id.value) ~ "#documents";
+            include files_table

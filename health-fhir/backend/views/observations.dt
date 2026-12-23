@@ -1,0 +1,12 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      .d-flex.flex-wrap.gap-1(data-filter-group="1")
+        - import std.typecons : tuple;
+        - foreach (f; [tuple("", "common.all"), tuple("abnormal", "records.onlyAbnormal"), tuple("critical", "records.onlyCritical")])
+          - auto href = page.base ~ "/observations" ~ (f[0].length ? "?flag=" ~ f[0] : "");
+          a.btn.btn-sm(href=href, class=f[0] == flag ? "btn-primary" : "", hx-get=href, hx-target="#observation-table", hx-push-url="true")= page.t(f[1])
+    #observation-table
+      include observations_table

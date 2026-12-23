@@ -1,0 +1,84 @@
+<mvc:View controllerName="uim.buildapps.controller.BuildDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core"
+  xmlns:form="sap.ui.layout.form">
+  <Page id="buildPage" showHeader="false">
+    <content>
+      <ObjectHeader id="buildHeader" title="{view>/build/name}" icon="{path: 'view>/build/buildTarget', formatter: '.formatter.icon'}"
+        number="{view>/build/version}" numberUnit="{i18n>colVersion}" responsive="true" backgroundDesign="Solid" class="sapUiResponsivePadding--header">
+        <statuses>
+          <ObjectStatus title="{i18n>colResult}" text="{path: 'view>/build/buildStatus', formatter: '.enumText'}"
+            state="{path: 'view>/build/buildStatus', formatter: '.formatter.state'}" icon="{path: 'view>/build/buildStatus', formatter: '.formatter.icon'}"/>
+          <ObjectStatus title="{i18n>colDeployment}" text="{path: 'view>/build/deployStatus', formatter: '.enumText'}"
+            state="{path: 'view>/build/deployStatus', formatter: '.formatter.state'}"/>
+        </statuses>
+        <attributes>
+          <ObjectAttribute title="{i18n>colApplication}" text="{view>/build/applicationName}" active="true" press=".onOpenApplication"/>
+          <ObjectAttribute title="{i18n>colTarget}" text="{path: 'view>/build/buildTarget', formatter: '.enumText'}"/>
+          <ObjectAttribute title="{i18n>colFindings}" text="{parts: ['view>/build/errors', 'view>/build/warnings'], formatter: '.outcomeText'}"/>
+          <ObjectAttribute title="{i18n>colAddress}" text="{view>/build/deployUrl}" visible="{= !!${view>/build/deployUrl} }"/>
+        </attributes>
+      </ObjectHeader>
+      <OverflowToolbar class="sapUiTinyMarginTop">
+        <Button icon="sap-icon://nav-back" tooltip="{i18n>back}" press=".onNavBack"/>
+        <ToolbarSpacer/>
+        <Button id="buildDeploy" text="{i18n>deploy}" icon="sap-icon://cloud" type="Emphasized" press=".onDeploy"
+          visible="{= ${view>/build/buildStatus} === 'succeeded' &amp;&amp; !(${view>/build/deployStatus} === 'deployed') &amp;&amp; ${view>/app/canEdit} }"/>
+        <Button id="buildWithdraw" text="{i18n>withdraw}" icon="sap-icon://decline" press=".onWithdraw"
+          visible="{= ${view>/build/deployStatus} === 'deployed' &amp;&amp; ${view>/app/canEdit} }"/>
+        <Button id="buildDownload" text="{i18n>downloadBundle}" icon="sap-icon://download" press=".onDownload"
+          visible="{= ${view>/build/buildStatus} === 'succeeded' }"/>
+        <Button text="{i18n>openApplication}" icon="sap-icon://create-form" press=".onOpenApplication"/>
+        <Button text="{i18n>buildAgain}" icon="sap-icon://restart" press=".onRebuild"
+          visible="{view>/app/canBuild}"/>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteBuild"
+          visible="{= !(${view>/build/deployStatus} === 'deployed') &amp;&amp; ${view>/app/canEdit} }"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefreshBuild"/>
+      </OverflowToolbar>
+      <IconTabBar id="buildTabs" selectedKey="{view>/tab}" select=".onDetailTab" expandable="false"
+        class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="findings" icon="sap-icon://message-popup" text="{i18n>tabFindings}" count="{= ${view>/build/findings} ? ${view>/build/findings}.length : 0 }">
+            <Table id="buildFindings" itemPress=".onFindingPress" noDataText="{i18n>noFindings}"
+              items="{path: 'view>/build/findings', templateShareable: false}">
+              <columns>
+                <Column width="8rem"><Text text="{i18n>colSeverity}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="16rem"><Text text="{i18n>colObject}"/></Column>
+                <Column><Text text="{i18n>colMessage}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation" highlight="{path: 'view>severity', formatter: '.formatter.state'}">
+                  <ObjectStatus text="{path: 'view>severity', formatter: '.enumText'}" state="{path: 'view>severity', formatter: '.formatter.state'}"
+                    icon="{path: 'view>severity', formatter: '.formatter.icon'}"/>
+                  <Text text="{parts: ['view>objectType', 'view>objectId'], formatter: '.objectText'}"/>
+                  <Text text="{view>message}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="log" icon="sap-icon://source-code" text="{i18n>tabLog}">
+            <Text text="{view>/build/buildLog}" class="baMono baPre baCode"/>
+          </IconTabFilter>
+          <IconTabFilter key="info" icon="sap-icon://hint" text="{i18n>tabInfo}">
+            <form:SimpleForm editable="false" layout="ResponsiveGridLayout" labelSpanL="4" labelSpanM="4" columnsL="2" columnsXL="2">
+              <form:content>
+                <core:Title text="{i18n>sectionBuild}"/>
+                <Label text="{i18n>colId}"/><Text text="{view>/build/id}"/>
+                <Label text="{i18n>colDescription}"/><Text text="{view>/build/description}"/>
+                <Label text="{i18n>colUser}"/><Text text="{view>/build/createdBy}"/>
+                <Label text="{i18n>colStarted}"/><Text text="{path: 'view>/build/startedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+                <Label text="{i18n>colFinished}"/><Text text="{path: 'view>/build/finishedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+                <Label text="{i18n>colDuration}"/><Text text="{path: 'view>/build/durationMicros', formatter: '.formatter.duration'}"/>
+                <core:Title text="{i18n>colDeployment}"/>
+                <Label text="{i18n>colBundle}"/><Text text="{path: 'view>/build/artifactBytes', formatter: '.formatter.bytes'}"/>
+                <Label text="{i18n>colLastDeploy}"/><Text text="{path: 'view>/build/lastDeployAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+                <Label text="{i18n>colAddress}"/><Text text="{view>/build/deployUrl}"/>
+                <core:Title text="{i18n>json_buildConfig}"/>
+                <Text text="{= ${view>/build/buildConfig} || '–' }" class="baMono baPre"/>
+              </form:content>
+            </form:SimpleForm>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

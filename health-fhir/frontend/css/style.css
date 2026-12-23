@@ -1,0 +1,13 @@
+/* Health FHIR — small additions to SAP Fiori 3 */
+.hfKpiTile { margin: 0 1rem 1rem 0; }
+.hfLoginLogo { margin-bottom: 0.25rem; }
+.hfMono, .hfMono .sapMText, .hfMono .sapMObjStatusText, .hfMono textarea {
+  font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+.hfNotifications .sapMNLI { border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); }
+.hfMono .sapMObjStatusText, .hfMono.sapMText { white-space: normal; overflow-wrap: anywhere; }
+.hfPre { white-space: pre-wrap; }
+/* FHIR JSON documents */
+.hfCode { display: block; padding: 0.75rem; background: var(--sapField_Background, #fff);
+  border: 1px solid var(--sapField_BorderColor, #ccc); border-radius: 0.25rem; max-height: 60vh; overflow: auto; }
+.hfPre.sapMText, .hfMono.hfPre.sapMText { white-space: pre-wrap; }

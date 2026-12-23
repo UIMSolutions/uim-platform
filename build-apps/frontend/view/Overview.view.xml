@@ -1,0 +1,221 @@
+<mvc:View controllerName="uim.buildapps.controller.Overview" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button id="overviewCreate" text="{i18n>newApplication}" icon="sap-icon://add-document" type="Emphasized" press=".onOpenDialog"
+          visible="{session>/canDesign}">
+          <customData><core:CustomData key="dialog" value="application"/></customData>
+        </Button>
+        <Button id="overviewBuild" text="{i18n>newBuild}" icon="sap-icon://wrench" press=".onOpenBuild"
+          visible="{session>/canBuild}"/>
+        <Button id="seedButton" text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canDesign}"/>
+        <Button text="{i18n>housekeeping}" icon="sap-icon://wrench" press=".onHousekeeping" visible="{session>/canDesign}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <VBox id="kpis" binding="{/Statistics}">
+        <l:HorizontalLayout allowWrapping="true" class="sapUiSmallMargin">
+        <GenericTile class="baKpiTile" header="{i18n>kpi_applications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'applications', formatter: '.formatter.count'}" icon="sap-icon://create-form" withMargin="false"
+            valueColor="{parts: [{value: 'applications'}, {path: 'applications', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_webApplications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value="appType=web"/></customData>
+          <TileContent><NumericContent value="{path: 'webApplications', formatter: '.formatter.count'}" icon="sap-icon://internet-browser" withMargin="false"
+            valueColor="{parts: [{value: 'webApplications'}, {path: 'webApplications', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_mobileApplications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value="appType=mobile"/></customData>
+          <TileContent><NumericContent value="{path: 'mobileApplications', formatter: '.formatter.count'}" icon="sap-icon://iphone" withMargin="false"
+            valueColor="{parts: [{value: 'mobileApplications'}, {path: 'mobileApplications', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_hybridApplications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value="appType=webAndMobile"/></customData>
+          <TileContent><NumericContent value="{path: 'hybridApplications', formatter: '.formatter.count'}" icon="sap-icon://responsive" withMargin="false"
+            valueColor="{parts: [{value: 'hybridApplications'}, {path: 'hybridApplications', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_publishedApplications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value="appStatus=published"/></customData>
+          <TileContent><NumericContent value="{path: 'publishedApplications', formatter: '.formatter.count'}" icon="sap-icon://shipping-status" withMargin="false"
+            valueColor="{parts: [{value: 'publishedApplications'}, {path: 'publishedApplications', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_draftApplications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value="appStatus=draft"/></customData>
+          <TileContent><NumericContent value="{path: 'draftApplications', formatter: '.formatter.count'}" icon="sap-icon://document-text" withMargin="false"
+            valueColor="{parts: [{value: 'draftApplications'}, {path: 'draftApplications', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_notBuiltApplications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value="appState=notBuilt"/></customData>
+          <TileContent><NumericContent value="{path: 'notBuiltApplications', formatter: '.formatter.count'}" icon="sap-icon://pending" withMargin="false"
+            valueColor="{parts: [{value: 'notBuiltApplications'}, {path: 'notBuiltApplications', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_failedApplications}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value="appState=failed"/></customData>
+          <TileContent><NumericContent value="{path: 'failedApplications', formatter: '.formatter.count'}" icon="sap-icon://status-negative" withMargin="false"
+            valueColor="{parts: [{value: 'failedApplications'}, {path: 'failedApplications', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_pages}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'pages', formatter: '.formatter.count'}" icon="sap-icon://screen-split-one" withMargin="false"
+            valueColor="{parts: [{value: 'pages'}, {path: 'pages', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_components}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="components"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'components', formatter: '.formatter.count'}" icon="sap-icon://puzzle" withMargin="false"
+            valueColor="{parts: [{value: 'components'}, {path: 'components', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_entities}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'entities', formatter: '.formatter.count'}" icon="sap-icon://database" withMargin="false"
+            valueColor="{parts: [{value: 'entities'}, {path: 'entities', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_incompleteConnections}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'incompleteConnections', formatter: '.formatter.count'}" icon="sap-icon://disconnected" withMargin="false"
+            valueColor="{parts: [{value: 'incompleteConnections'}, {path: 'incompleteConnections', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_flows}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="applications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'flows', formatter: '.formatter.count'}" icon="sap-icon://process" withMargin="false"
+            valueColor="{parts: [{value: 'flows'}, {path: 'flows', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_buildsLast24h}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="builds"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'buildsLast24h', formatter: '.formatter.count'}" icon="sap-icon://wrench" withMargin="false"
+            valueColor="{parts: [{value: 'buildsLast24h'}, {path: 'buildsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_failedBuildsLast24h}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="builds"/><core:CustomData key="filter" value="buildStatus=failed"/></customData>
+          <TileContent><NumericContent value="{path: 'failedBuildsLast24h', formatter: '.formatter.count'}" icon="sap-icon://error" withMargin="false"
+            valueColor="{parts: [{value: 'failedBuildsLast24h'}, {path: 'failedBuildsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_deployedBuilds}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="builds"/><core:CustomData key="filter" value="buildDeploy=deployed"/></customData>
+          <TileContent><NumericContent value="{path: 'deployedBuilds', formatter: '.formatter.count'}" icon="sap-icon://cloud" withMargin="false"
+            valueColor="{parts: [{value: 'deployedBuilds'}, {path: 'deployedBuilds', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_successRatePercent}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="builds"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'successRatePercent', formatter: '.formatter.count'}" icon="sap-icon://line-chart" withMargin="false"
+            valueColor="{parts: [{value: 'successRatePercent'}, {path: 'successRatePercent', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_changesLast24h}" frameType="OneByOne" press=".onKpiPress">
+          <customData><core:CustomData key="target" value="notifications"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'changesLast24h', formatter: '.formatter.count'}" icon="sap-icon://edit" withMargin="false"
+            valueColor="{parts: [{value: 'changesLast24h'}, {path: 'changesLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_users}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:users"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'users', formatter: '.formatter.count'}" icon="sap-icon://employee" withMargin="false"
+            valueColor="{parts: [{value: 'users'}, {path: 'users', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_lockedUsers}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:users"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'lockedUsers', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+            valueColor="{parts: [{value: 'lockedUsers'}, {path: 'lockedUsers', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_roles}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:roles"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'roles', formatter: '.formatter.count'}" icon="sap-icon://role" withMargin="false"
+            valueColor="{parts: [{value: 'roles'}, {path: 'roles', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_tenants}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:tenants"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'tenants', formatter: '.formatter.count'}" icon="sap-icon://building" withMargin="false"
+            valueColor="{parts: [{value: 'tenants'}, {path: 'tenants', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        <GenericTile class="baKpiTile" header="{i18n>kpi_logWarningsLast24h}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+          <customData><core:CustomData key="target" value="admin:logs"/><core:CustomData key="filter" value=""/></customData>
+          <TileContent><NumericContent value="{path: 'logWarningsLast24h', formatter: '.formatter.count'}" icon="sap-icon://message-warning" withMargin="false"
+            valueColor="{parts: [{value: 'logWarningsLast24h'}, {path: 'logWarningsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+        </GenericTile>
+        </l:HorizontalLayout>
+        <Panel headerText="{i18n>quotaTitle}" class="sapUiSmallMarginBeginEnd" expandable="true" expanded="true">
+          <HBox wrap="Wrap">
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_applications}"/>
+            <ProgressIndicator percentValue="{parts: [{path: 'applications', targetType: 'any'}, {path: 'applicationQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: [{path: 'applications', targetType: 'any'}, {path: 'applicationQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+              state="{parts: [{path: 'applications', targetType: 'any'}, {path: 'applicationQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+          </VBox>
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_builds}"/>
+            <ProgressIndicator percentValue="{parts: [{path: 'buildsLast24h', targetType: 'any'}, {path: 'buildQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: [{path: 'buildsLast24h', targetType: 'any'}, {path: 'buildQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+              state="{parts: [{path: 'buildsLast24h', targetType: 'any'}, {path: 'buildQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+          </VBox>
+          </HBox>
+          <Text text="{i18n>quotaHint}" class="sapUiTinyMarginTop"/>
+        </Panel>
+      </VBox>
+      <Table id="attentionApplications" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="10" itemPress=".onOpenApplication" noDataText="{i18n>noAttentionApplications}"
+        items="{path: '/Applications', parameters: {$orderby: 'name', $filter: &quot;buildState ne 'succeeded' and status ne 'archived'&quot;, $select: 'id,description,errors,warnings'}}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>attentionApplications}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allApplications}" icon="sap-icon://create-form" press=".onAllApplications"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colApplication}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colType}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colBuildState}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colFindings}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <ObjectStatus text="{path: 'appType', formatter: '.enumText'}" icon="{path: 'appType', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'buildState', formatter: '.enumText'}" state="{path: 'buildState', formatter: '.formatter.state'}"
+              icon="{path: 'buildState', formatter: '.formatter.icon'}"/>
+            <Text text="{parts: [{path: 'errors', targetType: 'any'}, {path: 'warnings', targetType: 'any'}], formatter: '.outcomeText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table id="recentBuilds" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="8" itemPress=".onOpenBuildPage" noDataText="{i18n>noBuilds}"
+        items="{path: '/Builds', parameters: {$orderby: 'startedAt desc', $select: 'id,applicationId,description,durationMicros'}}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>recentBuilds}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allBuilds}" icon="sap-icon://wrench" press=".onAllBuilds"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="16rem"><Text text="{i18n>colBuild}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colTarget}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colResult}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>colFindings}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colDeployment}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>colStarted}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colUser}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{applicationName}"/>
+            <ObjectStatus text="{path: 'buildTarget', formatter: '.enumText'}" icon="{path: 'buildTarget', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'buildStatus', formatter: '.enumText'}" state="{path: 'buildStatus', formatter: '.formatter.state'}"
+              icon="{path: 'buildStatus', formatter: '.formatter.icon'}"/>
+            <Text text="{parts: [{path: 'errors', targetType: 'any'}, {path: 'warnings', targetType: 'any'}], formatter: '.outcomeText'}"/>
+            <ObjectStatus text="{path: 'deployStatus', formatter: '.enumText'}" state="{path: 'deployStatus', formatter: '.formatter.state'}"
+              icon="{path: 'deployStatus', formatter: '.formatter.icon'}"/>
+            <Text text="{path: 'startedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <Text text="{createdBy}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

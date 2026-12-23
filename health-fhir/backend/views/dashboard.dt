@@ -1,0 +1,76 @@
+extends layout
+
+block actions
+  - if (stats.patients == 0 && page.can("Manage"))
+    form(method="post", action=page.base ~ "/demo-data")
+      input(type="hidden", name="_csrf", value=page.csrf)
+      button.btn.btn-primary(type="submit")
+        i.ti.ti-wand.me-2
+        | #{page.t("dashboard.seed")}
+
+block content
+  - if (stats.patients == 0)
+    .alert.alert-info(role="status")
+      i.ti.ti-info-circle.me-2
+      | #{page.t("dashboard.emptyTenant")}
+  .row.row-deck.row-cards.mb-3
+    - import std.typecons : tuple;
+    - auto kpis = [tuple("kpi.patients", stats.activePatients.to!string ~ " / " ~ stats.patients.to!string, "users-group", "primary", "/patients?active=1"), tuple("kpi.openEncounters", stats.openEncounters.to!string, "stethoscope", "azure", "/encounters?open=1"), tuple("kpi.activeConditions", stats.activeConditions.to!string, "virus", "azure", "/patients"), tuple("kpi.observations24h", stats.observationsLast24h.to!string, "heart-rate-monitor", "green", "/observations"), tuple("kpi.abnormal7d", stats.abnormalObservationsLast7d.to!string, "alert-triangle", stats.abnormalObservationsLast7d > 0 ? "orange" : "secondary", "/observations?flag=abnormal"), tuple("kpi.critical7d", stats.criticalObservationsLast7d.to!string, "urgent", stats.criticalObservationsLast7d > 0 ? "red" : "secondary", "/observations?flag=critical"), tuple("kpi.prescriptions", stats.activeMedicationRequests.to!string, "prescription", "azure", "/patients"), tuple("kpi.files", usage[0].to!string ~ " · " ~ page.size(usage[1]), "folders", "green", "/files"), tuple("kpi.practitioners", stats.practitioners.to!string, "user-heart", "secondary", "/practitioners"), tuple("kpi.organizations", stats.organizations.to!string, "building-hospital", "secondary", "/organizations"), tuple("kpi.medications", stats.medications.to!string ~ (stats.expiredMedications > 0 ? " (" ~ stats.expiredMedications.to!string ~ " " ~ page.t("master.expired") ~ ")" : ""), "pill", stats.expiredMedications > 0 ? "orange" : "secondary", "/medications")];
+    - foreach (k; kpis)
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ k[4])
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar(class="bg-" ~ k[3] ~ "-lt")
+                  i(class="ti ti-" ~ k[2])
+              .col
+                .h2.m-0= k[1]
+                .text-secondary= page.t(k[0])
+    - if (page.can("Admin"))
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ "/users")
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar.bg-indigo-lt
+                  i.ti.ti-users
+              .col
+                .h2.m-0 #{stats.users.to!string}
+                  - if (stats.lockedUsers > 0)
+                    span.badge.bg-red-lt.ms-2(title=page.t("users.locked")) #{stats.lockedUsers.to!string}
+                .text-secondary= page.t("kpi.users")
+  - auto quotas = [tuple("dashboard.patientQuota", stats.patients, stats.patientQuota), tuple("dashboard.recordQuota", stats.records, stats.recordQuota)];
+  - if (stats.patientQuota > 0 || stats.recordQuota > 0)
+    .card.mb-3
+      .card-body
+        .row.g-3
+          - foreach (q; quotas)
+            - if (q[2] > 0)
+              - long percent = q[1] * 100 / q[2];
+              .col-md-6
+                .d-flex.mb-1
+                  span= page.t(q[0])
+                  span.ms-auto.text-secondary #{q[1].to!string} / #{q[2].to!string}
+                .progress.progress-sm
+                  .progress-bar(class=page.fillColor(percent), style="width: " ~ (percent > 100 ? 100 : percent).to!string ~ "%")
+  .card
+    .card-header
+      h3.card-title= page.t("dashboard.attention")
+    - if (attention.length == 0)
+      .card-body.text-secondary= page.t("panel.noNotifications")
+    - else
+      .list-group.list-group-flush
+        - foreach (n; attention)
+          - auto href = page.targetHref(n.targetType, n.targetId, n.patientId);
+          .list-group-item
+            .row.align-items-center
+              .col-auto
+                span.status-dot(class=n.priority == "high" ? "status-dot-animated bg-red" : "bg-orange")
+              .col
+                - if (href.length)
+                  a.fw-bold(href=href)= n.title
+                - else
+                  .fw-bold= n.title
+                .small.text-secondary= n.description
+              .col-auto.text-secondary.small= page.time(n.createdAt)

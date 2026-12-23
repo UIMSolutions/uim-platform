@@ -1,0 +1,65 @@
+<mvc:View controllerName="uim.buildapps.controller.Builds" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="buildsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>buildsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="buildsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/buildApp}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allApplications}"
+          width="16rem" items="{path: '/Applications', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/buildTarget}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTargets}"
+          width="11rem" items="{path: 'view>/lists/buildTargets', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/buildStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allResults}"
+          width="10rem" items="{path: 'view>/lists/buildResults', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/buildDeploy}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allDeployments}"
+          width="12rem" items="{path: 'view>/lists/deployStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="buildsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50" itemPress=".onOpenBuildPage" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noBuilds}"
+        items="{path: '/Builds', parameters: {$orderby: 'startedAt desc', $select: 'id,applicationId,description,durationMicros'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navBuilds}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createBuild" text="{i18n>newBuild}" icon="sap-icon://wrench" type="Emphasized" press=".onOpenBuild"
+              visible="{session>/canBuild}"/>
+            <Button text="{i18n>downloadBundle}" icon="sap-icon://download" press=".onDownloadSelected"/>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="16rem"><Text text="{i18n>colBuild}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colTarget}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colResult}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>colFindings}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colDeployment}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>colStarted}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colUser}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{applicationName}"/>
+            <ObjectStatus text="{path: 'buildTarget', formatter: '.enumText'}" icon="{path: 'buildTarget', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'buildStatus', formatter: '.enumText'}" state="{path: 'buildStatus', formatter: '.formatter.state'}"
+              icon="{path: 'buildStatus', formatter: '.formatter.icon'}"/>
+            <Text text="{parts: [{path: 'errors', targetType: 'any'}, {path: 'warnings', targetType: 'any'}], formatter: '.outcomeText'}"/>
+            <ObjectStatus text="{path: 'deployStatus', formatter: '.enumText'}" state="{path: 'deployStatus', formatter: '.formatter.state'}"
+              icon="{path: 'deployStatus', formatter: '.formatter.icon'}"/>
+            <Text text="{path: 'startedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <Text text="{createdBy}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

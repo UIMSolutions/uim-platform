@@ -1,0 +1,52 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="conditionDialog" title="{= %{view>/form/condition/edit} ? ${i18n>editCondition} : ${i18n>newCondition} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionCondition}"/>
+      <Label text="{i18n>colPatient}"/>
+      <Text text="{view>/form/condition/patientName}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="conditionName" value="{view>/form/condition/name}"/>
+      <Label text="{i18n>colCodeSystem}"/>
+      <Input id="conditionCodeSystem" value="{view>/form/condition/codeSystem}" placeholder="http://snomed.info/sct"/>
+      <Label text="{i18n>colCode}"/>
+      <Input id="conditionCode" value="{view>/form/condition/code}"/>
+      <Label text="{i18n>colClinicalStatus}"/>
+      <Select selectedKey="{view>/form/condition/clinicalStatus}" width="100%" items="{path: 'view>/lists/clinicalStatusOptional', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colVerification}"/>
+      <Select selectedKey="{view>/form/condition/verificationStatus}" width="100%" items="{path: 'view>/lists/verificationStatusOptional', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colCategory}"/>
+      <Select selectedKey="{view>/form/condition/category}" width="100%" items="{path: 'view>/lists/conditionCategoryOptional', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colSeverity}"/>
+      <Input id="conditionSeverity" value="{view>/form/condition/severity}"/>
+      <Label text="{i18n>colOnset}"/>
+      <DateTimePicker value="{view>/form/condition/onsetAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="medium" change=".onDateChange"/>
+      <Label text="{i18n>colAbatement}"/>
+      <DateTimePicker value="{view>/form/condition/abatementAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="medium" change=".onDateChange"/>
+      <Label text="{i18n>colRecorded}"/>
+      <DateTimePicker value="{view>/form/condition/recordedAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="medium" change=".onDateChange"/>
+      <Label text="{i18n>colEncounter}"/>
+      <Select selectedKey="{view>/form/condition/encounterId}" width="100%" items="{path: 'view>/encounterChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>displayName}"/>
+      </Select>
+      <Label text="{i18n>colPractitioner}"/>
+      <Input id="conditionPractitioner" value="{view>/form/condition/practitionerName}" placeholder="{i18n>referenceHint}" showSuggestion="true" startSuggestion="1" filterSuggests="false" autocomplete="false"
+        suggest=".onSuggestReference" suggestionItemSelected=".onReferenceSelected" change=".onReferenceChange"
+        suggestionItems="{path: 'view>/suggestions', templateShareable: false}">
+        <customData><core:CustomData key="set" value="Practitioners"/><core:CustomData key="field" value="practitioner"/></customData>
+        <suggestionItems><core:Item key="{view>id}" text="{view>displayName}"/></suggestionItems>
+      </Input>
+      <Label text="{i18n>colNote}"/>
+      <TextArea value="{view>/form/condition/note}" rows="2" width="100%"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/condition/id}" enabled="{= !%{view>/form/condition/edit} }" placeholder="{i18n>idRule}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="conditionSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

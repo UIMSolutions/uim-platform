@@ -1,0 +1,60 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="observationDialog" title="{= %{view>/form/observation/edit} ? ${i18n>editObservation} : ${i18n>newObservation} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionObservation}"/>
+      <Label text="{i18n>colPatient}"/>
+      <Text text="{view>/form/observation/patientName}"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="observationName" value="{view>/form/observation/name}"/>
+      <Label text="{i18n>colCodeSystem}"/>
+      <Input id="observationCodeSystem" value="{view>/form/observation/codeSystem}" placeholder="http://loinc.org"/>
+      <Label text="{i18n>colCode}"/>
+      <Input id="observationCode" value="{view>/form/observation/code}"/>
+      <Label text="{i18n>colStatus}" required="true"/>
+      <Select selectedKey="{view>/form/observation/status}" width="100%" items="{path: 'view>/lists/observationStatus', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colCategory}"/>
+      <Select selectedKey="{view>/form/observation/category}" width="100%" items="{path: 'view>/lists/observationCategoryOptional', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colTime}"/>
+      <DateTimePicker value="{view>/form/observation/effectiveAt}" valueFormat="yyyy-MM-dd'T'HH:mm:ssXXX" displayFormat="medium" change=".onDateChange"/>
+      <core:Title text="{i18n>sectionResult}"/>
+      <Label text="{i18n>colValue}"/>
+      <Input id="observationValue" value="{view>/form/observation/value}" placeholder="7.4"/>
+      <Label text="{i18n>colUnit}"/>
+      <Input id="observationUnit" value="{view>/form/observation/unit}" placeholder="mmol/L"/>
+      <Label text="{i18n>colValueText}"/>
+      <Input id="observationValueText" value="{view>/form/observation/valueText}"/>
+      <Label text=""/>
+      <Text text="{i18n>valueHint}"/>
+      <Label text="{i18n>colInterpretation}"/>
+      <Select selectedKey="{view>/form/observation/interpretation}" width="100%" items="{path: 'view>/lists/interpretationOptional', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.interpretationText'}"/>
+      </Select>
+      <Label text="{i18n>colReferenceLow}"/>
+      <Input id="observationReferenceLow" value="{view>/form/observation/referenceLow}"/>
+      <Label text="{i18n>colReferenceHigh}"/>
+      <Input id="observationReferenceHigh" value="{view>/form/observation/referenceHigh}"/>
+      <core:Title text="{i18n>sectionContext}"/>
+      <Label text="{i18n>colEncounter}"/>
+      <Select selectedKey="{view>/form/observation/encounterId}" width="100%" items="{path: 'view>/encounterChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>displayName}"/>
+      </Select>
+      <Label text="{i18n>colPractitioner}"/>
+      <Input id="observationPractitioner" value="{view>/form/observation/practitionerName}" placeholder="{i18n>referenceHint}" showSuggestion="true" startSuggestion="1" filterSuggests="false" autocomplete="false"
+        suggest=".onSuggestReference" suggestionItemSelected=".onReferenceSelected" change=".onReferenceChange"
+        suggestionItems="{path: 'view>/suggestions', templateShareable: false}">
+        <customData><core:CustomData key="set" value="Practitioners"/><core:CustomData key="field" value="practitioner"/></customData>
+        <suggestionItems><core:Item key="{view>id}" text="{view>displayName}"/></suggestionItems>
+      </Input>
+      <Label text="{i18n>colNote}"/>
+      <TextArea value="{view>/form/observation/note}" rows="2" width="100%"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/observation/id}" enabled="{= !%{view>/form/observation/edit} }" placeholder="{i18n>idRule}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="observationSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

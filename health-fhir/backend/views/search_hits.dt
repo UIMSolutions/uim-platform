@@ -1,0 +1,13 @@
+- if (q.length >= 2)
+  - if (hits.length == 0)
+    .dropdown-item.text-secondary= page.t("common.noResults")
+  - foreach (h; hits)
+    - auto href = page.targetHref(h.type, h.id, h.patientId);
+    a.dropdown-item.d-flex.align-items-start(href=href.length ? href : page.base ~ "/search?q=" ~ page.url(q))
+      i.mt-1.me-2.text-secondary(class="ti ti-" ~ page.typeIcon(h.type))
+      div
+        .fw-bold= h.title
+        .small.text-secondary #{page.t("hit." ~ h.type)} · #{h.description}
+  a.dropdown-item.text-primary.border-top(href=page.base ~ "/search?q=" ~ page.url(q))
+    i.ti.ti-list-search.me-2
+    | #{page.t("common.search")}

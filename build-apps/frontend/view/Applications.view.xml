@@ -1,0 +1,74 @@
+<mvc:View controllerName="uim.buildapps.controller.Applications" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="applicationsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>applicationsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="applicationsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/appType}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTypes}"
+          width="12rem" items="{path: 'view>/lists/appTypes', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/appStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="12rem" items="{path: 'view>/lists/appStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/appState}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allBuildStates}"
+          width="12rem" items="{path: 'view>/lists/buildStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="applicationsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50" itemPress=".onOpenApplication" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noApplications}"
+        items="{path: '/Applications', parameters: {$orderby: 'name', $select: 'id,description,version,errors,warnings,lastBuildAt,myRole,canEdit,canBuild,owner,updatedAt,updatedBy'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navApplications}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createApplication" text="{i18n>newApplication}" icon="sap-icon://add-document" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canDesign}">
+              <customData><core:CustomData key="dialog" value="application"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit"
+              visible="{session>/canDesign}">
+              <customData><core:CustomData key="table" value="applicationsTable"/><core:CustomData key="dialog" value="application"/></customData>
+            </Button>
+            <Button id="buildSelected" text="{i18n>build}" icon="sap-icon://wrench" press=".onBuildSelected"
+              visible="{session>/canBuild}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete"
+              visible="{session>/canDesign}">
+              <customData><core:CustomData key="table" value="applicationsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="22rem"><Text text="{i18n>colApplication}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colType}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="6rem"><Text text="{i18n>colVersion}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="5rem"><Text text="{i18n>colPages}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colBuildState}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colMyRole}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <ObjectStatus text="{path: 'appType', formatter: '.enumText'}" icon="{path: 'appType', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+            <Text text="{version}"/>
+            <Text text="{path: 'pages', formatter: '.formatter.count'}"/>
+            <ObjectStatus text="{path: 'buildState', formatter: '.enumText'}" state="{path: 'buildState', formatter: '.formatter.state'}"
+              icon="{path: 'buildState', formatter: '.formatter.icon'}"
+              tooltip="{path: 'lastBuildAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <Text text="{path: 'myRole', formatter: '.enumText'}"/>
+            <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

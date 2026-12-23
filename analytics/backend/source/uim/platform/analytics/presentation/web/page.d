@@ -222,6 +222,52 @@ class WebPage {
       return "bg-green-lt";
     }
   }
+
+  /// The description of a role in the page language: a built-in role whose
+  /// description is still the shipped default gets the translated text, an
+  /// edited description is shown as written.
+  string roleDescription(const Role r) const @trusted {
+    if (r.builtIn)
+      foreach (d; builtInRoleDefinitions())
+        if (d.id == r.id.value && d.description == r.description) {
+          auto key = "role." ~ d.id ~ ".description";
+          auto text = t(key);
+          return text == key ? r.description : text;
+        }
+    return r.description;
+  }
+
+  /// The message of an audit entry in the page language, built from its event
+  /// type ("file.uploaded" → object "file", action "uploaded"), its subject
+  /// and its details. Unknown objects or actions keep the stored message.
+  string auditText(const LogEntry e) const @trusted {
+    import std.json : JSONType, parseJSON;
+    import std.string : indexOf;
+
+    auto dot = e.eventType.indexOf('.');
+    if (dot <= 0)
+      return e.message;
+    auto objectKey = "audit.object." ~ e.eventType[0 .. dot];
+    auto actionKey = "audit.action." ~ e.eventType[dot + 1 .. $];
+    auto what = t(objectKey), action = t(actionKey);
+    if (what == objectKey || action == actionKey)
+      return e.message;
+    auto text = t("audit.pattern", what, e.subject.length ? t("audit.subject", e.subject) : "", action);
+    try {
+      auto details = e.details.length ? parseJSON(e.details) : parseJSON("{}");
+      if (details.type == JSONType.object)
+        foreach (key; ["reason", "message", "summary", "fields"])
+          if (auto v = key in details.object)
+            if (v.type == JSONType.string && v.str.length) {
+              text ~= " (" ~ (key == "fields" ? t("audit.changed", v.str) : v.str) ~ ")";
+              break;
+            }
+    } catch (Exception) {
+    }
+    import std.array : replace;
+
+    return text.replace("  ", " ");
+  }
 }
 
 ///
@@ -239,4 +285,37 @@ unittest {
   assert(p.size(512) == "512 B" && p.size(2048) == "2.0 KB");
   p.lang = "de";
   assert(p.t("nav.users") == "Benutzer" && p.otherLanguage == "en" && p.statusText("draft") == "Entwurf");
+}
+
+///
+unittest {
+  auto p = new WebPage;
+  Role viewer;
+  viewer.id = RoleId("Viewer");
+  viewer.builtIn = true;
+  viewer.description = builtInRoleDefinitions()[0].description;
+  assert(p.roleDescription(viewer) == viewer.description);
+  p.lang = "de";
+  assert(p.roleDescription(viewer) == "Veröffentlichte Assets, die Verbindungen und die Kennzahlen lesen");
+  viewer.description = "edited";
+  assert(p.roleDescription(viewer) == "edited", "an edited description is shown as written");
+
+  LogEntry e;
+  e.eventType = "file.uploaded";
+  e.subject = "f1";
+  e.message = "File 'f1' uploaded";
+  assert(p.auditText(e) == "Datei „f1“ hochgeladen");
+  e.eventType = "role.updated";
+  e.details = `{"fields":"scopes"}`;
+  assert(p.auditText(e) == "Rolle „f1“ aktualisiert (geändert: scopes)");
+  e.eventType = "connection.check.failed";
+  e.details = "";
+  assert(p.auditText(e) == "Verbindung „f1“ Prüfung fehlgeschlagen");
+  e.eventType = "unknown.thing";
+  assert(p.auditText(e) == e.message, "unknown events keep the stored message");
+  p.lang = "en";
+  e.eventType = "login.failed";
+  e.subject = "ada";
+  e.details = `{"reason":"password"}`;
+  assert(p.auditText(e) == "Login 'ada' failed (password)");
 }

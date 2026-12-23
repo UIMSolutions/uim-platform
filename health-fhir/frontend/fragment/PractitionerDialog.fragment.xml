@@ -1,0 +1,46 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="practitionerDialog" title="{= %{view>/form/practitioner/edit} ? ${i18n>editPractitioner} : ${i18n>newPractitioner} }" contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionPerson}"/>
+      <Label text="{i18n>colFamily}" required="true"/>
+      <Input id="practitionerFamily" value="{view>/form/practitioner/family}"/>
+      <Label text="{i18n>colGivenNames}"/>
+      <Input id="practitionerGivenNames" value="{view>/form/practitioner/givenNames}" placeholder="{i18n>givenNamesHint}"/>
+      <Label text="{i18n>colPrefix}"/>
+      <Input id="practitionerPrefix" value="{view>/form/practitioner/prefix}"/>
+      <Label text="{i18n>colGender}"/>
+      <Select selectedKey="{view>/form/practitioner/gender}" width="100%" items="{path: 'view>/lists/genderOptional', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colBirthDate}"/>
+      <DatePicker value="{view>/form/practitioner/birthDate}" valueFormat="yyyy-MM-dd" displayFormat="medium" change=".onDateChange"/>
+      <Label text="{i18n>colActive}"/>
+      <Switch state="{view>/form/practitioner/active}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>colId}"/>
+      <Input value="{view>/form/practitioner/id}" enabled="{= !%{view>/form/practitioner/edit} }" placeholder="{i18n>idRule}"/>
+      <Label text="{i18n>colQualification}"/>
+      <Input id="practitionerQualification" value="{view>/form/practitioner/qualification}"/>
+      <Label text="{i18n>colIdentifier}"/>
+      <Input id="practitionerIdentifier" value="{view>/form/practitioner/identifier}"/>
+      <Label text="{i18n>colIdentifierSystem}"/>
+      <Input id="practitionerIdentifierSystem" value="{view>/form/practitioner/identifierSystem}" placeholder="urn:oid:…"/>
+      <core:Title text="{i18n>sectionContact}"/>
+      <Label text="{i18n>colPhone}"/>
+      <Input id="practitionerPhone" value="{view>/form/practitioner/phone}" type="Tel"/>
+      <Label text="{i18n>colEmail}"/>
+      <Input id="practitionerEmail" value="{view>/form/practitioner/email}" type="Email"/>
+      <Label text="{i18n>colStreet}"/>
+      <Input id="practitionerAddressLine" value="{view>/form/practitioner/addressLine}"/>
+      <Label text="{i18n>colPostalCode}"/>
+      <Input id="practitionerPostalCode" value="{view>/form/practitioner/postalCode}"/>
+      <Label text="{i18n>colCity}"/>
+      <Input id="practitionerCity" value="{view>/form/practitioner/city}"/>
+      <Label text="{i18n>colState}"/>
+      <Input id="practitionerState" value="{view>/form/practitioner/state}"/>
+      <Label text="{i18n>colCountry}"/>
+      <Input id="practitionerCountry" value="{view>/form/practitioner/country}" placeholder="DE"/>
+    </form:SimpleForm>
+    <beginButton><Button id="practitionerSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,34 @@
+extends layout
+
+block content
+  .card
+    - if (items.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("master.organizationType")
+              th= page.t("master.partOf")
+              th= page.t("patients.address")
+              th= page.t("common.status")
+          tbody
+            - foreach (x; items)
+              tr
+                td
+                  .d-flex.align-items-center
+                    span.avatar.avatar-sm.bg-azure-lt.me-2
+                      i.ti.ti-building-hospital
+                    div
+                      .fw-bold= x.label
+                      .small.text-secondary #{x.id.value} #{x.identifier.length ? "· " ~ x.identifier : ""}
+                td= x.organizationType.length ? x.organizationType : "–"
+                td= x.partOfId.isNull ? "–" : names.get(x.partOfId.value, x.partOfId.value)
+                td= page.address(x.addressLine, x.postalCode, x.city, x.country)
+                td
+                  - if (x.active)
+                    span.badge.bg-green-lt= page.t("common.active")
+                  - else
+                    span.badge.bg-secondary-lt= page.t("common.inactive")

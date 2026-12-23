@@ -1,0 +1,10 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      .d-flex.flex-wrap.gap-1(data-filter-group="1")
+        a.btn.btn-sm(href=page.base ~ "/encounters", class=onlyOpen ? "" : "btn-primary", hx-get=page.base ~ "/encounters", hx-target="#encounter-table", hx-push-url="true")= page.t("common.all")
+        a.btn.btn-sm(href=page.base ~ "/encounters?open=1", class=onlyOpen ? "btn-primary" : "", hx-get=page.base ~ "/encounters?open=1", hx-target="#encounter-table", hx-push-url="true")= page.t("records.onlyOpen")
+    #encounter-table
+      include encounters_table

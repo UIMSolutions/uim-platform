@@ -1,0 +1,36 @@
+extends layout
+
+block content
+  .card
+    - if (items.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("common.name")
+              th= page.t("common.code")
+              th= page.t("master.form")
+              th= page.t("master.ingredient")
+              th= page.t("master.expiresAt")
+              th= page.t("common.status")
+          tbody
+            - foreach (x; items)
+              tr
+                td
+                  .d-flex.align-items-center
+                    span.avatar.avatar-sm.bg-azure-lt.me-2
+                      i.ti.ti-pill
+                    div
+                      .fw-bold= x.label
+                      .small.text-secondary= x.manufacturerId.isNull ? x.id.value : manufacturers.get(x.manufacturerId.value, x.manufacturerId.value)
+                td.text-nowrap= x.code.length ? x.code : "–"
+                td= x.form.length ? x.form : "–"
+                td= x.ingredient.length ? x.ingredient : "–"
+                td.text-nowrap
+                  | #{page.fhirTime(x.expiresAt)}
+                  - if (page.isExpired(x))
+                    span.badge.bg-red-lt.ms-2= page.t("master.expired")
+                td
+                  span.badge(class=page.statusBadge(x.status))= page.valueText(x.status)

@@ -1,0 +1,820 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.buildapps" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Application">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="appType" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="version" Type="Edm.String"/>
+        <Property Name="iconUrl" Type="Edm.String"/>
+        <Property Name="themeConfig" Type="Edm.String"/>
+        <Property Name="globalVariables" Type="Edm.String"/>
+        <Property Name="defaultLanguage" Type="Edm.String"/>
+        <Property Name="supportedLanguages" Type="Collection(Edm.String)"/>
+        <Property Name="supportedLanguagesText" Type="Edm.String"/>
+        <Property Name="owner" Type="Edm.String"/>
+        <Property Name="buildState" Type="Edm.String"/>
+        <Property Name="lastBuildId" Type="Edm.String"/>
+        <Property Name="lastBuildAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="errors" Type="Edm.Int32"/>
+        <Property Name="warnings" Type="Edm.Int32"/>
+        <Property Name="builds" Type="Edm.Int32"/>
+        <Property Name="pages" Type="Edm.Int32"/>
+        <Property Name="myRole" Type="Edm.String"/>
+        <Property Name="canEdit" Type="Edm.Boolean"/>
+        <Property Name="canBuild" Type="Edm.Boolean"/>
+        <Property Name="canManage" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Page">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="pageType" Type="Edm.String"/>
+        <Property Name="route" Type="Edm.String"/>
+        <Property Name="layoutConfig" Type="Edm.String"/>
+        <Property Name="componentTree" Type="Edm.String"/>
+        <Property Name="styleOverrides" Type="Edm.String"/>
+        <Property Name="pageVariables" Type="Edm.String"/>
+        <Property Name="sortOrder" Type="Edm.Int32"/>
+        <Property Name="isStartPage" Type="Edm.Boolean"/>
+        <Property Name="componentCount" Type="Edm.Int32"/>
+        <Property Name="applicationName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Component">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="version" Type="Edm.String"/>
+        <Property Name="properties" Type="Edm.String"/>
+        <Property Name="styleProperties" Type="Edm.String"/>
+        <Property Name="eventBindings" Type="Edm.String"/>
+        <Property Name="dataBindings" Type="Edm.String"/>
+        <Property Name="childComponents" Type="Edm.String"/>
+        <Property Name="iconUrl" Type="Edm.String"/>
+        <Property Name="previewUrl" Type="Edm.String"/>
+        <Property Name="usedBy" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="DataEntity">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="fields" Type="Edm.String"/>
+        <Property Name="primaryKey" Type="Edm.String"/>
+        <Property Name="indexes" Type="Edm.String"/>
+        <Property Name="validationRules" Type="Edm.String"/>
+        <Property Name="defaultValues" Type="Edm.String"/>
+        <Property Name="relations" Type="Edm.String"/>
+        <Property Name="fieldCount" Type="Edm.Int32"/>
+        <Property Name="applicationName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Connection">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="connectionType" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="authMethod" Type="Edm.String"/>
+        <Property Name="baseUrl" Type="Edm.String"/>
+        <Property Name="basePath" Type="Edm.String"/>
+        <Property Name="credentials" Type="Edm.String"/>
+        <Property Name="hasCredentials" Type="Edm.Boolean"/>
+        <Property Name="headers" Type="Edm.String"/>
+        <Property Name="queryParams" Type="Edm.String"/>
+        <Property Name="responseMapping" Type="Edm.String"/>
+        <Property Name="destinationName" Type="Edm.String"/>
+        <Property Name="complete" Type="Edm.Boolean"/>
+        <Property Name="applicationName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Flow">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="pageId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="trigger" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="triggerConfig" Type="Edm.String"/>
+        <Property Name="nodes" Type="Edm.String"/>
+        <Property Name="connections" Type="Edm.String"/>
+        <Property Name="variables" Type="Edm.String"/>
+        <Property Name="errorHandler" Type="Edm.String"/>
+        <Property Name="nodeCount" Type="Edm.Int32"/>
+        <Property Name="applicationName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Member">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="userId" Type="Edm.String"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="role" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="permissions" Type="Collection(Edm.String)"/>
+        <Property Name="permissionsText" Type="Edm.String"/>
+        <Property Name="invitedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="joinedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="applicationName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Build">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="applicationName" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="buildTarget" Type="Edm.String"/>
+        <Property Name="buildStatus" Type="Edm.String"/>
+        <Property Name="deployStatus" Type="Edm.String"/>
+        <Property Name="version" Type="Edm.String"/>
+        <Property Name="buildLog" Type="Edm.String"/>
+        <Property Name="findings" Type="Edm.String"/>
+        <Property Name="buildConfig" Type="Edm.String"/>
+        <Property Name="artifactBytes" Type="Edm.Int32"/>
+        <Property Name="deployUrl" Type="Edm.String"/>
+        <Property Name="startedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="finishedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="durationMicros" Type="Edm.Int32"/>
+        <Property Name="lastDeployAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="errors" Type="Edm.Int32"/>
+        <Property Name="warnings" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxApplications" Type="Edm.Int32"/>
+        <Property Name="maxBuildsPerDay" Type="Edm.Int32"/>
+        <Property Name="maxUsers" Type="Edm.Int32"/>
+        <Property Name="applicationQuota" Type="Edm.Int32"/>
+        <Property Name="buildQuota" Type="Edm.Int32"/>
+        <Property Name="userQuota" Type="Edm.Int32"/>
+        <Property Name="applications" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="applications" Type="Edm.Int32"/>
+        <Property Name="webApplications" Type="Edm.Int32"/>
+        <Property Name="mobileApplications" Type="Edm.Int32"/>
+        <Property Name="hybridApplications" Type="Edm.Int32"/>
+        <Property Name="draftApplications" Type="Edm.Int32"/>
+        <Property Name="publishedApplications" Type="Edm.Int32"/>
+        <Property Name="archivedApplications" Type="Edm.Int32"/>
+        <Property Name="failedApplications" Type="Edm.Int32"/>
+        <Property Name="notBuiltApplications" Type="Edm.Int32"/>
+        <Property Name="pages" Type="Edm.Int32"/>
+        <Property Name="components" Type="Edm.Int32"/>
+        <Property Name="entities" Type="Edm.Int32"/>
+        <Property Name="connections" Type="Edm.Int32"/>
+        <Property Name="incompleteConnections" Type="Edm.Int32"/>
+        <Property Name="flows" Type="Edm.Int32"/>
+        <Property Name="members" Type="Edm.Int32"/>
+        <Property Name="builds" Type="Edm.Int32"/>
+        <Property Name="deployedBuilds" Type="Edm.Int32"/>
+        <Property Name="buildsLast24h" Type="Edm.Int32"/>
+        <Property Name="failedBuildsLast24h" Type="Edm.Int32"/>
+        <Property Name="successRatePercent" Type="Edm.Int32"/>
+        <Property Name="applicationQuota" Type="Edm.Int32"/>
+        <Property Name="buildQuota" Type="Edm.Int32"/>
+        <Property Name="tenants" Type="Edm.Int32"/>
+        <Property Name="suspendedTenants" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="changesLast24h" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="logWarningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="CheckResult">
+        <Property Name="valid" Type="Edm.Boolean"/>
+        <Property Name="errors" Type="Edm.Int32"/>
+        <Property Name="warnings" Type="Edm.Int32"/>
+        <Property Name="findings" Type="Edm.String"/>
+      </ComplexType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+        <Property Name="builds" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="applications" Type="Edm.Int32"/>
+        <Property Name="components" Type="Edm.Int32"/>
+        <Property Name="builds" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="CheckApplication" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.buildapps.CheckResult"/>
+      </Action>
+      <Action Name="StartBuild" IsBound="false">
+        <Parameter Name="applicationId" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="name" Type="Edm.String"/>
+        <Parameter Name="description" Type="Edm.String"/>
+        <Parameter Name="buildTarget" Type="Edm.String"/>
+        <Parameter Name="version" Type="Edm.String"/>
+        <Parameter Name="buildConfig" Type="Edm.String"/>
+        <ReturnType Type="uim.buildapps.Build"/>
+      </Action>
+      <Action Name="DeployBuild" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="deployUrl" Type="Edm.String"/>
+        <ReturnType Type="uim.buildapps.Build"/>
+      </Action>
+      <Action Name="WithdrawBuild" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.buildapps.Build"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.buildapps.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.buildapps.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.buildapps.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.buildapps.SeedResult"/>
+      </Action>
+      <EntityContainer Name="BuildAppsService">
+        <EntitySet Name="Applications" EntityType="uim.buildapps.Application"/>
+        <EntitySet Name="Pages" EntityType="uim.buildapps.Page"/>
+        <EntitySet Name="Components" EntityType="uim.buildapps.Component"/>
+        <EntitySet Name="DataEntities" EntityType="uim.buildapps.DataEntity"/>
+        <EntitySet Name="Connections" EntityType="uim.buildapps.Connection"/>
+        <EntitySet Name="Flows" EntityType="uim.buildapps.Flow"/>
+        <EntitySet Name="Members" EntityType="uim.buildapps.Member"/>
+        <EntitySet Name="Builds" EntityType="uim.buildapps.Build"/>
+        <EntitySet Name="Tenants" EntityType="uim.buildapps.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.buildapps.User"/>
+        <EntitySet Name="Roles" EntityType="uim.buildapps.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.buildapps.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.buildapps.Statistic"/>
+        <ActionImport Name="CheckApplication" Action="uim.buildapps.CheckApplication"/>
+        <ActionImport Name="StartBuild" Action="uim.buildapps.StartBuild"/>
+        <ActionImport Name="DeployBuild" Action="uim.buildapps.DeployBuild"/>
+        <ActionImport Name="WithdrawBuild" Action="uim.buildapps.WithdrawBuild"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.buildapps.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.buildapps.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.buildapps.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.buildapps.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.buildapps.CheckResult/valid"><Annotation Term="Common.Label" String="Buildable"/></Annotations>
+      <Annotations Target="uim.buildapps.CheckResult/errors"><Annotation Term="Common.Label" String="Errors"/></Annotations>
+      <Annotations Target="uim.buildapps.CheckResult/warnings"><Annotation Term="Common.Label" String="Warnings"/></Annotations>
+      <Annotations Target="uim.buildapps.CheckResult/findings"><Annotation Term="Common.Label" String="Findings (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/appType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/version"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/iconUrl"><Annotation Term="Common.Label" String="Icon"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/themeConfig"><Annotation Term="Common.Label" String="Theme (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/globalVariables"><Annotation Term="Common.Label" String="Global Variables (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/defaultLanguage"><Annotation Term="Common.Label" String="Default Language"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/supportedLanguages"><Annotation Term="Common.Label" String="Languages"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/supportedLanguagesText"><Annotation Term="Common.Label" String="Languages"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/owner"><Annotation Term="Common.Label" String="Owner"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/buildState"><Annotation Term="Common.Label" String="Build State"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/lastBuildId"><Annotation Term="Common.Label" String="Last Build"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/lastBuildAt"><Annotation Term="Common.Label" String="Last Built"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/errors"><Annotation Term="Common.Label" String="Errors"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/warnings"><Annotation Term="Common.Label" String="Warnings"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/builds"><Annotation Term="Common.Label" String="Builds"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/pages"><Annotation Term="Common.Label" String="Pages"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/myRole"><Annotation Term="Common.Label" String="My Role"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/canEdit"><Annotation Term="Common.Label" String="May Edit"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/canBuild"><Annotation Term="Common.Label" String="May Build"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/canManage"><Annotation Term="Common.Label" String="May Manage Members"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Application">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Application"/><PropertyValue Property="TypeNamePlural" String="Applications"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="appType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="version"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="buildState"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="owner"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="updatedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>appType</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>buildState</PropertyPath><PropertyPath>owner</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService/Applications">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.Page/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/pageType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/route"><Annotation Term="Common.Label" String="Route"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/layoutConfig"><Annotation Term="Common.Label" String="Layout (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/componentTree"><Annotation Term="Common.Label" String="Component Tree (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/styleOverrides"><Annotation Term="Common.Label" String="Styles (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/pageVariables"><Annotation Term="Common.Label" String="Variables (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/sortOrder"><Annotation Term="Common.Label" String="Order"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/isStartPage"><Annotation Term="Common.Label" String="Start Page"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/componentCount"><Annotation Term="Common.Label" String="Components"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/applicationName"><Annotation Term="Common.Label" String="Application Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Page/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Page">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Page"/><PropertyValue Property="TypeNamePlural" String="Pages"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="route"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sortOrder"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="route"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="pageType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="isStartPage"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="componentCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>applicationId</PropertyPath><PropertyPath>pageType</PropertyPath><PropertyPath>isStartPage</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService/Pages">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.Component/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/version"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/properties"><Annotation Term="Common.Label" String="Properties (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/styleProperties"><Annotation Term="Common.Label" String="Styles (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/eventBindings"><Annotation Term="Common.Label" String="Event Bindings (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/dataBindings"><Annotation Term="Common.Label" String="Data Bindings (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/childComponents"><Annotation Term="Common.Label" String="Child Components (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/iconUrl"><Annotation Term="Common.Label" String="Icon"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/previewUrl"><Annotation Term="Common.Label" String="Preview"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/usedBy"><Annotation Term="Common.Label" String="Used by Pages"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Component/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Component">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="UI Component"/><PropertyValue Property="TypeNamePlural" String="UI Components"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="version"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="usedBy"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService/Components">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/fields"><Annotation Term="Common.Label" String="Fields (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/primaryKey"><Annotation Term="Common.Label" String="Primary Key"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/indexes"><Annotation Term="Common.Label" String="Indexes (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/validationRules"><Annotation Term="Common.Label" String="Validation Rules (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/defaultValues"><Annotation Term="Common.Label" String="Default Values (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/relations"><Annotation Term="Common.Label" String="Relations (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/fieldCount"><Annotation Term="Common.Label" String="Fields"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/applicationName"><Annotation Term="Common.Label" String="Application Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.DataEntity">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Data Entity"/><PropertyValue Property="TypeNamePlural" String="Data Entities"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="primaryKey"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="fieldCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>applicationId</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService/DataEntities">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.Connection/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/connectionType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/authMethod"><Annotation Term="Common.Label" String="Authentication"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/baseUrl"><Annotation Term="Common.Label" String="Base URL"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/basePath"><Annotation Term="Common.Label" String="Base Path"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/credentials"><Annotation Term="Common.Label" String="Credentials"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/hasCredentials"><Annotation Term="Common.Label" String="Credentials Stored"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/headers"><Annotation Term="Common.Label" String="Headers (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/queryParams"><Annotation Term="Common.Label" String="Query Parameters (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/responseMapping"><Annotation Term="Common.Label" String="Response Mapping (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/destinationName"><Annotation Term="Common.Label" String="Destination"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/complete"><Annotation Term="Common.Label" String="Complete"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/applicationName"><Annotation Term="Common.Label" String="Application Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Connection">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Data Connection"/><PropertyValue Property="TypeNamePlural" String="Data Connections"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="connectionType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="authMethod"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="baseUrl"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="complete"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>applicationId</PropertyPath><PropertyPath>connectionType</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService/Connections">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.Flow/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/pageId"><Annotation Term="Common.Label" String="Page"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/trigger"><Annotation Term="Common.Label" String="Trigger"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/triggerConfig"><Annotation Term="Common.Label" String="Trigger Configuration (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/nodes"><Annotation Term="Common.Label" String="Nodes (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/connections"><Annotation Term="Common.Label" String="Connections (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/variables"><Annotation Term="Common.Label" String="Variables (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/errorHandler"><Annotation Term="Common.Label" String="Error Handler (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/nodeCount"><Annotation Term="Common.Label" String="Nodes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/applicationName"><Annotation Term="Common.Label" String="Application Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Flow">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Logic Flow"/><PropertyValue Property="TypeNamePlural" String="Logic Flows"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="trigger"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="nodeCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>applicationId</PropertyPath><PropertyPath>pageId</PropertyPath><PropertyPath>trigger</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService/Flows">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.Member/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/userId"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/role"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/permissions"><Annotation Term="Common.Label" String="Permissions"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/permissionsText"><Annotation Term="Common.Label" String="Permissions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/invitedAt"><Annotation Term="Common.Label" String="Invited"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/joinedAt"><Annotation Term="Common.Label" String="Joined"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/applicationName"><Annotation Term="Common.Label" String="Application Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Member/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Member">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Project Member"/><PropertyValue Property="TypeNamePlural" String="Project Members"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userId"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="role"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="joinedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>applicationId</PropertyPath><PropertyPath>userId</PropertyPath><PropertyPath>role</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService/Members">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.Build/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/applicationName"><Annotation Term="Common.Label" String="Application Name"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/buildTarget"><Annotation Term="Common.Label" String="Target"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/buildStatus"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/deployStatus"><Annotation Term="Common.Label" String="Deployment"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/version"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/buildLog"><Annotation Term="Common.Label" String="Log"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/findings"><Annotation Term="Common.Label" String="Findings (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/buildConfig"><Annotation Term="Common.Label" String="Configuration (JSON)"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/artifactBytes"><Annotation Term="Common.Label" String="Bundle Size"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/deployUrl"><Annotation Term="Common.Label" String="Address"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/startedAt"><Annotation Term="Common.Label" String="Started"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/finishedAt"><Annotation Term="Common.Label" String="Finished"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/durationMicros"><Annotation Term="Common.Label" String="Duration (µs)"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/lastDeployAt"><Annotation Term="Common.Label" String="Deployed"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/errors"><Annotation Term="Common.Label" String="Errors"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/warnings"><Annotation Term="Common.Label" String="Warnings"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Build/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Build">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Build"/><PropertyValue Property="TypeNamePlural" String="Builds"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="buildStatus"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="startedAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applicationName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="version"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="buildTarget"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="buildStatus"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deployStatus"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="errors"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="warnings"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>applicationId</PropertyPath><PropertyPath>buildTarget</PropertyPath><PropertyPath>buildStatus</PropertyPath><PropertyPath>deployStatus</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService/Builds">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/maxApplications"><Annotation Term="Common.Label" String="Max. Applications"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/maxBuildsPerDay"><Annotation Term="Common.Label" String="Max. Builds per Day"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/maxUsers"><Annotation Term="Common.Label" String="Max. Users"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/applicationQuota"><Annotation Term="Common.Label" String="Application Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/buildQuota"><Annotation Term="Common.Label" String="Build Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/userQuota"><Annotation Term="Common.Label" String="User Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/applications"><Annotation Term="Common.Label" String="Applications"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.buildapps.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.buildapps.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.buildapps.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.buildapps.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.buildapps.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.buildapps.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.buildapps.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.buildapps.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.buildapps.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.buildapps.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.buildapps.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.buildapps.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/applications"><Annotation Term="Common.Label" String="Applications"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/webApplications"><Annotation Term="Common.Label" String="Web Applications"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/mobileApplications"><Annotation Term="Common.Label" String="Mobile Applications"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/hybridApplications"><Annotation Term="Common.Label" String="Hybrid Applications"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/draftApplications"><Annotation Term="Common.Label" String="Draft Applications"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/publishedApplications"><Annotation Term="Common.Label" String="Published Applications"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/archivedApplications"><Annotation Term="Common.Label" String="Archived Applications"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/failedApplications"><Annotation Term="Common.Label" String="Failed Applications"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/notBuiltApplications"><Annotation Term="Common.Label" String="Not Built Applications"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/pages"><Annotation Term="Common.Label" String="Pages"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/components"><Annotation Term="Common.Label" String="Components"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/entities"><Annotation Term="Common.Label" String="Entities"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/connections"><Annotation Term="Common.Label" String="Connections"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/incompleteConnections"><Annotation Term="Common.Label" String="Incomplete Connections"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/flows"><Annotation Term="Common.Label" String="Flows"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/members"><Annotation Term="Common.Label" String="Members"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/builds"><Annotation Term="Common.Label" String="Builds"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/deployedBuilds"><Annotation Term="Common.Label" String="Deployed Builds"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/buildsLast24h"><Annotation Term="Common.Label" String="Builds (24 h)"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/failedBuildsLast24h"><Annotation Term="Common.Label" String="Failed Builds (24 h)"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/successRatePercent"><Annotation Term="Common.Label" String="Success Rate (%)"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/applicationQuota"><Annotation Term="Common.Label" String="Application Quota"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/buildQuota"><Annotation Term="Common.Label" String="Build Quota"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/changesLast24h"><Annotation Term="Common.Label" String="Changes (24 h)"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic/logWarningsLast24h"><Annotation Term="Common.Label" String="Log Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.buildapps.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="applications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="webApplications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mobileApplications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hybridApplications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="draftApplications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="publishedApplications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="archivedApplications"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedApplications"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.buildapps.BuildAppsService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Build Apps"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>
