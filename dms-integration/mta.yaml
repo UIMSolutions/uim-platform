@@ -1,0 +1,104 @@
+_schema-version: "3.3"
+ID: uim-dms-integration
+version: 3.0.0
+description: UIM Document Management — content repositories (managed or CMIS), folders and documents with versions, check-out / check-in, permissions and lifecycle, multi-tenant; D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  # ── D / vibe.d backend ────────────────────────────────────────────────────
+  # Users go through the approuter (XSUAA); the health check is public.
+  # dmd: uim-framework ~main does not build with ldc2 at the moment.
+  - name: dms-integration-srv
+    type: custom
+    path: backend
+    build-parameters:
+      builder: custom
+      commands:
+        - dub build --build=release --config=defaultRun --compiler=dmd
+        - dub build --build=release --config=cli --compiler=dmd
+        - rm -rf dist && mkdir -p dist/config
+        - cp build/uim-dms-integration-platform-service build/uim-dms-integration-cli dist/
+        - cp config/default.json dist/config/
+      build-result: dist
+    parameters:
+      buildpack: binary_buildpack
+      command: ./uim-dms-integration-platform-service
+      memory: 256M
+      disk-quota: 512M
+      health-check-type: http
+      health-check-http-endpoint: /health
+    properties:
+      DMS_INTEGRATION_HOST: 0.0.0.0
+      # The bound MongoDB service ("dms-integration-mongodb") provides mongoUri;
+      # with several instances only mongodb is a shared storage.
+      DMS_INTEGRATION_STORAGE: mongodb
+      DMS_INTEGRATION_MONGO_DATABASE: uim_dms_integration
+      DMS_INTEGRATION_FRONTEND_DIR: ""
+      # File storage: the container disk is lost on every restart. Mount a volume
+      # service and point this to it before storing files that must last.
+      DMS_INTEGRATION_FILE_STORAGE_DIR: data/files
+      # authentication: the XSUAA binding below switches the service to xsuaa mode
+      DMS_INTEGRATION_AUTH_MODE: open
+    provides:
+      - name: dms-integration-srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: dms-integration-xsuaa
+      - name: dms-integration-mongodb
+      - name: dms-integration-config
+
+  # ── Approuter (serves the Fiori app from resources/) ──────────────────────
+  - name: dms-integration-approuter
+    type: approuter.nodejs
+    path: approuter
+    build-parameters:
+      builder: custom
+      commands:
+        - rm -rf resources
+        - cp -r ../frontend resources
+        - rm -rf resources/test resources/localService resources/node_modules resources/dist
+        - npm install --omit=dev
+    parameters:
+      memory: 256M
+      disk-quota: 512M
+      keep-existing-routes: true
+    requires:
+      - name: dms-integration-xsuaa
+      - name: dms-integration-srv-api
+        group: destinations
+        properties:
+          name: dms-integration-srv
+          url: ~{srv-url}
+          forwardAuthToken: true
+          timeout: 60000
+
+resources:
+  - name: dms-integration-xsuaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: approuter/xs-security.json
+      config:
+        xsappname: uim-dms-integration-${space}
+
+  # A MongoDB instance (e.g. a user-provided service with {"uri": "mongodb://…"},
+  # tagged "mongodb"): cf cups dms-integration-mongodb -p '{"uri":"mongodb://user:pw@host:27017"}' -t mongodb
+  - name: dms-integration-mongodb
+    type: org.cloudfoundry.existing-service
+    parameters:
+      service-name: dms-integration-mongodb
+
+  # Runtime overrides read from VCAP_SERVICES (credentials of the service named
+  # "dms-integration-config"), e.g.:
+  #   cf update-user-provided-service dms-integration-config \
+  #     -p '{"repositoryCheckSeconds":1800,"logRetentionDays":60,"defaultLanguage":"de"}'
+  - name: dms-integration-config
+    type: org.cloudfoundry.user-provided-service
+    parameters:
+      service-name: dms-integration-config
+      config:
+        workerTenants: ["default"]

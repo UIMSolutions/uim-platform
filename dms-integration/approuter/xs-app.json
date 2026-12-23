@@ -1,0 +1,48 @@
+{
+  "welcomeFile": "/index.html",
+  "authenticationMethod": "route",
+  "logout": { "logoutEndpoint": "/do/logout" },
+  "routes": [
+    {
+      "source": "^/odata/v4/dms-integration/(.*)$",
+      "target": "/odata/v4/dms-integration/$1",
+      "destination": "dms-integration-srv",
+      "authenticationType": "xsuaa",
+      "csrfProtection": true,
+      "scope": "$XSAPPNAME.Read"
+    },
+    {
+      "source": "^/api/v1/dms-integration/(.*)$",
+      "target": "/api/v1/dms-integration/$1",
+      "destination": "dms-integration-srv",
+      "authenticationType": "xsuaa",
+      "csrfProtection": true,
+      "scope": "$XSAPPNAME.Read"
+    },
+    {
+      "source": "^/auth/(config|me)$",
+      "target": "/auth/$1",
+      "destination": "dms-integration-srv",
+      "authenticationType": "xsuaa"
+    },
+    {
+      "source": "^/ui(/.*)?$",
+      "target": "/ui$1",
+      "destination": "dms-integration-srv",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false,
+      "scope": "$XSAPPNAME.Read"
+    },
+    {
+      "source": "^/health$",
+      "destination": "dms-integration-srv",
+      "authenticationType": "none"
+    },
+    {
+      "source": "^/(.*)$",
+      "target": "$1",
+      "localDir": "resources",
+      "authenticationType": "xsuaa"
+    }
+  ]
+}

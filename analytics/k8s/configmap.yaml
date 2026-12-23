@@ -2,11 +2,21 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: analytics-config
+  namespace: uim-platform
   labels:
     app: analytics
+    part-of: uim-platform
 data:
   ANALYTICS_HOST: "0.0.0.0"
   ANALYTICS_PORT: "8112"
-  ANALYTICS_STORAGE: "memory"
-  ANALYTICS_DATA_PATH: "/data/analytics"
-  ANALYTICS_MONGO_DB: "analytics"
+  # memory | file | sqlite | mongodb (mongodb needs ANALYTICS_MONGO_URI in the secret)
+  ANALYTICS_STORAGE: "sqlite"
+  ANALYTICS_DATA_FILE: "/data/analytics.json"
+  ANALYTICS_DATABASE_FILE: "/data/analytics.db"
+  ANALYTICS_MONGO_DATABASE: "uim_analytics"
+  ANALYTICS_FILE_STORAGE_DIR: "/data/files"
+  # jwt: built-in login, users and roles · xsuaa: behind the approuter · open: development only
+  ANALYTICS_AUTH_MODE: "jwt"
+  ANALYTICS_DEFAULT_LANGUAGE: "en"
+  ANALYTICS_CONNECTION_CHECK_SECONDS: "3600"
+  ANALYTICS_STALE_DRAFT_DAYS: "30"

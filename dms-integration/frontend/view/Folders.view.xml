@@ -1,0 +1,66 @@
+<mvc:View controllerName="uim.dms.controller.Folders" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="page" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>hint_folders}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="table"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/filters/folders/repositoryId}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allRepositories}"
+          width="13rem" items="{path: '/Repositories', parameters: {$select: 'id,name', $orderby: 'name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/folders/folderType}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTypes}"
+          width="11rem" items="{path: 'view>/lists/folderTypes', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="table" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="100"
+        noDataText="{i18n>none_folders}" itemPress=".onOpenRow" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Folders', parameters: {$orderby: 'repositoryName,path', $select: 'id,repositoryId,description,inheritPermissions,isReadOnly,updatedAt,updatedBy'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>nav_folders}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="create" text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" type="Emphasized" visible="{session>/canWrite}">
+              <customData><core:CustomData key="dialog" value="folder"/></customData>
+            </Button>
+            <Button text="{i18n>subFolder}" icon="sap-icon://add-folder" press=".onCreateSubFolder" visible="{session>/canWrite}"/>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canWrite}">
+              <customData><core:CustomData key="table" value="table"/><core:CustomData key="dialog" value="folder"/></customData>
+            </Button>
+            <Button text="{i18n>nav_documents}" icon="sap-icon://document-text" press=".onShowDocuments"/>
+            <Button text="{i18n>grant}" icon="sap-icon://key" press=".onGrant" visible="{session>/canManage}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="table"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="16rem"><Text text="{i18n>attr_path}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="12rem"><Text text="{i18n>attr_repositoryId}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>attr_folderType}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>attr_subFolders}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>attr_documents}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>attr_inheritPermissions}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{path}" text="{description}"/>
+            <Text text="{repositoryName}"/>
+            <ObjectStatus text="{path: 'folderType', formatter: '.enumText'}" icon="{path: 'folderType', formatter: '.formatter.icon'}"
+              state="{= %{isReadOnly} ? 'Warning' : 'None' }"/>
+            <Text text="{path: 'subFolders', targetType: 'any', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'documents', targetType: 'any', formatter: '.formatter.count'}"/>
+            <ObjectStatus text="{= %{inheritPermissions} ? ${i18n>yes} : ${i18n>no} }" state="{= %{inheritPermissions} ? 'None' : 'Warning' }"/>
+            <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

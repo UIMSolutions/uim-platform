@@ -15,6 +15,7 @@ stringImportPaths "views" // Diet templates of the tabler.io console (/ui)
 // vibe-d includes vibe.db.mongo (storage "mongodb").
 dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-foundation.git" version="~main"
 dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="~main"
+dependency "uim-domains" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="~main"
 dependency "vibe-d" version="~>0.10.7"
 
 // storage "sqlite" (etc.c.sqlite3 of Phobos)

@@ -6,35 +6,15 @@
 module uim.platform.alert_notification.domain.types;
 
 import uim.platform.alert_notification;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 
 @safe:
 
-// ---------------------------------------------------------------------------
-// Domain ID value types
-// ---------------------------------------------------------------------------
-
-struct ConditionId {
-    mixin(IdTemplate);
-}
-
-struct ActionId {
-    mixin(IdTemplate);
-}
-
-struct SubscriptionId {
-    mixin(IdTemplate);
-}
-
-struct AlertEventId {
-    mixin(IdTemplate);
-}
-
-struct MatchedEventId {
-    mixin(IdTemplate);
-}
-
-struct UndeliveredEventId {
-    mixin(IdTemplate);
-}
+alias ConditionId = StringId!"Condition";
+alias ActionId = StringId!"Action";
+alias SubscriptionId = StringId!"Subscription";
+alias AlertEventId = StringId!"AlertEvent";
+alias MatchedEventId = StringId!"MatchedEvent";
+alias UndeliveredEventId = StringId!"UndeliveredEvent";

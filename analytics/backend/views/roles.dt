@@ -25,7 +25,7 @@ block content
                     a.fw-bold(href=page.base ~ "/roles/" ~ page.url(r.id.value))= r.name
                     - if (r.builtIn)
                       span.badge.bg-secondary-lt.ms-2= page.t("common.builtIn")
-                    .small.text-secondary= r.description
+                    .small.text-secondary= page.roleDescription(r)
                   td
                     - foreach (s; r.scopes)
                       span.badge.me-1.mb-1(class=page.scopeBadge(s), title=page.t("scope." ~ s))= s

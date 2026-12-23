@@ -1,0 +1,101 @@
+_schema-version: "3.3"
+ID: uim-health-fhir
+version: 3.0.0
+description: UIM Health FHIR — patients and clinical records as HL7 FHIR R4 resources; D/vibe.d backend (FHIR R4, OData v4, REST), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  # ── D / vibe.d backend ────────────────────────────────────────────────────
+  # Users go through the approuter (XSUAA); the health check is public.
+  # dmd: uim-framework ~main does not build with ldc2 at the moment.
+  - name: health-fhir-srv
+    type: custom
+    path: backend
+    build-parameters:
+      builder: custom
+      commands:
+        - dub build --build=release --config=defaultRun --compiler=dmd
+        - dub build --build=release --config=cli --compiler=dmd
+        - rm -rf dist && mkdir -p dist/config
+        - cp build/uim-health-fhir-platform-service build/uim-health-fhir-cli dist/
+        - cp config/default.json dist/config/
+      build-result: dist
+    parameters:
+      buildpack: binary_buildpack
+      command: ./uim-health-fhir-platform-service
+      memory: 256M
+      disk-quota: 512M
+      health-check-type: http
+      health-check-http-endpoint: /health
+    properties:
+      HEALTHFHIR_HOST: 0.0.0.0
+      # The bound MongoDB service ("health-fhir-mongodb") provides mongoUri;
+      # with several instances only mongodb is a shared storage.
+      HEALTHFHIR_STORAGE: mongodb
+      HEALTHFHIR_MONGO_DATABASE: uim_health_fhir
+      HEALTHFHIR_FRONTEND_DIR: ""
+      # authentication: the XSUAA binding below switches the service to xsuaa mode
+      HEALTHFHIR_AUTH_MODE: open
+    provides:
+      - name: health-fhir-srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: health-fhir-xsuaa
+      - name: health-fhir-mongodb
+      - name: health-fhir-config
+
+  # ── Approuter (serves the Fiori app from resources/) ──────────────────────
+  - name: health-fhir-approuter
+    type: approuter.nodejs
+    path: approuter
+    build-parameters:
+      builder: custom
+      commands:
+        - rm -rf resources
+        - cp -r ../frontend resources
+        - rm -rf resources/test resources/localService resources/node_modules resources/dist
+        - npm install --omit=dev
+    parameters:
+      memory: 256M
+      disk-quota: 512M
+      keep-existing-routes: true
+    requires:
+      - name: health-fhir-xsuaa
+      - name: health-fhir-srv-api
+        group: destinations
+        properties:
+          name: health-fhir-srv
+          url: ~{srv-url}
+          forwardAuthToken: true
+          timeout: 60000
+
+resources:
+  - name: health-fhir-xsuaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: approuter/xs-security.json
+      config:
+        xsappname: uim-health-fhir-${space}
+
+  # A MongoDB instance (e.g. a user-provided service with {"uri": "mongodb://…"},
+  # tagged "mongodb"): cf cups health-fhir-mongodb -p '{"uri":"mongodb://user:pw@host:27017"}' -t mongodb
+  - name: health-fhir-mongodb
+    type: org.cloudfoundry.existing-service
+    parameters:
+      service-name: health-fhir-mongodb
+
+  # Runtime overrides: the credentials of the service "health-fhir-config" in
+  # VCAP_SERVICES override the configuration (highest precedence), e.g.
+  #   cf update-user-provided-service health-fhir-config \
+  #     -p '{"logRetentionDays":60,"defaultLanguage":"de","workerTenants":["default"]}'
+  - name: health-fhir-config
+    type: org.cloudfoundry.user-provided-service
+    parameters:
+      service-name: health-fhir-config
+      config:
+        workerTenants: ["default"]

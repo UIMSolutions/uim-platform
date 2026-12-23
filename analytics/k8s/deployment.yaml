@@ -2,10 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: analytics
+  namespace: uim-platform
   labels:
     app: analytics
+    part-of: uim-platform
 spec:
+  # file and database storage keep their data on one volume: one replica.
+  # With ANALYTICS_STORAGE=mongodb the service is stateless and can scale.
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: analytics
@@ -13,45 +19,52 @@ spec:
     metadata:
       labels:
         app: analytics
+        part-of: uim-platform
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
       containers:
       - name: analytics
         image: uim-platform/analytics:latest
         imagePullPolicy: IfNotPresent
         ports:
-        - containerPort: 8112
+        - name: http
+          containerPort: 8112
         envFrom:
         - configMapRef:
             name: analytics-config
-        env:
-        - name: ANALYTICS_MONGO_URI
-          valueFrom:
-            secretKeyRef:
-              name: analytics-secrets
-              key: mongo-uri
-              optional: true
+        - secretRef:
+            name: analytics-secret
+            optional: true
         volumeMounts:
-        - mountPath: /data/analytics
+        - mountPath: /data
           name: analytics-data
         readinessProbe:
           httpGet:
-            path: /api/v1/health
-            port: 8112
+            path: /health
+            port: http
           initialDelaySeconds: 5
           periodSeconds: 10
         livenessProbe:
           httpGet:
-            path: /api/v1/health
-            port: 8112
-          initialDelaySeconds: 10
+            path: /health
+            port: http
+          initialDelaySeconds: 15
           periodSeconds: 20
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
         resources:
           requests:
-            memory: 64Mi
+            memory: 96Mi
             cpu: 100m
           limits:
-            memory: 256Mi
+            memory: 384Mi
             cpu: 500m
       volumes:
       - name: analytics-data
-        emptyDir: {}
+        persistentVolumeClaim:
+          claimName: analytics-data

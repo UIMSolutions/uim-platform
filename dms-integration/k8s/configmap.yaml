@@ -9,3 +9,15 @@ metadata:
 data:
   DMS_INTEGRATION_HOST: "0.0.0.0"
   DMS_INTEGRATION_PORT: "8109"
+  # memory | file | sqlite | mongodb (mongodb needs DMS_INTEGRATION_MONGO_URI in the secret)
+  DMS_INTEGRATION_STORAGE: "sqlite"
+  DMS_INTEGRATION_DATA_FILE: "/data/dms-integration.json"
+  DMS_INTEGRATION_DATABASE_FILE: "/data/dms-integration.db"
+  DMS_INTEGRATION_MONGO_DATABASE: "uim_dms_integration"
+  DMS_INTEGRATION_FILE_STORAGE_DIR: "/data/files"
+  # jwt: built-in login, users and roles · xsuaa: behind the approuter · open: development only
+  DMS_INTEGRATION_AUTH_MODE: "jwt"
+  DMS_INTEGRATION_DEFAULT_LANGUAGE: "en"
+  DMS_INTEGRATION_REPOSITORY_CHECK_SECONDS: "3600"
+  DMS_INTEGRATION_STALE_CHECKOUT_DAYS: "7"
+  DMS_INTEGRATION_EXPIRY_WARNING_DAYS: "30"

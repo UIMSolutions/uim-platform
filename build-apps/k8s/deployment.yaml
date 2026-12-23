@@ -25,6 +25,8 @@ spec:
         envFrom:
         - configMapRef:
             name: build-apps-config
+        - secretRef:
+            name: build-apps-secret
         livenessProbe:
           httpGet:
             path: /health
@@ -44,3 +46,16 @@ spec:
           limits:
             memory: "256Mi"
             cpu: "500m"
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 999
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      securityContext:
+        fsGroup: 999
+      volumes:
+      - name: data
+        emptyDir: {}   # replace with a PersistentVolumeClaim to keep the SQLite database

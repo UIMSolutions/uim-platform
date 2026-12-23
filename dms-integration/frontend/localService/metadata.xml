@@ -1,0 +1,674 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.dms" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Repository">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="repositoryType" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="cmisVersion" Type="Edm.String"/>
+        <Property Name="externalUrl" Type="Edm.String"/>
+        <Property Name="externalRepositoryId" Type="Edm.String"/>
+        <Property Name="technicalUser" Type="Edm.String"/>
+        <Property Name="versioningEnabled" Type="Edm.Boolean"/>
+        <Property Name="encryptionEnabled" Type="Edm.Boolean"/>
+        <Property Name="fullTextSearchEnabled" Type="Edm.Boolean"/>
+        <Property Name="isDefault" Type="Edm.Boolean"/>
+        <Property Name="capacityLimitBytes" Type="Edm.Int64"/>
+        <Property Name="allowedMimeTypes" Type="Collection(Edm.String)"/>
+        <Property Name="allowedMimeTypesText" Type="Edm.String"/>
+        <Property Name="lastCheckedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="lastError" Type="Edm.String"/>
+        <Property Name="folders" Type="Edm.Int32"/>
+        <Property Name="documents" Type="Edm.Int32"/>
+        <Property Name="usedBytes" Type="Edm.Int64"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Folder">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="repositoryId" Type="Edm.String"/>
+        <Property Name="parentFolderId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="folderType" Type="Edm.String"/>
+        <Property Name="path" Type="Edm.String"/>
+        <Property Name="depth" Type="Edm.Int32"/>
+        <Property Name="inheritPermissions" Type="Edm.Boolean"/>
+        <Property Name="isReadOnly" Type="Edm.Boolean"/>
+        <Property Name="repositoryName" Type="Edm.String"/>
+        <Property Name="parentFolderName" Type="Edm.String"/>
+        <Property Name="subFolders" Type="Edm.Int32"/>
+        <Property Name="documents" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Document">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="repositoryId" Type="Edm.String"/>
+        <Property Name="folderId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="documentType" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="confidentiality" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="tags" Type="Collection(Edm.String)"/>
+        <Property Name="tagsText" Type="Edm.String"/>
+        <Property Name="externalId" Type="Edm.String"/>
+        <Property Name="validFrom" Type="Edm.String"/>
+        <Property Name="validTo" Type="Edm.String"/>
+        <Property Name="fileName" Type="Edm.String"/>
+        <Property Name="mimeType" Type="Edm.String"/>
+        <Property Name="sizeBytes" Type="Edm.Int64"/>
+        <Property Name="checksum" Type="Edm.String"/>
+        <Property Name="contentFileId" Type="Edm.String"/>
+        <Property Name="majorVersion" Type="Edm.Int32"/>
+        <Property Name="minorVersion" Type="Edm.Int32"/>
+        <Property Name="versionCount" Type="Edm.Int32"/>
+        <Property Name="checkedOutBy" Type="Edm.String"/>
+        <Property Name="checkedOutAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="versionLabel" Type="Edm.String"/>
+        <Property Name="checkedOut" Type="Edm.Boolean"/>
+        <Property Name="hasContent" Type="Edm.Boolean"/>
+        <Property Name="repositoryName" Type="Edm.String"/>
+        <Property Name="folderPath" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="DocumentVersion">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="documentId" Type="Edm.String"/>
+        <Property Name="repositoryId" Type="Edm.String"/>
+        <Property Name="versionLabel" Type="Edm.String"/>
+        <Property Name="isMajorVersion" Type="Edm.Boolean"/>
+        <Property Name="comment" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="fileName" Type="Edm.String"/>
+        <Property Name="mimeType" Type="Edm.String"/>
+        <Property Name="sizeBytes" Type="Edm.Int64"/>
+        <Property Name="checksum" Type="Edm.String"/>
+        <Property Name="contentFileId" Type="Edm.String"/>
+        <Property Name="documentName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Permission">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="repositoryId" Type="Edm.String"/>
+        <Property Name="folderId" Type="Edm.String"/>
+        <Property Name="documentId" Type="Edm.String"/>
+        <Property Name="principalType" Type="Edm.String"/>
+        <Property Name="principalId" Type="Edm.String"/>
+        <Property Name="level" Type="Edm.String"/>
+        <Property Name="validTo" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="targetKind" Type="Edm.String"/>
+        <Property Name="targetName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxRepositories" Type="Edm.Int32"/>
+        <Property Name="maxDocuments" Type="Edm.Int32"/>
+        <Property Name="maxUsers" Type="Edm.Int32"/>
+        <Property Name="repositoryQuota" Type="Edm.Int32"/>
+        <Property Name="documentQuota" Type="Edm.Int32"/>
+        <Property Name="userQuota" Type="Edm.Int32"/>
+        <Property Name="repositories" Type="Edm.Int32"/>
+        <Property Name="documents" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="repositories" Type="Edm.Int32"/>
+        <Property Name="activeRepositories" Type="Edm.Int32"/>
+        <Property Name="failedRepositories" Type="Edm.Int32"/>
+        <Property Name="folders" Type="Edm.Int32"/>
+        <Property Name="documents" Type="Edm.Int32"/>
+        <Property Name="draftDocuments" Type="Edm.Int32"/>
+        <Property Name="activeDocuments" Type="Edm.Int32"/>
+        <Property Name="obsoleteDocuments" Type="Edm.Int32"/>
+        <Property Name="archivedDocuments" Type="Edm.Int32"/>
+        <Property Name="checkedOutDocuments" Type="Edm.Int32"/>
+        <Property Name="restrictedDocuments" Type="Edm.Int32"/>
+        <Property Name="expiringDocuments" Type="Edm.Int32"/>
+        <Property Name="versions" Type="Edm.Int32"/>
+        <Property Name="permissions" Type="Edm.Int32"/>
+        <Property Name="storageBytes" Type="Edm.Int64"/>
+        <Property Name="checkInsLast24h" Type="Edm.Int32"/>
+        <Property Name="uploadsLast24h" Type="Edm.Int32"/>
+        <Property Name="repositoryQuota" Type="Edm.Int32"/>
+        <Property Name="documentQuota" Type="Edm.Int32"/>
+        <Property Name="tenants" Type="Edm.Int32"/>
+        <Property Name="suspendedTenants" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="changesLast24h" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="logWarningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="checkedRepositories" Type="Edm.Int32"/>
+        <Property Name="failedRepositories" Type="Edm.Int32"/>
+        <Property Name="expiredDocuments" Type="Edm.Int32"/>
+        <Property Name="expiredPermissions" Type="Edm.Int32"/>
+        <Property Name="logEntries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="repositories" Type="Edm.Int32"/>
+        <Property Name="folders" Type="Edm.Int32"/>
+        <Property Name="documents" Type="Edm.Int32"/>
+        <Property Name="versions" Type="Edm.Int32"/>
+        <Property Name="permissions" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="RepositoryCheckResult">
+        <Property Name="repositoryId" Type="Edm.String"/>
+        <Property Name="ok" Type="Edm.Boolean"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+      </ComplexType>
+      <Action Name="CheckRepository" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.dms.RepositoryCheckResult"/>
+      </Action>
+      <Action Name="CheckOutDocument" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.dms.Document"/>
+      </Action>
+      <Action Name="CancelCheckOut" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.dms.Document"/>
+      </Action>
+      <Action Name="CheckInDocument" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="major" Type="Edm.Boolean"/>
+        <Parameter Name="comment" Type="Edm.String"/>
+        <ReturnType Type="uim.dms.Document"/>
+      </Action>
+      <Action Name="ActivateDocument" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.dms.Document"/>
+      </Action>
+      <Action Name="ObsoleteDocument" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.dms.Document"/>
+      </Action>
+      <Action Name="ArchiveDocument" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.dms.Document"/>
+      </Action>
+      <Action Name="RestoreDocument" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.dms.Document"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.dms.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.dms.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.dms.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.dms.SeedResult"/>
+      </Action>
+      <EntityContainer Name="DmsService">
+        <EntitySet Name="Repositories" EntityType="uim.dms.Repository"/>
+        <EntitySet Name="Folders" EntityType="uim.dms.Folder"/>
+        <EntitySet Name="Documents" EntityType="uim.dms.Document"/>
+        <EntitySet Name="DocumentVersions" EntityType="uim.dms.DocumentVersion"/>
+        <EntitySet Name="Permissions" EntityType="uim.dms.Permission"/>
+        <EntitySet Name="Tenants" EntityType="uim.dms.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.dms.User"/>
+        <EntitySet Name="Roles" EntityType="uim.dms.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.dms.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.dms.Statistic"/>
+        <ActionImport Name="CheckRepository" Action="uim.dms.CheckRepository"/>
+        <ActionImport Name="CheckOutDocument" Action="uim.dms.CheckOutDocument"/>
+        <ActionImport Name="CancelCheckOut" Action="uim.dms.CancelCheckOut"/>
+        <ActionImport Name="CheckInDocument" Action="uim.dms.CheckInDocument"/>
+        <ActionImport Name="ActivateDocument" Action="uim.dms.ActivateDocument"/>
+        <ActionImport Name="ObsoleteDocument" Action="uim.dms.ObsoleteDocument"/>
+        <ActionImport Name="ArchiveDocument" Action="uim.dms.ArchiveDocument"/>
+        <ActionImport Name="RestoreDocument" Action="uim.dms.RestoreDocument"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.dms.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.dms.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.dms.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.dms.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.dms.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.dms.RepositoryCheckResult/repositoryId"><Annotation Term="Common.Label" String="Repository"/></Annotations>
+      <Annotations Target="uim.dms.RepositoryCheckResult/ok"><Annotation Term="Common.Label" String="OK"/></Annotations>
+      <Annotations Target="uim.dms.RepositoryCheckResult/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.dms.RepositoryCheckResult/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.dms.Repository/id"><Annotation Term="Common.Label" String="Repository"/></Annotations>
+      <Annotations Target="uim.dms.Repository/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.dms.Repository/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.dms.Repository/repositoryType"><Annotation Term="Common.Label" String="Repository type"/></Annotations>
+      <Annotations Target="uim.dms.Repository/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.dms.Repository/cmisVersion"><Annotation Term="Common.Label" String="CMIS version"/></Annotations>
+      <Annotations Target="uim.dms.Repository/externalUrl"><Annotation Term="Common.Label" String="CMIS address"/></Annotations>
+      <Annotations Target="uim.dms.Repository/externalRepositoryId"><Annotation Term="Common.Label" String="External repository ID"/></Annotations>
+      <Annotations Target="uim.dms.Repository/technicalUser"><Annotation Term="Common.Label" String="Technical user"/></Annotations>
+      <Annotations Target="uim.dms.Repository/versioningEnabled"><Annotation Term="Common.Label" String="Versioning Enabled"/></Annotations>
+      <Annotations Target="uim.dms.Repository/encryptionEnabled"><Annotation Term="Common.Label" String="Encryption Enabled"/></Annotations>
+      <Annotations Target="uim.dms.Repository/fullTextSearchEnabled"><Annotation Term="Common.Label" String="Full Text Search Enabled"/></Annotations>
+      <Annotations Target="uim.dms.Repository/isDefault"><Annotation Term="Common.Label" String="Is Default"/></Annotations>
+      <Annotations Target="uim.dms.Repository/capacityLimitBytes"><Annotation Term="Common.Label" String="Capacity limit"/></Annotations>
+      <Annotations Target="uim.dms.Repository/allowedMimeTypes"><Annotation Term="Common.Label" String="Allowed MIME types"/></Annotations>
+      <Annotations Target="uim.dms.Repository/allowedMimeTypesText"><Annotation Term="Common.Label" String="Allowed MIME types"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Repository/lastCheckedAt"><Annotation Term="Common.Label" String="Last check"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Repository/lastError"><Annotation Term="Common.Label" String="Last problem"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Repository/folders"><Annotation Term="Common.Label" String="Folders"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Repository/documents"><Annotation Term="Common.Label" String="Documents"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Repository/usedBytes"><Annotation Term="Common.Label" String="Used Bytes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Repository/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Repository/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Repository/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Repository/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Repository/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Repository">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Repository"/><PropertyValue Property="TypeNamePlural" String="Repositories"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="repositoryType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="isDefault"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="documents"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="usedBytes"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastCheckedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>repositoryType</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>cmisVersion</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.DmsService/Repositories">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.Folder/id"><Annotation Term="Common.Label" String="Folder"/></Annotations>
+      <Annotations Target="uim.dms.Folder/repositoryId"><Annotation Term="Common.Label" String="Repository"/></Annotations>
+      <Annotations Target="uim.dms.Folder/parentFolderId"><Annotation Term="Common.Label" String="Parent folder"/></Annotations>
+      <Annotations Target="uim.dms.Folder/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.dms.Folder/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.dms.Folder/folderType"><Annotation Term="Common.Label" String="Folder Type"/></Annotations>
+      <Annotations Target="uim.dms.Folder/path"><Annotation Term="Common.Label" String="Path"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Folder/depth"><Annotation Term="Common.Label" String="Folder level"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Folder/inheritPermissions"><Annotation Term="Common.Label" String="Inherit Permissions"/></Annotations>
+      <Annotations Target="uim.dms.Folder/isReadOnly"><Annotation Term="Common.Label" String="Is Read Only"/></Annotations>
+      <Annotations Target="uim.dms.Folder/repositoryName"><Annotation Term="Common.Label" String="Repository Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Folder/parentFolderName"><Annotation Term="Common.Label" String="Parent Folder Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Folder/subFolders"><Annotation Term="Common.Label" String="Sub Folders"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Folder/documents"><Annotation Term="Common.Label" String="Documents"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Folder/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Folder/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Folder/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Folder/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Folder/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Folder">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Folder"/><PropertyValue Property="TypeNamePlural" String="Folders"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="path"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="path"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="repositoryName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="folderType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="documents"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subFolders"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>repositoryId</PropertyPath><PropertyPath>parentFolderId</PropertyPath><PropertyPath>folderType</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.DmsService/Folders">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.Document/id"><Annotation Term="Common.Label" String="Document"/></Annotations>
+      <Annotations Target="uim.dms.Document/repositoryId"><Annotation Term="Common.Label" String="Repository"/></Annotations>
+      <Annotations Target="uim.dms.Document/folderId"><Annotation Term="Common.Label" String="Folder"/></Annotations>
+      <Annotations Target="uim.dms.Document/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.dms.Document/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.dms.Document/documentType"><Annotation Term="Common.Label" String="Document type"/></Annotations>
+      <Annotations Target="uim.dms.Document/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/confidentiality"><Annotation Term="Common.Label" String="Confidentiality"/></Annotations>
+      <Annotations Target="uim.dms.Document/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.dms.Document/tags"><Annotation Term="Common.Label" String="Tags"/></Annotations>
+      <Annotations Target="uim.dms.Document/tagsText"><Annotation Term="Common.Label" String="Tags"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/externalId"><Annotation Term="Common.Label" String="External ID"/></Annotations>
+      <Annotations Target="uim.dms.Document/validFrom"><Annotation Term="Common.Label" String="Valid from"/></Annotations>
+      <Annotations Target="uim.dms.Document/validTo"><Annotation Term="Common.Label" String="Valid to"/></Annotations>
+      <Annotations Target="uim.dms.Document/fileName"><Annotation Term="Common.Label" String="File name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/mimeType"><Annotation Term="Common.Label" String="Mime Type"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/sizeBytes"><Annotation Term="Common.Label" String="Size Bytes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/checksum"><Annotation Term="Common.Label" String="Checksum"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/contentFileId"><Annotation Term="Common.Label" String="Content File Id"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/majorVersion"><Annotation Term="Common.Label" String="Major Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/minorVersion"><Annotation Term="Common.Label" String="Minor Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/versionCount"><Annotation Term="Common.Label" String="Version Count"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/checkedOutBy"><Annotation Term="Common.Label" String="Checked Out By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/checkedOutAt"><Annotation Term="Common.Label" String="Checked Out At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/versionLabel"><Annotation Term="Common.Label" String="Version"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/checkedOut"><Annotation Term="Common.Label" String="Checked Out"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/hasContent"><Annotation Term="Common.Label" String="Content"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/repositoryName"><Annotation Term="Common.Label" String="Repository Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/folderPath"><Annotation Term="Common.Label" String="Folder Path"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Document">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Document"/><PropertyValue Property="TypeNamePlural" String="Documents"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="documentType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="versionLabel"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="folderPath"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="checkedOutBy"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="updatedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>repositoryId</PropertyPath><PropertyPath>folderId</PropertyPath><PropertyPath>documentType</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>confidentiality</PropertyPath><PropertyPath>checkedOutBy</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.DmsService/Documents">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/id"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/documentId"><Annotation Term="Common.Label" String="Document"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/repositoryId"><Annotation Term="Common.Label" String="Repository"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/versionLabel"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/isMajorVersion"><Annotation Term="Common.Label" String="Is Major Version"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/comment"><Annotation Term="Common.Label" String="Comment"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/fileName"><Annotation Term="Common.Label" String="File name"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/mimeType"><Annotation Term="Common.Label" String="Mime Type"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/sizeBytes"><Annotation Term="Common.Label" String="Size Bytes"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/checksum"><Annotation Term="Common.Label" String="Checksum"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/contentFileId"><Annotation Term="Common.Label" String="Content File Id"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/documentName"><Annotation Term="Common.Label" String="Document Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.DocumentVersion">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Version"/><PropertyValue Property="TypeNamePlural" String="Versions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="versionLabel"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="comment"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="documentName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="versionLabel"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="isMajorVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="comment"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="fileName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sizeBytes"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdBy"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>documentId</PropertyPath><PropertyPath>repositoryId</PropertyPath><PropertyPath>isMajorVersion</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.DmsService/DocumentVersions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.Permission/id"><Annotation Term="Common.Label" String="Permission"/></Annotations>
+      <Annotations Target="uim.dms.Permission/repositoryId"><Annotation Term="Common.Label" String="Repository"/></Annotations>
+      <Annotations Target="uim.dms.Permission/folderId"><Annotation Term="Common.Label" String="Folder"/></Annotations>
+      <Annotations Target="uim.dms.Permission/documentId"><Annotation Term="Common.Label" String="Document"/></Annotations>
+      <Annotations Target="uim.dms.Permission/principalType"><Annotation Term="Common.Label" String="Principal type"/></Annotations>
+      <Annotations Target="uim.dms.Permission/principalId"><Annotation Term="Common.Label" String="Principal"/></Annotations>
+      <Annotations Target="uim.dms.Permission/level"><Annotation Term="Common.Label" String="Permission"/></Annotations>
+      <Annotations Target="uim.dms.Permission/validTo"><Annotation Term="Common.Label" String="Valid to"/></Annotations>
+      <Annotations Target="uim.dms.Permission/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.dms.Permission/targetKind"><Annotation Term="Common.Label" String="Target Kind"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Permission/targetName"><Annotation Term="Common.Label" String="Target Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Permission/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Permission/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Permission/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Permission/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Permission/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Permission">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Permission"/><PropertyValue Property="TypeNamePlural" String="Permissions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="principalId"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="level"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="principalType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="principalId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="level"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="targetKind"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="targetName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="validTo"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>repositoryId</PropertyPath><PropertyPath>folderId</PropertyPath><PropertyPath>documentId</PropertyPath><PropertyPath>principalType</PropertyPath><PropertyPath>level</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.DmsService/Permissions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/maxRepositories"><Annotation Term="Common.Label" String="Max. Repositories"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/maxDocuments"><Annotation Term="Common.Label" String="Max. Documents"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/maxUsers"><Annotation Term="Common.Label" String="Max. Users"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/repositoryQuota"><Annotation Term="Common.Label" String="Repository Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/documentQuota"><Annotation Term="Common.Label" String="Document Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/userQuota"><Annotation Term="Common.Label" String="User Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/repositories"><Annotation Term="Common.Label" String="Repositories"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/documents"><Annotation Term="Common.Label" String="Documents"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="repositories"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="documents"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.DmsService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.dms.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.dms.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.dms.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.dms.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.dms.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.dms.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.dms.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.DmsService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.dms.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.dms.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.dms.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.dms.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.DmsService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.dms.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.DmsService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/repositories"><Annotation Term="Common.Label" String="Repositories"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/activeRepositories"><Annotation Term="Common.Label" String="Active Repositories"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/failedRepositories"><Annotation Term="Common.Label" String="Failed Repositories"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/folders"><Annotation Term="Common.Label" String="Folders"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/documents"><Annotation Term="Common.Label" String="Documents"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/draftDocuments"><Annotation Term="Common.Label" String="Draft Documents"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/activeDocuments"><Annotation Term="Common.Label" String="Active Documents"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/obsoleteDocuments"><Annotation Term="Common.Label" String="Obsolete Documents"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/archivedDocuments"><Annotation Term="Common.Label" String="Archived Documents"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/checkedOutDocuments"><Annotation Term="Common.Label" String="Checked Out Documents"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/restrictedDocuments"><Annotation Term="Common.Label" String="Restricted Documents"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/expiringDocuments"><Annotation Term="Common.Label" String="Expiring Documents"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/versions"><Annotation Term="Common.Label" String="Versions"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/permissions"><Annotation Term="Common.Label" String="Permissions"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/storageBytes"><Annotation Term="Common.Label" String="Storage Bytes"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/checkInsLast24h"><Annotation Term="Common.Label" String="Check Ins (24 h)"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/uploadsLast24h"><Annotation Term="Common.Label" String="Uploads (24 h)"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/repositoryQuota"><Annotation Term="Common.Label" String="Repository Quota"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/documentQuota"><Annotation Term="Common.Label" String="Document Quota"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/changesLast24h"><Annotation Term="Common.Label" String="Changes (24 h)"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.dms.Statistic/logWarningsLast24h"><Annotation Term="Common.Label" String="Log Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.dms.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="repositories"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeRepositories"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedRepositories"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="folders"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="documents"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="draftDocuments"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeDocuments"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="obsoleteDocuments"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.dms.DmsService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Document Management"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

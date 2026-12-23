@@ -1,287 +1,291 @@
-# UML — SAP Private Link Service (UIM Platform)
+# UML — Private Link Service
 
+## Component diagram (hexagonal layers)
 
-## Documentation update
+```mermaid
+flowchart LR
+  subgraph Presentation
+    OData[ODataController<br/>PrivateLinkODataEngine]
+    REST[PrivateLinkApiController<br/>/api/v1/private-link]
+    Auth[AuthController /auth]
+    Web[FrontendController /app]
+    UI[WebController /ui<br/>Diet views, tabler.io, htmx]
+    FAPI[FilesApiController<br/>/api/v1/private-link/files]
+    CLI[CLI commands]
+  end
+  subgraph Application
+    UC[ManageInstancesUseCase, ManageEndpointsUseCase,<br/>ManageBindingsUseCase]
+    ACC[AccessUseCase, ManageRolesUseCase,<br/>ManageTenantsUseCase, AuditLogUseCase, HousekeepingUseCase]
+    SVC[NotificationService, SearchService,<br/>PrivateLinkStatisticsService]
+    FUC[ManageFilesUseCase]
+  end
+  subgraph Domain
+    NET[Network types<br/>private IP, host name, port, resource ID]
+    SM[Endpoint state machine,<br/>derived instance state, resolution]
+    ENT[Entities, quotas, roles,<br/>messages en/de]
+  end
+  subgraph Driven[Driven ports]
+    REPO[Repositories, unit of work]
+    FCS[IFileContentStore]
+    SEC[IPasswordHasher, ITokenIssuer, IAuditTrail, IClock]
+  end
+  subgraph Adapters
+    DOC[DocumentRepository + mappers]
+    STORE[(memory / JSON / SQLite / MongoDB)]
+    FILES[(Memory / Filesystem<br/>FileContentStore)]
+    CRY[Pbkdf2PasswordHasher, Hs256TokenIssuer, LoggingAuditTrail]
+  end
+  WRK[HousekeepingWorker]
+  REST --> OData
+  OData & CLI --> UC & ACC & SVC
+  Auth --> ACC
+  UI --> UC & ACC & SVC & FUC
+  FAPI --> FUC
+  FUC --> REPO & FCS
+  FCS --> FILES
+  WRK --> ACC
+  UC --> NET & SM & ENT
+  ACC --> ENT
+  UC & ACC & SVC --> REPO
+  ACC --> SEC
+  REPO --> DOC --> STORE
+  SEC --> CRY
+```
 
-This document is maintained alongside the implementation, deployment manifests, and tests for the same package so the service documentation stays aligned with the codebase.
+## Class diagram — domain
 
-## 1. Domain Class Diagram
-
-```plantuml
-@startuml private-link-domain
-
-skinparam classAttributeIconSize 0
-skinparam class {
-  BackgroundColor #F8F8FF
-  BorderColor     #444
-}
-
-package "domain.types" {
-  class ServiceInstanceId  { +string value }
-  class PrivateEndpointId  { +string value }
-  class ServiceBindingId   { +string value }
-}
-
-package "domain.enumerations" {
-  enum IaasProvider      { azure; aws; gcp }
-  enum InstanceStatus    { pending; provisioning; ready; failed; suspended; deleted_ }
-  enum EndpointStatus    { pendingAcceptance; approved; rejected; disconnected; ready; failed }
-  enum BindingStatus     { creating; active; deleting; deleted_ }
-  enum ServicePlan       { standard; premium }
-  enum NetworkDirection  { inbound; outbound }
-}
-
-package "domain.entities" {
+```mermaid
+classDiagram
+  class TenantEntry {
+    id
+    plan : free | standard | enterprise
+    status : active | suspended
+    maxInstances
+    maxBindings
+    maxUsers
+  }
   class ServiceInstance {
-    +ServiceInstanceId id
-    +TenantId tenantId
-    +string name
-    +string description
-    +string resourceId
-    +IaasProvider iaasProvider
-    +ServicePlan plan
-    +string region
-    +SubaccountId subaccountId
-    +InstanceStatus status
-    +string statusMessage
-    +PrivateEndpointId privateEndpointId
-    +long createdAt
-    +long updatedAt
-    +Json toJson()
+    id
+    name
+    iaasProvider : azure | aws | gcp
+    resourceId
+    region
+    plan : standard | premium
+    labels[]
+    status : InstanceStatus
+    suspended : bool
+    privateEndpointId
+    isReady()
   }
-
   class PrivateEndpoint {
-    +PrivateEndpointId id
-    +TenantId tenantId
-    +ServiceInstanceId serviceInstanceId
-    +string name
-    +string privateIpAddress
-    +string hostname
-    +ushort port
-    +EndpointStatus status
-    +string statusMessage
-    +string providerEndpointId
-    +IaasProvider iaasProvider
-    +string region
-    +long approvedAt
-    +long createdAt
-    +long updatedAt
-    +Json toJson()
+    id
+    serviceInstanceId
+    name
+    requestMessage
+    privateIpAddress
+    hostname
+    port
+    providerEndpointId
+    status : EndpointStatus
+    approvedAt
+    statusChangedAt
+    isReady()
+    hasAddress()
   }
-
   class ServiceBinding {
-    +ServiceBindingId id
-    +TenantId tenantId
-    +ServiceInstanceId serviceInstanceId
-    +string applicationId
-    +string hostname
-    +string privateIpAddress
-    +ushort port
-    +BindingStatus status
-    +long createdAt
-    +long deletedAt
-    +Json toJson()
+    id
+    serviceInstanceId
+    applicationId
+    privateEndpointId
+    hostname
+    privateIpAddress
+    port
+    status : active | revoked
+    revokedAt
+    isActive()
+    credentials() Json
   }
-}
-
-package "domain.ports.repositories" {
-  interface ServiceInstanceRepository {
-    +bool existsByName(TenantId, string)
-    +ServiceInstance findByName(TenantId, string)
-    +ServiceInstance[] findByStatus(TenantId, InstanceStatus)
-    +ServiceInstance[] findByIaasProvider(TenantId, IaasProvider)
+  class UserAccount {
+    id
+    displayName
+    email
+    language
+    roles[]
+    locked
   }
-
-  interface PrivateEndpointRepository {
-    +PrivateEndpoint[] findByServiceInstance(TenantId, ServiceInstanceId)
-    +PrivateEndpoint[] findByStatus(TenantId, EndpointStatus)
-    +void removeByServiceInstance(TenantId, ServiceInstanceId)
+  class Role {
+    id
+    scopes[] : Read | Bind | Manage | Admin
+    builtIn
   }
-
-  interface ServiceBindingRepository {
-    +ServiceBinding[] findByServiceInstance(TenantId, ServiceInstanceId)
-    +ServiceBinding[] findByApplication(TenantId, string)
-    +void removeByServiceInstance(TenantId, ServiceInstanceId)
+  class LogEntry {
+    category
+    severity
+    eventType
+    subject
+    actor
   }
-}
-
-package "domain.services" {
-  class EndpointResolver {
-    -PrivateEndpointRepository endpoints
-    +PrivateEndpoint resolveForInstance(TenantId, ServiceInstanceId)
-    +bool isReachable(TenantId, ServiceInstanceId)
-  }
-}
-
-ServiceInstance       "1" --> "0..1" PrivateEndpoint : references
-PrivateEndpoint       "0..*" -- "1"  ServiceInstance : belongs to
-ServiceBinding        "0..*" -- "1"  ServiceInstance : binds
-EndpointResolver      --> PrivateEndpointRepository : uses
-
-ServiceInstanceRepository ..> ServiceInstance
-PrivateEndpointRepository ..> PrivateEndpoint
-ServiceBindingRepository  ..> ServiceBinding
-
-@enduml
+  TenantEntry "1" --> "*" ServiceInstance
+  TenantEntry "1" --> "*" UserAccount
+  ServiceInstance "1" --> "*" PrivateEndpoint
+  ServiceInstance "1" --> "*" ServiceBinding
+  PrivateEndpoint "1" --> "*" ServiceBinding : address of
+  UserAccount "*" --> "*" Role
 ```
 
----
+## State diagrams
 
-## 2. Hexagonal Architecture Diagram
+### Private endpoint
 
-```plantuml
-@startuml private-link-hexagon
-
-skinparam componentStyle rectangle
-
-package "Primary Adapters (Driving)" {
-  [HTTP REST Controller]   as HTTP
-  [CLI Controller]         as CLI
-  [Web Controller]         as WEB
-  [GUI Controller]         as GUI
-}
-
-package "Application Core" {
-  package "Use Cases" {
-    [ManageServiceInstancesUseCase]  as UC1
-    [ManagePrivateEndpointsUseCase]  as UC2
-    [ManageServiceBindingsUseCase]   as UC3
-  }
-  package "Domain" {
-    [ServiceInstance]  as E1
-    [PrivateEndpoint]  as E2
-    [ServiceBinding]   as E3
-    [EndpointResolver] as DS1
-  }
-  package "Ports (interfaces)" {
-    [ServiceInstanceRepository]  as P1
-    [PrivateEndpointRepository]  as P2
-    [ServiceBindingRepository]   as P3
-  }
-}
-
-package "Secondary Adapters (Driven)" {
-  [MemoryServiceInstanceRepository] as M1
-  [MemoryPrivateEndpointRepository] as M2
-  [MemoryServiceBindingRepository]  as M3
-  [FileServiceInstanceRepository]   as F1
-  [MongoServiceInstanceRepository]  as DB1
-}
-
-HTTP --> UC1
-HTTP --> UC2
-HTTP --> UC3
-CLI  --> UC1
-CLI  --> UC2
-CLI  --> UC3
-WEB  --> UC1
-GUI  --> UC1
-
-UC1 --> P1
-UC1 --> P2
-UC2 --> P2
-UC2 --> P1
-UC3 --> P3
-UC3 --> P1
-UC3 --> P2
-UC3 --> DS1
-DS1 --> P2
-
-P1 <|.. M1
-P1 <|.. F1
-P1 <|.. DB1
-P2 <|.. M2
-P3 <|.. M3
-
-@enduml
+```mermaid
+stateDiagram-v2
+  [*] --> pendingAcceptance : request
+  pendingAcceptance --> approved : approve (IP, host name, port)
+  pendingAcceptance --> rejected : reject
+  pendingAcceptance --> failed
+  approved --> ready
+  approved --> disconnected
+  approved --> failed
+  ready --> disconnected
+  ready --> failed
+  disconnected --> ready
+  disconnected --> failed
+  rejected --> pendingAcceptance : request again
+  failed --> pendingAcceptance : request again
 ```
 
----
+### Service instance (derived from its endpoints)
 
-## 3. Private Endpoint Approval Sequence Diagram
-
-```plantuml
-@startuml private-link-approval-sequence
-
-actor "Platform Admin" as Admin
-participant "HTTP Controller\n(PrivateEndpoint)" as Ctrl
-participant "ManagePrivateEndpoints\nUseCase" as UC
-participant "ServiceInstance\nRepository" as IR
-participant "PrivateEndpoint\nRepository" as ER
-participant "IaaS Provider\n(Azure/AWS/GCP)" as IaaS
-
-== Create Service Instance ==
-Admin -> Ctrl : POST /api/v1/service-instances\n{name, resourceId, iaasProvider}
-Ctrl -> UC : createInstance(req)
-UC -> IR : save(ServiceInstance{status=pending})
-UC --> Ctrl : UsecaseResult{id}
-Ctrl --> Admin : 201 Created {id}
-
-== Create Private Endpoint ==
-Admin -> Ctrl : POST /api/v1/private-endpoints\n{serviceInstanceId, name, ...}
-Ctrl -> UC : createEndpoint(req)
-UC -> IR : findById(serviceInstanceId)
-IR --> UC : ServiceInstance
-UC -> ER : save(PrivateEndpoint{status=pendingAcceptance})
-UC -> IR : update(instance{status=provisioning})
-UC --> Ctrl : UsecaseResult{endpointId}
-Ctrl --> Admin : 201 Created {id}
-
-== IaaS Approves Connection ==
-IaaS -> Ctrl : POST /api/v1/private-endpoints/:id/approve\n{providerEndpointId, privateIpAddress, hostname, port}
-Ctrl -> UC : approveEndpoint(req)
-UC -> ER : update(endpoint{status=approved, hostname, ip, port})
-UC -> IR : update(instance{status=ready})
-UC --> Ctrl : UsecaseResult
-Ctrl --> IaaS : 200 OK
-
-== Application Creates Binding ==
-Admin -> Ctrl : POST /api/v1/service-bindings\n{serviceInstanceId, applicationId}
-Ctrl -> UC : createBinding(req)
-UC -> IR : findById(serviceInstanceId) → ready
-UC -> ER : resolveForInstance → hostname + ip
-UC -> ER : save(ServiceBinding{hostname, ip, status=active})
-UC --> Ctrl : UsecaseResult{bindingId}
-Ctrl --> Admin : 201 Created {id, hostname, privateIpAddress}
-
-@enduml
+```mermaid
+stateDiagram-v2
+  [*] --> pending : no endpoint yet
+  pending --> provisioning : endpoint requested
+  provisioning --> ready : an endpoint is ready
+  provisioning --> failed : only rejected or failed endpoints
+  ready --> provisioning : no ready endpoint, one pending, approved or disconnected
+  ready --> failed : no ready endpoint, only rejected or failed ones
+  failed --> provisioning : request again
+  ready --> suspended : suspend (wins over every other state)
+  suspended --> ready : resume (state derived again)
 ```
 
----
+## Sequence — request, approve, bind
 
-## 4. Infrastructure / Persistence Strategy Diagram
+```mermaid
+sequenceDiagram
+  actor NA as Network administrator
+  actor DEV as Developer
+  participant API as OData engine
+  participant I as ManageInstancesUseCase
+  participant E as ManageEndpointsUseCase
+  participant B as ManageBindingsUseCase
+  participant R as Repositories
+  NA->>API: POST ServiceInstances {azure, resourceId, region}
+  API->>I: create (Manage, quota, resource ID format)
+  I->>R: save instance (pending)
+  NA->>API: POST PrivateEndpoints {serviceInstanceId}
+  API->>E: create (provider and region of the instance)
+  E->>R: save endpoint (pendingAcceptance), refresh instance
+  NA->>API: ApproveEndpoint {id, 10.20.4.12, host, 1433}
+  API->>E: approve (private address, transition)
+  E->>R: endpoint approved, instance provisioning
+  NA->>API: SetEndpointStatus {id, ready}
+  E->>R: endpoint ready, instance ready
+  DEV->>API: POST ServiceBindings {serviceInstanceId, applicationId}
+  API->>B: create (Bind, ready endpoint, one per application, quota)
+  B->>R: binding with host name, address and port
+  API-->>DEV: binding with credentials
+```
 
-```plantuml
-@startuml private-link-persistence
+## Sequence — request of a tenant user
 
-interface ServiceInstanceRepository
-interface PrivateEndpointRepository
-interface ServiceBindingRepository
+```mermaid
+sequenceDiagram
+  participant UI as Browser
+  participant G as Tenant guard
+  participant API as OData engine
+  participant U as Use case
+  participant R as Repository
+  UI->>G: request with token
+  G->>G: verify the token, tenant from the token
+  alt tenant suspended
+    G-->>UI: 403
+  else active
+    G->>API: caller (user, scopes, tenant)
+    API->>U: command
+    U->>U: scope check
+    U->>R: read and write in the tenant
+    U-->>UI: result in the caller's language
+  end
+```
 
-class ServiceInstanceRepository  implements ServiceInstanceRepository
-class PrivateEndpointRepository  implements PrivateEndpointRepository
-class ServiceBindingRepository   implements ServiceBindingRepository
+## Frontend structure
 
-class FileServiceInstanceRepository    implements ServiceInstanceRepository
-class MongoServiceInstanceRepository   implements ServiceInstanceRepository
+```mermaid
+flowchart TB
+  App[App view: ShellBar with search, notifications, help, user menu;<br/>side navigation]
+  App --> Overview[Overview: key figures, quotas,<br/>endpoints waiting for approval]
+  App --> Instances[Service instances]
+  Instances --> Detail[Instance: details, endpoints, bindings]
+  App --> Endpoints[Private endpoints]
+  App --> Bindings[Bindings]
+  App --> Admin[Administration: users, roles, tenants, audit log]
+  Base[BaseController: dialogs, actions,<br/>approval workflow, navigation]
+  Overview & Instances & Detail & Endpoints & Bindings & Admin -.-> Base
+```
 
-note bottom of MemoryServiceInstanceRepository
-  Default backend.
-  Active when PRIVLINK_MONGO_URI
-  and PRIVLINK_DATA_DIR are unset.
-end note
+## Web interface (tabler.io)
 
-note bottom of FileServiceInstanceRepository
-  Activated when
-  PRIVLINK_DATA_DIR is set.
-  Persists NDJSON files.
-end note
+```mermaid
+flowchart LR
+  subgraph Page[layout.dt]
+    L[Left sidebar<br/>navigation by right<br/>collapses to icons]
+    M[Header: toggles, title, EN/DE, sign-out<br/>content block, toasts]
+    R[Right sidebar<br/>#aside-detail · account · language ·<br/>rights · notifications]
+  end
+  M -- htmx GET detail --> R
+  M -- htmx POST right toggle --> Row[_role_row.dt]
+  M -- form POST + CSRF --> PRG[redirect + flash]
+  WebPage[WebPage view model<br/>texts en/de, can(scope), csrf] -.-> Page
+```
 
-note bottom of MongoServiceInstanceRepository
-  Activated when
-  PRIVLINK_MONGO_URI is set.
-  Full MongoDB persistence.
-end note
+## Class diagram — file storage
 
-@enduml
+```mermaid
+classDiagram
+  class StoredFile {
+    StoredFileId id
+    TenantId tenantId
+    string name
+    string folder
+    string contentType
+    long size
+    string sha256
+    string[] labels
+    UserId createdBy
+    path() string
+    isOwnedBy(UserId) bool
+  }
+  class IManageFiles {
+    <<port>>
+    upload(UploadFileRequest) StoredFile
+    update(UpdateFileRequest) StoredFile
+    list(TenantId, Caller, folder) StoredFile[]
+    download(TenantId, StoredFileId, Caller) FileDownload
+    remove(TenantId, StoredFileId, Caller)
+    usage(TenantId, Caller) FileUsage
+  }
+  class IFileContentStore {
+    <<port>>
+    write(TenantId, key, bytes)
+    read(TenantId, key) bytes
+    remove(TenantId, key) bool
+    purgeTenant(TenantId) size_t
+  }
+  IManageFiles <|.. ManageFilesUseCase
+  ManageFilesUseCase --> IStoredFileRepository
+  ManageFilesUseCase --> IFileContentStore
+  IFileContentStore <|.. MemoryFileContentStore
+  IFileContentStore <|.. FilesystemFileContentStore
+  IStoredFileRepository <|.. StoredFileRepository
 ```

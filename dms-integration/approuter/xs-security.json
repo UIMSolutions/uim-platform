@@ -1,0 +1,96 @@
+{
+  "xsappname": "uim-dms-integration",
+  "tenant-mode": "dedicated",
+  "description": "UIM Document Management — content repositories (managed or CMIS), folders and documents with versions, check-out / check-in, permissions and lifecycle",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Read",
+      "description": "See repositories, folders and the accessible documents, download content and versions, the key figures"
+    },
+    {
+      "name": "$XSAPPNAME.Write",
+      "description": "Create and change folders and documents, upload content, check out / check in, activate and mark obsolete (includes Read)"
+    },
+    {
+      "name": "$XSAPPNAME.Manage",
+      "description": "Repositories and their checks, permissions, delete, archive and restore, cancel check-outs of others, demo content and housekeeping (includes Write)"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Users and roles of the built-in login, the tenant registry and the audit log"
+    }
+  ],
+  "authorities": [
+    "$XSAPPNAME.Read",
+    "$XSAPPNAME.Write"
+  ],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "Read documents",
+      "scope-references": [
+        "$XSAPPNAME.Read"
+      ]
+    },
+    {
+      "name": "Editor",
+      "description": "Edit documents and folders",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Write"
+      ]
+    },
+    {
+      "name": "Manager",
+      "description": "Manage repositories, permissions and the lifecycle",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Write",
+        "$XSAPPNAME.Manage"
+      ]
+    },
+    {
+      "name": "Administrator",
+      "description": "Everything",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Write",
+        "$XSAPPNAME.Manage",
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "DmsViewer",
+      "role-template-references": [
+        "$XSAPPNAME.Viewer"
+      ]
+    },
+    {
+      "name": "DmsEditor",
+      "role-template-references": [
+        "$XSAPPNAME.Editor"
+      ]
+    },
+    {
+      "name": "DmsManager",
+      "role-template-references": [
+        "$XSAPPNAME.Manager"
+      ]
+    },
+    {
+      "name": "DmsAdministrator",
+      "role-template-references": [
+        "$XSAPPNAME.Administrator"
+      ]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.hana.ondemand.com/**",
+      "https://*.cfapps.*.hana.ondemand.com/**",
+      "http://localhost:5000/**"
+    ]
+  }
+}

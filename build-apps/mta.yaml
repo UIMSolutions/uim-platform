@@ -1,0 +1,102 @@
+_schema-version: "3.3"
+ID: uim-build-apps
+version: 3.0.0
+description: UIM Build Apps — low-code applications for web and mobile (pages, components, data, logic flows, checks and builds); D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  # ── D / vibe.d backend ────────────────────────────────────────────────────
+  # Users go through the approuter (XSUAA); the health check is public.
+  # dmd: uim-framework ~main does not build with ldc2 at the moment.
+  - name: build-apps-srv
+    type: custom
+    path: backend
+    build-parameters:
+      builder: custom
+      commands:
+        - dub build --build=release --config=defaultRun --compiler=dmd
+        - dub build --build=release --config=cli --compiler=dmd
+        - rm -rf dist && mkdir -p dist/config
+        - cp build/uim-build-apps-platform-service build/uim-build-apps-cli dist/
+        - cp config/default.json dist/config/
+      build-result: dist
+    parameters:
+      buildpack: binary_buildpack
+      command: ./uim-build-apps-platform-service
+      memory: 256M
+      disk-quota: 512M
+      health-check-type: http
+      health-check-http-endpoint: /health
+    properties:
+      BUILD_APPS_HOST: 0.0.0.0
+      # The bound MongoDB service ("build-apps-mongodb") provides mongoUri;
+      # with several instances only mongodb is a shared storage.
+      BUILD_APPS_STORAGE: mongodb
+      BUILD_APPS_MONGO_DATABASE: uim_build_apps
+      BUILD_APPS_FRONTEND_DIR: ""
+      # authentication: the XSUAA binding below switches the service to xsuaa mode
+      BUILD_APPS_AUTH_MODE: open
+    provides:
+      - name: build-apps-srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: build-apps-xsuaa
+      - name: build-apps-mongodb
+      - name: build-apps-config
+
+  # ── Approuter (serves the Fiori app from resources/) ──────────────────────
+  - name: build-apps-approuter
+    type: approuter.nodejs
+    path: approuter
+    build-parameters:
+      builder: custom
+      commands:
+        - rm -rf resources
+        - cp -r ../frontend resources
+        - rm -rf resources/test resources/localService resources/node_modules resources/dist
+        - npm install --omit=dev
+    parameters:
+      memory: 256M
+      disk-quota: 512M
+      keep-existing-routes: true
+    requires:
+      - name: build-apps-xsuaa
+      - name: build-apps-srv-api
+        group: destinations
+        properties:
+          name: build-apps-srv
+          url: ~{srv-url}
+          forwardAuthToken: true
+          timeout: 60000
+
+resources:
+  - name: build-apps-xsuaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: approuter/xs-security.json
+      config:
+        xsappname: uim-build-apps-${space}
+
+  # A MongoDB instance (e.g. a user-provided service with {"uri": "mongodb://…"},
+  # tagged "mongodb"): cf cups build-apps-mongodb -p '{"uri":"mongodb://user:pw@host:27017"}' -t mongodb
+  - name: build-apps-mongodb
+    type: org.cloudfoundry.existing-service
+    parameters:
+      service-name: build-apps-mongodb
+
+  # secretKey seals the credentials of the connections: set it here, because the
+  # file system of an application is not kept. The credentials of the service
+  # named "build-apps-config" in VCAP_SERVICES override the configuration:
+  #   cf update-user-provided-service build-apps-config \
+  #     -p '{"secretKey":"<32+ random characters>","buildRetentionDays":180,"logRetentionDays":60,"defaultLanguage":"de"}'
+  - name: build-apps-config
+    type: org.cloudfoundry.user-provided-service
+    parameters:
+      service-name: build-apps-config
+      config:
+        workerTenants: ["default"]

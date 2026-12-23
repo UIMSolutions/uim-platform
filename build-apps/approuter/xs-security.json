@@ -1,0 +1,96 @@
+{
+  "xsappname": "uim-build-apps",
+  "tenant-mode": "dedicated",
+  "description": "UIM Build Apps — low-code applications: pages, components, data, logic flows and builds",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Read",
+      "description": "Read applications, their content, components, builds and the key figures"
+    },
+    {
+      "name": "$XSAPPNAME.Build",
+      "description": "Check and build applications (includes Read)"
+    },
+    {
+      "name": "$XSAPPNAME.Design",
+      "description": "Create, change and deploy applications, their content and components, demo content and housekeeping (includes Build)"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Users and roles of the built-in login, the tenant registry and the audit log"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "Read only",
+      "scope-references": [
+        "$XSAPPNAME.Read"
+      ]
+    },
+    {
+      "name": "Tester",
+      "description": "Check and build applications",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Build"
+      ]
+    },
+    {
+      "name": "Developer",
+      "description": "Design, build and deploy applications",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Build",
+        "$XSAPPNAME.Design"
+      ]
+    },
+    {
+      "name": "Administrator",
+      "description": "Everything",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Build",
+        "$XSAPPNAME.Design",
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "BuildAppsViewer",
+      "role-template-references": [
+        "$XSAPPNAME.Viewer"
+      ]
+    },
+    {
+      "name": "BuildAppsTester",
+      "role-template-references": [
+        "$XSAPPNAME.Tester"
+      ]
+    },
+    {
+      "name": "BuildAppsDeveloper",
+      "role-template-references": [
+        "$XSAPPNAME.Developer"
+      ]
+    },
+    {
+      "name": "BuildAppsAdministrator",
+      "role-template-references": [
+        "$XSAPPNAME.Administrator"
+      ]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.hana.ondemand.com/**",
+      "https://*.cfapps.*.hana.ondemand.com/**",
+      "http://localhost:5000/**"
+    ]
+  },
+  "authorities": [
+    "$XSAPPNAME.Read",
+    "$XSAPPNAME.Build"
+  ]
+}

@@ -1,171 +1,239 @@
-# UML — Datasphere Data Composer
+# UML — Datasphere Composer Service
 
+## Component diagram (hexagonal layers)
 
-## Documentation update
-
-This document is maintained alongside the implementation, deployment manifests, and tests for the same package so the service documentation stays aligned with the codebase.
-
-## Domain Entity Relationships
-
-```plantuml
-@startuml
-package "Domain" {
-  entity DataProvider {
-    + DataProviderId id
-    + TenantId tenantId
-    + string name
-    + DataProviderStatus status
-    + string systemType
-    + string connectionUrl
-    + string region
-  }
-
-  entity DataProduct {
-    + DataProductId id
-    + TenantId tenantId
-    + DataProviderId providerId
-    + string name
-    + DataProductStatus status
-    + AttributeSchema[] schema
-    + bool enabled
-  }
-
-  entity UnificationRule {
-    + UnificationRuleId id
-    + TenantId tenantId
-    + string name
-    + int priority
-    + UnificationModel model
-    + string[] identifierAttributes
-    + bool unique_
-    + bool triggerMerge
-    + bool preventMerge
-    + bool active
-  }
-
-  entity DataSourceConfig {
-    + DataSourceConfigId id
-    + TenantId tenantId
-    + DataProductId dataProductId
-    + DataProviderId providerId
-    + DataQualityRank qualityRank
-    + TimestampConfig timestampConfig
-    + IdentifierMapping[] identifierMappings
-    + bool enabled
-    + string[] disabledRuleIds
-  }
-
-  entity AttributeMapping {
-    + AttributeMappingId id
-    + TenantId tenantId
-    + DataSourceConfigId configId
-    + string sourceAttributeName
-    + string targetAttributeName
-    + MappingTransformation[] transformations
-    + bool active
-  }
-
-  entity CustomerProfile {
-    + CustomerProfileId id
-    + TenantId tenantId
-    + string externalId
-    + string email
-    + string fullName
-    + string[] sourceProductIds
-    + int mergedProfileCount
-  }
-
-  entity CompositionRun {
-    + CompositionRunId id
-    + TenantId tenantId
-    + string name
-    + CompositionRunStatus status
-    + string triggeredBy
-    + string[] dataProductIds
-    + long totalInputRecords
-    + long createdProfiles
-  }
-
-  entity TenantUser {
-    + TenantUserId id
-    + TenantId tenantId
-    + string email
-    + TenantUserRole role
-    + bool active
-  }
-
-  DataProvider "1" --> "many" DataProduct : provides
-  DataProduct "1" --> "many" DataSourceConfig : configured by
-  DataSourceConfig "1" --> "many" AttributeMapping : has
-  DataSourceConfig "many" --> "many" UnificationRule : enabled/disabled
-  CompositionRun "many" --> "many" DataProduct : processes
-  CompositionRun --> "many" CustomerProfile : produces
-}
-@enduml
+```mermaid
+flowchart LR
+  subgraph Presentation
+    OData[ODataController<br/>ComposerODataEngine]
+    REST[ComposerApiController<br/>/api/v1/datasphere-composer]
+    Auth[AuthController /auth]
+    Web[FrontendController /app]
+    CLI[CLI commands]
+  end
+  subgraph Application
+    CAT[ManageProviders, Products, Rules,<br/>Configs, Mappings, Records]
+    CMP[ComposeUseCase, ProfilesUseCase]
+    ACC[AccessUseCase, ManageRoles,<br/>ManageTenants, AuditLog, Housekeeping]
+    SVC[NotificationService, SearchService,<br/>ComposerStatisticsService]
+  end
+  subgraph Domain
+    CHK[Composition checker]
+    UNI[Unifier: map, match, merge, survive]
+    ENT[Entities, quotas, roles,<br/>messages en/de]
+  end
+  subgraph Driven[Driven ports]
+    REPO[Repositories, unit of work]
+    SEC[IPasswordHasher, ITokenIssuer, IClock]
+  end
+  subgraph Adapters
+    DOC[DocumentRepository + mappers]
+    STORE[(memory / JSON / SQLite / MongoDB)]
+    CRY[Pbkdf2PasswordHasher, Hs256TokenIssuer]
+  end
+  WRK[HousekeepingWorker]
+  REST --> OData
+  OData & CLI --> CAT & CMP & ACC & SVC
+  Auth --> ACC
+  WRK --> ACC
+  CAT & CMP & ACC --> ENT
+  CMP --> CHK & UNI
+  CAT & CMP & ACC & SVC --> REPO
+  ACC --> SEC
+  REPO --> DOC --> STORE
+  SEC --> CRY
 ```
 
-## Hexagonal Architecture
+## Class diagram — domain
 
-```plantuml
-@startuml
-package "Presentation" {
-  [HTTP Controllers]
-  [CLI MVC]
-  [Web MVC]
-  [GUI MVC]
-}
-
-package "Application" {
-  [Use Cases]
-  [DTOs]
-}
-
-package "Domain" {
-  [Entities]
-  [Port Interfaces]
-  [Validators]
-  [Enums / Value Types]
-}
-
-package "Infrastructure" {
-  [Memory Repositories]
-  [Container / DI]
-  [Config]
-}
-
-[HTTP Controllers] --> [Use Cases]
-[CLI MVC] --> [Use Cases]
-[Use Cases] --> [Entities]
-[Use Cases] --> [Port Interfaces]
-[Memory Repositories] ..|> [Port Interfaces]
-[Container / DI] --> [Memory Repositories]
-[Container / DI] --> [Use Cases]
-[Container / DI] --> [HTTP Controllers]
-@enduml
+```mermaid
+classDiagram
+  class DataProvider {
+    string name
+    SystemType systemType
+    ProviderStatus status
+    string connectionUrl
+    string region
+  }
+  class DataProduct {
+    DataProviderId providerId
+    string name
+    string namespace
+    string schemaVersion
+    string schema
+    ProductStatus status
+    bool enabled
+    attributes() AttributeSchema[]
+  }
+  class DataSourceConfig {
+    DataProductId dataProductId
+    QualityRank qualityRank
+    TimestampFormat timestampFormat
+    string timestampField
+    IdentifierMapping[] identifierMappings
+    UnificationRuleId[] disabledRuleIds
+    bool enabled
+  }
+  class AttributeMapping {
+    DataSourceConfigId configId
+    string sourceAttributeName
+    string targetAttributeName
+    TransformationType transformation
+    string transformationParameter
+    string delimiter
+    int sortOrder
+    bool active
+  }
+  class SourceRecord {
+    DataProductId dataProductId
+    string externalId
+    string attributes
+    values() string[string]
+  }
+  class UnificationRule {
+    string name
+    int priority
+    UnificationModel model
+    string[] identifierAttributes
+    int matchThreshold
+    bool unique_
+    bool triggerMerge
+    bool preventMerge
+    bool active
+  }
+  class CompositionRun {
+    string name
+    RunStatus status
+    long startedAt
+    long finishedAt
+    int processedRecords
+    int createdProfiles
+    int mergedProfiles
+    int matches
+    int preventedMerges
+    Finding[] findings
+    string[] runLog
+    mergeRatePercent() int
+  }
+  class CustomerProfile {
+    string externalId
+    string fullName
+    string email
+    string phone
+    string city
+    DataProductId[] sourceProductIds
+    SourceRecordId[] sourceRecordIds
+    CompositionRunId runId
+    name() string
+  }
+  class Finding {
+    FindingSeverity severity
+    string code
+    string objectType
+    string objectId
+    message(language) string
+  }
+  class TenantEntry {
+    Plan plan
+    TenantStatus status
+    long maxDataProducts
+    long maxRunsPerDay
+    long maxUsers
+  }
+  class UserAccount {
+    string displayName
+    string language
+    string[] roles
+    bool locked
+  }
+  class Role {
+    string name
+    string[] scopes
+    bool builtIn
+  }
+  DataProvider "1" --> "*" DataProduct
+  DataProduct "1" --> "0..1" DataSourceConfig
+  DataProduct "1" --> "*" SourceRecord
+  DataSourceConfig "1" --> "*" AttributeMapping
+  DataSourceConfig ..> UnificationRule : disables / maps identifiers
+  CompositionRun "1" --> "*" Finding
+  CompositionRun "1" --> "*" CustomerProfile
+  CustomerProfile ..> SourceRecord : composed from
+  UserAccount "*" --> "*" Role
 ```
 
-## Composition Run Sequence
+Every entity carries `tenantId`, `createdAt/By` and `updatedAt/By`. TenantEntry lives in the provider tenant.
 
-```plantuml
-@startuml
-actor User
-participant "RunController" as C
-participant "ManageCompositionRunsUseCase" as UC
-participant "CompositionRunRepository" as R
+## State diagrams
 
-User -> C : POST /api/v1/composer/runs
-C -> UC : start(StartCompositionRunRequest)
-UC -> R : save(CompositionRun{status=pending})
-R --> UC : ok
-UC --> C : UsecaseResult(id)
-C --> User : 201 Created {id}
+### Composition run
 
-User -> C : POST /api/v1/composer/runs/{id}/action {action: "cancel"}
-C -> UC : performAction(CompositionRunActionRequest)
-UC -> R : findById(tenantId, id)
-R --> UC : CompositionRun
-UC -> R : update(run{status=cancelled})
-UC --> C : UsecaseResult(ok)
-C --> User : 200 OK
-@enduml
+```mermaid
+stateDiagram-v2
+  [*] --> completed : plan without errors, records mapped and merged
+  [*] --> failed : errors in the check (no data product, no rule)
+  completed --> [*] : housekeeping after runRetentionDays (not the latest successful run)
+  failed --> [*] : housekeeping or delete
+```
+
+A run is synchronous: the request that starts it returns the finished run.
+
+### Freshness of the profiles
+
+```mermaid
+stateDiagram-v2
+  [*] --> neverComposed : records but no run
+  neverComposed --> current : run completed
+  current --> outdated : configuration, mapping, rule or record changed after the run
+  outdated --> current : run completed
+```
+
+The notifications report `neverComposed` and `profilesOutdated`.
+
+## Sequence — composition run
+
+```mermaid
+sequenceDiagram
+  actor O as Operator
+  participant UI as Fiori UI
+  participant API as OData engine
+  participant C as ComposeUseCase
+  participant K as Composition checker
+  participant U as Unifier
+  participant R as Repositories
+  O->>UI: Start run (data products)
+  UI->>API: StartRun
+  API->>C: start(request)
+  C->>C: scope Compose, daily run quota
+  C->>R: providers, products, configs, mappings, rules, records
+  C->>K: planComposition
+  alt errors
+    C->>R: save failed run with findings
+  else plan
+    C->>U: map records, match by rules, merge, survivorship
+    C->>R: replace the profiles (one batch), save completed run
+  end
+  C-->>UI: run with figures, findings and log
+```
+
+## Sequence — request of a tenant user
+
+```mermaid
+sequenceDiagram
+  participant UI as Browser
+  participant G as Tenant guard
+  participant API as OData engine
+  participant U as Use case
+  participant R as Repository
+  UI->>G: request with token
+  G->>G: verify the token, tenant from the token
+  alt tenant suspended
+    G-->>UI: 403
+  else active
+    G->>API: caller (user, scopes, tenant)
+    API->>U: command
+    U->>U: scope check
+    U->>R: read and write in the tenant
+    U-->>UI: result in the caller's language
+  end
 ```

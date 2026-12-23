@@ -1,0 +1,161 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "uim.dms",
+    "type": "application",
+    "i18n": {
+      "bundleName": "uim.dms.i18n.i18n",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": ""
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "3.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/dms-integration/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0",
+          "localUri": "localService/metadata.xml"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://business-objects-experience"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "uim.dms.view.App",
+      "type": "XML",
+      "id": "root"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {},
+        "sap.ui.unified": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "uim.dms.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": ""
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "uim.dms.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true,
+        "bypassed": {
+          "target": "overview"
+        }
+      },
+      "routes": [
+        {
+          "name": "overview",
+          "pattern": "",
+          "target": "overview"
+        },
+        {
+          "name": "repositories",
+          "pattern": "repositories/:id:",
+          "target": "repositories"
+        },
+        {
+          "name": "folders",
+          "pattern": "folders/:id:",
+          "target": "folders"
+        },
+        {
+          "name": "documents",
+          "pattern": "documents/:id:",
+          "target": "documents"
+        },
+        {
+          "name": "permissions",
+          "pattern": "permissions/:id:",
+          "target": "permissions"
+        },
+        {
+          "name": "admin",
+          "pattern": "admin/:tab:",
+          "target": "admin"
+        }
+      ],
+      "targets": {
+        "overview": {
+          "id": "overview",
+          "name": "Overview",
+          "level": 1
+        },
+        "repositories": {
+          "id": "repositories",
+          "name": "Repositories",
+          "level": 2
+        },
+        "folders": {
+          "id": "folders",
+          "name": "Folders",
+          "level": 2
+        },
+        "documents": {
+          "id": "documents",
+          "name": "Documents",
+          "level": 2
+        },
+        "permissions": {
+          "id": "permissions",
+          "name": "Permissions",
+          "level": 2
+        },
+        "admin": {
+          "id": "admin",
+          "name": "Admin",
+          "level": 2
+        }
+      }
+    }
+  }
+}

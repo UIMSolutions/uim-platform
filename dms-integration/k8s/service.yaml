@@ -12,6 +12,6 @@ spec:
     app: dms-integration
   ports:
   - name: http
-    port: 8109
-    targetPort: 8109
     protocol: TCP
+    port: 8109
+    targetPort: http

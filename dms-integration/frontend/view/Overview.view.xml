@@ -1,0 +1,215 @@
+<mvc:View controllerName="uim.dms.controller.Overview" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button id="overviewCreate" text="{i18n>newDocument}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+          visible="{session>/canWrite}">
+          <customData><core:CustomData key="dialog" value="document"/></customData>
+        </Button>
+        <Button id="seedButton" text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canManage}"/>
+        <Button text="{i18n>housekeeping}" icon="sap-icon://wrench" press=".onHousekeeping" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <VBox id="kpis" binding="{/Statistics}">
+        <l:HorizontalLayout allowWrapping="true" class="sapUiSmallMargin">
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_repositories}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="repositories"/></customData>
+            <TileContent><NumericContent value="{path: 'repositories', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://database" withMargin="false"
+              valueColor="{parts: [{value: 'repositories'}, {path: 'repositories', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_activeRepositories}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="repositories?status=active"/></customData>
+            <TileContent><NumericContent value="{path: 'activeRepositories', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://status-positive" withMargin="false"
+              valueColor="{parts: [{value: 'activeRepositories'}, {path: 'activeRepositories', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_failedRepositories}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="repositories"/></customData>
+            <TileContent><NumericContent value="{path: 'failedRepositories', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://disconnected" withMargin="false"
+              valueColor="{parts: [{value: 'failedRepositories'}, {path: 'failedRepositories', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_folders}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="folders"/></customData>
+            <TileContent><NumericContent value="{path: 'folders', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://folder-blank" withMargin="false"
+              valueColor="{parts: [{value: 'folders'}, {path: 'folders', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_documents}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="documents"/></customData>
+            <TileContent><NumericContent value="{path: 'documents', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://document-text" withMargin="false"
+              valueColor="{parts: [{value: 'documents'}, {path: 'documents', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_draftDocuments}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="documents?status=draft"/></customData>
+            <TileContent><NumericContent value="{path: 'draftDocuments', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://edit" withMargin="false"
+              valueColor="{parts: [{value: 'draftDocuments'}, {path: 'draftDocuments', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_activeDocuments}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="documents?status=active"/></customData>
+            <TileContent><NumericContent value="{path: 'activeDocuments', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://accept" withMargin="false"
+              valueColor="{parts: [{value: 'activeDocuments'}, {path: 'activeDocuments', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_obsoleteDocuments}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="documents?status=obsolete"/></customData>
+            <TileContent><NumericContent value="{path: 'obsoleteDocuments', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://past" withMargin="false"
+              valueColor="{parts: [{value: 'obsoleteDocuments'}, {path: 'obsoleteDocuments', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_archivedDocuments}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="documents?status=archived"/></customData>
+            <TileContent><NumericContent value="{path: 'archivedDocuments', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://inbox" withMargin="false"
+              valueColor="{parts: [{value: 'archivedDocuments'}, {path: 'archivedDocuments', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_checkedOutDocuments}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="notifications"/></customData>
+            <TileContent><NumericContent value="{path: 'checkedOutDocuments', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+              valueColor="{parts: [{value: 'checkedOutDocuments'}, {path: 'checkedOutDocuments', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_restrictedDocuments}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="documents?confidentiality=confidential"/></customData>
+            <TileContent><NumericContent value="{path: 'restrictedDocuments', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://shield" withMargin="false"
+              valueColor="{parts: [{value: 'restrictedDocuments'}, {path: 'restrictedDocuments', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_expiringDocuments}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="notifications"/></customData>
+            <TileContent><NumericContent value="{path: 'expiringDocuments', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://appointment-2" withMargin="false"
+              valueColor="{parts: [{value: 'expiringDocuments'}, {path: 'expiringDocuments', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_versions}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="documents"/></customData>
+            <TileContent><NumericContent value="{path: 'versions', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://history" withMargin="false"
+              valueColor="{parts: [{value: 'versions'}, {path: 'versions', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_storageBytes}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="repositories"/></customData>
+            <TileContent><NumericContent value="{path: 'storageBytes', targetType: 'any', formatter: '.formatter.bytes'}" icon="sap-icon://database" withMargin="false"
+              truncateValueTo="10" valueColor="Neutral"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_permissions}" frameType="OneByOne" press=".onKpiPress" visible="{session>/canManage}">
+            <customData><core:CustomData key="target" value="permissions"/></customData>
+            <TileContent><NumericContent value="{path: 'permissions', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://key" withMargin="false"
+              valueColor="{parts: [{value: 'permissions'}, {path: 'permissions', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_checkInsLast24h}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="documents"/></customData>
+            <TileContent><NumericContent value="{path: 'checkInsLast24h', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://unlocked" withMargin="false"
+              valueColor="{parts: [{value: 'checkInsLast24h'}, {path: 'checkInsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_uploadsLast24h}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="documents"/></customData>
+            <TileContent><NumericContent value="{path: 'uploadsLast24h', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://upload" withMargin="false"
+              valueColor="{parts: [{value: 'uploadsLast24h'}, {path: 'uploadsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_changesLast24h}" frameType="OneByOne" press=".onKpiPress">
+            <customData><core:CustomData key="target" value="notifications"/></customData>
+            <TileContent><NumericContent value="{path: 'changesLast24h', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://edit" withMargin="false"
+              valueColor="{parts: [{value: 'changesLast24h'}, {path: 'changesLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_users}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+            <customData><core:CustomData key="target" value="admin:users"/></customData>
+            <TileContent><NumericContent value="{path: 'users', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://employee" withMargin="false"
+              valueColor="{parts: [{value: 'users'}, {path: 'users', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_lockedUsers}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+            <customData><core:CustomData key="target" value="admin:users"/></customData>
+            <TileContent><NumericContent value="{path: 'lockedUsers', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://locked" withMargin="false"
+              valueColor="{parts: [{value: 'lockedUsers'}, {path: 'lockedUsers', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_roles}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+            <customData><core:CustomData key="target" value="admin:roles"/></customData>
+            <TileContent><NumericContent value="{path: 'roles', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://role" withMargin="false"
+              valueColor="{parts: [{value: 'roles'}, {path: 'roles', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_tenants}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isProvider}">
+            <customData><core:CustomData key="target" value="admin:tenants"/></customData>
+            <TileContent><NumericContent value="{path: 'tenants', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://building" withMargin="false"
+              valueColor="{parts: [{value: 'tenants'}, {path: 'tenants', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+          <GenericTile class="aemKpiTile" header="{i18n>kpi_logWarningsLast24h}" frameType="OneByOne" press=".onKpiPress" visible="{session>/isAdmin}">
+            <customData><core:CustomData key="target" value="admin:logs"/></customData>
+            <TileContent><NumericContent value="{path: 'logWarningsLast24h', targetType: 'any', formatter: '.formatter.count'}" icon="sap-icon://message-warning" withMargin="false"
+              valueColor="{parts: [{value: 'logWarningsLast24h'}, {path: 'logWarningsLast24h', targetType: 'any'}], formatter: '.formatter.kpiColor'}"/></TileContent>
+          </GenericTile>
+        </l:HorizontalLayout>
+        <Panel headerText="{i18n>quotaTitle}" class="sapUiSmallMarginBeginEnd" expandable="true" expanded="true">
+          <HBox wrap="Wrap">
+            <VBox class="sapUiSmallMarginEnd" width="16rem">
+              <Label text="{i18n>quota_repositories}"/>
+              <ProgressIndicator percentValue="{parts: [{path: 'repositories', targetType: 'any'}, {path: 'repositoryQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+                displayValue="{parts: [{path: 'repositories', targetType: 'any'}, {path: 'repositoryQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+                state="{parts: [{path: 'repositories', targetType: 'any'}, {path: 'repositoryQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+            </VBox>
+            <VBox class="sapUiSmallMarginEnd" width="16rem">
+              <Label text="{i18n>quota_documents}"/>
+              <ProgressIndicator percentValue="{parts: [{path: 'documents', targetType: 'any'}, {path: 'documentQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+                displayValue="{parts: [{path: 'documents', targetType: 'any'}, {path: 'documentQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+                state="{parts: [{path: 'documents', targetType: 'any'}, {path: 'documentQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}" showValue="true"/>
+            </VBox>
+          </HBox>
+          <Text text="{i18n>quotaHint}" class="sapUiTinyMarginTop"/>
+        </Panel>
+      </VBox>
+      <Table id="checkedOutDocuments" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="8"
+        items="{path: '/Documents', parameters: {$filter: 'checkedOut eq true', $orderby: 'name', $select: 'id,folderPath,checkedOutAt'}}"
+        noDataText="{i18n>noCheckedOut}" itemPress=".onOpenDocument">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>checkedOutTitle}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>showAll}" press=".onAllDocuments"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>attr_name}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>attr_checkedOutBy}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="12rem"><Text text="{i18n>attr_checkedOutAt}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="5rem"><Text text="{i18n>attr_versionLabel}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{folderPath}"/>
+            <ObjectStatus text="{checkedOutBy}" icon="sap-icon://locked" state="Warning"/>
+            <Text text="{path: 'checkedOutAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <Text text="{versionLabel}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table id="recentDocuments" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="8"
+        items="{path: '/Documents', parameters: {$orderby: 'updatedAt desc', $select: 'id,folderPath'}}"
+        noDataText="{i18n>none_documents}" itemPress=".onOpenDocument">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>recentDocuments}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>showAll}" press=".onAllDocuments"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>attr_name}"/></Column>
+          <Column width="9rem"><Text text="{i18n>attr_documentType}"/></Column>
+          <Column width="9rem"><Text text="{i18n>attr_status}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="5rem"><Text text="{i18n>attr_versionLabel}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>attr_updatedAt}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{folderPath}"/>
+            <ObjectStatus text="{path: 'documentType', formatter: '.enumText'}" icon="{path: 'documentType', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{versionLabel}"/>
+            <Text text="{path: 'updatedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

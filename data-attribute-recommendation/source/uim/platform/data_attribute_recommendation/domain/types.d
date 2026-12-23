@@ -11,30 +11,10 @@ mixin(ShowModule!());
 
 @safe:
 // --- Type aliases ---
-struct DatasetId {
-  mixin(IdTemplate);
-}
-
-struct DataRecordId {
-  mixin(IdTemplate);
-}
-
-struct ModelConfigurationId {
-  mixin(IdTemplate);
-}
-
-struct TrainingJobId {
-  mixin(IdTemplate);
-}
-
-struct DeploymentId {
-  mixin(IdTemplate);
-}
-
-struct InferenceRequestId {
-  mixin(IdTemplate);
-}
-
-struct InferenceResultId {
-  mixin(IdTemplate);
-}
+alias DatasetId = StringId!"Dataset";
+alias DataRecordId = StringId!"DataRecord";
+alias ModelConfigurationId = StringId!"ModelConfiguration";
+alias TrainingJobId = StringId!"TrainingJob";
+alias DeploymentId = StringId!"Deployment";
+alias InferenceRequestId = StringId!"InferenceRequest";
+alias InferenceResultId = StringId!"InferenceResult";

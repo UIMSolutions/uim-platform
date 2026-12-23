@@ -1,0 +1,18 @@
+.yamlink/
+# local approuter environment: XSUAA credentials and destinations (secrets)
+approuter/default-env.json
+approuter/node_modules/
+# kubernetes secrets (copy of k8s/secret.example.yaml)
+k8s/secret.yaml
+# D build output and local data
+backend/build/
+backend/.dub/
+backend/*-test-*
+backend/data/*.json
+backend/data/*.db
+backend/data/files/
+# MTA build
+mta_archives/
+.mta/
+frontend/node_modules/
+frontend/dist/

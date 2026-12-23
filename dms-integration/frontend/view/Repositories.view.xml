@@ -1,0 +1,70 @@
+<mvc:View controllerName="uim.dms.controller.Repositories" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="page" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>hint_repositories}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="table"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/filters/repositories/repositoryType}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTypes}"
+          width="12rem" items="{path: 'view>/lists/repositoryTypes', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/repositories/status}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="12rem" items="{path: 'view>/lists/repositoryStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="table" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        noDataText="{i18n>none_repositories}" itemPress=".onOpenRow" sticky="ColumnHeaders,HeaderToolbar"
+        items="{path: '/Repositories', parameters: {$orderby: 'name', $select: 'id,description,isDefault,lastError,capacityLimitBytes,updatedAt,updatedBy'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>nav_repositories}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="create" text="{i18n>create}" icon="sap-icon://add" press=".onOpenDialog" type="Emphasized" visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="repository"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="table"/><core:CustomData key="dialog" value="repository"/></customData>
+            </Button>
+            <Button text="{i18n>check}" icon="sap-icon://connected" press=".onCheck" visible="{session>/canManage}"/>
+            <Button text="{i18n>nav_folders}" icon="sap-icon://folder-blank" press=".onShowFolders"/>
+            <Button text="{i18n>nav_documents}" icon="sap-icon://document-text" press=".onShowDocuments"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="table"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="14rem"><Text text="{i18n>attr_name}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>attr_repositoryType}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>attr_status}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>attr_folders}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>attr_documents}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>attr_usedBytes}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>attr_lastCheckedAt}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{= %{isDefault} ? ${i18n>defaultRepository} : ${description} }"/>
+            <ObjectIdentifier title="{path: 'repositoryType', formatter: '.enumText'}" text="{externalUrl}"/>
+            <ObjectStatus text="{= ${lastError} ? ${i18n>enum_error} : ${path: 'status', formatter: '.enumText'} }"
+              state="{= ${lastError} ? 'Error' : ${path: 'status', formatter: '.formatter.state'} }"
+              icon="{= ${lastError} ? 'sap-icon://error' : ${path: 'status', formatter: '.formatter.icon'} }" tooltip="{lastError}"/>
+            <Text text="{path: 'folders', targetType: 'any', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'documents', targetType: 'any', formatter: '.formatter.count'}"/>
+            <ProgressIndicator percentValue="{parts: [{path: 'usedBytes', targetType: 'any'}, {path: 'capacityLimitBytes', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: [{path: 'usedBytes', targetType: 'any'}, {path: 'capacityLimitBytes', targetType: 'any'}], formatter: '.formatter.capacity'}"
+              state="{parts: [{path: 'usedBytes', targetType: 'any'}, {path: 'capacityLimitBytes', targetType: 'any'}], formatter: '.formatter.quotaState'}"
+              showValue="true" displayOnly="true"/>
+            <Text text="{path: 'lastCheckedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

@@ -9,6 +9,7 @@
 module uim.platform.event_mesh.domain.types.ids;
 
 import uim.platform.event_mesh;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 

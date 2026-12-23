@@ -9,6 +9,7 @@
 module uim.platform.abap_compiler.domain.types.ids;
 
 import uim.platform.abap_compiler;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 mixin(ShowModule!());
 

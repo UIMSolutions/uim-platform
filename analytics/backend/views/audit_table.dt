@@ -17,6 +17,6 @@
             td
               span.badge(class=page.severityBadge(e.severity), title=page.t("severity." ~ e.severity))= e.eventType
               .small.text-secondary= page.t("category." ~ e.category)
-            td(style="overflow-wrap: anywhere")= e.message
+            td(style="overflow-wrap: anywhere")= page.auditText(e)
   - if (total > items.length)
     .card-footer.text-secondary= page.t("common.more", items.length.to!string, total.to!string)

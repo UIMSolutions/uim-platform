@@ -1,0 +1,50 @@
+name "analytics"
+description "Analytics service inspired by SAP Analytics Cloud — data connections (SAP Datasphere, SAP HANA, SAP S/4HANA, SAP BW, OData, SQL, files) with checks, insight assets (stories, dashboards, models, planning views, datasets) with dimensions, measures, folders and a publish/archive lifecycle. Multi-tenant (tenant registry, plans, quotas). D/vibe.d backend with REST, OData v4 (SAP Fiori), a tabler.io/htmx web console, a file storage, built-in JWT login with users and roles, XSUAA, notifications, central search and a CLI; storage in memory, a JSON file, SQLite or MongoDB"
+homepage "https://github.com/UIMSolutions/uim-platform"
+authors "Ozan Nurettin Süel" "UI Manufaktur (R.I.P)"
+copyright "Copyright © 2018-2026, Ozan Nurettin Süel"
+license "Apache-2.0"
+
+targetPath "build"
+sourcePaths "source"
+importPaths "source"
+stringImportPaths "views" // Diet templates of the tabler.io console (/ui)
+
+// uim-framework brings uim.service: generic OData v4 engine, document stores,
+// HS256/RS256 token verification, configuration loader and the CLI framework.
+// vibe-d includes vibe.db.mongo (storage "mongodb").
+dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-foundation.git" version="~main"
+dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="~main"
+dependency "vibe-d" version="~>0.10.7"
+
+// storage "sqlite" (etc.c.sqlite3 of Phobos)
+libs "sqlite3"
+
+buildRequirements "allowWarnings" "silenceDeprecations"
+
+// ── HTTP server: REST (/api/v1/analytics) + OData v4 (/odata/v4/analytics) + Fiori (/app) + console (/ui) + /auth ──
+// dub build --compiler=dmd            (or --config=defaultRun)
+// ./build/uim-analytics-platform-service
+configuration "defaultRun" {
+	targetType "executable"
+	targetName "uim-analytics-platform-service"
+	mainSourceFile "source/app.d"
+	excludedSourceFiles "source/cli.d"
+}
+
+// ── Command line interface ──────────────────────────────────────────────────
+// dub build --compiler=dmd --config=cli
+// ./build/uim-analytics-cli help
+configuration "cli" {
+	targetType "executable"
+	targetName "uim-analytics-cli"
+	mainSourceFile "source/cli.d"
+	excludedSourceFiles "source/app.d"
+}
+
+// ── Unit and flow tests (dub test --compiler=dmd) ───────────────────────────
+configuration "defaultTest" {
+	targetType "library"
+	sourcePaths "tests"
+	excludedSourceFiles "source/app.d" "source/cli.d"
+}

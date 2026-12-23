@@ -1,13 +1,15 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: cloud-datasphere-composer
+  name: datasphere-composer
+  namespace: uim-platform
   labels:
-    app: cloud-datasphere-composer
+    app: datasphere-composer
+    part-of: uim-platform
 spec:
   type: ClusterIP
   selector:
-    app: cloud-datasphere-composer
+    app: datasphere-composer
   ports:
   - name: http
     port: 8099

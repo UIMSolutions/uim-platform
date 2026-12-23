@@ -1,44 +1,61 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: cloud-datasphere-composer
+  name: datasphere-composer
+  namespace: uim-platform
   labels:
-    app: cloud-datasphere-composer
-    tier: platform-service
+    app: datasphere-composer
+    part-of: uim-platform
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: cloud-datasphere-composer
+      app: datasphere-composer
   template:
     metadata:
       labels:
-        app: cloud-datasphere-composer
+        app: datasphere-composer
     spec:
       containers:
-      - name: cloud-datasphere-composer
-        image: cloud-datasphere-composer:latest
+      - name: datasphere-composer
+        image: uim-platform/datasphere-composer:latest
         ports:
         - containerPort: 8099
+          protocol: TCP
         envFrom:
         - configMapRef:
-            name: cloud-datasphere-composer-config
+            name: datasphere-composer-config
+        - secretRef:
+            name: datasphere-composer-secret
         livenessProbe:
           httpGet:
-            path: /api/v1/health
+            path: /health
             port: 8099
           initialDelaySeconds: 10
           periodSeconds: 30
         readinessProbe:
           httpGet:
-            path: /api/v1/health
+            path: /health
             port: 8099
           initialDelaySeconds: 5
           periodSeconds: 10
         resources:
           requests:
+            memory: "64Mi"
             cpu: "100m"
-            memory: "128Mi"
           limits:
+            memory: "256Mi"
             cpu: "500m"
-            memory: "512Mi"
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 999
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      securityContext:
+        fsGroup: 999
+      volumes:
+      - name: data
+        emptyDir: {}   # replace with a PersistentVolumeClaim to keep the SQLite database

@@ -9,3 +9,11 @@ metadata:
 data:
   BUILD_APPS_HOST: "0.0.0.0"
   BUILD_APPS_PORT: "8112"
+  # sqlite on the volume /data (one replica) | mongodb (several replicas, BUILD_APPS_MONGO_URI in the secret)
+  BUILD_APPS_STORAGE: "sqlite"
+  BUILD_APPS_DATABASE_FILE: "/data/build-apps.db"
+  BUILD_APPS_FRONTEND_DIR: "/app/frontend"
+  # built-in login (users, roles, tenants); an XSUAA binding switches to XSUAA
+  BUILD_APPS_AUTH_MODE: "jwt"
+  BUILD_APPS_DEFAULT_LANGUAGE: "en"
+  BUILD_APPS_BUILD_RETENTION_DAYS: "90"

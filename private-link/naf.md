@@ -1,261 +1,144 @@
-# NAF v4 Architecture Views — SAP Private Link Service (UIM Platform)
+# NAF v4 Architecture Description — Private Link Service
 
-
-## Documentation update
-
-This document is maintained alongside the implementation, deployment manifests, and tests for the same package so the service documentation stays aligned with the codebase.
-
-> **NATO Architecture Framework v4 (NAFv4)** structured views for the
-> Private Link Service microservice within UIM Platform.
-
----
-
-## NV-1 — Overview & Scope
-
-| Attribute | Value |
+| | |
 |---|---|
-| **System Name** | UIM Private Link Platform Service |
-| **Version** | 1.0.0 |
-| **Date** | 2026-05-25 |
-| **Status** | Development |
-| **Owner** | UI Manufaktur / Ozan Nurettin Süel |
-| **License** | Apache-2.0 |
-| **Language** | D (dlang) with vibe.d framework |
-| **Architecture Style** | Hexagonal (Ports & Adapters) + Clean Architecture |
+| Architecture | UIM Private Link Service 3.0 |
+| Scope | service instances, private endpoints and their approval, bindings of applications, identity and access, multi tenancy |
+| Status | implemented (backend, Fiori UI, approuter, MTA) |
 
-### Mission Statement
+## 1. NAF v4 Grid Mapping
 
-Provide private, non-public-internet connectivity between applications running
-on a cloud platform (SAP BTP analog) and IaaS provider services (Azure, AWS,
-GCP) by managing private endpoints, service instances, and application bindings.
+| NAF v4 viewpoint | Section |
+|---|---|
+| C1 Capability Taxonomy, C2 Enterprise Vision | 2 |
+| S1 Service Taxonomy, S3 Service Interfaces | 3 |
+| L2 Logical Scenario, L4 Logical Activities | 4 |
+| Lr Lines / logical resources | 5 |
+| P2 Resource Structure | 6 |
+| L7 Information Model | 7 |
+| Ar Architecture Rationale | 8 |
 
-### Scope
+## 2. Capability View
 
-- Full lifecycle management of private link **service instances**
-- Approval workflow for **private endpoints** issued by IaaS providers
-- **Service bindings** that deliver hostname + private IP to consuming applications
-- Multi-tenant isolation across all resources
-- Pluggable storage: in-memory, NDJSON file-based, MongoDB
-
----
-
-## NV-2 — Capability Taxonomy
+### C1 – Capability Taxonomy
 
 ```
-Private Link Service
-├── Instance Management
-│   ├── Create service instance (specify IaaS resource ID, provider, plan)
-│   ├── Read / list service instances
-│   ├── Update instance metadata
-│   └── Delete instance (cascades endpoint + bindings)
-├── Endpoint Management
-│   ├── Provision private endpoint (triggers IaaS provider workflow)
-│   ├── Approve private endpoint (supply IP, hostname, port from IaaS side)
-│   ├── Reject / disconnect endpoint
-│   ├── Update endpoint status
-│   └── Delete endpoint
-├── Binding Management
-│   ├── Create service binding (requires instance.status == ready)
-│   ├── List / get bindings (returns hostname + IP credentials)
-│   └── Delete binding
-├── Observability
-│   └── Health check endpoint (/api/v1/health)
-└── Storage Adapters
-    ├── In-memory (default)
-    ├── File-based NDJSON (PRIVLINK_DATA_DIR)
-    └── MongoDB (PRIVLINK_MONGO_URI)
+Private Link
+├── C1.1 Connectivity
+│   ├── service instances per resource of Azure, AWS or Google Cloud (resource ID, region, plan, labels)
+│   ├── private endpoints: request, approve (private IP, host name, port), reject, state changes
+│   ├── state of an instance derived from its endpoints; suspend and resume
+│   └── resolve the address of an instance
+├── C1.2 Consumption
+│   ├── bindings of applications with credentials (host name, address, port)
+│   ├── revoke
+│   └── housekeeping of revoked bindings (retention)
+├── C1.3 Identity and Access
+│   ├── built-in login (JWT, PBKDF2, lockout) or SAP BTP XSUAA
+│   ├── users, roles, scopes (Read, Bind, Manage, Admin), profile, password change
+│   └── audit log
+├── C1.4 Multi Tenancy
+│   ├── tenant registry (onboard, suspend, offboard)
+│   └── plans and quotas (service instances, active bindings, users)
+└── C1.5 User Assistance
+    ├── central search, notifications, key figures
+    ├── help per page
+    └── language (en/de), theme, density, start page
 ```
 
----
+### C2 – Enterprise Vision
 
-## NOV-1 — Operational Concept
+- **Goal**: applications reach services of other clouds over private addresses only, and everyone can see which connection is requested, approved, ready or broken.
+- **Principles**: the domain is free of frameworks; REST, OData and CLI share one model and the same use cases; every message is localized; tenants are isolated; every change is audited.
+- **Limits**: the service keeps the records and the workflow of private connections. It does not call the APIs of the cloud providers; the approval brings the address the provider assigned.
 
-```
-┌───────────────────────────────────────────────────────────────────┐
-│                        Cloud Platform (BTP)                       │
-│                                                                   │
-│  ┌──────────────────────┐     ┌────────────────────────────────┐  │
-│  │   Application / CF   │────▶│  Private Link Service (8087)   │  │
-│  │   (consuming app)    │     │  - Service Instances           │  │
-│  │                      │     │  - Private Endpoints           │  │
-│  └──────────────────────┘     │  - Service Bindings            │  │
-│                               └───────────────┬────────────────┘  │
-└───────────────────────────────────────────────┼───────────────────┘
-                                                │ Private Network
-                                                │ (no public internet)
-┌───────────────────────────────────────────────┼───────────────────┐
-│                    IaaS Provider Account       │                   │
-│                                               ▼                   │
-│  ┌────────────────────────────────────────────────────────────┐   │
-│  │  IaaS Service (Azure Storage / AWS RDS / GCP SQL / ...)    │   │
-│  │  Private Endpoint: 10.0.1.5 / my-svc.privatelink.azure.com │   │
-│  └────────────────────────────────────────────────────────────┘   │
-└────────────────────────────────────────────────────────────────────┘
-```
+## 3. Service View
 
-### Operational Steps
+| Service | Interface | Consumers |
+|---|---|---|
+| S1 Instances | OData `ServiceInstances`, `SuspendInstance`, `ResumeInstance`, `ResolveInstance`; REST `/service-instances` … | Fiori UI, tools, CLI |
+| S2 Endpoints | OData `PrivateEndpoints`, `ApproveEndpoint`, `RejectEndpoint`, `SetEndpointStatus`; REST `/private-endpoints` … | Fiori UI, network administrators, automation |
+| S3 Bindings | OData `ServiceBindings`, `RevokeBinding`; REST `/service-bindings` …, `/service-instances/{id}/resolve` | Fiori UI, application runtimes, CI |
+| S4 Identity | `/auth/*`, OData `Users`, `Roles`, `LogEntries` | Fiori UI, administrators |
+| S5 Tenancy | OData `Tenants` (provider tenant) | provider administrators |
+| S6 Assistance | REST `/notifications`, `/search`, `/statistics`, `/capabilities` | shell header |
+| S7 Operations | `/health`, `RunHousekeeping`, `PurgeLogs`, housekeeping worker | platform, operators |
 
-1. **Operator** creates a `ServiceInstance` by providing the IaaS resource ID.
-2. Service creates a `PrivateEndpoint` with status `pendingAcceptance`.
-3. **IaaS Provider** approves the connection, calling `POST .../approve` with
-   the assigned private IP address and hostname.
-4. Instance status transitions to `ready`.
-5. **Application** creates a `ServiceBinding`; receives the hostname + IP.
-6. Application connects to the IaaS service over the private network.
+### Service Definitions
 
----
-
-## NOV-2 — Operational Node Connectivity
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│  Node: BTP Platform                                         │
-│                                                             │
-│  ┌──────────────────┐  REST/HTTP   ┌──────────────────────┐ │
-│  │  Admin / DevOps  │─────────────▶│  Private Link HTTP   │ │
-│  │  (CF CLI / UI)   │              │  Controller :8087    │ │
-│  └──────────────────┘              └──────────┬───────────┘ │
-│                                               │             │
-│  ┌──────────────────────────────────────────┐ │             │
-│  │  Consuming Application (CF App)          │ │             │
-│  │  Uses hostname from ServiceBinding       │ │             │
-│  └──────────────────────────────────────────┘ │             │
-└───────────────────────────────────────────────┼─────────────┘
-                                                │ Private Link
-┌───────────────────────────────────────────────▼─────────────┐
-│  Node: IaaS Provider (Azure / AWS / GCP)                    │
-│                                                             │
-│  ┌──────────────────────────────────────────────────────┐   │
-│  │  IaaS Service with Private Endpoint                  │   │
-│  │  Calls POST /api/v1/private-endpoints/:id/approve    │   │
-│  └──────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────┘
-```
-
----
-
-## NSV-1 — Service Taxonomy
-
-| Service | Interface | Protocol | Port |
+| Service | Input | Output | Rules |
 |---|---|---|---|
-| Service Instance Management | REST JSON | HTTP/1.1 | 8087 |
-| Private Endpoint Management | REST JSON | HTTP/1.1 | 8087 |
-| Service Binding Management | REST JSON | HTTP/1.1 | 8087 |
-| Health Check | REST JSON | HTTP/1.1 | 8087 |
+| Create instance | name, provider, resource ID, region, plan | instance with derived state | Manage; names unique per tenant; resource ID in the format of the provider; instance quota |
+| Request endpoint | instance, name, optional address | endpoint `pendingAcceptance` | Manage; provider and region from the instance; standard plan: one endpoint |
+| Approve endpoint | endpoint, private IP, host name, port | endpoint `approved` | Manage; only from `pendingAcceptance`; private address ranges only |
+| Change endpoint state | endpoint, state | endpoint | Manage; transitions of the state machine (section 7) |
+| Bind application | instance, application | binding with credentials | Bind; instance ready and not suspended; one active binding per application and instance; binding quota |
+| Login | user, password, tenant | token with scopes | lockout after `maxFailedLogins`; suspended tenants refused |
+| Onboard tenant | id, name, plan, administrator | tenant with quotas | provider tenant, Admin |
 
----
-
-## NSV-2 — System & Service Interconnect
+## 4. Operational View
 
 ```
-External Clients
-  │
-  ├── CF CLI / BTP Cockpit ──────────────────────▶ POST /api/v1/service-instances
-  ├── IaaS Provider callback ────────────────────▶ POST /api/v1/private-endpoints/:id/approve
-  └── Application (via binding credentials) ─────▶ TCP private network (no HTTP to this service)
-
-Internal Components
-  HTTP Controllers ──▶ Use Cases ──▶ Domain Services ──▶ Repositories ──▶ Storage
+[Browser] --HTTPS--> [Approuter (XSUAA)] --JWT--> [Private Link service] --> [MongoDB | SQLite | JSON file]
+[Automation / CLI] ------------------------------> [Private Link service]
+[Application runtime] --resolve / binding--------> [Private Link service]
 ```
 
----
+Without the approuter the service serves the Fiori app under `/app` and issues its own tokens.
 
-## NSV-4 — Technology Forecast
+| Role | Scopes | Activities |
+|---|---|---|
+| Viewer | Read | browse instances, endpoints, bindings and key figures; resolve |
+| Developer | Read, Bind | bind applications, revoke bindings |
+| NetworkAdministrator | Read, Bind, Manage | instances and endpoints, approval workflow, suspend, demo content, housekeeping |
+| Administrator | all | users, roles, audit log; tenants in the provider tenant |
 
-| Layer | Technology | Version | Rationale |
-|---|---|---|---|
-| Language | D (dlang) | LDC 1.40 | Performance, safety, systems-level |
-| HTTP framework | vibe.d | 0.10.x | Async I/O, URLRouter, JSON |
-| Build system | DUB | 1.x | D standard package manager |
-| Containerisation | Docker / Podman | latest | OCI-compliant images |
-| Orchestration | Kubernetes | 1.28+ | Production deployment |
-| Storage (default) | In-memory | — | Zero-config, development |
-| Storage (optional) | MongoDB | 7.x | Persistent production storage |
-| Storage (optional) | NDJSON files | — | Lightweight persistence |
+Scenario: a network administrator creates the instance `orders-db` for an Azure SQL server and requests an endpoint. The owner of the server approves it in Azure; the administrator records the approval with `10.20.4.12`, the host name and port 1433, then sets the endpoint to ready. A developer binds `orders-service`, which reads its credentials. When the connection breaks, the endpoint is set to disconnected and the users of its bindings see a notification.
 
----
+## 5. Logical View
 
-## NTV-1 — Technical Standards Profile
-
-| Standard | Specification |
+| Layer | Content |
 |---|---|
-| REST API | HTTP/1.1, JSON bodies, ISO 8601 timestamps |
-| Container image | OCI Image Specification 1.0 |
-| Kubernetes | Deployment + Service + ConfigMap |
-| Security | Non-root container user, read-only filesystem, no privilege escalation |
-| Health | `GET /api/v1/health` → `{"status":"UP","service":"private-link"}` |
-| Tenant isolation | Every entity carries `tenantId`; all queries are tenant-scoped |
-| Error responses | `{"message":"...","statusCode":<int>}` |
+| Domain | ServiceInstance, PrivateEndpoint, ServiceBinding, TenantEntry, UserAccount, Role, LogEntry; network value types (private IPv4/IPv6, host names, ports, resource IDs per provider); endpoint state machine, derived instance state, endpoint resolution, quotas, roles; message catalog (en/de) |
+| Ports | driving: IManageInstances, IManageEndpoints, IManageBindings, IManageTenants, IAuthenticate, IManageUsers, IManageRoles, IHousekeeping, IAuditLog, INotifications, ISearch, statistics; driven: repositories, unit of work, IPasswordHasher, ITokenIssuer, IAuditTrail, IClock |
+| Application | ResourceInteractor (generic create, change, delete) and the use cases ManageInstances, ManageEndpoints, ManageBindings, ManageTenants, ManageRoles, Access, AuditLog, Housekeeping; notifications, search, statistics, demo data |
+| Persistence | document repositories and compile-time mappers over memory, JSON file, SQLite and MongoDB |
+| Infrastructure | configuration, security, tenant guard, language, logging, metrics, housekeeping worker, container |
+| Presentation | OData v4 engine with EDM model, REST, auth, health, Fiori file server, CLI |
 
----
+## 6. Physical View
 
-## NCV-1 — Concept of Operations for Containers
+| Target | Units | Storage |
+|---|---|---|
+| SAP BTP Cloud Foundry (`mta.yaml`) | private-link-srv, private-link-approuter, XSUAA, user-provided config | MongoDB service |
+| Container (`backend/Dockerfile`) | one image with service, CLI and Fiori app | SQLite on `/data` |
+| Kubernetes (`k8s/`) | Deployment, Service, ConfigMap, Secret, PersistentVolumeClaim | SQLite volume or MongoDB |
 
-### Docker
+## 7. Information View
 
-```bash
-# Build
-docker build -t uim-private-link-platform-service:1.0.0 .
+| Entity | Key attributes | Relations |
+|---|---|---|
+| TenantEntry | plan, status, limits (instances, bindings, users) | owns all other entities (tenantId) |
+| ServiceInstance | name, iaasProvider, resourceId, region, plan, status, suspended, privateEndpointId | 1 : n PrivateEndpoint, ServiceBinding |
+| PrivateEndpoint | status, privateIpAddress, hostname, port, providerEndpointId, approvedAt | n : 1 ServiceInstance; 1 : n ServiceBinding |
+| ServiceBinding | applicationId, status, hostname, privateIpAddress, port, revokedAt | n : 1 ServiceInstance, PrivateEndpoint |
+| UserAccount / Role | roles, language, lock state / scopes | n : m |
+| LogEntry | category, severity, event, subject, actor | |
+| StoredFile | name, folder, contentType, size, sha256, labels, owner (createdBy) | content in the file content store under its id |
 
-# Run (in-memory)
-docker run --rm -p 8087:8087 uim-private-link-platform-service:1.0.0
+Endpoint states: `pendingAcceptance` → `approved` | `rejected` | `failed`; `approved` → `ready` | `disconnected` | `failed`; `ready` → `disconnected` | `failed`; `disconnected` → `ready` | `failed`; `rejected` and `failed` → `pendingAcceptance`.
 
-# Run (MongoDB)
-docker run --rm -p 8087:8087 \
-  -e PRIVLINK_MONGO_URI=mongodb://mongo:27017/private_link \
-  uim-private-link-platform-service:1.0.0
-```
+## 8. Architecture Decisions
 
-### Podman
-
-```bash
-podman build -t uim-private-link-platform-service:1.0.0 -f Containerfile .
-podman run --rm -p 8087:8087 uim-private-link-platform-service:1.0.0
-```
-
-### Kubernetes
-
-```bash
-kubectl apply -f k8s/
-kubectl rollout status deployment/uim-private-link-platform-service
-kubectl port-forward svc/uim-private-link-platform-service 8087:8087
-curl http://localhost:8087/api/v1/health
-```
-
----
-
-## NCV-2 — Deployment View
-
-```
-Kubernetes Cluster (namespace: uim-platform)
-│
-├── ConfigMap: private-link-config
-│   └── PRIVLINK_HOST=0.0.0.0
-│   └── PRIVLINK_PORT=8087
-│
-├── Deployment: uim-private-link-platform-service
-│   └── Pod: uim-private-link-platform-service-<hash>
-│       └── Container: private-link
-│           ├── Image: uim-private-link-platform-service:latest
-│           ├── Port: 8087
-│           ├── Resources: req(64Mi/50m) lim(256Mi/500m)
-│           ├── LivenessProbe:  GET /api/v1/health
-│           └── ReadinessProbe: GET /api/v1/health
-│
-└── Service: uim-private-link-platform-service
-    └── Type: ClusterIP
-    └── Port: 8087 → 8087
-```
-
----
-
-## NSOV-1 — Security Architecture
-
-| Control | Implementation |
-|---|---|
-| Container hardening | Non-root user (UID 1000), `readOnlyRootFilesystem: true`, all capabilities dropped |
-| Tenant isolation | `tenantId` required on every request (`X-Tenant-Id` header); enforced in all use cases |
-| No credential leakage | ServiceBinding response does not include IaaS credentials; only hostname + private IP |
-| Transport | Deploy behind TLS-terminating ingress in production (not handled in service itself) |
-| Injection prevention | All inputs validated at use case boundary before persistence |
-| Dependency | Only `uim-platform:service` and vibe.d dependencies |
+| # | Decision | Rationale |
+|---|---|---|
+| AD-1 | Hexagonal architecture, one EDM model for REST, OData and CLI | the same validation and authorization in every channel |
+| AD-2 | The state of an instance is derived from its endpoints | one source of truth; no instance that claims to be ready without a ready endpoint |
+| AD-3 | The approval is recorded, not performed | the provider APIs differ and need credentials of the customer; the workflow and the address are what consumers need |
+| AD-4 | Only private address ranges | a private link that points to a public address would defeat its purpose |
+| AD-5 | The address of an endpoint with active bindings is fixed | bindings hand the address out; changing it would silently break consumers |
+| AD-6 | Multi tenancy through the tenant registry and the tenant of the token; XSUAA in `dedicated` mode | the same model as the other services of the platform; tenants never come from headers or parameters |
+| AD-7 | Messages are stored as keys with arguments | notifications and errors read in English and German |
+| AD-8 | Server-rendered web interface (Diet + tabler.io + htmx) next to the Fiori app | no build step and no client state; the same use cases and rights as REST; sidebars and language need no SPA |
+| AD-9 | File metadata in the document store, bytes behind the `IFileContentStore` port | metadata gets the existing storages, queries and tenant purge; contents can move to object storage without touching the use case |
+| AD-10 | Rights stay the four scopes; file rights map onto them (Read / Bind for own files / Manage) | one model for XSUAA role templates, tokens and the rights matrix |
