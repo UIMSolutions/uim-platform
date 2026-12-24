@@ -66,11 +66,25 @@
     if (msg && !window.confirm(msg)) e.preventDefault();
   });
 
-  // keyboard: Alt+[ toggles the navigation, Alt+] the side panel
+  // selects of a filter form apply at once; the version of another
+  // application is not sent along
+  document.addEventListener("change", function (e) {
+    if (!e.target.matches("select[data-pl-submit]")) return;
+    var reset = document.getElementById(e.target.getAttribute("data-pl-reset") || "");
+    if (reset) reset.disabled = true;
+    e.target.form.submit();
+  });
+
+  // keyboard: Alt+[ toggles the navigation, Alt+] the side panel — by key or
+  // by position (German keyboards: Alt+Ü and Alt++); Escape closes overlays
   document.addEventListener("keydown", function (e) {
-    if (!e.altKey) return;
-    if (e.key === "[") { e.preventDefault(); toggle("left"); }
-    if (e.key === "]") { e.preventDefault(); toggle("right"); }
+    if (e.key === "Escape" && small.matches) {
+      body.classList.remove("pl-left-open", "pl-right-open");
+      sync();
+    }
+    if (!e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "[" || e.code === "BracketLeft") { e.preventDefault(); toggle("left"); }
+    else if (e.key === "]" || e.code === "BracketRight") { e.preventDefault(); toggle("right"); }
   });
 
   body.addEventListener("htmx:configRequest", function (e) {

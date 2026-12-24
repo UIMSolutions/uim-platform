@@ -14,7 +14,11 @@
 ///   POST /ui/apps/{id}/deploy | /undeploy · POST /ui/versions/{id}/upload (file or ZIP)   (Deploy)
 ///   GET  /ui/routes[?path=…]         routes and the route tester (Read)
 ///   GET  /ui/deployments             deployment history (Read)
-///   GET  /ui/files/{id}/download     a file of a version (Read)
+///   POST /ui/hosts · /ui/hosts/{id}/delete (Manage) · POST /ui/apps · /ui/apps/{id}/delete (Deploy)
+///   GET  /ui/files[?app=&version=&q=] file storage: the files of a version (Read)
+///   GET  /ui/files/{id} (htmx detail) · GET /ui/files/{id}/download                   (Read)
+///   POST /ui/files/{id} (move, replace) · /ui/files/{id}/delete                       (Deploy)
+///   POST /ui/apps/{id}/versions (new draft or copy) · /ui/versions/{id}/archive | /delete (Deploy)
 ///   GET  /ui/roles · POST /ui/roles · GET|POST /ui/roles/{id}             roles and rights (Admin)
 ///   POST /ui/roles/{id}/rights/{scope} (htmx) · POST /ui/roles/{id}/delete
 ///   GET  /ui/users · POST /ui/users · GET|POST /ui/users/{id}             users (Admin)
@@ -61,6 +65,14 @@ private enum string contentSecurityPolicy = "default-src 'self'; script-src 'sel
 
 private enum string appCss = import("assets/app.css");
 private enum string appJs = import("assets/app.js");
+
+/// Changes with the content of the assets.
+private string assetVersion() {
+  static string cached;
+  if (cached.length == 0)
+    cached = sha256Hex(cast(const(ubyte)[]) (appCss ~ appJs))[0 .. 12];
+  return cached;
+}
 
 /// HTML escaping for the few fragments built in code (toasts).
 string escapeHtml(string s) pure {
@@ -111,15 +123,26 @@ class WebController {
     router.post(b ~ "/logout", &logout);
     router.get(b ~ "/lang/:code", &language);
     router.get(b ~ "/hosts", &hosts);
+    router.post(b ~ "/hosts", &createHost);
+    router.post(b ~ "/hosts/:id/delete", &deleteHost);
     router.post(b ~ "/hosts/:id/suspend", &suspendHost);
     router.post(b ~ "/hosts/:id/resume", &resumeHost);
     router.get(b ~ "/apps", &apps);
+    router.post(b ~ "/apps", &createApp);
     router.get(b ~ "/apps/:id", &appDetail);
+    router.post(b ~ "/apps/:id/delete", &deleteApp);
+    router.post(b ~ "/apps/:id/versions", &createVersion);
     router.post(b ~ "/apps/:id/deploy", &deployApp);
     router.post(b ~ "/apps/:id/undeploy", &undeployApp);
     router.post(b ~ "/versions/:id/upload", &uploadToVersion);
+    router.post(b ~ "/versions/:id/archive", &archiveVersion);
+    router.post(b ~ "/versions/:id/delete", &deleteVersion);
     router.get(b ~ "/routes", &routes);
     router.get(b ~ "/deployments", &deployments);
+    router.get(b ~ "/files", &files);
+    router.get(b ~ "/files/:id", &fileDetail);
+    router.post(b ~ "/files/:id", &updateFile);
+    router.post(b ~ "/files/:id/delete", &deleteFile);
     router.get(b ~ "/files/:id/download", &downloadFile);
     router.get(b ~ "/roles", &roles);
     router.post(b ~ "/roles", &createRole);
@@ -142,12 +165,12 @@ class WebController {
   // ── assets ─────────────────────────────────────────────────────────────
 
   void css(HTTPServerRequest req, HTTPServerResponse res) @trusted {
-    res.headers["Cache-Control"] = "public, max-age=3600";
+    res.headers["Cache-Control"] = "public, max-age=31536000, immutable";
     res.writeBody(appCss, "text/css; charset=UTF-8");
   }
 
   void js(HTTPServerRequest req, HTTPServerResponse res) @trusted {
-    res.headers["Cache-Control"] = "public, max-age=3600";
+    res.headers["Cache-Control"] = "public, max-age=31536000, immutable";
     res.writeBody(appJs, "application/javascript; charset=UTF-8");
   }
 
@@ -255,6 +278,26 @@ class WebController {
     res.render!("hosts.dt", page, items, apps, used);
   }
 
+  void createHost(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    action(req, res, "hosts", options.base ~ "/hosts", (WebPage page) {
+      AppHostInput i;
+      i.name = req.form.get("name", "").strip;
+      i.description = req.form.get("description", "").strip;
+      i.plan = req.form.get("plan", cast(string) AppHostPlan.appHost);
+      i.sizeLimitMb = formNumber(req, "sizeLimitMb", defaultHostSizeLimitMb);
+      return page.tf("hosts.created", ports.hosts.create(createCommand(TenantId(page.tenant), page.caller, "", i)).name);
+    });
+  }
+
+  void deleteHost(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    action(req, res, "hosts", options.base ~ "/hosts", (WebPage page) {
+      auto t = TenantId(page.tenant);
+      auto h = ports.hosts.get(t, AppHostId(req.params["id"]), page.caller);
+      ports.hosts.remove(t, h.id, page.caller);
+      return page.tf("hosts.deleted", h.name);
+    });
+  }
+
   void suspendHost(HTTPServerRequest req, HTTPServerResponse res) @trusted {
     action(req, res, "hosts", options.base ~ "/hosts", (WebPage page) {
       auto h = ports.hosts.suspend(TenantId(page.tenant), AppHostId(req.params["id"]), req.form.get("reason", ""),
@@ -276,23 +319,56 @@ class WebController {
       return;
     auto t = TenantId(page.tenant);
     auto items = ports.apps.list(t, page.caller);
-    auto names = hostNames(t, page.caller);
-    res.render!("apps.dt", page, items, names);
+    string[string] names;
+    AppHost[] owners; // hosts a new application may live on
+    foreach (h; ports.hosts.list(t, page.caller)) {
+      names[h.id.value] = h.name;
+      if (h.ownsApps && h.isActive)
+        owners ~= h;
+    }
+    res.render!("apps.dt", page, items, names, owners);
+  }
+
+  void createApp(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    string created;
+    action(req, res, "apps", options.base ~ "/apps", (WebPage page) {
+      AppInput i;
+      i.name = req.form.get("name", "").strip;
+      i.title = req.form.get("title", "").strip;
+      i.appHostId = req.form.get("appHostId", "");
+      i.visibility = req.form.get("visibility", cast(string) AppVisibility.private_);
+      auto a = ports.apps.create(createCommand(TenantId(page.tenant), page.caller, "", i));
+      created = a.id.value;
+      return page.tf("apps.created", a.name);
+    }, (WebPage page) => filesUrl(created)); // next step: a draft version
+  }
+
+  void deleteApp(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    action(req, res, "apps", options.base ~ "/apps", (WebPage page) {
+      auto t = TenantId(page.tenant);
+      auto a = ports.apps.get(t, HtmlAppId(req.params["id"]), page.caller);
+      ports.apps.remove(t, a.id, page.caller);
+      return page.tf("apps.deleted", a.name);
+    });
   }
 
   void appDetail(HTTPServerRequest req, HTTPServerResponse res) @trusted {
     fragment(req, res, "apps", readScope, (WebPage page) {
       auto t = TenantId(page.tenant);
       auto app = ports.apps.get(t, HtmlAppId(req.params["id"]), page.caller);
-      auto versions = ports.versions.list(t, page.caller).filter!(v => v.appId == app.id).array;
-      versions.sort!((a, b) => compareVersionCodes(a.versionCode, b.versionCode) > 0);
+      auto versions = versionsOf(t, app.id, page.caller);
       AppFile[] files;
       foreach (v; versions)
         if (v.isActive || (files.length == 0 && v.isEditable))
           files = ports.files.list(t, page.caller, v.id.value);
       auto history = ports.deployments.list(t, page.caller, app.id.value).take(8).array;
       auto mayDeploy = page.can(deployScope);
-      auto contentUrl = options.apiRoot ~ "/html-repository/content/" ~ app.name ~ "/";
+      // a plain link carries no bearer token and the session cookie ends at the
+      // web root: with the built-in login only public applications open this way
+      string contentUrl;
+      if (app.isPublic || security.mode != "jwt")
+        contentUrl = options.apiRoot ~ "/html-repository" ~ (page.tenant != security.defaultTenant
+            ? "/tenants/" ~ page.tenant : "") ~ "/content/" ~ app.name ~ "/";
       res.render!("_app_detail.dt", page, app, versions, files, history, mayDeploy, contentUrl);
     });
   }
@@ -313,30 +389,157 @@ class WebController {
     });
   }
 
+  /// One or more files; ZIP archives are extracted unless "keepArchive" is ticked.
   void uploadToVersion(HTTPServerRequest req, HTTPServerResponse res) @trusted {
-    action(req, res, "apps", options.base ~ "/apps", (WebPage page) {
-      auto u = readUpload(req, cast(size_t) max(options.maxFileBytes, options.maxArchiveBytes));
-      if (!u.present)
+    action(req, res, "apps", backOf(req, "/apps"), (WebPage page) {
+      auto uploads = readUploads(req, cast(size_t) max(options.maxFileBytes, options.maxArchiveBytes));
+      if (uploads.length == 0)
         throw HtmlRepositoryException.invalid("error.required", "@field.file");
       auto t = TenantId(page.tenant);
       auto versionId = req.params["id"];
-      if (u.name.toLower.endsWith(".zip") && req.form.get("path", "").strip.length == 0) {
-        UploadArchiveRequest r;
+      auto path = req.form.get("path", "").strip; // of a single file
+      auto folder = normalizeFilePath(req.form.get("folder", ""));
+      auto extract = req.form.get("keepArchive", "").length == 0 && path.length == 0;
+      long files, bytes;
+      string message;
+      foreach (u; uploads) {
+        if (extract && u.name.toLower.endsWith(".zip")) {
+          UploadArchiveRequest r;
+          r.tenantId = t;
+          r.caller = page.caller;
+          r.versionId = versionId;
+          r.content = u.content;
+          auto result = ports.files.uploadArchive(r);
+          files += result.files;
+          bytes += result.bytes;
+          message = page.tf("apps.archiveUploaded", page.num(result.files), page.size(result.bytes));
+          continue;
+        }
+        UploadFileRequest r;
         r.tenantId = t;
         r.caller = page.caller;
         r.versionId = versionId;
+        r.path = path.length && uploads.length == 1 ? path : (folder.length ? folder ~ "/" : "") ~ u.name;
+        r.contentType = u.contentType;
         r.content = u.content;
-        auto result = ports.files.uploadArchive(r);
-        return page.tf("apps.archiveUploaded", page.num(result.files), page.size(result.bytes));
+        auto f = ports.files.upload(r);
+        files++;
+        bytes += f.size;
+        message = page.tf("apps.fileUploaded", f.path);
       }
-      UploadFileRequest r;
-      r.tenantId = t;
+      return uploads.length == 1 ? message : page.tf("files.uploaded", page.num(files), page.size(bytes));
+    });
+  }
+
+  // ── file storage ───────────────────────────────────────────────────────
+
+  /// The files of one version: ?app, ?version (default: the draft, else the
+  /// active, else the newest version) and ?q (part of the path).
+  void files(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    auto page = begin(req, res, "files", "nav.files", readScope);
+    if (page is null)
+      return;
+    auto t = TenantId(page.tenant);
+    auto apps = ports.apps.list(t, page.caller);
+    apps.sort!((a, b) => a.name < b.name);
+    HtmlApp app;
+    if (apps.length) {
+      auto wanted = apps.find!(a => a.id.value == req.query.get("app", ""));
+      app = wanted.length ? wanted[0] : apps[0];
+    }
+    auto versions = app.isNull ? null : versionsOf(t, app.id, page.caller);
+    AppVersion ver;
+    foreach (candidates; [
+        versions.find!(v => v.id.value == req.query.get("version", "")), versions.find!(v => v.isEditable),
+        versions.find!(v => v.isActive), versions
+      ])
+      if (candidates.length) {
+        ver = candidates[0];
+        break;
+      }
+    auto filter = req.query.get("q", "").strip;
+    auto needle = filter.toLower;
+    AppFile[] items;
+    if (!ver.isNull)
+      items = ports.files.list(t, page.caller, ver.id.value).filter!(f => needle.length == 0
+          || f.path.toLower.canFind(needle)).array;
+    auto usage = ports.files.usage(t, page.caller);
+    res.render!("files.dt", page, apps, app, versions, ver, items, filter, usage);
+  }
+
+  void fileDetail(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    fragment(req, res, "files", readScope, (WebPage page) {
+      auto t = TenantId(page.tenant);
+      auto file = ports.files.get(t, AppFileId(req.params["id"]), page.caller);
+      auto ver = ports.versions.get(t, file.versionId, page.caller);
+      auto editable = page.can(deployScope) && ver.isEditable;
+      auto preview = file.contentType.startsWith("image/") && isInlineSafe(file.contentType);
+      auto back = filesUrl(file.appId.value, file.versionId.value);
+      res.render!("_file_detail.dt", page, file, editable, preview, back);
+    });
+  }
+
+  /// Move the file and / or replace its content.
+  void updateFile(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    action(req, res, "files", backOf(req, "/files"), (WebPage page) {
+      UpdateFileRequest r;
+      r.tenantId = TenantId(page.tenant);
       r.caller = page.caller;
-      r.versionId = versionId;
-      r.path = req.form.get("path", "").strip.length ? req.form.get("path", "") : u.name;
-      r.contentType = u.contentType;
-      r.content = u.content;
-      return page.tf("apps.fileUploaded", ports.files.upload(r).path);
+      r.id = req.params["id"];
+      r.path = req.form.get("path", "");
+      auto uploads = readUploads(req, cast(size_t) options.maxFileBytes);
+      if (uploads.length)
+        r.content = cast(const(ubyte)[]) uploads[0].content;
+      return page.tf("files.saved", ports.files.update(r).path);
+    });
+  }
+
+  void deleteFile(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    action(req, res, "files", backOf(req, "/files"), (WebPage page) {
+      auto t = TenantId(page.tenant);
+      auto f = ports.files.get(t, AppFileId(req.params["id"]), page.caller);
+      ports.files.remove(t, f.id, page.caller);
+      return page.tf("files.deleted", f.path);
+    });
+  }
+
+  /// A new draft: empty, or with the files of another version of the application.
+  void createVersion(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    string created;
+    auto appId = req.params["id"];
+    action(req, res, "files", backOf(req, "/files"), (WebPage page) {
+      auto t = TenantId(page.tenant);
+      auto code = req.form.get("versionCode", "").strip;
+      auto source = req.form.get("sourceId", "");
+      AppVersion v;
+      if (source.length) {
+        if (ports.versions.get(t, AppVersionId(source), page.caller).appId.value != appId)
+          throw HtmlRepositoryException.notFound("version", source);
+        v = ports.versions.copy(t, AppVersionId(source), code, page.caller);
+      } else {
+        VersionInput i;
+        i.appId = appId;
+        i.versionCode = code;
+        v = ports.versions.create(createCommand(t, page.caller, "", i));
+      }
+      created = v.id.value;
+      return page.tf("versions.created", v.versionCode);
+    }, (WebPage page) => filesUrl(appId, created));
+  }
+
+  void archiveVersion(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    action(req, res, "files", backOf(req, "/files"), (WebPage page) {
+      auto v = ports.versions.archive(TenantId(page.tenant), AppVersionId(req.params["id"]), page.caller);
+      return page.tf("versions.archived", v.versionCode);
+    });
+  }
+
+  void deleteVersion(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    action(req, res, "files", backOf(req, "/files"), (WebPage page) {
+      auto t = TenantId(page.tenant);
+      auto v = ports.versions.get(t, AppVersionId(req.params["id"]), page.caller);
+      ports.versions.remove(t, v.id, page.caller);
+      return page.tf("versions.deleted", v.versionCode);
     });
   }
 
@@ -595,6 +798,7 @@ class WebController {
   protected WebPage newPage(HTTPServerRequest req, HTTPServerResponse res, string active, string titleKey) @trusted {
     auto page = new WebPage;
     page.base = options.base;
+    page.assetVersion = assetVersion;
     page.path = req.requestURI;
     page.active = active;
     page.titleKey = titleKey;
@@ -774,11 +978,23 @@ class WebController {
     c.sameSite = Cookie.SameSite.strict;
   }
 
-  protected string[string] hostNames(TenantId t, const Caller caller) {
-    string[string] names;
-    foreach (h; ports.hosts.list(t, caller))
-      names[h.id.value] = h.name;
-    return names;
+  /// The versions of an application, newest version code first.
+  protected AppVersion[] versionsOf(TenantId t, HtmlAppId appId, const Caller caller) {
+    auto versions = ports.versions.list(t, caller).filter!(v => v.appId == appId).array;
+    versions.sort!((a, b) => compareVersionCodes(a.versionCode, b.versionCode) > 0);
+    return versions;
+  }
+
+  /// The file storage page of an application (and version).
+  protected string filesUrl(string appId, string versionId = "") {
+    return options.base ~ "/files?app=" ~ encodeQuery(appId)
+      ~ (versionId.length ? "&version=" ~ encodeQuery(versionId) : "");
+  }
+
+  /// The local page a form names in "back", else the default page.
+  protected string backOf(HTTPServerRequest req, string fallback) @trusted {
+    auto back = req.form.get("back", "");
+    return back.length ? safeBack(back, options.base) : options.base ~ fallback;
   }
 
   protected long[string] roleUsage(TenantId t) {
@@ -806,6 +1022,17 @@ string[] normalizeScopesLenient(const string[] scopes) {
       known ~= c;
   }
   return normalizeScopes(known);
+}
+
+/// A whole number of a form ("" = fallback); anything else is refused.
+private long formNumber(HTTPServerRequest req, string name, long fallback) @trusted {
+  auto text = req.form.get(name, "").strip;
+  if (text.length == 0)
+    return fallback;
+  try
+    return text.to!long;
+  catch (Exception)
+    throw HtmlRepositoryException.invalid("error.range", "@field." ~ name, "1", "102400");
 }
 
 /// All values of a form field (checkbox groups).

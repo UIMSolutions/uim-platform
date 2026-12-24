@@ -40,7 +40,7 @@ block content
                   .progress-bar(class=pct >= 90 ? "bg-red" : "", style="width: #{pct > 100 ? 100 : pct}%", role="progressbar")
               td.d-none.d-md-table-cell.text-secondary.small #{page.date(h.createdAt)}
               - if (page.can("Manage"))
-                td
+                td.text-nowrap
                   - if (h.isActive)
                     form.d-inline(method="post", action=page.url("/hosts/" ~ h.id.value ~ "/suspend"))
                       input(type="hidden", name="_csrf", value=page.csrf)
@@ -49,3 +49,34 @@ block content
                     form.d-inline(method="post", action=page.url("/hosts/" ~ h.id.value ~ "/resume"))
                       input(type="hidden", name="_csrf", value=page.csrf)
                       button.btn.btn-sm.btn-outline-success(type="submit") #{page.t("action.resume")}
+                  - if (apps.get(h.id.value, 0) == 0)
+                    form.d-inline.ms-1(method="post", action=page.url("/hosts/" ~ h.id.value ~ "/delete"), data-pl-confirm=page.tf("action.confirmDelete", h.name))
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.btn.btn-sm.btn-ghost-danger(type="submit", title=page.t("action.delete"), aria-label=page.t("action.delete") ~ " " ~ h.name)
+                        i.ti.ti-trash
+  - if (page.can("Manage"))
+    .card.mt-3
+      .card-header
+        h3.card-title
+          i.ti.ti-plus.me-2
+          | #{page.t("hosts.create")}
+      .card-body
+        form(method="post", action=page.url("/hosts"))
+          input(type="hidden", name="_csrf", value=page.csrf)
+          .row.g-3
+            .col-md-3
+              label.form-label.required(for="h-name") #{page.term("field.name")}
+              input#h-name.form-control(type="text", name="name", required)
+            .col-md-4
+              label.form-label(for="h-description") #{page.term("field.description")}
+              input#h-description.form-control(type="text", name="description")
+            .col-md-3
+              label.form-label(for="h-plan") #{page.t("col.plan")}
+              select#h-plan.form-select(name="plan")
+                option(value="app-host") #{page.t("hostPlan.app-host")}
+                option(value="app-runtime") #{page.t("hostPlan.app-runtime")}
+            .col-md-2
+              label.form-label(for="h-size") #{page.term("field.sizeLimitMb")}
+              input#h-size.form-control(type="number", name="sizeLimitMb", min="1", max="102400", value="100")
+            .col-12
+              button.btn.btn-primary(type="submit") #{page.t("action.create")}

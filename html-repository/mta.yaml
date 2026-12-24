@@ -35,6 +35,8 @@ modules:
       # with several instances only mongodb is a shared storage.
       HTML_REPOSITORY_STORAGE: mongodb
       HTML_REPOSITORY_MONGO_DATABASE: uim_html_repository
+      # file contents next to the metadata: the local disk is lost at every restart
+      HTML_REPOSITORY_FILE_STORE: mongodb
       HTML_REPOSITORY_FRONTEND_DIR: ""
       # authentication: the XSUAA binding below switches the service to xsuaa mode
       HTML_REPOSITORY_AUTH_MODE: open

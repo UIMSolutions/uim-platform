@@ -19,9 +19,10 @@
       dd.col-7 #{page.t(app.isPublic ? "apps.public" : "apps.private")}
     - if (app.isDeployed)
       .d-flex.gap-2.mb-3
-        a.btn.btn-outline-primary.btn-sm(href=contentUrl, target="_blank", rel="noopener")
-          i.ti.ti-external-link.me-1
-          | #{page.t("apps.open")}
+        - if (contentUrl.length)
+          a.btn.btn-outline-primary.btn-sm(href=contentUrl, target="_blank", rel="noopener")
+            i.ti.ti-external-link.me-1
+            | #{page.t("apps.open")}
         - if (mayDeploy)
           form.d-inline(method="post", action=page.url("/apps/" ~ app.id.value ~ "/undeploy"))
             input(type="hidden", name="_csrf", value=page.csrf)
@@ -36,7 +37,7 @@
             span
               span.pl-mono.fw-bold #{v.versionCode}
               span.ms-2(class=page.statusClass(cast(string) v.status)) #{page.statusText(cast(string) v.status)}
-            span.small.text-secondary #{page.tf("apps.versionFacts", page.num(v.fileCount), page.size(v.totalBytes))}
+            a.small.text-nowrap(href=page.url("/files?app=" ~ page.enc(app.id.value) ~ "&version=" ~ page.enc(v.id.value))) #{page.tf("apps.versionFacts", page.num(v.fileCount), page.size(v.totalBytes))}
           - if (mayDeploy && !v.isActive && v.status != VersionStatus.archived)
             form.mt-2.d-flex.gap-2(method="post", action=page.url("/apps/" ~ app.id.value ~ "/deploy"))
               input(type="hidden", name="_csrf", value=page.csrf)
@@ -72,3 +73,12 @@
             span.small.text-secondary.text-nowrap #{page.date(d.createdAt)}
           - if (d.message.length)
             .small.text-secondary #{d.message}
+    - if (mayDeploy)
+      .d-flex.gap-2.mt-3
+        a.btn.btn-outline-primary.btn-sm(href=page.url("/files?app=" ~ page.enc(app.id.value)))
+          i.ti.ti-folders.me-1
+          | #{page.t("nav.files")}
+        - if (!app.isDeployed)
+          form(method="post", action=page.url("/apps/" ~ app.id.value ~ "/delete"), data-pl-confirm=page.tf("action.confirmDelete", app.name))
+            input(type="hidden", name="_csrf", value=page.csrf)
+            button.btn.btn-outline-danger.btn-sm(type="submit") #{page.t("action.delete")}

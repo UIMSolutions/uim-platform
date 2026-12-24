@@ -53,10 +53,7 @@ class MongoFileContentStore : IFileContentStore {
     // no orphaned chunks if a chunk or the head cannot be written
     scope (exit)
       if (!stored)
-        try
-          removeChunks(id, generation, chunks + 1);
-        catch (Exception) {
-        }
+        discardChunks(id, generation, chunks + 1);
 
     for (size_t at = 0; at < data.length; at += chunkBytes) {
       auto b = Bson.emptyObject;
@@ -171,6 +168,14 @@ class MongoFileContentStore : IFileContentStore {
   protected void removeChunks(string id, string generation, size_t count) @trusted {
     foreach (n; 0 .. count)
       parts.deleteOne(["_id": chunkId(id, generation, n)]);
+  }
+
+  /// Best effort clean-up of a failed write (its error is the one to report).
+  protected void discardChunks(string id, string generation, size_t count) nothrow {
+    try
+      removeChunks(id, generation, count);
+    catch (Exception) {
+    }
   }
 
   /// The tenant index only speeds up offboarding: never a reason to fail.

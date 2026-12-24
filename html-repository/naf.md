@@ -106,7 +106,7 @@ HTML5 Application Repository
 | Domain | AppHost, HtmlApp, AppVersion, AppFile, AppRoute, Deployment, TenantEntry, UserAccount, Role, LogEntry; value types (application names, version codes, file and route paths, Cache-Control); version state machine, deploy blockers, route resolution, content path, default caching, quotas, roles; message catalog (en/de) |
 | Ports | driving: IManageAppHosts, IManageApps, IManageVersions, IManageAppFiles, IManageRoutes, IDeploymentHistory, IDeliverContent, IManageTenants, IAuthenticate, IManageUsers, IManageRoles, IHousekeeping, IAuditLog, INotifications, ISearch, statistics; driven: repositories, unit of work, IFileContentStore, IContentCache, IPasswordHasher, ITokenIssuer, IAuditTrail, IClock |
 | Application | ResourceInteractor (generic create, change, delete) and the use cases ManageAppHosts, ManageApps (deploy, undeploy), ManageVersions, ManageAppFiles (ZIP), ManageRoutes, DeploymentHistory, ContentDelivery, ManageTenants, ManageRoles, Access, AuditLog, Housekeeping; notifications, search, statistics, demo data |
-| Persistence | document repositories and compile-time mappers over memory, JSON file, SQLite and MongoDB; file content stores (memory, filesystem); MemoryContentCache (LRU) |
+| Persistence | document repositories and compile-time mappers over memory, JSON file, SQLite and MongoDB; file content stores (memory, filesystem, MongoDB); MemoryContentCache (LRU) |
 | Infrastructure | configuration, security, tenant guard, language, logging, metrics, housekeeping worker, container |
 | Presentation | OData v4 engine with EDM model, REST, files and content controllers, auth, health, tabler.io web UI, Fiori file server, CLI |
 
@@ -114,9 +114,9 @@ HTML5 Application Repository
 
 | Target | Units | Storage |
 | --- | --- | --- |
-| SAP BTP Cloud Foundry (`mta.yaml`) | html-repository-srv, html-repository-approuter, XSUAA, user-provided config | MongoDB service (metadata); file contents on the instance or a shared store |
+| SAP BTP Cloud Foundry (`mta.yaml`) | html-repository-srv, html-repository-approuter, XSUAA, user-provided config | MongoDB service (metadata and file contents, shared by all instances) |
 | Container (`backend/Dockerfile`) | one image with service, CLI and Fiori app | SQLite and files on `/data` |
-| Kubernetes (`k8s/`) | Deployment, Service, ConfigMap, Secret, PersistentVolumeClaim | SQLite and files on the volume, or MongoDB |
+| Kubernetes (`k8s/`) | Deployment, Service, ConfigMap, Secret, PersistentVolumeClaim | SQLite and files on the volume, or MongoDB for both |
 
 ## 7. Information View
 

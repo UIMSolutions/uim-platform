@@ -1,0 +1,149 @@
+extends layout
+
+block content
+  - auto here = page.url("/files?app=" ~ page.enc(app.id.value) ~ "&version=" ~ page.enc(ver.id.value));
+  - auto mayDeploy = page.can("Deploy");
+  - if (apps.length == 0)
+    .card.card-body
+      .empty
+        .empty-icon
+          i.ti.ti-folder-off(style="font-size: 2.5rem")
+        p.empty-title #{page.t("files.noApps")}
+        p.empty-subtitle.text-secondary #{page.t("files.noAppsHint")}
+        .empty-action
+          a.btn.btn-primary(href=page.url("/apps")) #{page.t("nav.apps")}
+  - else
+    .card.mb-3
+      .card-body
+        form.row.g-3.align-items-end(method="get", action=page.url("/files"))
+          .col-sm-6.col-lg-4
+            label.form-label(for="f-app") #{page.t("col.app")}
+            select#f-app.form-select(name="app", data-pl-submit, data-pl-reset="f-version")
+              - foreach (a; apps)
+                option(value=a.id.value, selected=(a.id == app.id)) #{a.name}
+          .col-sm-6.col-lg-3
+            label.form-label(for="f-version") #{page.t("col.version")}
+            select#f-version.form-select(name="version", data-pl-submit)
+              - foreach (v; versions)
+                option(value=v.id.value, selected=(v.id == ver.id)) #{v.versionCode} (#{page.statusText(cast(string) v.status)})
+          .col-lg
+            label.form-label(for="f-q") #{page.t("files.filter")}
+            input#f-q.form-control(type="search", name="q", value=filter, placeholder="i18n/")
+          .col-auto
+            button.btn.btn-primary(type="submit") #{page.t("action.filter")}
+    .row.row-cards
+      .col-xl-8
+        .card
+          .card-header
+            h3.card-title.text-truncate
+              i.ti.ti-folder.me-2
+              | #{app.name} #{ver.versionCode}
+              - if (!ver.isNull)
+                span.ms-2(class=page.statusClass(cast(string) ver.status)) #{page.statusText(cast(string) ver.status)}
+            .card-actions.text-secondary.small #{page.tf("apps.versionFacts", page.num(ver.fileCount), page.size(ver.totalBytes))}
+          .table-responsive
+            table.table.table-vcenter.card-table
+              thead
+                tr
+                  th #{page.term("field.path")}
+                  th #{page.t("col.size")}
+                  th.d-none.d-md-table-cell #{page.t("col.type")}
+                  th.d-none.d-lg-table-cell #{page.t("files.changed")}
+                  th.w-1 #{page.t("col.actions")}
+              tbody
+                - if (items.length == 0)
+                  tr
+                    td.text-secondary(colspan="5") #{page.t(ver.isNull ? "files.noVersion" : "empty")}
+                - foreach (f; items)
+                  tr
+                    td
+                      a.pl-mono(href="#", hx-get=page.url("/files/" ~ f.id.value), hx-target="#aside-detail", hx-swap="innerHTML") #{f.path}
+                      - if (f.path == ver.entryPoint)
+                        span.badge.bg-azure-lt.ms-2 #{page.term("field.entryPoint")}
+                    td.text-nowrap #{page.size(f.size)}
+                    td.d-none.d-md-table-cell.small.text-secondary #{f.contentType}
+                    td.d-none.d-lg-table-cell.small.text-secondary.text-nowrap #{page.date(f.updatedAt)}
+                    td.text-nowrap
+                      a.btn.btn-sm.btn-ghost-primary(href=page.url("/files/" ~ f.id.value ~ "/download"), title=page.t("action.download"), aria-label=page.t("action.download") ~ " " ~ f.path)
+                        i.ti.ti-download
+                      - if (mayDeploy && ver.isEditable)
+                        form.d-inline(method="post", action=page.url("/files/" ~ f.id.value ~ "/delete"), data-pl-confirm=page.tf("action.confirmDelete", f.path))
+                          input(type="hidden", name="_csrf", value=page.csrf)
+                          input(type="hidden", name="back", value=here)
+                          button.btn.btn-sm.btn-ghost-danger(type="submit", title=page.t("action.delete"), aria-label=page.t("action.delete") ~ " " ~ f.path)
+                            i.ti.ti-trash
+      .col-xl-4
+        .card.mb-3
+          .card-body
+            .subheader.mb-2 #{page.t("dashboard.storage")}
+            - if (usage.maxTenantBytes > 0)
+              .mb-2 #{page.tf("files.usage", page.size(usage.bytes), page.size(usage.maxTenantBytes))}
+              .progress.progress-sm
+                .progress-bar(style="width: #{usage.percent}%", role="progressbar", aria-valuenow=usage.percent, aria-valuemin="0", aria-valuemax="100", aria-label=page.t("dashboard.storage"))
+            - else
+              div #{page.tf("files.usageUnlimited", page.size(usage.bytes))}
+        - if (!mayDeploy)
+          .alert.alert-info #{page.t("files.readOnly")}
+        - else
+          - if (ver.isEditable && !ver.isNull)
+            .card.mb-3
+              .card-header
+                h3.card-title
+                  i.ti.ti-upload.me-2
+                  | #{page.t("files.upload")}
+              .card-body
+                form(method="post", action=page.url("/versions/" ~ ver.id.value ~ "/upload"), enctype="multipart/form-data")
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  input(type="hidden", name="back", value=here)
+                  .mb-3
+                    label.form-label.required(for="u-file") #{page.t("files.choose")}
+                    input#u-file.form-control(type="file", name="file", multiple, required)
+                    - if (usage.maxFileBytes > 0)
+                      .form-hint #{page.tf("files.maxFile", page.size(usage.maxFileBytes))}
+                  .mb-3
+                    label.form-label(for="u-folder") #{page.t("files.folder")}
+                    input#u-folder.form-control.pl-mono(type="text", name="folder", placeholder="i18n")
+                  .mb-3
+                    label.form-check
+                      input.form-check-input(type="checkbox", name="keepArchive", value="1")
+                      span.form-check-label #{page.t("files.keepArchive")}
+                    .form-hint #{page.t("files.uploadHint")}
+                  button.btn.btn-primary.w-100(type="submit") #{page.t("action.upload")}
+          - else if (!ver.isNull)
+            .alert.alert-info #{page.t("files.released")}
+          .card.mb-3
+            .card-header
+              h3.card-title
+                i.ti.ti-git-branch.me-2
+                | #{page.t("versions.create")}
+            .card-body
+              form(method="post", action=page.url("/apps/" ~ app.id.value ~ "/versions"))
+                input(type="hidden", name="_csrf", value=page.csrf)
+                input(type="hidden", name="back", value=here)
+                .mb-3
+                  label.form-label.required(for="v-code") #{page.term("field.versionCode")}
+                  input#v-code.form-control.pl-mono(type="text", name="versionCode", placeholder="1.0.0", required)
+                .mb-3
+                  label.form-label(for="v-source") #{page.t("versions.source")}
+                  select#v-source.form-select(name="sourceId")
+                    option(value="") #{page.t("versions.empty")}
+                    - foreach (v; versions)
+                      option(value=v.id.value, selected=(v.id == ver.id && !ver.isEditable)) #{v.versionCode}
+                button.btn.btn-outline-primary.w-100(type="submit") #{page.t("action.create")}
+          - if (!ver.isNull && !ver.isActive)
+            .d-flex.gap-2
+              - if (ver.status != VersionStatus.archived)
+                form(method="post", action=page.url("/versions/" ~ ver.id.value ~ "/archive"))
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  input(type="hidden", name="back", value=here)
+                  button.btn.btn-outline-secondary.btn-sm(type="submit") #{page.t("versions.archive")}
+              form(method="post", action=page.url("/versions/" ~ ver.id.value ~ "/delete"), data-pl-confirm=page.tf("action.confirmDelete", ver.versionCode))
+                input(type="hidden", name="_csrf", value=page.csrf)
+                input(type="hidden", name="back", value=page.url("/files?app=" ~ page.enc(app.id.value)))
+                button.btn.btn-outline-danger.btn-sm(type="submit") #{page.t("versions.delete")}
+
+block aside
+  - if (items.length)
+    .text-secondary.small.mb-3
+      i.ti.ti-click.me-1
+      | #{page.t("files.selectHint")}

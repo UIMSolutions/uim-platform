@@ -69,6 +69,17 @@ A failed deploy changes nothing and is recorded with status `failed` and the rea
 | Cache-Control | the route's value, else `no-cache` for the entry point, HTML and manifest.json, else `public, max-age=300` |
 | Content cache | LRU in memory, keyed by tenant, version and path; entries above `contentCacheEntryBytes` are not cached |
 
+## File storage
+
+| Store | Contents | Use |
+| --- | --- | --- |
+| memory | in the process | tests |
+| filesystem | `<fileDirectory>/<tenant>/<file id>`, replaced atomically by a rename | one instance with a persistent volume |
+| mongodb | `hr.contents` and `hr.contentChunks` (1 MiB chunks), switched by generation | several instances, Cloud Foundry |
+
+- A ZIP archive is checked as a whole (paths, file sizes, host and tenant limits) before its first file is stored.
+- Several files of one upload are stored one after the other: if one is refused, the earlier ones stay.
+
 ## Notifications
 
 | Kind | Priority | When |

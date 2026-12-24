@@ -35,7 +35,7 @@ flowchart LR
   subgraph Adapters
     DOC[DocumentRepository + mappers]
     STORE[(memory / JSON / SQLite / MongoDB)]
-    FILES[(Memory / Filesystem<br/>FileContentStore)]
+    FILES[(Memory / Filesystem / MongoDB<br/>FileContentStore)]
     LRU[MemoryContentCache<br/>LRU per tenant]
     CRY[Pbkdf2PasswordHasher, Hs256TokenIssuer, LoggingAuditTrail]
   end
@@ -280,12 +280,14 @@ flowchart TB
 ```mermaid
 flowchart LR
   subgraph Page[layout.dt]
-    L[Left sidebar<br/>dashboard, hosts, apps, routes,<br/>deployments, administration]
+    L[Left sidebar<br/>dashboard, hosts, apps, file storage, routes,<br/>deployments, administration]
     M[Header: toggles, title, EN/DE, sign-out<br/>content block, toasts]
     R[Right sidebar<br/>#aside-detail · account · language ·<br/>rights · notifications]
   end
   M -- htmx GET /ui/apps/id --> D[_app_detail.dt<br/>versions, deploy, upload, files, history]
   D --> R
+  M -- htmx GET /ui/files/id --> F[_file_detail.dt<br/>facts, preview, move, replace]
+  F --> R
   M -- htmx POST right toggle --> Row[_role_row.dt]
   M -- form POST + CSRF --> PRG[redirect + flash]
   WebPage[WebPage view model<br/>texts en/de, can(scope), csrf] -.-> Page
@@ -334,6 +336,7 @@ classDiagram
   ContentDeliveryUseCase --> IContentCache
   IFileContentStore <|.. MemoryFileContentStore
   IFileContentStore <|.. FilesystemFileContentStore
+  IFileContentStore <|.. MongoFileContentStore
   IContentCache <|.. MemoryContentCache
   IContentCache <|.. NullContentCache
 ```

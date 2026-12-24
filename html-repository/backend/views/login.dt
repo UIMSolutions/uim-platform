@@ -8,12 +8,12 @@ html(lang=page.lang)
     title #{page.t("login.title")} · #{page.t("app.name")}
     link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css")
     link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css")
-    link(rel="stylesheet", href=page.url("/assets/app.css"))
+    link(rel="stylesheet", href=page.asset("app.css"))
   body.pl-login(data-base=page.base)
     .container.container-tight.py-4
       .text-center.mb-4
         .h1
-          i.ti.ti-plug-connected.text-primary.me-2
+          i.ti.ti-world-code.text-primary.me-2
           | #{page.t("app.name")}
         .text-secondary #{page.t("app.tagline")}
       .card.card-md

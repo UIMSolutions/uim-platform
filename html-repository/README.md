@@ -71,8 +71,9 @@ curl http://localhost:8097/api/v1/html-repository/content/launchpad/      # a pu
 - **Content delivery**: `GET/HEAD /api/v1/html-repository/content/<app>/<path>` and `/serve/<path>` (through the routes). Responses carry a strong ETag (`If-None-Match` answers 304) and Cache-Control (no-cache for HTML, five minutes for assets, or the route's value). Paths without an extension fall back to the entry point. An LRU **content cache** in memory keeps hot files. Released versions never change, so the cache cannot serve stale content.
 - **Header**: central search (applications, versions, app hosts, routes and files; users, roles and tenants for administrators), notifications (suspended or almost full hosts, failed deployments, routes without a deployed application, quotas, locked users, changes of others) and help for the current page.
 - **User menu**: profile, password change, language (English / German), settings (theme, density, start page, notification polling) and sign-out.
+- **File storage** (`/ui/files`): browse the files of a version, upload several files or ZIP archives, create drafts (empty or as a copy), move, replace, download and delete files, archive and delete versions. The bytes live in memory, on the file system or in MongoDB (`fileStore`).
 - **Administration**: users (create, lock, unlock, roles), roles (scopes), tenants and the audit log.
-- **Web interface (tabler.io + htmx)** under `/ui`, rendered on the server from the Diet templates in `backend/views/`: a dashboard, app hosts (suspend, resume), applications with a detail panel (versions, files, deployments, deploy, undeploy, upload into drafts), routes with the route tester, the deployment history, users, a roles & rights matrix, the audit log and the profile. The left navigation and the right side panel collapse (Alt+[ and Alt+]). The interface is in English and German.
+- **Web interface (tabler.io + htmx)** under `/ui`, rendered on the server from the Diet templates in `backend/views/`: a dashboard, app hosts (create, suspend, resume, delete), applications (create, delete) with a detail panel (versions, files, deployments, deploy, undeploy, upload into drafts), the file storage, routes with the route tester, the deployment history, users, a roles & rights matrix, the audit log and the profile. The left navigation and the right side panel collapse (Alt+[ and Alt+], on German keyboards the same keys: Alt+Ü and Alt++). The interface is in English and German.
 
 ## Permissions
 
@@ -145,13 +146,16 @@ Later sources win: `backend/config/default.json`, then `HTML_REPOSITORY_<KEY>` e
 | defaultTenant | default | the provider tenant |
 | defaultLanguage | en | en or de |
 | versionRetentionDays, deploymentRetentionDays, logRetentionDays | 30, 365, 30 | housekeeping of archived versions, deployment records and the audit log |
-| fileStore, fileDirectory | auto, data/files | file contents: auto (memory with storage memory, else filesystem), memory, filesystem |
+| fileStore, fileDirectory | auto, data/files | file contents: auto (memory with storage memory, mongodb with storage mongodb, else filesystem), memory, filesystem, mongodb |
 | maxFileBytes, maxArchiveBytes, maxTenantFileBytes | 16 MiB, 64 MiB, 1 GiB | upload limits (0 = unlimited) |
 | contentCacheBytes, contentCacheEntryBytes | 64 MiB, 2 MiB | the in-memory content cache (0 = off) and its largest entry |
 | maxFailedLogins, lockSeconds, minPasswordLength | 5, 900, 10 | login policy |
 | frontendDir | ../frontend | serves the Fiori app under `/app` (empty behind the approuter) |
 | webPath | /ui | the tabler.io web interface (empty = off) |
-| secureCookies | false | mark the web session cookies `Secure` (set behind HTTPS) |
+| tlsCertificateFile, tlsKeyFile | | PEM files; with both the server speaks HTTPS instead of HTTP |
+| secureCookies | false | mark the web session cookies `Secure` (set behind an HTTPS proxy; always on with a TLS certificate) |
+
+**Upgrading with storage `mongodb`:** `fileStore` `auto` used to keep the contents in `fileDirectory`, now it uses MongoDB. Existing files are not copied. If they are on a persistent volume, set `HTML_REPOSITORY_FILE_STORE=filesystem`, or upload them again.
 
 ## Tests
 

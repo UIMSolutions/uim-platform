@@ -33,7 +33,7 @@ block content
         .row.g-3
           .col-md-3
             label.form-label.required(for="r-id") #{page.t("roles.id")}
-            input#r-id.form-control(type="text", name="id", pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,63}", required)
+            input#r-id.form-control(type="text", name="id", pattern="[A-Za-z0-9][A-Za-z0-9._\\-]{0,63}", required)
           .col-md-3
             label.form-label(for="r-name") #{page.term("field.name")}
             input#r-name.form-control(type="text", name="name")

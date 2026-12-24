@@ -51,6 +51,25 @@ UploadedFile readUpload(HTTPServerRequest req, size_t maxBytes) @trusted {
   return u;
 }
 
+/// All files of a multipart form field "file" (an empty file input sends a
+/// part without a name: skipped).
+UploadedFile[] readUploads(HTTPServerRequest req, size_t maxBytes) @trusted {
+  import std.file : getSize, read;
+
+  UploadedFile[] uploads;
+  foreach (part; req.files.getAll("file")) {
+    auto name = part.filename.name;
+    if (name.length == 0)
+      continue;
+    auto path = part.tempPath.toString;
+    auto size = getSize(path);
+    if (maxBytes > 0 && size > maxBytes)
+      throw HtmlRepositoryException.ruleViolation("rule.fileTooLarge", size.to!string, maxBytes.to!string);
+    uploads ~= UploadedFile(name, part.headers.get("Content-Type", ""), cast(ubyte[]) read(path), true);
+  }
+  return uploads;
+}
+
 /// Content-Disposition with an ASCII fallback and the UTF-8 name (RFC 6266 / 5987).
 string contentDisposition(string name, bool inline) {
   import std.uri : encodeComponent;

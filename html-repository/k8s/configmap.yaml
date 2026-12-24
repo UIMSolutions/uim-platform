@@ -16,6 +16,8 @@ data:
   # built-in login (users, roles, tenants); an XSUAA binding switches to XSUAA
   HTML_REPOSITORY_AUTH_MODE: "jwt"
   HTML_REPOSITORY_DEFAULT_LANGUAGE: "en"
+  # auto: files on the volume; with storage mongodb the contents go to MongoDB, too
+  HTML_REPOSITORY_FILE_STORE: "auto"
   HTML_REPOSITORY_FILE_DIRECTORY: "/data/files"
   HTML_REPOSITORY_VERSION_RETENTION_DAYS: "30"
   HTML_REPOSITORY_DEPLOYMENT_RETENTION_DAYS: "365"

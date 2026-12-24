@@ -10,13 +10,13 @@ html(lang=page.lang)
     title #{page.title} · #{page.t("app.name")}
     link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css")
     link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css")
-    link(rel="stylesheet", href=page.url("/assets/app.css"))
+    link(rel="stylesheet", href=page.asset("app.css"))
   body(class=page.bodyClass, data-base=page.base)
     .pl-shell
       //- ── left navigation (collapses to an icon rail) ──
       aside#pl-left.pl-left(aria-label=page.t("nav.overview"))
         a.pl-brand(href=page.url(), title=page.t("app.tagline"))
-          i.ti.ti-plug-connected
+          i.ti.ti-world-code
           span.pl-label #{page.t("app.name")}
         nav
           - foreach (section; page.nav)
@@ -41,7 +41,7 @@ html(lang=page.lang)
       .pl-main
         header.navbar.bg-white.border-bottom.pl-header
           .container-fluid.gap-2.flex-nowrap
-            button.btn.btn-ghost-secondary.pl-toggle(type="button", data-pl-toggle="left", aria-controls="pl-left", aria-expanded="true", title=page.t("action.toggleLeft"), aria-label=page.t("action.toggleLeft"))
+            button.btn.btn-ghost-secondary.pl-toggle(type="button", data-pl-toggle="left", aria-controls="pl-left", aria-expanded=page.expanded("left"), title=page.t("action.toggleLeft"), aria-label=page.t("action.toggleLeft"))
               i.ti.ti-layout-sidebar
             h1.pl-title.h3.me-auto.text-truncate #{page.title}
             .btn-group.d-none.d-sm-inline-flex(role="group", aria-label=page.t("aside.language"))
@@ -53,7 +53,7 @@ html(lang=page.lang)
                 button.btn.btn-ghost-secondary(type="submit", title=page.t("action.logout"))
                   i.ti.ti-logout.me-1
                   span #{page.t("action.logout")}
-            button.btn.btn-ghost-secondary.pl-toggle.position-relative(type="button", data-pl-toggle="right", aria-controls="pl-right", aria-expanded="true", title=page.t("action.toggleRight"), aria-label=page.t("action.toggleRight"))
+            button.btn.btn-ghost-secondary.pl-toggle.position-relative(type="button", data-pl-toggle="right", aria-controls="pl-right", aria-expanded=page.expanded("right"), title=page.t("action.toggleRight"), aria-label=page.t("action.toggleRight"))
               i.ti.ti-layout-sidebar-right
               - if (page.notifications.length)
                 span.badge.bg-red.badge-notification.badge-pill #{page.notifications.length}
@@ -101,7 +101,7 @@ html(lang=page.lang)
               .subheader.mb-2 #{page.t("aside.rights")}
               - foreach (s; page.scopes)
                 .d-flex.align-items-start.gap-2.mb-2
-                  span.badge.bg-green-lt #{page.t("right." ~ s)}
+                  span.badge.bg-green-lt.flex-shrink-0 #{page.t("right." ~ s)}
                   span.small.text-secondary #{page.t("right." ~ s ~ ".desc")}
           .card.mb-3
             .card-body
@@ -117,4 +117,4 @@ html(lang=page.lang)
     .pl-backdrop
     script(src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js")
     script(src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/js/tabler.min.js")
-    script(src=page.url("/assets/app.js"))
+    script(src=page.asset("app.js"))

@@ -25,7 +25,7 @@ block content
             tr
               td
                 .d-flex.align-items-center.gap-2
-                  span.avatar.avatar-sm.bg-blue-lt #{u.displayName.length ? u.displayName[0 .. 1] : u.id.value[0 .. 1]}
+                  span.avatar.avatar-sm.bg-blue-lt #{page.initialOf(u.displayName.length ? u.displayName : u.id.value)}
                   div
                     a(href="#", hx-get=page.url("/users/" ~ u.id.value), hx-target="#aside-detail", hx-swap="innerHTML") #{u.displayName.length ? u.displayName : u.id.value}
                     .small.text-secondary
@@ -72,7 +72,7 @@ block content
         .row.g-3
           .col-md-4
             label.form-label.required(for="u-id") #{page.term("field.userName")}
-            input#u-id.form-control(type="text", name="id", pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,63}", required)
+            input#u-id.form-control(type="text", name="id", pattern="[A-Za-z0-9][A-Za-z0-9._\\-]{0,63}", required)
           .col-md-4
             label.form-label(for="u-name") #{page.term("field.displayName")}
             input#u-name.form-control(type="text", name="displayName")
