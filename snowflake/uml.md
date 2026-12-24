@@ -1,174 +1,206 @@
-# UML — SAP Snowflake Service
+# UML — Snowflake Connect Service
 
+## Component diagram (hexagonal layers)
 
-## Documentation update
-
-This document is maintained alongside the implementation, deployment manifests, and tests for the same package so the service documentation stays aligned with the codebase.
-
-## Domain Entity Diagram
-
-```plantuml
-@startuml
-entity SnowflakeAccount {
-  + id : SnowflakeAccountId
-  + tenantId : TenantId
-  + name : string
-  + region : string
-  + status : AccountStatus
-  + adminEmail : string
-  + organizationUrl : string
-  + activatedAt : string
-  + entitlementSystemId : string
-}
-
-entity ZerocopyConnector {
-  + id : ZerocopyConnectorId
-  + tenantId : TenantId
-  + accountId : SnowflakeAccountId
-  + name : string
-  + status : ConnectorStatus
-  + invitationLink : string
-  + enrolledAt : string
-}
-
-entity SnowflakeWarehouse {
-  + id : SnowflakeWarehouseId
-  + tenantId : TenantId
-  + accountId : SnowflakeAccountId
-  + name : string
-  + size : WarehouseSize
-  + status : WarehouseStatus
-  + autoSuspend : int
-  + autoResume : bool
-}
-
-entity SnowflakeDatabase {
-  + id : SnowflakeDatabaseId
-  + tenantId : TenantId
-  + accountId : SnowflakeAccountId
-  + name : string
-  + retentionDays : int
-  + status : DatabaseStatus
-}
-
-entity DataProductShare {
-  + id : DataProductShareId
-  + tenantId : TenantId
-  + accountId : SnowflakeAccountId
-  + connectorId : ZerocopyConnectorId
-  + dataProductId : string
-  + shareName : string
-  + status : ShareStatus
-  + lastSyncAt : string
-}
-
-entity SnowflakeRole {
-  + id : SnowflakeRoleId
-  + tenantId : TenantId
-  + accountId : SnowflakeAccountId
-  + name : string
-  + privileges : string[]
-  + active : bool
-}
-
-entity SnowflakeTenantUser {
-  + id : SnowflakeTenantUserId
-  + tenantId : TenantId
-  + email : string
-  + role : TenantUserRole
-  + active : bool
-}
-
-entity ProvisioningRequest {
-  + id : ProvisioningRequestId
-  + tenantId : TenantId
-  + requestedBy : string
-  + accountName : string
-  + region : string
-  + status : ProvisioningStatus
-  + resultAccountId : string
-}
-
-SnowflakeAccount "1" -- "0..*" ZerocopyConnector
-SnowflakeAccount "1" -- "0..*" SnowflakeWarehouse
-SnowflakeAccount "1" -- "0..*" SnowflakeDatabase
-SnowflakeAccount "1" -- "0..*" DataProductShare
-SnowflakeAccount "1" -- "0..*" SnowflakeRole
-ZerocopyConnector "1" -- "0..*" DataProductShare
-@enduml
+```mermaid
+flowchart LR
+  subgraph Clients
+    UI[Fiori app /app]
+    INT[REST clients]
+    CLI[CLI]
+  end
+  AR[Approuter + XSUAA]
+  subgraph Presentation
+    OD[OData v4 engine + EDM model]
+    REST[REST controller]
+    AUTH[Auth / health controllers]
+    CMD[CLI commands]
+  end
+  subgraph Application
+    UC[Use cases: accounts, connectors, warehouses, databases, shares, Snowflake roles, requests, tenants, users, roles, housekeeping]
+    AS[Services: statistics, notifications, search, capabilities, demo data]
+  end
+  subgraph Domain
+    ENT[Entities]
+    DS[State machines, credits, quotas]
+    MSG[Message catalog en/de]
+  end
+  subgraph Ports
+    DRV[Driving ports IManage*]
+    DRN[Driven ports: repositories, IClock, IAuditTrail, ITokenIssuer, IPasswordHasher]
+  end
+  subgraph Persistence
+    REPO[Document repositories + mappers]
+    ST[(memory / JSON file / SQLite / MongoDB)]
+  end
+  subgraph Infrastructure
+    CFG[Configuration]
+    SEC[Security JWT / XSUAA, tenant guard]
+    WRK[Housekeeping worker]
+  end
+  UI --> AR --> OD
+  UI --> OD
+  INT --> REST --> OD
+  CLI --> CMD --> OD
+  OD --> DRV
+  AUTH --> DRV
+  DRV --> UC
+  DRV --> AS
+  UC --> ENT
+  UC --> DS
+  UC --> DRN
+  AS --> DRN
+  DRN --> REPO --> ST
+  SEC --> OD
+  WRK --> UC
+  CFG --> SEC
 ```
 
-## Hexagonal Architecture
+## Class diagram — domain
 
-```plantuml
-@startuml
-package "Domain" {
-  [Entities]
-  [Port Interfaces]
-  [Validators]
-}
-
-package "Application" {
-  [Use Cases]
-  [DTOs]
-}
-
-package "Infrastructure" {
-  [Memory Repositories]
-  [Config]
-  [Container]
-}
-
-package "Presentation" {
-  [HTTP Controllers]
-  [CLI MVC]
-  [Web MVC]
-  [GUI MVC]
-}
-
-[Use Cases] --> [Port Interfaces]
-[Use Cases] --> [Entities]
-[Memory Repositories] ..|> [Port Interfaces]
-[HTTP Controllers] --> [Use Cases]
-[CLI MVC] --> [Use Cases]
-[Web MVC] --> [Use Cases]
-[GUI MVC] --> [Use Cases]
-@enduml
+```mermaid
+classDiagram
+  class TenantEntry {
+    +string name
+    +Plan plan
+    +TenantStatus status
+    +int maxAccounts
+    +int maxWarehouses
+    +int maxUsers
+  }
+  class SnowflakeAccount {
+    +SnowflakeAccountId id
+    +string name
+    +string region
+    +string adminEmail
+    +string organizationUrl
+    +AccountStatus status
+    +long activatedAt
+    +isActive() bool
+  }
+  class ZerocopyConnector {
+    +string name
+    +string bdcTenantId
+    +ConnectorStatus status
+    +long enrolledAt
+  }
+  class SnowflakeWarehouse {
+    +string name
+    +WarehouseSize size
+    +int autoSuspend
+    +bool autoResume
+    +WarehouseStatus status
+    +credits() int
+  }
+  class SnowflakeDatabase {
+    +string name
+    +int retentionDays
+    +DatabaseStatus status
+    +long droppedAt
+    +restorableUntil() long
+    +isExpired(now) bool
+  }
+  class DataProductShare {
+    +string shareName
+    +string dataProductId
+    +int tableCount
+    +ShareStatus status
+    +long lastSyncAt
+    +isStale(now) bool
+  }
+  class SnowflakeRole {
+    +string name
+    +string[] privileges
+    +bool active
+  }
+  class ProvisioningRequest {
+    +string accountName
+    +string region
+    +string requestedBy
+    +ProvisioningStatus status
+    +string errorMessage
+  }
+  TenantEntry "1" --> "*" SnowflakeAccount : owns
+  SnowflakeAccount "1" --> "*" ZerocopyConnector
+  SnowflakeAccount "1" --> "*" SnowflakeWarehouse
+  SnowflakeAccount "1" --> "*" SnowflakeDatabase
+  SnowflakeAccount "1" --> "*" DataProductShare
+  SnowflakeAccount "1" --> "*" SnowflakeRole
+  ZerocopyConnector "0..1" --> "*" DataProductShare
+  ProvisioningRequest "0..1" --> "0..1" SnowflakeAccount : creates
 ```
 
-## Provisioning Request State Machine
+## State diagrams
 
-```plantuml
-@startuml
-[*] --> pending : create
-pending --> processing : process()
-processing --> completed : complete()
-processing --> failed : fail()
-completed --> [*]
-failed --> [*]
-@enduml
+### Account
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending
+  pending --> processing
+  pending --> active : activate
+  pending --> failed
+  processing --> active : activate
+  processing --> failed
+  active --> suspended : suspend (stops warehouses)
+  active --> inactive
+  suspended --> active : activate
+  suspended --> inactive
+  inactive --> active : activate
+  failed --> pending
+  failed --> processing
+  failed --> active : activate
 ```
 
-## Account Lifecycle
+### Provisioning request
 
-```plantuml
-@startuml
-[*] --> pending : create account
-pending --> active : activate()
-active --> inactive : deactivate
-inactive --> active : reactivate
-active --> suspended : suspend
-suspended --> active : restore
-@enduml
+```mermaid
+stateDiagram-v2
+  [*] --> pending : request (Operate)
+  pending --> processing : process
+  pending --> completed : complete
+  pending --> failed : reject
+  pending --> cancelled : cancel
+  processing --> completed : complete (creates the account)
+  processing --> failed : reject
+  failed --> processing : process again
+  completed --> [*]
+  cancelled --> [*]
 ```
 
-## Connector Enrollment
+## Sequence — complete a request
 
-```plantuml
-@startuml
-[*] --> pending : create connector
-pending --> active : enroll()
-active --> revoked : revoke
-active --> error_ : error
-@enduml
+```mermaid
+sequenceDiagram
+  actor M as Manager
+  participant UI as Fiori app
+  participant O as OData engine
+  participant R as ManageRequestsUseCase
+  participant A as ManageAccountsUseCase
+  participant S as Repositories
+  M->>UI: Complete
+  UI->>O: CompleteRequest(id)
+  O->>R: complete(tenant, id, "", caller)
+  R->>R: scope Manage, state machine
+  R->>A: create(account from the request)
+  A->>A: name unique, quota of the plan
+  A->>S: save account (pending)
+  R->>S: save request (completed, resultAccountId)
+  R-->>O: request
+  O-->>UI: row with the resulting account
+```
+
+## Frontend structure
+
+```mermaid
+flowchart TB
+  C[Component.js + manifest.json] --> APP[App view: ShellBar search, notifications, help, user menu; SideNavigation]
+  APP --> OV[Overview: KPIs, quotas, shares that need attention, open requests]
+  APP --> LI[Lists: Accounts, Connectors, Warehouses, Databases, Shares, SnowflakeRoles, Requests]
+  LI --> AD[AccountDetail: details and one tab per resource]
+  APP --> ADM[Admin: users, roles, tenants, audit log]
+  TF[table fragments, one per resource] -.-> LI & AD
+  LC[ListController: filters] -.-> LI
+  BC[BaseController: dialogs, operations, navigation] -.-> LC & OV & AD & ADM
+  M[model: models, dialogs, formatter, session, settings, notifications] -.-> BC
 ```
