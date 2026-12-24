@@ -13,8 +13,8 @@ mixin(ShowModule!());
 @safe:
 
 struct TenantQuota {
-  long templates;
-  long rules; /// active automation rules
+  long solutions;
+  long subscriptions;
   long users;
 
   /// Would one more exceed the limit (0 = unlimited)?
@@ -32,9 +32,9 @@ struct TenantQuota {
 TenantQuota planQuota(TenantPlan plan) pure {
   final switch (plan) {
   case TenantPlan.free:
-    return TenantQuota(3, 10, 5);
+    return TenantQuota(5, 5, 5);
   case TenantPlan.standard:
-    return TenantQuota(100, 1000, 100);
+    return TenantQuota(100, 100, 100);
   case TenantPlan.enterprise:
     return TenantQuota(0, 0, 0);
   }
@@ -42,7 +42,7 @@ TenantQuota planQuota(TenantPlan plan) pure {
 
 ///
 unittest {
-  assert(planQuota(TenantPlan.free).templates == 3 && planQuota(TenantPlan.enterprise).templates == 0);
+  assert(planQuota(TenantPlan.free).solutions == 5 && planQuota(TenantPlan.enterprise).solutions == 0);
   assert(TenantQuota.exceeded(3, 3) && !TenantQuota.exceeded(3, 2) && !TenantQuota.exceeded(0, 1000));
   assert(TenantQuota.nearlyExhausted(10, 8) && !TenantQuota.nearlyExhausted(10, 7));
 }

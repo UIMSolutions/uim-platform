@@ -18,29 +18,23 @@ private string repositoryClass(string name, string entity, string id, string col
     ~ " this(IDocumentStore store) { super(store, Collections." ~ collection ~ "); } }";
 }
 
-mixin(repositoryClass("SituationTemplate", "SituationTemplate", "SituationTemplateId", "templates"));
-mixin(repositoryClass("SituationAction", "SituationAction", "SituationActionId", "actions"));
+mixin(repositoryClass("MtaArchive", "MtaArchive", "MtaArchiveId", "archives"));
+mixin(repositoryClass("Mta", "Mta", "MtaId", "solutions"));
+mixin(repositoryClass("MtaSubscription", "MtaSubscription", "MtaSubscriptionId", "subscriptions"));
 mixin(repositoryClass("Role", "Role", "RoleId", "roles"));
 mixin(repositoryClass("UserAccount", "UserAccount", "UserAccountId", "users"));
 
-class SituationRepository : DocumentRepository!(Situation, SituationId), ISituationRepository {
+class MtaOperationRepository : DocumentRepository!(MtaOperation, MtaOperationId), IMtaOperationRepository {
   this(IDocumentStore store) {
-    super(store, Collections.situations);
+    super(store, Collections.operations);
   }
 
-  size_t countOpen(TenantId t, SituationTemplateId template_) {
-    return matching(t, "situationTemplateId", template_.value).count!(doc =>
-        !domainEnumOr!SituationStatus(textField(doc, "status"), SituationStatus.open).isClosed);
-  }
-}
-
-class AutomationRuleRepository : DocumentRepository!(AutomationRule, AutomationRuleId), IAutomationRuleRepository {
-  this(IDocumentStore store) {
-    super(store, Collections.rules);
-  }
-
-  size_t countActive(TenantId t) {
-    return store.all(collection, t.value).count!(doc => textField(doc, "status") != cast(string) RuleStatus.inactive);
+  MtaOperation[] findActive(TenantId t) {
+    Json[] docs;
+    foreach (doc; store.all(collection, t.value))
+      if (isActive(domainEnumOr!OperationStatus(textField(doc, "status"), OperationStatus.failed)))
+        docs ~= doc;
+    return mapped(docs);
   }
 }
 
@@ -87,31 +81,17 @@ class LogEntryRepository : DocumentRepository!(LogEntry, LogEntryId), ILogEntryR
   }
 }
 
-class StoredFileRepository : DocumentRepository!(StoredFile, StoredFileId), IStoredFileRepository {
-  this(IDocumentStore store) {
-    super(store, Collections.files);
-  }
-
-  long totalBytes(TenantId t) {
-    long n;
-    foreach (doc; store.all(collection, t.value))
-      n += longField(doc, "size");
-    return n;
-  }
-}
-
 /// All repositories over one document store.
 SolutionLifecycleRepositories createRepositories(IDocumentStore store) {
   SolutionLifecycleRepositories r;
-  r.templates = new SituationTemplateRepository(store);
-  r.situations = new SituationRepository(store);
-  r.actions = new SituationActionRepository(store);
-  r.rules = new AutomationRuleRepository(store);
+  r.archives = new MtaArchiveRepository(store);
+  r.solutions = new MtaRepository(store);
+  r.operations = new MtaOperationRepository(store);
+  r.subscriptions = new MtaSubscriptionRepository(store);
   r.tenants = new TenantEntryRepository(store);
   r.roles = new RoleRepository(store);
   r.users = new UserAccountRepository(store);
   r.logs = new LogEntryRepository(store);
-  r.files = new StoredFileRepository(store);
   return r;
 }
 
@@ -131,31 +111,28 @@ unittest {
   assert(repos.logs.countSince(t, 20) == 2 && repos.logs.countSince(t, 0, true) == 1);
   assert(repos.logs.findSince(t, 20).map!(e => e.id.value).array == ["e2", "e1"], "newest first");
   assert(repos.logs.removeBefore(t, 25) == 2 && repos.logs.countAll(t) == 1);
-  SituationTemplate tpl;
-  tpl.id = SituationTemplateId("late");
-  tpl.tenantId = t;
-  tpl.name = "Late delivery";
-  tpl.labels = ["procurement"];
-  repos.templates.save(tpl);
-  AutomationRule r;
-  r.id = AutomationRuleId("r1");
-  r.tenantId = t;
-  r.situationTemplateId = tpl.id;
-  r.priority = 7;
-  repos.rules.save(r);
-  r.id = AutomationRuleId("r2");
-  r.status = RuleStatus.inactive;
-  repos.rules.save(r);
-  Situation s;
-  s.id = SituationId("s1");
-  s.tenantId = t;
-  s.situationTemplateId = tpl.id;
-  repos.situations.save(s);
-  s.id = SituationId("s2");
-  s.status = SituationStatus.resolved;
-  repos.situations.save(s);
-  assert(repos.rules.findByReference(t, "situationTemplateId", "late").length == 2 && repos.rules.countActive(t) == 1);
-  assert(repos.situations.countOpen(t, tpl.id) == 1);
-  assert(repos.templates.findById(t, tpl.id).labels == ["procurement"] && repos.rules.findById(t, r.id).priority == 7);
-  assert(repos.tenants.purgeTenant(t) == 6 && repos.templates.countAll(t) == 0 && repos.logs.countAll(t) == 0);
+  MtaArchive a;
+  a.id = MtaArchiveId("a1");
+  a.tenantId = t;
+  a.mtaId = "shop";
+  a.targetPlatforms = ["CF"];
+  repos.archives.save(a);
+  Mta m;
+  m.id = MtaId("m1");
+  m.tenantId = t;
+  m.mtaId = "shop";
+  m.archiveId = a.id;
+  repos.solutions.save(m);
+  MtaOperation o;
+  o.id = MtaOperationId("o1");
+  o.tenantId = t;
+  o.solutionId = m.id;
+  repos.operations.save(o);
+  o.id = MtaOperationId("o2");
+  o.status = OperationStatus.finished;
+  repos.operations.save(o);
+  assert(repos.solutions.countByReference(t, "archiveId", "a1") == 1 && repos.archives.findByReference(t, "mtaId", "shop").length == 1);
+  assert(repos.operations.findActive(t).map!(x => x.id.value).array == ["o1"]);
+  assert(repos.archives.findById(t, a.id).targetPlatforms == ["CF"]);
+  assert(repos.tenants.purgeTenant(t) == 5 && repos.archives.countAll(t) == 0 && repos.logs.countAll(t) == 0);
 }

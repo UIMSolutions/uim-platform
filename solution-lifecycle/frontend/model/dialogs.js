@@ -25,7 +25,7 @@ sap.ui.define([
   var SECRETS = ["password", "adminPassword"];
 
   /** Read-only members of the forms (shown, never sent). */
-  var DISPLAY = ["edit", "situationTemplateName"];
+  var DISPLAY = ["edit"];
 
   /**
    * A maintained resource: create with a compact payload (POST), change
@@ -52,10 +52,10 @@ sap.ui.define([
     };
   }
 
-  /** An unbound action of situation processing: the dialog shows the situation, the result its new state. */
-  function action(fragment, name, required, doneText, payload) {
+  /** An unbound action that starts an operation; the page follows it (BaseController.onOperationStarted). */
+  function start(fragment, name, required, payload) {
     return {
-      fragment: fragment, required: required, doneText: doneText,
+      fragment: fragment, required: required, result: "onOperationStarted",
       action: function () { return name; },
       payload: function (f) { return compact(payload(f)); }
     };
@@ -71,62 +71,36 @@ sap.ui.define([
     }
   }
 
-  /** The context data of a situation and the parameters of an action are JSON objects in a text. */
-  function trimmed(p, name) {
-    if (typeof p[name] === "string") {
-      p[name] = p[name].trim();
-    }
+  /** JSON texts (descriptors) are sent without surrounding white space. */
+  function trimmed(text) {
+    return String(text || "").trim();
   }
 
   /**
    * Dialog key → fragment, target (set = create via POST, patch = PATCH of
    * the entity with that key, action = unbound OData action), required form
-   * fields and payload builder. doneText: the toast of an action ({0} name,
-   * {1} new state).
+   * fields and payload builder. result: the method that takes the result of
+   * an action.
    */
   return {
-    // automation: the template of a situation or rule is fixed after the create
-    template: resource("TemplateDialog", "SituationTemplates", ["name", "category"], function (p) {
-      p.labels = models.list(p.labels);
-      int(p, "resolutionHours");
+    // the facts of an archive; its content is fixed after the upload
+    archive: resource("ArchiveDialog", "MtaArchives", [], function (p) {
+      p.targetPlatforms = models.list(p.targetPlatforms);
+      p.descriptor = trimmed(p.descriptor);
+      int(p, "fileSizeBytes");
       return p;
+    }, ["mtaId", "mtaVersion", "namespace", "fileSizeBytes", "checksum", "descriptor"]),
+    // lifecycle (Deploy): each starts an operation
+    deploy: start("DeployDialog", "DeployMta", ["archiveId"], function (f) {
+      return { archiveId: f.archiveId, solutionType: f.solutionType, spaceId: trimmed(f.spaceId),
+        extensionDescriptor: trimmed(f.extensionDescriptor) };
     }),
-    situation: resource("SituationDialog", "Situations", ["situationTemplateId", "name"], function (p) {
-      trimmed(p, "contextData");
-      return p;
-    }, ["situationTemplateId"]),
-    action: resource("ActionDialog", "SituationActions", ["name", "actionType"], function (p) {
-      trimmed(p, "parameters");
-      p.requiresConfirmation = !!p.requiresConfirmation;
-      return p;
+    update: start("UpdateDialog", "UpdateMta", ["id", "archiveId"], function (f) {
+      return { id: f.id, archiveId: f.archiveId, extensionDescriptor: trimmed(f.extensionDescriptor) };
     }),
-    rule: resource("RuleDialog", "AutomationRules", ["situationTemplateId", "actionId", "name", "conditionOperator"],
-      function (p) {
-        int(p, "priority");
-        p.autoResolve = !!p.autoResolve;
-        if (!models.needsValue(p.conditionOperator)) {
-          p.conditionValue = "";
-        }
-        if (p.conditionOperator === "always") {
-          p.conditionField = "";
-        }
-        return p;
-      }, ["situationTemplateId"]),
-    // processing of situations (Process)
-    assign: action("AssignDialog", "AssignSituation", ["id"], "situationAssigned", function (f) {
-      return { id: f.id, user: String(f.user || "").trim() };
-    }),
-    resolve: action("ResolveDialog", "ResolveSituation", ["id"], "situationResolved", function (f) {
-      return { id: f.id, actionId: f.actionId, message: f.message };
-    }),
-    escalate: action("EscalateDialog", "EscalateSituation", ["id"], "situationEscalated", function (f) {
-      return { id: f.id, message: f.message };
-    }),
-    dismiss: action("DismissDialog", "DismissSituation", ["id"], "situationDismissed", function (f) {
-      return { id: f.id, message: f.message };
-    }),
-    situationStatus: action("SituationStatusDialog", "SetSituationStatus", ["id", "status"], "statusChanged", function (f) {
-      return { id: f.id, status: f.status, message: f.message };
+    subscribe: start("SubscribeDialog", "SubscribeMta", ["providerTenantId", "providerMtaId"], function (f) {
+      return { providerTenantId: f.providerTenantId, providerMtaId: f.providerMtaId, providerSpaceId: f.providerSpaceId,
+        extensionDescriptor: trimmed(f.extensionDescriptor) };
     }),
     // identity and access management (Admin)
     role: resource("RoleDialog", "Roles", ["id", "name", "scopes"], function (p) {

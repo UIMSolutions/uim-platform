@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 /// Serves the SAP Fiori app (../frontend) under /app for local development.
 /// On SAP BTP the approuter serves it instead (frontendDir = ""). "/" leads
-/// to the tabler.io web interface if it is on, else to the Fiori app.
+/// to it.
 module uim.platform.solution_lifecycle.presentation.web.frontend;
 
 import vibe.http.fileserver : serveStaticFiles, HTTPFileServerSettings;
@@ -19,11 +19,9 @@ mixin(ShowModule!());
 
 class FrontendController {
   protected string dir;
-  protected string home; /// target of "/" ("" = the Fiori app)
 
-  this(string dir, string home = "") {
+  this(string dir) {
     this.dir = dir;
-    this.home = home;
   }
 
   bool available() const @trusted {
@@ -34,11 +32,9 @@ class FrontendController {
   }
 
   void registerRoutes(URLRouter router) @trusted {
-    auto target = home.length ? home : available ? "/app/index.html" : "";
-    if (target.length)
-      router.get("/", (HTTPServerRequest req, HTTPServerResponse res) { res.redirect(target); });
     if (!available)
       return;
+    router.get("/", (HTTPServerRequest req, HTTPServerResponse res) { res.redirect("/app/index.html"); });
     auto fs = new HTTPFileServerSettings;
     fs.serverPathPrefix = "/app";
     router.get("/app/*", serveStaticFiles(dir.stripRight("/") ~ "/", fs));

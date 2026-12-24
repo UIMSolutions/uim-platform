@@ -16,5 +16,7 @@ data:
   # built-in login (users, roles, tenants); an XSUAA binding switches to XSUAA
   SOLUTION_LIFECYCLE_AUTH_MODE: "jwt"
   SOLUTION_LIFECYCLE_DEFAULT_LANGUAGE: "en"
+  # how often running operations advance
+  SOLUTION_LIFECYCLE_OPERATION_INTERVAL_SECONDS: "5"
   SOLUTION_LIFECYCLE_OPERATION_RETENTION_DAYS: "90"
   SOLUTION_LIFECYCLE_LOG_RETENTION_DAYS: "30"

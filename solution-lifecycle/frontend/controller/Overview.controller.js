@@ -7,16 +7,17 @@ sap.ui.define([
 
   /**
    * Overview: key figures of the tenant (each leads to its filtered list),
-   * the quotas of the plan, the situations that need attention (escalated,
-   * overdue, critical), the open ones and the actions of the service: new
-   * situation, template, rule, demo content, housekeeping.
+   * the quotas of the plan, the running and failed operations, the solutions
+   * with an available update and the actions of the service: upload an
+   * archive, deploy, demo content, housekeeping.
    */
   return BaseController.extend("uim.solutionlifecycle.controller.Overview", {
     onInit: function () {
       this.attachPage("overview", "navOverview", "", function () {
         this.loadStatistics();
-        this.resumeTables(["attentionSituations", "openSituations"]);
+        this.resumeTables(["recentOperations", "updateSolutions"]);
       });
+      this.followOperations("overview");
     },
 
     /** The Statistics singleton → KPI tiles and quotas in the view model (administrative KPIs for administrators). */
@@ -27,8 +28,8 @@ sap.ui.define([
         var tiles = models.KPIS.concat(isAdmin ? models.ADMIN_KPIS : []).map(function (k) {
           var value = stats[k[0]];
           return { key: k[0], header: this.text("kpi_" + k[0]), icon: k[1], target: k[2],
-            value: k[0] === "automationPercent" ? this.formatter.percentText(value)
-              : k[0] === "avgResolutionHours" ? this.formatter.hours(value) : this.formatter.count(value),
+            value: k[0] === "successPercent" ? this.formatter.percentText(value)
+              : k[0] === "avgDurationSeconds" ? this.formatter.duration(value) : this.formatter.count(value),
             color: this.formatter.kpiColor(k[0], value) };
         }.bind(this));
         view.setProperty("/stats", stats);
@@ -46,12 +47,12 @@ sap.ui.define([
       this.refreshAll();
     },
 
-    /** "Your permissions: Read, Process" */
+    /** "Your permissions: Read, Deploy" */
     scopesText: function (label, scopes) {
       return label + ": " + (Array.isArray(scopes) ? scopes.join(", ") : "");
     },
 
-    /** A KPI tile leads to the page (and tab) that lists it; "situations?sitStatus=open" sets a view model filter. */
+    /** A KPI tile leads to the page (and tab) that lists it; "solutions?solStatus=failed" sets a view model filter. */
     onKpiPress: function (event) {
       var target = event.getSource().getBindingContext("view").getProperty("target");
       var parts = target.split("?");
@@ -61,17 +62,14 @@ sap.ui.define([
         filters[pair[0]] = pair[1];
       }
       switch (parts[0]) {
-      case "situations":
-        this.showSituations(filters);
+      case "solutions":
+        this.showSolutions(filters);
         return;
-      case "templates":
-        this.showTemplates(filters);
+      case "operations":
+        this.showOperations(filters);
         return;
-      case "rules":
-        this.showRules(filters);
-        return;
-      case "actions":
-        this.showActions(filters);
+      case "subscriptions":
+        this.showSubscriptions(filters);
         return;
       case "notifications":
         this.getOwnerComponent().getRootControl().getController().byId("shellBar")
@@ -84,26 +82,16 @@ sap.ui.define([
       }
     },
 
-    /** A situation opens the situations tab of its template. */
-    onOpenSituation: function (event) {
-      var row = event.getParameter("listItem").getBindingContext().getObject();
-      this.getRouter().navTo("template", { id: row.situationTemplateId, tab: "situations" });
+    onUpdateRow: function (event) {
+      this.openUpdate(event.getSource().getBindingContext().getObject());
     },
 
-    onResolveRow: function (event) {
-      this.openResolve(event.getSource().getBindingContext().getObject());
+    onAllSolutions: function () {
+      this.showSolutions({});
     },
 
-    onAssignRow: function (event) {
-      this.openAssign(event.getSource().getBindingContext().getObject());
-    },
-
-    onAllSituations: function () {
-      this.showSituations({});
-    },
-
-    onAllTemplates: function () {
-      this.showTemplates({});
+    onAllOperations: function () {
+      this.showOperations({});
     },
 
     /** Refresh also the key figures after a dialog or an action. */
@@ -115,14 +103,15 @@ sap.ui.define([
     onSeed: function () {
       this.confirm("confirmSeed").then(function () {
         this.invokeAction("SeedDemoData", {}).then(function (r) {
-          this.toast("seeded", [r.templates, r.situations, r.actions, r.rules]);
+          this.toast("seeded", [r.archives, r.solutions, r.operations]);
+          this.publish("started");
         }.bind(this), this.showError.bind(this));
       }.bind(this));
     },
 
     onHousekeeping: function () {
       this.invokeAction("RunHousekeeping", {}).then(function (r) {
-        this.toast("housekeepingDone", [r.escalated, r.situations, r.logEntries]);
+        this.toast("housekeepingDone", [r.operations, r.logEntries]);
       }.bind(this), this.showError.bind(this));
     }
   });

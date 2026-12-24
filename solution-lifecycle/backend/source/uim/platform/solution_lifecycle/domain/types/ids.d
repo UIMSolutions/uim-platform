@@ -38,17 +38,17 @@ struct TenantId { mixin IdTemplate!TenantId; }
 /// A user (the user name of the built-in login, the user id of XSUAA).
 struct UserId { mixin IdTemplate!UserId; }
 
-struct SituationTemplateId { mixin IdTemplate!SituationTemplateId; }
-struct SituationId { mixin IdTemplate!SituationId; }
-struct SituationActionId { mixin IdTemplate!SituationActionId; }
-struct AutomationRuleId { mixin IdTemplate!AutomationRuleId; }
+/// A registered archive.
+struct MtaArchiveId { mixin IdTemplate!MtaArchiveId; }
+/// A solution (the record, not the "mtaId" of its descriptor).
+struct MtaId { mixin IdTemplate!MtaId; }
+struct MtaOperationId { mixin IdTemplate!MtaOperationId; }
+struct MtaSubscriptionId { mixin IdTemplate!MtaSubscriptionId; }
 /// The registry entry of a tenant (its value is the tenant id).
 struct TenantEntryId { mixin IdTemplate!TenantEntryId; }
 struct RoleId { mixin IdTemplate!RoleId; }
 struct UserAccountId { mixin IdTemplate!UserAccountId; }
 struct LogEntryId { mixin IdTemplate!LogEntryId; }
-/// A stored file (metadata; the content is kept by the file content store under the same key).
-struct StoredFileId { mixin IdTemplate!StoredFileId; }
 
 enum size_t maxIdLength = 64;
 
@@ -92,12 +92,12 @@ string idOrNew(string requested, string field = "id") {
 unittest {
   auto a = newResourceId();
   assert(a.length == 16 && a != newResourceId());
-  assert(SituationTemplateId("a").value == "a" && AutomationRuleId.init.isNull);
+  assert(MtaArchiveId("a").value == "a" && MtaOperationId.init.isNull);
   assert(TenantId("t") == TenantId("t") && TenantId("t") != TenantId("u"));
   bool[TenantId] set;
   set[TenantId("t")] = true;
   assert(TenantId("t") in set);
-  assert(isValidId("late-delivery") && isValidId("v1.2_a") && !isValidId("-a") && !isValidId("a b") && !isValidId(""));
+  assert(isValidId("shop-ui") && isValidId("v1.2_a") && !isValidId("-a") && !isValidId("a b") && !isValidId(""));
   assert(idOrNew("").length == 16 && idOrNew("my-id") == "my-id");
   assert(failsWith(SolutionLifecycleErrorKind.invalid, () { idOrNew("a/b"); }));
 }

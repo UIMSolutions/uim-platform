@@ -54,7 +54,7 @@ HTTPServerRequestDelegate withTenantGuard(HTTPServerRequestDelegate handler, Sec
 
 ///
 unittest {
-  assert(isGuardedPath("/api/v1/solution-lifecycle/situations") && isGuardedPath("/odata/v4/solution-lifecycle/Situations"));
+  assert(isGuardedPath("/api/v1/slm/mtas") && isGuardedPath("/odata/v4/solution-lifecycle/Mtas"));
   assert(isGuardedPath("/auth/me") && !isGuardedPath("/auth/login") && !isGuardedPath("/app/index.html"));
   assert(!isGuardedPath("/health") && !isGuardedPath("/api/v1/health") && !isGuardedPath("/"));
 }

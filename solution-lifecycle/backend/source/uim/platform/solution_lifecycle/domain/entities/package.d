@@ -7,13 +7,12 @@ module uim.platform.solution_lifecycle.domain.entities;
 
 public {
   import uim.platform.solution_lifecycle.domain.entities.base;
-  import uim.platform.solution_lifecycle.domain.entities.situation_template;
-  import uim.platform.solution_lifecycle.domain.entities.situation;
-  import uim.platform.solution_lifecycle.domain.entities.situation_action;
-  import uim.platform.solution_lifecycle.domain.entities.automation_rule;
+  import uim.platform.solution_lifecycle.domain.entities.mta_archive;
+  import uim.platform.solution_lifecycle.domain.entities.mta;
+  import uim.platform.solution_lifecycle.domain.entities.mta_operation;
+  import uim.platform.solution_lifecycle.domain.entities.mta_subscription;
   import uim.platform.solution_lifecycle.domain.entities.tenant_entry;
   import uim.platform.solution_lifecycle.domain.entities.user_account;
   import uim.platform.solution_lifecycle.domain.entities.role;
   import uim.platform.solution_lifecycle.domain.entities.log_entry;
-  import uim.platform.solution_lifecycle.domain.entities.stored_file;
 }

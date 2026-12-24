@@ -49,7 +49,7 @@ private void list(ref Json j, string name, const string[] values, string separat
   j[name ~ "Text"] = values.join(separator);
 }
 
-// ── automation ────────────────────────────────────────────────────────────
+// ── solution lifecycle ───────────────────────────────────────────────────────
 
 /// The members of an entity under their API names: enums as text, ids as text
 /// or null, optional texts as they are. The audit members come from auditRow.
@@ -63,7 +63,7 @@ private void put(string[] skip = null, E)(ref Json j, const E e) @trusted {
       else static if (is(M == struct))
         j[apiName(name)] = textOrNull(v.value);
       else static if (is(M == long))
-        j[apiName(name)] = isoTime(v); // the only long members of the automation model are times
+        j[apiName(name)] = isoTime(v); // the long members are times; others are skipped and set
       else static if (is(M == string[]))
         list(j, name, v);
       else
@@ -71,90 +71,63 @@ private void put(string[] skip = null, E)(ref Json j, const E e) @trusted {
     }}
 }
 
-/// Facts of a template derived from its situations and rules.
-struct TemplateFacts {
-  long situations;
-  long openSituations;
-  long rules;
-  long resolved;
-  long autoResolved;
+/// The modules as JSON text (name, moduleType, state, urls, …).
+string modulesText(const MtaModule[] modules) {
+  auto a = Json.emptyArray;
+  foreach (m; modules)
+    a ~= m.toRecord();
+  return a.toString;
 }
 
-Json templateRow(const SituationTemplate e, const TemplateFacts facts) {
+Json archiveRow(const MtaArchive e, long solutions) {
   auto j = auditRow(e);
-  put(j, e);
-  j["situations"] = facts.situations;
-  j["openSituations"] = facts.openSituations;
-  j["rules"] = facts.rules;
-  j["automationPercent"] = facts.resolved > 0 ? facts.autoResolved * 100 / facts.resolved : 0;
+  put!(["modules", "fileSizeBytes"])(j, e);
+  j["fileSizeBytes"] = e.fileSizeBytes;
+  j["modules"] = modulesText(e.modules);
+  j["moduleCount"] = e.modules.length;
+  j["solutions"] = solutions;
   return j;
 }
 
-/// The allowed next states of a situation (comma separated, for the UI).
-string nextStatusesOf(SituationStatus s) {
-  return domainEnumValues!SituationStatus.filter!(to => canTransition(s, cast(SituationStatus) to)).join(",");
-}
-
-/// Names of the referenced template, action and rule of a situation.
-struct SituationNames {
-  string template_;
-  string action;
-  string rule;
-}
-
-Json situationRow(const Situation e, const SituationNames names, long now) {
+/// newer: the archive that would update the solution (MtaArchive.init = none).
+Json solutionRow(const Mta e, const MtaArchive newer, long subscribers) {
   auto j = auditRow(e);
-  put(j, e);
-  j["overdue"] = e.isOverdue(now);
-  j["nextStatuses"] = nextStatusesOf(e.status);
-  j["situationTemplateName"] = names.template_;
-  j["actionName"] = textOrNull(names.action);
-  j["ruleName"] = textOrNull(names.rule);
+  put!(["modules"])(j, e);
+  j["modules"] = modulesText(e.modules);
+  j["moduleCount"] = e.modules.length;
+  j["busy"] = e.isBusy;
+  j["updateArchiveId"] = textOrNull(newer.id.value);
+  j["updateVersion"] = textOrNull(newer.mtaVersion);
+  j["subscribers"] = subscribers;
   return j;
 }
 
-Json actionRow(const SituationAction e, long rules, long executions) {
+Json operationRow(const MtaOperation e, long now) {
   auto j = auditRow(e);
-  put(j, e);
-  j["rules"] = rules;
-  j["executions"] = executions;
+  put!(["previousStatus", "logLines"])(j, e);
+  j["logText"] = e.logLines.join("\n");
+  j["active"] = e.isActive;
+  j["durationSeconds"] = e.durationSeconds(now);
   return j;
 }
 
-/// "delayDays lessOrEqual 2" in a readable form: "delayDays <= 2".
-string conditionText(const AutomationRule r) {
-  final switch (r.conditionOperator) {
-  case ConditionOperator.always:
-    return "*";
-  case ConditionOperator.isEmpty:
-    return r.conditionField ~ " = ∅";
-  case ConditionOperator.isNotEmpty:
-    return r.conditionField ~ " ≠ ∅";
-  case ConditionOperator.equals:
-    return r.conditionField ~ " = " ~ r.conditionValue;
-  case ConditionOperator.notEquals:
-    return r.conditionField ~ " ≠ " ~ r.conditionValue;
-  case ConditionOperator.contains:
-    return r.conditionField ~ " ∋ " ~ r.conditionValue;
-  case ConditionOperator.startsWith:
-    return r.conditionField ~ " ^= " ~ r.conditionValue;
-  case ConditionOperator.greaterThan:
-    return r.conditionField ~ " > " ~ r.conditionValue;
-  case ConditionOperator.lessThan:
-    return r.conditionField ~ " < " ~ r.conditionValue;
-  case ConditionOperator.greaterOrEqual:
-    return r.conditionField ~ " ≥ " ~ r.conditionValue;
-  case ConditionOperator.lessOrEqual:
-    return r.conditionField ~ " ≤ " ~ r.conditionValue;
-  }
-}
-
-Json ruleRow(const AutomationRule e, string templateName, string actionName) {
+Json subscriptionRow(const MtaSubscription e) {
   auto j = auditRow(e);
   put(j, e);
-  j["condition"] = conditionText(e);
-  j["situationTemplateName"] = templateName;
-  j["actionName"] = actionName;
+  j["busy"] = e.isBusy;
+  return j;
+}
+
+/// What other tenants see of a provided solution: no archive, modules or people.
+Json providedSolutionRow(const Mta e, bool subscribed) {
+  auto j = Json.emptyObject;
+  j["id"] = e.tenantId.value ~ "~" ~ e.id.value;
+  j["mtaId"] = e.mtaId;
+  j["mtaVersion"] = e.mtaVersion;
+  j["description"] = e.description;
+  j["providerTenantId"] = e.tenantId.value;
+  j["providerSpaceId"] = e.spaceId;
+  j["subscribed"] = subscribed;
   return j;
 }
 
@@ -162,7 +135,8 @@ Json ruleRow(const AutomationRule e, string templateName, string actionName) {
 
 /// Usage of a tenant (rows of the registry).
 struct TenantUsage {
-  long templates;
+  long solutions;
+  long subscriptions;
   long users;
 }
 
@@ -179,10 +153,11 @@ Json tenantRow(const TenantEntry e, const TenantUsage usage) {
   j["maxSolutions"] = e.maxSolutions;
   j["maxSubscriptions"] = e.maxSubscriptions;
   j["maxUsers"] = e.maxUsers;
-  j["solutionQuota"] = q.templates;
-  j["subscriptionQuota"] = q.rules;
+  j["solutionQuota"] = q.solutions;
+  j["subscriptionQuota"] = q.subscriptions;
   j["userQuota"] = q.users;
-  j["templates"] = usage.templates;
+  j["solutions"] = usage.solutions;
+  j["subscriptions"] = usage.subscriptions;
   j["users"] = usage.users;
   return j;
 }
@@ -207,7 +182,6 @@ Json searchHitRow(const SearchHit h) {
   j["title"] = h.title;
   j["description"] = h.description;
   j["score"] = h.score;
-  j["situationTemplateId"] = textOrNull(h.situationTemplateId);
   return j;
 }
 
@@ -268,24 +242,25 @@ unittest {
   u.roles = ["Viewer"];
   auto ur = userRow(u, ["Read"], 0);
   assert(!ur.toString.canFind("pbkdf2") && ur["rolesText"].get!string == "Viewer" && ur["scopes"].length == 1);
-  SituationTemplate tpl;
-  tpl.id = SituationTemplateId("late");
-  tpl.labels = ["prod"];
-  auto tr0 = templateRow(tpl, TemplateFacts(4, 1, 2, 3, 2));
-  assert(tr0["labelsText"].get!string == "prod" && tr0["automationPercent"].get!long == 66 && tr0["resolutionHours"].get!long == 24);
-  Situation x;
-  x.dueAt = 5;
-  auto sr = situationRow(x, SituationNames("Late", "", ""), 10);
-  assert(sr["overdue"].get!bool && sr["nextStatuses"].get!string == "inProgress,escalated,resolved,dismissed");
-  assert(sr["resolvedAt"].type == Json.Type.null_ && sr["actionName"].type == Json.Type.null_ && sr["dueAt"].type == Json.Type.string);
-  AutomationRule r;
-  r.conditionField = "delayDays";
-  r.conditionOperator = ConditionOperator.lessOrEqual;
-  r.conditionValue = "2";
-  auto rr = ruleRow(r, "Late", "Shift");
-  assert(rr["condition"].get!string == "delayDays ≤ 2" && rr["priority"].get!long == 100 && rr["autoResolve"].type == Json.Type.bool_);
+  MtaArchive a;
+  a.id = MtaArchiveId("a1");
+  a.targetPlatforms = ["CF", "KYMA"];
+  a.fileSizeBytes = 7;
+  MtaModule m;
+  m.name = "srv";
+  a.modules = [m];
+  auto ar = archiveRow(a, 2);
+  assert(ar["targetPlatformsText"].get!string == "CF, KYMA" && ar["fileSizeBytes"].get!long == 7 && ar["solutions"].get!long == 2);
+  assert(ar["moduleCount"].get!long == 1 && parseJsonString(ar["modules"].get!string)[0]["name"].get!string == "srv");
+  auto sr = solutionRow(Mta.init, MtaArchive.init, 0);
+  assert(sr["updateVersion"].type == Json.Type.null_ && sr["busy"].get!bool && sr["deployedAt"].type == Json.Type.null_);
+  MtaOperation o;
+  o.logLines = ["a", "b"];
+  o.startedAt = 5;
+  auto or = operationRow(o, 5 + 3 * hnsecsPerSecondL);
+  assert(or["logText"].get!string == "a\nb" && or["active"].get!bool && or["durationSeconds"].get!long == 3 && "previousStatus" !in or);
   TenantEntry e;
   e.plan = TenantPlan.free;
-  auto tr = tenantRow(e, TenantUsage(2, 3));
-  assert(tr["solutionQuota"].get!long == 3 && tr["adminPassword"].type == Json.Type.null_ && tr["users"].get!long == 3);
+  auto tr = tenantRow(e, TenantUsage(2, 1, 3));
+  assert(tr["solutionQuota"].get!long == 5 && tr["adminPassword"].type == Json.Type.null_ && tr["users"].get!long == 3);
 }

@@ -7,12 +7,9 @@ module uim.platform.solution_lifecycle.application.usecases;
 
 public {
   import uim.platform.solution_lifecycle.application.usecases.access;
-  import uim.platform.solution_lifecycle.application.usecases.actions;
-  import uim.platform.solution_lifecycle.application.usecases.files;
+  import uim.platform.solution_lifecycle.application.usecases.archives;
   import uim.platform.solution_lifecycle.application.usecases.housekeeping;
-  import uim.platform.solution_lifecycle.application.usecases.rules;
-  import uim.platform.solution_lifecycle.application.usecases.situations;
+  import uim.platform.solution_lifecycle.application.usecases.solutions;
   import uim.platform.solution_lifecycle.application.usecases.logging;
-  import uim.platform.solution_lifecycle.application.usecases.templates;
   import uim.platform.solution_lifecycle.application.usecases.tenants;
 }

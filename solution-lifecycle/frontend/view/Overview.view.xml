@@ -13,14 +13,10 @@
       <OverflowToolbar class="sapUiSmallMarginBeginEnd">
         <Title text="{i18n>kpiTitle}" level="H3"/>
         <ToolbarSpacer/>
-        <Button id="overviewCreate" text="{i18n>newSituation}" icon="sap-icon://add" type="Emphasized" press=".onNewSituation"
-          visible="{session>/canDeploy}"/>
-        <Button id="overviewTemplate" text="{i18n>newTemplate}" icon="sap-icon://document-text" press=".onOpenDialog"
-          visible="{session>/canManage}">
-          <customData><core:CustomData key="dialog" value="template"/></customData>
+        <Button id="overviewDeploy" text="{i18n>deploy}" icon="sap-icon://upload-to-cloud" press=".onDeploy" visible="{session>/canDeploy}" type="Emphasized"/>
+        <Button id="overviewArchive" text="{i18n>uploadArchive}" icon="sap-icon://attachment-zip-file" press=".onOpenDialog" visible="{session>/canDeploy}">
+          <customData><core:CustomData key="dialog" value="archive"/></customData>
         </Button>
-        <Button id="overviewRule" text="{i18n>newRule}" icon="sap-icon://decision" press=".onNewRule"
-          visible="{session>/canManage}"/>
         <Button id="seedButton" text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canManage}"/>
         <Button text="{i18n>housekeeping}" icon="sap-icon://wrench" press=".onHousekeeping" visible="{session>/canManage}"/>
         <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
@@ -38,84 +34,80 @@
           <VBox class="sapUiSmallMarginEnd" width="16rem">
             <Label text="{i18n>quota_solutions}"/>
             <ProgressIndicator showValue="true"
-              percentValue="{parts: ['view>/stats/templates', 'view>/stats/solutionQuota'], formatter: '.formatter.quotaPercent'}"
-              displayValue="{parts: ['view>/stats/templates', 'view>/stats/solutionQuota'], formatter: '.formatter.quota'}"
-              state="{parts: ['view>/stats/templates', 'view>/stats/solutionQuota'], formatter: '.formatter.quotaState'}"/>
+              percentValue="{parts: ['view>/stats/solutions', 'view>/stats/solutionQuota'], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: ['view>/stats/solutions', 'view>/stats/solutionQuota'], formatter: '.formatter.quota'}"
+              state="{parts: ['view>/stats/solutions', 'view>/stats/solutionQuota'], formatter: '.formatter.quotaState'}"/>
           </VBox>
           <VBox class="sapUiSmallMarginEnd" width="16rem">
             <Label text="{i18n>quota_subscriptions}"/>
             <ProgressIndicator showValue="true"
-              percentValue="{parts: ['view>/stats/activeRules', 'view>/stats/subscriptionQuota'], formatter: '.formatter.quotaPercent'}"
-              displayValue="{parts: ['view>/stats/activeRules', 'view>/stats/subscriptionQuota'], formatter: '.formatter.quota'}"
-              state="{parts: ['view>/stats/activeRules', 'view>/stats/subscriptionQuota'], formatter: '.formatter.quotaState'}"/>
+              percentValue="{parts: ['view>/stats/subscriptions', 'view>/stats/subscriptionQuota'], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: ['view>/stats/subscriptions', 'view>/stats/subscriptionQuota'], formatter: '.formatter.quota'}"
+              state="{parts: ['view>/stats/subscriptions', 'view>/stats/subscriptionQuota'], formatter: '.formatter.quotaState'}"/>
           </VBox>
         </HBox>
         <Text text="{i18n>quotaHint}" class="sapUiTinyMarginTop"/>
       </Panel>
-      <Table id="attentionSituations" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="10"
-        itemPress=".onOpenSituation" noDataText="{i18n>noAttentionSituations}"
-        items="{path: '/Situations', parameters: {$orderby: 'dueAt', $filter: &quot;status eq 'escalated' or overdue eq true or (severity eq 'critical' and status ne 'resolved' and status ne 'dismissed')&quot;}, suspended: true}">
+      <Table id="recentOperations" mode="None" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="10" itemPress=".onOpenOperation"
+        sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noAttentionOperations}"
+        items="{path: '/MtaOperations', parameters: {$orderby: 'createdAt desc', $select: 'id', $filter: &quot;active eq true or status eq 'failed'&quot;}, suspended: true}">
         <headerToolbar>
           <OverflowToolbar>
-            <Title text="{i18n>attentionSituations}" level="H3"/>
+            <Title text="{i18n>attentionOperations}" level="H3"/>
             <ToolbarSpacer/>
-            <Button text="{i18n>allSituations}" icon="sap-icon://alert" press=".onAllSituations"/>
+            <Button text="{i18n>allOperations}" icon="sap-icon://activity-items" press=".onAllOperations"/>
           </OverflowToolbar>
         </headerToolbar>
         <columns>
-          <Column><Text text="{i18n>colSituation}"/></Column>
-          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colTemplate}"/></Column>
-          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colSeverity}"/></Column>
+          <Column width="18rem"><Text text="{i18n>colOperation}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colVersion}"/></Column>
           <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
-          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colProcessor}"/></Column>
-          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colDue}"/></Column>
-          <Column hAlign="End" width="12rem" visible="{session>/canDeploy}"><Text text=""/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="14rem"><Text text="{i18n>colProgress}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colStarted}"/></Column>
         </columns>
         <items>
           <ColumnListItem type="Navigation">
-            <ObjectIdentifier title="{name}" text="{statusMessage}"/>
-            <Text text="{situationTemplateName}"/>
-            <ObjectStatus text="{path: 'severity', formatter: '.enumText'}" state="{path: 'severity', formatter: '.formatter.state'}"
-              icon="{path: 'severity', formatter: '.formatter.icon'}"/>
+            <ObjectIdentifier title="{mtaId}" text="{path: 'operationType', formatter: '.enumText'}"/>
+            <Text text="{mtaVersion}"/>
             <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
-              icon="{path: 'status', formatter: '.formatter.icon'}"/>
-            <Text text="{path: 'assignedTo', formatter: '.processorText'}"/>
-            <ObjectStatus text="{parts: [{path: 'dueAt', targetType: 'any'}, 'status'], formatter: '.formatter.dueText'}"
-              state="{path: 'overdue', targetType: 'any', formatter: '.formatter.dueState'}"/>
-            <HBox justifyContent="End">
-              <Button text="{i18n>resolve}" icon="sap-icon://accept" type="Accept" press=".onResolveRow" class="sapUiTinyMarginEnd"/>
-              <Button tooltip="{i18n>assign}" icon="sap-icon://employee" press=".onAssignRow"/>
-            </HBox>
+              icon="{path: 'status', formatter: '.formatter.icon'}" tooltip="{errorMessage}"/>
+            <VBox width="100%">
+              <ProgressIndicator percentValue="{progressPercent}" showValue="true"
+                displayValue="{path: 'progressPercent', formatter: '.formatter.percentText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+              <Text text="{= ${errorMessage} || ${progressMessage} }" maxLines="2"/>
+            </VBox>
+            <Text text="{path: 'startedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"
+              tooltip="{path: 'startedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
           </ColumnListItem>
         </items>
       </Table>
-      <Table id="openSituations" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="10"
-        itemPress=".onOpenSituation" noDataText="{i18n>noOpenSituations}"
-        items="{path: '/Situations', parameters: {$orderby: 'detectedAt desc', $filter: &quot;status eq 'open' or status eq 'inProgress'&quot;}, suspended: true}">
+      <Table id="updateSolutions" mode="None" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="10" itemPress=".onOpenSolution"
+        sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noUpdates}"
+        items="{path: '/Mtas', parameters: {$orderby: 'mtaId', $select: 'updateArchiveId,updateVersion,namespace,extensionDescriptor,busy', $filter: &quot;updateVersion ne ''&quot;}, suspended: true}">
         <headerToolbar>
           <OverflowToolbar>
-            <Title text="{i18n>openSituationsTitle}" level="H3"/>
+            <Title text="{i18n>updatesTitle}" level="H3"/>
             <ToolbarSpacer/>
-            <Button text="{i18n>allTemplates}" icon="sap-icon://document-text" press=".onAllTemplates"/>
+            <Button text="{i18n>allSolutions}" icon="sap-icon://product" press=".onAllSolutions"/>
           </OverflowToolbar>
         </headerToolbar>
         <columns>
-          <Column><Text text="{i18n>colSituation}"/></Column>
-          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colTemplate}"/></Column>
-          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colSeverity}"/></Column>
-          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
-          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colProcessor}"/></Column>
-          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colDetected}"/></Column>
+          <Column><Text text="{i18n>colSolution}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colVersion}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colNewVersion}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colSpace}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column width="10rem" hAlign="End" visible="{session>/canDeploy}"><Text text=""/></Column>
         </columns>
         <items>
           <ColumnListItem type="Navigation">
-            <ObjectIdentifier title="{name}" text="{entityId}"/>
-            <Text text="{situationTemplateName}"/>
-            <ObjectStatus text="{path: 'severity', formatter: '.enumText'}" state="{path: 'severity', formatter: '.formatter.state'}"/>
+            <ObjectIdentifier title="{mtaId}" text="{description}"/>
+            <Text text="{mtaVersion}"/>
+            <ObjectStatus text="{updateVersion}" state="Information"/>
+            <Text text="{spaceId}"/>
             <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
               icon="{path: 'status', formatter: '.formatter.icon'}"/>
-            <Text text="{path: 'assignedTo', formatter: '.processorText'}"/>
-            <Text text="{path: 'detectedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+            <Button text="{i18n>update}" icon="sap-icon://upload" press=".onUpdateRow"/>
           </ColumnListItem>
         </items>
       </Table>

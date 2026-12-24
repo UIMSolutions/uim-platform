@@ -1,14 +1,17 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: cloud-snowflake
+  name: uim-snowflake-platform-service
+  namespace: uim-platform
   labels:
-    app: cloud-snowflake
+    app: uim-snowflake-platform-service
+    component: snowflake
 spec:
   type: ClusterIP
   selector:
-    app: cloud-snowflake
+    app: uim-snowflake-platform-service
   ports:
-  - protocol: TCP
+  - name: http
     port: 8100
     targetPort: 8100
+    protocol: TCP

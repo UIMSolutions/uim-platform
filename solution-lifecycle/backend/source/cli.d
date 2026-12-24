@@ -7,8 +7,8 @@
 ///
 ///   dub run --config=cli -- help
 ///   ./build/uim-solution-lifecycle-cli seed --data-file=data/solution-lifecycle.json
-///   ./build/uim-solution-lifecycle-cli situations --lang=de --data-file=data/solution-lifecycle.json
-///   ./build/uim-solution-lifecycle-cli resolve po-4500001301 --action=notify-purchasing --database-file=data/solution-lifecycle.db
+///   ./build/uim-solution-lifecycle-cli solutions --lang=de --data-file=data/solution-lifecycle.json
+///   ./build/uim-solution-lifecycle-cli deploy shop-1.2.0 --space=prod --wait --database-file=data/solution-lifecycle.db
 module cli;
 
 import uim.platform.solution_lifecycle;

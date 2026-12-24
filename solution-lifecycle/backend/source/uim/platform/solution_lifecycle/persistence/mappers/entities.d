@@ -114,28 +114,25 @@ E recordToEntity(E, TId)(Json d) @trusted {
 
 ///
 unittest {
-  SituationTemplate a;
-  a.id = SituationTemplateId("p1");
+  MtaArchive a;
+  a.id = MtaArchiveId("p1");
   a.tenantId = TenantId("t");
-  a.name = "Late delivery";
-  a.category = SituationCategory.procurement;
-  a.labels = ["prod", "eu"];
-  a.status = TemplateStatus.active;
+  a.mtaId = "shop";
+  a.namespace_ = "dev";
+  a.fileSizeBytes = 7;
+  a.targetPlatforms = ["CF", "KYMA"];
   a.createdAt = 42L.toSysTime;
+  MtaModule m;
+  m.name = "srv";
+  m.urls = ["https://srv.example.com"];
+  a.modules = [m];
   auto doc = entityToRecord(a);
-  assert(doc["category"].get!string == "procurement" && doc["status"].get!string == "active" && doc["labels"].length == 2,
-    doc.toString);
-  auto back = recordToEntity!(SituationTemplate, SituationTemplateId)(doc);
+  assert(doc["namespace"].get!string == "dev" && doc["targetPlatforms"].length == 2 && doc["modules"].length == 1, doc.toString);
+  auto back = recordToEntity!(MtaArchive, MtaArchiveId)(doc);
   assert(back.id == a.id && back.tenantId == a.tenantId && back.createdAt.toStdTime == 42);
-  assert(back.category == SituationCategory.procurement && back.isActive && back.labels == ["prod", "eu"]);
-  AutomationRule r;
-  r.priority = 5;
-  r.autoResolve = true;
-  r.lastExecutedAt = 7;
-  auto rd = entityToRecord(r);
-  assert(rd["priority"].get!long == 5 && recordToEntity!(AutomationRule, AutomationRuleId)(rd).lastExecutedAt == 7);
+  assert(back.modules == [m] && back.namespace_ == "dev" && back.fileSizeBytes == 7);
   // tolerant reading: unknown enum values and missing members keep the defaults; doubles read as integers
-  auto bad = Json(["id": Json("x"), "status": Json("galaxy"), "priority": Json(3.0)]);
-  auto read = recordToEntity!(AutomationRule, AutomationRuleId)(bad);
-  assert(read.status == RuleStatus.active && read.priority == 3 && read.name == "");
+  auto bad = Json(["id": Json("x"), "status": Json("galaxy"), "progressPercent": Json(3.0)]);
+  auto read = recordToEntity!(MtaOperation, MtaOperationId)(bad);
+  assert(read.status == OperationStatus.queued && read.progressPercent == 3 && read.mtaId == "");
 }

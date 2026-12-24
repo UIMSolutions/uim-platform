@@ -8,6 +8,5 @@ module uim.platform.solution_lifecycle.presentation.http.controllers;
 public {
   import uim.platform.solution_lifecycle.presentation.http.controllers.api;
   import uim.platform.solution_lifecycle.presentation.http.controllers.auth;
-  import uim.platform.solution_lifecycle.presentation.http.controllers.files;
   import uim.platform.solution_lifecycle.presentation.http.controllers.health;
 }

@@ -21,10 +21,9 @@ struct SolutionLifecyclePolicy {
   long lockSeconds = 900; /// duration of the temporary lock
   size_t minPasswordLength = 10;
   long logRetentionDays = 30; /// audit log entries are purged afterwards
-  long operationRetentionDays = 90; /// closed situations are purged afterwards
+  long operationRetentionDays = 90; /// ended operations are purged afterwards
   string providerTenant = "default"; /// the tenant that holds the tenant registry
-  long maxFileBytes = 4 * 1024 * 1024; /// largest stored file; 0 = unlimited
-  long maxTenantFileBytes = 512L * 1024 * 1024; /// file storage of a tenant; 0 = unlimited
+  string[] workerTenants; /// tenants served without a registry entry
 }
 
 /// API name of an input member ("version_" → "version": D keywords).
@@ -105,20 +104,6 @@ abstract class SolutionLifecycleInteractor {
     audit.record(type, t, actor, subject, data);
   }
 
-  // ── references ─────────────────────────────────────────────────────────
-
-  /// The situation template of an id, or notFound.
-  protected SituationTemplate templateOf(TenantId t, string id) {
-    requireText(id, "situationTemplateId");
-    return repos.templates.findById(t, SituationTemplateId(id)).required("template", id);
-  }
-
-  /// The action of an id, or notFound.
-  protected SituationAction actionOf(TenantId t, string id) {
-    requireText(id, "actionId");
-    return repos.actions.findById(t, SituationActionId(id)).required("action", id);
-  }
-
   protected void batch(scope void delegate() @safe work) {
     unitOfWork.batch(work);
   }
@@ -130,6 +115,36 @@ abstract class SolutionLifecycleInteractor {
     if (t.value == policy.providerTenant)
       return TenantEntry.init;
     return repos.tenants.findById(TenantId(policy.providerTenant), TenantEntryId(t.value));
+  }
+
+  /// Not suspended.
+  protected bool isUsable(TenantId t) {
+    auto e = tenantEntryOf(t);
+    return e.isNull || e.isActive;
+  }
+
+  /// Every tenant the service knows: the provider tenant, the configured
+  /// worker tenants and the registry (suspended ones too).
+  protected TenantId[] knownTenants() {
+    auto names = [policy.providerTenant];
+    foreach (w; policy.workerTenants)
+      if (!names.canFind(w))
+        names ~= w;
+    foreach (e; repos.tenants.findAll(TenantId(policy.providerTenant)))
+      if (!names.canFind(e.id.value))
+        names ~= e.id.value;
+    return names.map!(n => TenantId(n)).array;
+  }
+
+  /// The subscriptions of other tenants to the solutions of a provider
+  /// (to one of them, if given).
+  protected MtaSubscription[] subscriptionsOf(TenantId provider, MtaId solution = MtaId.init) {
+    MtaSubscription[] found;
+    foreach (t; knownTenants)
+      if (t != provider)
+        found ~= repos.subscriptions.findByReference(t, "providerTenantId", provider.value)
+          .filter!(s => s.isInUse && (solution.isNull || s.providerSolutionId == solution)).array;
+    return found;
   }
 
   /// The quotas of a tenant (unregistered tenants are unlimited).
@@ -148,9 +163,9 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : SolutionLifecycleInter
   }
 
   protected abstract ISolutionLifecycleRepository!(TEntity, TId) store();
-  /// Catalog term of the resource ("template", "situation", …; messages)
+  /// Catalog term of the resource ("archive", "role", …; messages)
   protected abstract string term();
-  /// "template" (audit entries)
+  /// "archive" (audit entries)
   protected abstract string eventPrefix();
   protected abstract TInput toInput(const TEntity e);
   /// Map (parse, check references); creating = false for updates.
@@ -166,7 +181,7 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : SolutionLifecycleInter
     return true;
   }
 
-  /// The scope that creates, changes and deletes (Manage, Process, Admin).
+  /// The scope that creates, changes and deletes (Deploy, Manage, Admin).
   protected abstract string writeScope();
 
   /// May the caller create, change or delete the entity? Throws forbidden /
@@ -195,13 +210,11 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : SolutionLifecycleInter
     return Json.emptyObject;
   }
 
-  /// What the audit entries tell about the entity: its name and template.
+  /// What the audit entries tell about the entity: its name.
   protected Json auditData(const TEntity e) {
     auto j = Json.emptyObject;
     static if (is(typeof(e.name) : string))
       j["name"] = e.name;
-    static if (is(typeof(e.situationTemplateId) : const(SituationTemplateId)))
-      j["situationTemplateId"] = e.situationTemplateId.value;
     return j;
   }
 
@@ -260,7 +273,7 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : SolutionLifecycleInter
   }
 
   TEntity[] list(TenantId t, const Caller caller) {
-    return store.findAll(t).filter!(e => visible(e, caller)).array;
+    return newestFirst(store.findAll(t).filter!(e => visible(e, caller)).array);
   }
 
   void remove(TenantId t, TId id, const Caller caller) @trusted {
@@ -277,7 +290,7 @@ abstract class ResourceInteractor(TEntity, TId, TInput) : SolutionLifecycleInter
   }
 }
 
-/// Unique names (case insensitive) of roles, templates, actions and rules.
+/// Unique names (case insensitive) of roles.
 void requireUniqueName(E)(E[] others, const E e, string term) {
   import std.uni : icmp;
 
@@ -297,4 +310,11 @@ unittest {
   y.name = "auditor";
   assert(failsWith(SolutionLifecycleErrorKind.conflict, () { requireUniqueName([x], y, "role"); }));
   requireUniqueName([y], y, "role");
+}
+
+/// Newest first. The APIs show times in seconds: this order decides between
+/// entities created within the same second.
+E[] newestFirst(E)(E[] items) {
+  items.sort!((a, b) => a.createdAt > b.createdAt, SwapStrategy.stable);
+  return items;
 }

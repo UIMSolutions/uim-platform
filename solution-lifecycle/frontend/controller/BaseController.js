@@ -19,9 +19,8 @@ sap.ui.define([
   /**
    * Shared behaviour of all pages: navigation (also to the targets of
    * search hits and notifications), generic dialogs for create / edit,
-   * delete, unbound OData actions, the processing of situations (assign,
-   * resolve, escalate, dismiss, change the state), templates, rules and
-   * table filters.
+   * delete, unbound OData actions, the lifecycle of solutions (deploy,
+   * update, undeploy, subscribe) with its operations, and table filters.
    * The header (search, notifications, help, user menu) is in the App
    * controller.
    */
@@ -63,21 +62,6 @@ sap.ui.define([
       return mode ? this.text("mode_" + mode) : "";
     },
 
-    /** Example of a target for the type chosen in the action dialog. */
-    targetHint: function (actionType) {
-      return models.targetHint(actionType);
-    },
-
-    /** Whether the operator chosen in the rule dialog compares with a value. */
-    needsValue: function (operator) {
-      return models.needsValue(operator);
-    },
-
-    /** Whether a situation is open for processing (not resolved or dismissed). */
-    isOpen: function (status) {
-      return !!status && !models.isClosed(status);
-    },
-
     // OData V4 hands expression bindings formatted values ("No" for false): formatters get the raw ones
     /** Yes / No of a boolean. */
     yesNo: function (value) {
@@ -88,51 +72,32 @@ sap.ui.define([
       return formatter.bool(value) ? "Success" : "None";
     },
 
-    /** The robot of rules that resolve automatically. */
-    autoIcon: function (value) {
-      return formatter.bool(value) ? "sap-icon://robot" : "";
-    },
-
-    /** The processor of a situation, "unassigned" if there is none. */
-    processorText: function (user) {
-      return user || this.text("unassigned");
-    },
-
-    /** "PurchaseOrder 4500001234" */
-    joinSpace: function () {
-      return Array.prototype.filter.call(arguments, Boolean).join(" ");
-    },
-
-    /** "PurchaseOrder · S4H-100" */
+    /** "prod · com.example" */
     joinDot: function () {
       return Array.prototype.filter.call(arguments, Boolean).join(" · ");
     },
 
-    /** "Shift small delays → Update delivery date" */
-    joinArrow: function () {
-      return Array.prototype.filter.call(arguments, Boolean).join(" → ");
+    /** Deploy, update and undeploy wait for the running operation of the solution. */
+    canRun: function (allowed, busy, status) {
+      return formatter.bool(allowed) && !!status && !formatter.bool(busy);
     },
 
-    isDraft: function (status) {
-      return status === "draft";
+    /** "1.2.0 available" */
+    updateText: function (version) {
+      return version ? this.text("updateTo", [version]) : "";
     },
 
-    isInactive: function (status) {
-      return status === "inactive";
+    both: function (a, b) {
+      return formatter.bool(a) && formatter.bool(b);
     },
 
-    /** Activate is offered for drafts and inactive templates, deactivate for active ones (Manage). */
-    canActivate: function (canManage, status) {
-      return formatter.bool(canManage) && !!status && status !== "active";
+    /** Whether the deployment descriptor of an archive is known. */
+    validatedText: function (value) {
+      return this.text(formatter.bool(value) ? "descriptorValid" : "descriptorMissing");
     },
 
-    canDeactivate: function (canManage, status) {
-      return formatter.bool(canManage) && status === "active";
-    },
-
-    /** Open situations of a template stand out. */
-    openState: function (count) {
-      return (formatter.num(count) || 0) > 0 ? "Warning" : "None";
+    hasText: function (text) {
+      return !!text;
     },
 
     /** "ada, 5 minutes ago" */
@@ -149,9 +114,9 @@ sap.ui.define([
       return this.getModel("session").getProperty("/token");
     },
 
-    /** Root of the REST API (search, notifications): "/api/v1/solution-lifecycle". */
+    /** Root of the REST API (search, notifications): "/api/v1/slm". */
     apiRoot: function () {
-      return "/api/v1/solution-lifecycle";
+      return "/api/v1/slm";
     },
 
     serviceUrl: function () {
@@ -187,7 +152,7 @@ sap.ui.define([
       }, this);
     },
 
-    /** IconTabBar selection → URL with the other arguments of the route ({id} of the template page); keeps the history clean. */
+    /** IconTabBar selection → URL with the other arguments of the route ({id} of the solution page); keeps the history clean. */
     onTabSelect: function (event) {
       var view = this.getModel("view");
       var args = Object.assign({}, view.getProperty("/routeArgs"), { tab: event.getParameter("key") });
@@ -303,34 +268,28 @@ sap.ui.define([
 
     // ── navigation to objects ─────────────────────────────────────────────
     /**
-     * An object of a search hit or a notification: situation template (its
-     * page), situation (the list, filtered to the open ones for a summary),
-     * action and rule (their lists), tenant, user, role and the audit log
-     * (admin tabs). situationTemplateId: the template of a situation or rule.
+     * An object of a search hit or a notification: solution (its page),
+     * operation (its dialog on the operations page), archive and subscription
+     * (their lists), tenant, user, role and the audit log (admin tabs).
      */
-    openTarget: function (type, id, situationTemplateId) {
+    openTarget: function (type, id) {
       var router = this.getRouter();
       var view = this.getModel("view");
       switch (type) {
-      case "template":
-        router.navTo("template", { id: id });
+      case "solution":
+        router.navTo("solution", { id: id });
         break;
-      case "situation":
-        if (situationTemplateId) {
-          router.navTo("template", { id: situationTemplateId, tab: "situations" });
-        } else {
-          this.showSituations(id ? {} : { sitStatus: "open" });
+      case "operation":
+        this.showWith("operations", { opStatus: "", opType: "", opActive: "" });
+        if (id) {
+          this.openOperation(id);
         }
         break;
-      case "rule":
-        if (situationTemplateId) {
-          router.navTo("template", { id: situationTemplateId, tab: "rules" });
-        } else {
-          this.showRules({});
-        }
+      case "archive":
+        router.navTo("archives");
         break;
-      case "action":
-        this.showActions({});
+      case "subscription":
+        this.showSubscriptions({});
         break;
       case "tenant":
         router.navTo("admin", { tab: "tenants" });
@@ -358,238 +317,169 @@ sap.ui.define([
       this.getRouter().navTo(route);
     },
 
-    /** The situations with filters ({sitStatus: "open", sitOverdue: "true"}). */
-    showSituations: function (filters) {
-      this.showWith("situations", { sitStatus: "", sitSeverity: "", sitTemplate: "", sitAssigned: "", sitResolution: "",
-        sitOverdue: "" }, filters);
+    /** The solutions with filters ({solStatus: "failed"}). */
+    showSolutions: function (filters) {
+      this.showWith("solutions", { solStatus: "", solType: "", solBusy: "", solUpdate: "" }, filters);
     },
 
-    /** The situation templates with filters ({tplStatus: "draft"}). */
-    showTemplates: function (filters) {
-      this.showWith("templates", { tplCategory: "", tplSeverity: "", tplStatus: "" }, filters);
+    /** The operations with filters ({opActive: "true"}). */
+    showOperations: function (filters) {
+      this.showWith("operations", { opStatus: "", opType: "", opActive: "" }, filters);
     },
 
-    /** The actions with filters ({actStatus: "active"}). */
-    showActions: function (filters) {
-      this.showWith("actions", { actType: "", actStatus: "" }, filters);
+    /** The subscriptions with filters ({subStatus: "subscribed"}). */
+    showSubscriptions: function (filters) {
+      this.showWith("subscriptions", { subStatus: "" }, filters);
     },
 
-    /** The automation rules with filters ({ruleStatus: "active"}). */
-    showRules: function (filters) {
-      this.showWith("rules", { ruleStatus: "", ruleTemplate: "", ruleAction: "" }, filters);
-    },
-
-    // ── automation ────────────────────────────────────────────────────────
-    /** The templates for the selects of the situation and rule dialogs ([{id, name, status, severity}]). */
-    loadTemplateChoices: function (activeOnly) {
-      var view = this.getModel("view");
-      return session.get(this.serviceUrl() + "SituationTemplates?$orderby=name&$top=500&$select=id,name,status,severity",
-        this.token()).then(function (r) {
-        var choices = (r.value || []).filter(function (c) { return !activeOnly || c.status === "active"; });
-        view.setProperty("/templateChoices", choices);
+    // ── lifecycle of solutions ────────────────────────────────────────────
+    /** The archives for the selects of the deploy and update dialogs (of one MTA id, if given), newest first. */
+    loadArchiveChoices: function (mtaId) {
+      var filter = mtaId ? "&$filter=" + encodeURIComponent("mtaId eq '" + mtaId.replace(/'/g, "''") + "'") : "";
+      return session.get(this.serviceUrl() + "MtaArchives?$orderby=createdAt%20desc&$top=500&$select=id,mtaId,mtaVersion,namespace"
+        + filter, this.token()).then(function (r) {
+        var choices = (r.value || []).map(function (a) {
+          return { id: a.id, mtaId: a.mtaId, mtaVersion: a.mtaVersion, namespace: a.namespace || "",
+            text: a.mtaId + " " + a.mtaVersion + (a.namespace ? " (" + a.namespace + ")" : "") };
+        });
+        this.getModel("view").setProperty("/archiveChoices", choices);
         return choices;
-      }, function (error) {
+      }.bind(this), function (error) {
         this.showError(error);
-        return [];
+        return null;
       }.bind(this));
     },
 
-    /** The actions for the selects of the rule and resolve dialogs ([{id, name, actionType, status}]). */
-    loadActionChoices: function (activeOnly) {
+    /** Deploy an archive: the given one, or with the choice of all. */
+    openDeploy: function (archive) {
+      return this.loadArchiveChoices().then(function (choices) {
+        if (!choices) {
+          return;
+        }
+        if (!choices.length) {
+          this.toast("noArchiveYet");
+          return;
+        }
+        this.openDialog("deploy", { archiveId: archive ? archive.id : choices[0].id });
+      }.bind(this));
+    },
+
+    /** Update a solution to another version of its MTA; the newer version found by the backend is proposed. */
+    openUpdate: function (solution) {
+      return this.loadArchiveChoices(solution.mtaId).then(function (choices) {
+        if (!choices) {
+          return;
+        }
+        var fitting = choices.filter(function (c) { return c.namespace === (solution.namespace || ""); });
+        if (!fitting.length) {
+          this.toast("noArchiveOf", [solution.mtaId]);
+          return;
+        }
+        this.getModel("view").setProperty("/archiveChoices", fitting);
+        this.openDialog("update", { id: solution.id, number: solution.mtaId, current: solution.mtaVersion,
+          archiveId: solution.updateArchiveId || fitting[0].id, extensionDescriptor: solution.extensionDescriptor || "" });
+      }.bind(this));
+    },
+
+    undeploy: function (solution) {
+      return this.confirm("confirmUndeploy", [solution.mtaId, solution.mtaVersion]).then(function () {
+        return this.invokeAction("UndeployMta", { id: solution.id }).then(this.onOperationStarted.bind(this),
+          this.showError.bind(this));
+      }.bind(this));
+    },
+
+    unsubscribe: function (subscription) {
+      return this.confirm("confirmUnsubscribe", [subscription.mtaId, subscription.providerTenantId]).then(function () {
+        return this.invokeAction("UnsubscribeMta", { id: subscription.id }).then(this.onOperationStarted.bind(this),
+          this.showError.bind(this));
+      }.bind(this));
+    },
+
+    /** An operation was started: say so, follow it (App controller) and show its progress. */
+    onOperationStarted: function (operation) {
+      this.toast("operationStarted", [formatter.enumText.call(this, operation.operationType), operation.mtaId]);
+      this.publish("started");
+      this.openOperation(operation.id);
+    },
+
+    publish: function (name) {
+      this.getOwnerComponent().getEventBus().publish("operations", name);
+    },
+
+    /** Re-read the page while operations make progress (published by the App controller), only when it is shown. */
+    followOperations: function (route) {
+      this.getOwnerComponent().getEventBus().subscribe("operations", "progress", function () {
+        if (this.getModel("view").getProperty("/page") === route) {
+          this.refreshAll();
+        }
+      }, this);
+    },
+
+    /** The progress and log of an operation, in the dialog of the App controller. */
+    openOperation: function (id) {
+      this.getOwnerComponent().getEventBus().publish("operations", "open", { id: id });
+    },
+
+    /** Row press or button on a row whose object is an operation. */
+    onOpenOperation: function (event) {
+      var item = event.getParameter("listItem") || event.getSource();
+      this.openOperation(item.getBindingContext().getProperty("id"));
+    },
+
+    /** Button on a solution or subscription: its last operation. */
+    onLastOperation: function (event) {
+      this.openOperation(event.getSource().getBindingContext().getProperty("lastOperationId"));
+    },
+
+    onOpenSolution: function (event) {
+      var item = event.getParameter("listItem") || event.getSource();
+      this.getRouter().navTo("solution", { id: item.getBindingContext().getProperty("id") });
+    },
+
+    onDeploy: function () {
+      this.openDeploy();
+    },
+
+    /** Take the facts of a chosen file; a JSON descriptor also gives id, version and description. */
+    onArchiveFile: function (event) {
+      var file = (event.getParameter("files") || [])[0];
       var view = this.getModel("view");
-      return session.get(this.serviceUrl() + "SituationActions?$orderby=name&$top=500&$select=id,name,actionType,status",
-        this.token()).then(function (r) {
-        var choices = (r.value || []).filter(function (c) { return !activeOnly || c.status === "active"; });
-        view.setProperty("/actionChoices", choices);
-        return choices;
-      }, function (error) {
-        this.showError(error);
-        return [];
-      }.bind(this));
-    },
-
-    /** New situation: of a template (it must be active), or with the choice of the active templates. */
-    openSituationDialog: function (template) {
-      if (template && template.status !== "active") {
-        this.toast("templateNotActive", [template.name]);
-        return;
-      }
-      this.loadTemplateChoices(true).then(function (choices) {
-        var t = template || choices[0];
-        if (!t) {
-          this.toast("noActiveTemplate");
-          return;
-        }
-        this.openDialog("situation", { situationTemplateId: t.id, situationTemplateName: t.name });
-      }.bind(this));
-    },
-
-    /** New rule: of a template, or with the choice of all templates; the action is chosen in the dialog. */
-    openRuleDialog: function (template) {
-      Promise.all([this.loadTemplateChoices(false), this.loadActionChoices(false)]).then(function (r) {
-        var t = template || r[0][0];
-        if (!t) {
-          this.toast("noTemplateYet");
-          return;
-        }
-        var active = r[1].filter(function (a) { return a.status === "active"; });
-        if (!active.length) {
-          this.toast("noActiveAction");
-          return;
-        }
-        this.openDialog("rule", { situationTemplateId: t.id, situationTemplateName: t.name, actionId: active[0].id });
-      }.bind(this));
-    },
-
-    /** Edit a rule: the actions are needed for its select. */
-    onEditRule: function (event) {
-      var context = this.selected(event.getSource().data("table"));
-      if (context) {
-        this.loadActionChoices(false).then(function () {
-          this.editEntity("rule", context.getPath());
-        }.bind(this));
-      }
-    },
-
-    onNewSituation: function () {
-      this.openSituationDialog();
-    },
-
-    onNewRule: function () {
-      this.openRuleDialog();
-    },
-
-    /** Activate a template (situations can be raised) or deactivate it (no new situations, the open ones stay). */
-    activateTemplate: function (template) {
-      return this.invokeAction("ActivateTemplate", { id: template.id }).then(function (row) {
-        this.toast("templateActivated", [row.name || template.name]);
-        return row;
-      }.bind(this), this.showError.bind(this));
-    },
-
-    deactivateTemplate: function (template) {
-      return this.confirm("confirmDeactivate", [template.name]).then(function () {
-        return this.invokeAction("DeactivateTemplate", { id: template.id }).then(function (row) {
-          this.toast("templateDeactivated", [row.name || template.name]);
-          return row;
-        }.bind(this), this.showError.bind(this));
-      }.bind(this));
-    },
-
-    /** Closed situations are read-only: a toast instead of the dialog. */
-    checkOpen: function (situation) {
-      if (models.isClosed(situation.status)) {
-        this.toast("situationClosed", [situation.name, formatter.enumText.call(this, situation.status)]);
-        return false;
-      }
-      return true;
-    },
-
-    /** Assign a processor (empty: unassign); the current user is proposed for unassigned situations. */
-    openAssign: function (situation) {
-      if (this.checkOpen(situation)) {
-        this.openDialog("assign", { id: situation.id, number: situation.name,
-          user: situation.assignedTo || this.getModel("session").getProperty("/user") || "" });
-      }
-    },
-
-    /** Resolve, optionally by running an action (the active ones). */
-    openResolve: function (situation) {
-      if (!this.checkOpen(situation)) {
-        return;
-      }
-      this.loadActionChoices(true).then(function (choices) {
-        this.getModel("view").setProperty("/actionChoices", [{ id: "", name: this.text("noAction") }].concat(choices));
-        this.openDialog("resolve", { id: situation.id, number: situation.name });
-      }.bind(this));
-    },
-
-    openEscalate: function (situation) {
-      if (situation.status === "escalated") {
-        this.toast("alreadyEscalated", [situation.name]);
-      } else if (this.checkOpen(situation)) {
-        this.openDialog("escalate", { id: situation.id, number: situation.name });
-      }
-    },
-
-    openDismiss: function (situation) {
-      if (this.checkOpen(situation)) {
-        this.openDialog("dismiss", { id: situation.id, number: situation.name });
-      }
-    },
-
-    /** Change the state of a situation: the next states of the domain rule (computed by the backend), reopen included. */
-    openSituationStatus: function (situation) {
-      var next = situation.nextStatuses ? models.list(situation.nextStatuses) : models.nextStatuses(situation.status);
-      if (!next.length) {
-        this.toast("noTransition", [situation.name, formatter.enumText.call(this, situation.status)]);
-        return;
-      }
-      this.openDialog("situationStatus", { id: situation.id, number: situation.name, current: situation.status,
-        status: next[0], choices: next.map(function (s) { return { key: s }; }) });
-    },
-
-    /** Run the automation rules of the template again (after the context data or the rules changed). */
-    applyRules: function (situation) {
-      if (!this.checkOpen(situation)) {
+      if (!file) {
         return Promise.resolve();
       }
-      return this.invokeAction("ApplyRules", { id: situation.id }).then(function (row) {
-        this.toast(row.ruleName ? "rulesApplied" : "noRuleMatched", [row.name || situation.name, row.ruleName || "",
-          formatter.enumText.call(this, row.status)]);
-        return row;
-      }.bind(this), this.showError.bind(this));
-    },
-
-    /** Show the context data (JSON) of a situation. */
-    showContext: function (situation) {
-      MessageBox.information(formatter.prettyJson(situation.contextData) || this.text("noContextData"), {
-        title: this.text("contextOf", [situation.name]), contentWidth: "32rem"
+      if (/\.json$/i.test(file.name)) {
+        return file.text().then(function (text) {
+          view.setProperty("/form/archive/descriptor", text);
+          this.onDescriptorChange();
+        }.bind(this));
+      }
+      view.setProperty("/form/archive/fileName", file.name);
+      view.setProperty("/form/archive/fileSizeBytes", String(file.size));
+      view.setProperty("/form/archive/checksum", "");
+      if (!window.crypto || !window.crypto.subtle) {
+        return Promise.resolve(); // no secure context: the checksum can be entered
+      }
+      return file.arrayBuffer().then(function (data) {
+        return window.crypto.subtle.digest("SHA-256", data);
+      }).then(function (hash) {
+        view.setProperty("/form/archive/checksum", Array.prototype.map.call(new Uint8Array(hash), function (b) {
+          return ("0" + b.toString(16)).slice(-2);
+        }).join(""));
       });
     },
 
-    // toolbar buttons working on the selected situation (customData: table)
-    selectedRun: function (event, method) {
-      var row = this.selectedObject(event.getSource().data("table"));
-      if (row) {
-        this[method](row);
+    /** The descriptor supplies id, version and description. */
+    onDescriptorChange: function () {
+      var view = this.getModel("view");
+      var form = view.getProperty("/form/archive");
+      var facts = models.descriptorFacts(form.descriptor);
+      if (facts) {
+        view.setProperty("/form/archive/mtaId", facts.mtaId);
+        view.setProperty("/form/archive/mtaVersion", facts.mtaVersion);
+        if (!form.description) {
+          view.setProperty("/form/archive/description", facts.description);
+        }
       }
-    },
-
-    onAssignSelected: function (event) {
-      this.selectedRun(event, "openAssign");
-    },
-
-    onResolveSelected: function (event) {
-      this.selectedRun(event, "openResolve");
-    },
-
-    onEscalateSelected: function (event) {
-      this.selectedRun(event, "openEscalate");
-    },
-
-    onDismissSelected: function (event) {
-      this.selectedRun(event, "openDismiss");
-    },
-
-    onSituationStatusSelected: function (event) {
-      this.selectedRun(event, "openSituationStatus");
-    },
-
-    onApplyRulesSelected: function (event) {
-      this.selectedRun(event, "applyRules");
-    },
-
-    onContextSelected: function (event) {
-      this.selectedRun(event, "showContext");
-    },
-
-    onActivateSelected: function (event) {
-      this.selectedRun(event, "activateTemplate");
-    },
-
-    onDeactivateSelected: function (event) {
-      this.selectedRun(event, "deactivateTemplate");
     },
 
     // ── dialogs ─────────────────────────────────────────────────────────────
@@ -641,7 +531,7 @@ sap.ui.define([
       }
     },
 
-    /** Load an entity ("/SituationTemplates('late-delivery')") and open its dialog. */
+    /** Load an entity ("/MtaArchives('shop-1.0.0')") and open its dialog. */
     editEntity: function (dialog, path) {
       this.setBusy(true);
       return session.get(this.serviceUrl().replace(/\/$/, "") + path, this.token()).then(function (row) {
@@ -668,7 +558,7 @@ sap.ui.define([
           form[name] = "";
         }
       });
-      ["maxSolutions", "maxSubscriptions", "maxUsers", "resolutionHours", "priority"].forEach(function (name) {
+      ["maxSolutions", "maxSubscriptions", "maxUsers", "fileSizeBytes"].forEach(function (name) {
         if (form[name] !== undefined) {
           form[name] = row[name] ? String(row[name]) : "";
         }
@@ -688,7 +578,7 @@ sap.ui.define([
       this.getModel("view").setProperty("/form/user/roles", event.getSource().getSelectedKeys().join(", "));
     },
 
-    /** MultiComboBox of the role dialog → form text "Read, Process". */
+    /** MultiComboBox of the role dialog → form text "Read, Deploy". */
     onRoleScopes: function (event) {
       this.getModel("view").setProperty("/form/role/scopes", event.getSource().getSelectedKeys().join(", "));
     },
@@ -811,7 +701,8 @@ sap.ui.define([
 
     /** The name of a row in messages: the form's name of it, name, display name or id. */
     rowName: function (row, form) {
-      return (form && form.number) || row.name || row.displayName || row.userId || row.id || "";
+      return (form && form.number) || row.name || (row.mtaId ? row.mtaId + " " + (row.mtaVersion || "") : "")
+        || row.displayName || row.userId || row.id || "";
     }
   });
 });

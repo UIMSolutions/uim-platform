@@ -15,15 +15,14 @@ mixin(ShowModule!());
 @safe:
 
 enum Collections : string {
-  templates = "sa.templates",
-  situations = "sa.situations",
-  actions = "sa.actions",
-  rules = "sa.rules",
-  tenants = "sa.tenants",
-  roles = "sa.roles",
-  users = "sa.users",
-  logs = "sa.logs",
-  files = "sa.files"
+  archives = "slm.archives",
+  solutions = "slm.solutions",
+  operations = "slm.operations",
+  subscriptions = "slm.subscriptions",
+  tenants = "slm.tenants",
+  roles = "slm.roles",
+  users = "slm.users",
+  logs = "slm.logs"
 }
 
 /// Every collection (offboarding a tenant removes its records in all).

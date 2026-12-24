@@ -8,7 +8,9 @@ module uim.platform.solution_lifecycle.domain.types;
 public {
   import uim.platform.solution_lifecycle.domain.types.ids;
   import uim.platform.solution_lifecycle.domain.types.json_text;
+  import uim.platform.solution_lifecycle.domain.types.mta_module;
   import uim.platform.solution_lifecycle.domain.types.names;
   import uim.platform.solution_lifecycle.domain.types.scopes;
   import uim.platform.solution_lifecycle.domain.types.time;
+  import uim.platform.solution_lifecycle.domain.types.versions;
 }

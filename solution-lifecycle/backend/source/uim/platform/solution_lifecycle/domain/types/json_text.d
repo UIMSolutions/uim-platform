@@ -3,8 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// JSON documents of the design model (component trees, fields, nodes, themes …)
-/// are kept as text: validated on the way in, delivered unchanged.
+/// JSON documents (deployment and extension descriptors) are kept as text: validated on the way in, delivered unchanged.
 module uim.platform.solution_lifecycle.domain.types.json_text;
 
 import uim.platform.solution_lifecycle;
@@ -83,45 +82,37 @@ Json jsonOrUndefined(string text) nothrow {
     return Json.undefined;
 }
 
+/// A text member of an object ("" if missing or not a text).
+string memberText(Json j, string key) @trusted {
+  return j.type == Json.Type.object && key in j && j[key].type == Json.Type.string ? j[key].get!string : "";
+}
+
+/// The texts of an array member.
+string[] memberTexts(Json j, string key) @trusted {
+  string[] values;
+  if (j.type == Json.Type.object && key in j && j[key].type == Json.Type.array)
+    foreach (v; j[key].get!(Json[]))
+      if (v.type == Json.Type.string)
+        values ~= v.get!string;
+  return values;
+}
+
 /// Number of entries of an array or object text (0 for "").
 size_t jsonCount(string text) {
   auto j = jsonOrUndefined(text);
   return j.type == Json.Type.array || j.isObject ? j.length : 0;
 }
 
-/// Every text value of a member, anywhere in a document
-/// (e.g. "component" in a component tree), without duplicates.
-string[] textsNamed(Json document, string member) @trusted {
-  string[] found;
-  void walk(Json j) {
-    if (j.type == Json.Type.array) {
-      foreach (item; j.get!(Json[]))
-        walk(item);
-    } else if (j.type == Json.Type.object)
-      foreach (string key, value; j) {
-        if (key == member && value.type == Json.Type.string) {
-          auto text = value.get!string.strip;
-          if (text.length && !found.canFind(text))
-            found ~= text;
-        } else
-          walk(value);
-      }
-  }
-
-  walk(document);
-  return found;
-}
-
 ///
 unittest {
   assert(jsonDepth(`{"a":[{"b":"[[["}]}`) == 3 && jsonDepth(`"\"[["`) == 0);
-  assert(requireJson("", JsonKind.object, "layoutConfig").type == Json.Type.undefined);
-  assert(requireJson(`[1,2]`, JsonKind.array, "fields").length == 2 && jsonCount(`{"a":1}`) == 1 && jsonCount("") == 0);
+  assert(requireJson("", JsonKind.object, "descriptor").type == Json.Type.undefined);
+  assert(requireJson(`[1,2]`, JsonKind.array, "value").length == 2 && jsonCount(`{"a":1}`) == 1 && jsonCount("") == 0);
   foreach (bad; [`{`, `[1]`, `"x"`])
-    assert(failsWith(SolutionLifecycleErrorKind.invalid, () { requireJson(bad, JsonKind.object, "layoutConfig"); }), bad);
+    assert(failsWith(SolutionLifecycleErrorKind.invalid, () { requireJson(bad, JsonKind.object, "descriptor"); }), bad);
   assert(failsWith(SolutionLifecycleErrorKind.invalid, () {
-      requireJson("[".replicate(100) ~ "]".replicate(100), JsonKind.array, "nodes");
+      requireJson("[".replicate(100) ~ "]".replicate(100), JsonKind.array, "value");
     }));
-  auto tree = parseJsonString(`[{"component":"card","children":[{"component":"text"},{"component":"card"}]}]`);
-  assert(textsNamed(tree, "component").sort.array == ["card", "text"]);
+  auto o = parseJsonString(`{"a":"x","b":["y",1]}`);
+  assert(memberText(o, "a") == "x" && memberText(o, "b") == "" && memberTexts(o, "b") == ["y"]);
 }

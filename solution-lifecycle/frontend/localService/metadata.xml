@@ -6,102 +6,119 @@
   <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
   <edmx:DataServices>
     <Schema Namespace="uim.solutionlifecycle" xmlns="http://docs.oasis-open.org/odata/ns/edm">
-      <EntityType Name="SituationTemplate">
+      <EntityType Name="MtaArchive">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="name" Type="Edm.String"/>
+        <Property Name="fileName" Type="Edm.String"/>
+        <Property Name="mtaId" Type="Edm.String"/>
+        <Property Name="mtaVersion" Type="Edm.String"/>
         <Property Name="description" Type="Edm.String"/>
-        <Property Name="category" Type="Edm.String"/>
-        <Property Name="severity" Type="Edm.String"/>
-        <Property Name="entityType" Type="Edm.String"/>
-        <Property Name="sourceSystem" Type="Edm.String"/>
-        <Property Name="resolutionHours" Type="Edm.Int32"/>
-        <Property Name="labels" Type="Collection(Edm.String)"/>
-        <Property Name="labelsText" Type="Edm.String"/>
-        <Property Name="status" Type="Edm.String"/>
-        <Property Name="situations" Type="Edm.Int32"/>
-        <Property Name="openSituations" Type="Edm.Int32"/>
-        <Property Name="rules" Type="Edm.Int32"/>
-        <Property Name="automationPercent" Type="Edm.Int32"/>
+        <Property Name="namespace" Type="Edm.String"/>
+        <Property Name="fileSizeBytes" Type="Edm.Int64"/>
+        <Property Name="checksum" Type="Edm.String"/>
+        <Property Name="descriptor" Type="Edm.String"/>
+        <Property Name="targetPlatforms" Type="Collection(Edm.String)"/>
+        <Property Name="targetPlatformsText" Type="Edm.String"/>
+        <Property Name="providedDependencies" Type="Collection(Edm.String)"/>
+        <Property Name="providedDependenciesText" Type="Edm.String"/>
+        <Property Name="requiredDependencies" Type="Collection(Edm.String)"/>
+        <Property Name="requiredDependenciesText" Type="Edm.String"/>
+        <Property Name="validated" Type="Edm.Boolean"/>
+        <Property Name="modules" Type="Edm.String"/>
+        <Property Name="moduleCount" Type="Edm.Int32"/>
+        <Property Name="solutions" Type="Edm.Int32"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
         <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="updatedBy" Type="Edm.String"/>
       </EntityType>
-      <EntityType Name="Situation">
+      <EntityType Name="Mta">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="situationTemplateId" Type="Edm.String"/>
-        <Property Name="name" Type="Edm.String"/>
+        <Property Name="mtaId" Type="Edm.String"/>
+        <Property Name="mtaVersion" Type="Edm.String"/>
         <Property Name="description" Type="Edm.String"/>
-        <Property Name="entityId" Type="Edm.String"/>
-        <Property Name="contextData" Type="Edm.String"/>
-        <Property Name="severity" Type="Edm.String"/>
-        <Property Name="assignedTo" Type="Edm.String"/>
-        <Property Name="entityType" Type="Edm.String"/>
+        <Property Name="solutionType" Type="Edm.String"/>
         <Property Name="status" Type="Edm.String"/>
         <Property Name="statusMessage" Type="Edm.String"/>
-        <Property Name="resolution" Type="Edm.String"/>
-        <Property Name="actionId" Type="Edm.String"/>
-        <Property Name="ruleId" Type="Edm.String"/>
-        <Property Name="resolvedBy" Type="Edm.String"/>
-        <Property Name="detectedAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="dueAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="resolvedAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="statusChangedAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="overdue" Type="Edm.Boolean"/>
-        <Property Name="nextStatuses" Type="Edm.String"/>
-        <Property Name="situationTemplateName" Type="Edm.String"/>
-        <Property Name="actionName" Type="Edm.String"/>
-        <Property Name="ruleName" Type="Edm.String"/>
+        <Property Name="archiveId" Type="Edm.String"/>
+        <Property Name="namespace" Type="Edm.String"/>
+        <Property Name="spaceId" Type="Edm.String"/>
+        <Property Name="extensionDescriptor" Type="Edm.String"/>
+        <Property Name="modules" Type="Edm.String"/>
+        <Property Name="moduleCount" Type="Edm.Int32"/>
+        <Property Name="providedDependencies" Type="Collection(Edm.String)"/>
+        <Property Name="providedDependenciesText" Type="Edm.String"/>
+        <Property Name="requiredDependencies" Type="Collection(Edm.String)"/>
+        <Property Name="requiredDependenciesText" Type="Edm.String"/>
+        <Property Name="lastOperationId" Type="Edm.String"/>
+        <Property Name="deployedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="busy" Type="Edm.Boolean"/>
+        <Property Name="updateArchiveId" Type="Edm.String"/>
+        <Property Name="updateVersion" Type="Edm.String"/>
+        <Property Name="subscribers" Type="Edm.Int32"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
         <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="updatedBy" Type="Edm.String"/>
       </EntityType>
-      <EntityType Name="SituationAction">
+      <EntityType Name="MtaOperation">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="name" Type="Edm.String"/>
-        <Property Name="description" Type="Edm.String"/>
-        <Property Name="actionType" Type="Edm.String"/>
-        <Property Name="target" Type="Edm.String"/>
-        <Property Name="parameters" Type="Edm.String"/>
-        <Property Name="requiresConfirmation" Type="Edm.Boolean"/>
+        <Property Name="operationType" Type="Edm.String"/>
         <Property Name="status" Type="Edm.String"/>
-        <Property Name="rules" Type="Edm.Int32"/>
-        <Property Name="executions" Type="Edm.Int32"/>
+        <Property Name="solutionId" Type="Edm.String"/>
+        <Property Name="subscriptionId" Type="Edm.String"/>
+        <Property Name="archiveId" Type="Edm.String"/>
+        <Property Name="mtaId" Type="Edm.String"/>
+        <Property Name="mtaVersion" Type="Edm.String"/>
+        <Property Name="previousVersion" Type="Edm.String"/>
+        <Property Name="extensionDescriptor" Type="Edm.String"/>
+        <Property Name="progressPercent" Type="Edm.Int32"/>
+        <Property Name="progressMessage" Type="Edm.String"/>
+        <Property Name="errorMessage" Type="Edm.String"/>
+        <Property Name="logText" Type="Edm.String"/>
+        <Property Name="active" Type="Edm.Boolean"/>
+        <Property Name="startedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="finishedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="durationSeconds" Type="Edm.Int64"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
         <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="updatedBy" Type="Edm.String"/>
       </EntityType>
-      <EntityType Name="AutomationRule">
+      <EntityType Name="MtaSubscription">
         <Key><PropertyRef Name="id"/></Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
-        <Property Name="situationTemplateId" Type="Edm.String"/>
-        <Property Name="actionId" Type="Edm.String"/>
-        <Property Name="name" Type="Edm.String"/>
-        <Property Name="description" Type="Edm.String"/>
-        <Property Name="conditionField" Type="Edm.String"/>
-        <Property Name="conditionOperator" Type="Edm.String"/>
-        <Property Name="conditionValue" Type="Edm.String"/>
-        <Property Name="priority" Type="Edm.Int32"/>
-        <Property Name="autoResolve" Type="Edm.Boolean"/>
+        <Property Name="mtaId" Type="Edm.String"/>
+        <Property Name="mtaVersion" Type="Edm.String"/>
+        <Property Name="providerTenantId" Type="Edm.String"/>
+        <Property Name="providerSpaceId" Type="Edm.String"/>
+        <Property Name="providerSolutionId" Type="Edm.String"/>
         <Property Name="status" Type="Edm.String"/>
-        <Property Name="executions" Type="Edm.Int32"/>
-        <Property Name="lastExecutedAt" Type="Edm.DateTimeOffset" Precision="3"/>
-        <Property Name="condition" Type="Edm.String"/>
-        <Property Name="situationTemplateName" Type="Edm.String"/>
-        <Property Name="actionName" Type="Edm.String"/>
+        <Property Name="statusMessage" Type="Edm.String"/>
+        <Property Name="extensionDescriptor" Type="Edm.String"/>
+        <Property Name="lastOperationId" Type="Edm.String"/>
+        <Property Name="busy" Type="Edm.Boolean"/>
+        <Property Name="subscribedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="createdBy" Type="Edm.String"/>
         <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
         <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="ProvidedSolution">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="mtaId" Type="Edm.String"/>
+        <Property Name="mtaVersion" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="providerTenantId" Type="Edm.String"/>
+        <Property Name="providerSpaceId" Type="Edm.String"/>
+        <Property Name="subscribed" Type="Edm.Boolean"/>
       </EntityType>
       <EntityType Name="Tenant">
         <Key><PropertyRef Name="id"/></Key>
@@ -119,7 +136,8 @@
         <Property Name="solutionQuota" Type="Edm.Int32"/>
         <Property Name="subscriptionQuota" Type="Edm.Int32"/>
         <Property Name="userQuota" Type="Edm.Int32"/>
-        <Property Name="templates" Type="Edm.Int32"/>
+        <Property Name="solutions" Type="Edm.Int32"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
         <Property Name="users" Type="Edm.Int32"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
@@ -182,29 +200,23 @@
       <EntityType Name="Statistic">
         <Key><PropertyRef Name="tenantId"/></Key>
         <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
-        <Property Name="templates" Type="Edm.Int32"/>
-        <Property Name="activeTemplates" Type="Edm.Int32"/>
-        <Property Name="draftTemplates" Type="Edm.Int32"/>
-        <Property Name="inactiveTemplates" Type="Edm.Int32"/>
-        <Property Name="situations" Type="Edm.Int32"/>
-        <Property Name="openSituations" Type="Edm.Int32"/>
-        <Property Name="inProgressSituations" Type="Edm.Int32"/>
-        <Property Name="escalatedSituations" Type="Edm.Int32"/>
-        <Property Name="overdueSituations" Type="Edm.Int32"/>
-        <Property Name="criticalSituations" Type="Edm.Int32"/>
-        <Property Name="unassignedSituations" Type="Edm.Int32"/>
-        <Property Name="resolvedSituations" Type="Edm.Int32"/>
-        <Property Name="dismissedSituations" Type="Edm.Int32"/>
-        <Property Name="autoResolvedSituations" Type="Edm.Int32"/>
-        <Property Name="automationPercent" Type="Edm.Int32"/>
-        <Property Name="situationsLast24h" Type="Edm.Int32"/>
-        <Property Name="resolvedLast24h" Type="Edm.Int32"/>
-        <Property Name="avgResolutionHours" Type="Edm.Int32"/>
-        <Property Name="actions" Type="Edm.Int32"/>
-        <Property Name="activeActions" Type="Edm.Int32"/>
-        <Property Name="rules" Type="Edm.Int32"/>
-        <Property Name="activeRules" Type="Edm.Int32"/>
-        <Property Name="ruleExecutions" Type="Edm.Int32"/>
+        <Property Name="archives" Type="Edm.Int32"/>
+        <Property Name="solutions" Type="Edm.Int32"/>
+        <Property Name="deployedSolutions" Type="Edm.Int32"/>
+        <Property Name="failedSolutions" Type="Edm.Int32"/>
+        <Property Name="busySolutions" Type="Edm.Int32"/>
+        <Property Name="providedSolutions" Type="Edm.Int32"/>
+        <Property Name="modules" Type="Edm.Int32"/>
+        <Property Name="updatesAvailable" Type="Edm.Int32"/>
+        <Property Name="subscriptions" Type="Edm.Int32"/>
+        <Property Name="activeSubscriptions" Type="Edm.Int32"/>
+        <Property Name="operations" Type="Edm.Int32"/>
+        <Property Name="runningOperations" Type="Edm.Int32"/>
+        <Property Name="operationsLast24h" Type="Edm.Int32"/>
+        <Property Name="finishedLast24h" Type="Edm.Int32"/>
+        <Property Name="failedLast24h" Type="Edm.Int32"/>
+        <Property Name="successPercent" Type="Edm.Int32"/>
+        <Property Name="avgDurationSeconds" Type="Edm.Int32"/>
         <Property Name="solutionQuota" Type="Edm.Int32"/>
         <Property Name="subscriptionQuota" Type="Edm.Int32"/>
         <Property Name="tenants" Type="Edm.Int32"/>
@@ -221,53 +233,48 @@
       </ComplexType>
       <ComplexType Name="HousekeepingResult">
         <Property Name="logEntries" Type="Edm.Int32"/>
-        <Property Name="situations" Type="Edm.Int32"/>
-        <Property Name="escalated" Type="Edm.Int32"/>
+        <Property Name="operations" Type="Edm.Int32"/>
       </ComplexType>
       <ComplexType Name="SeedResult">
-        <Property Name="templates" Type="Edm.Int32"/>
-        <Property Name="situations" Type="Edm.Int32"/>
-        <Property Name="actions" Type="Edm.Int32"/>
-        <Property Name="rules" Type="Edm.Int32"/>
+        <Property Name="archives" Type="Edm.Int32"/>
+        <Property Name="solutions" Type="Edm.Int32"/>
+        <Property Name="operations" Type="Edm.Int32"/>
       </ComplexType>
-      <Action Name="ActivateTemplate" IsBound="false">
-        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.solutionlifecycle.SituationTemplate"/>
+      <Action Name="DeployMta" IsBound="false">
+        <Parameter Name="archiveId" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="solutionType" Type="Edm.String"/>
+        <Parameter Name="spaceId" Type="Edm.String"/>
+        <Parameter Name="extensionDescriptor" Type="Edm.String"/>
+        <ReturnType Type="uim.solutionlifecycle.MtaOperation"/>
       </Action>
-      <Action Name="DeactivateTemplate" IsBound="false">
+      <Action Name="UpdateMta" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.solutionlifecycle.SituationTemplate"/>
+        <Parameter Name="archiveId" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="extensionDescriptor" Type="Edm.String"/>
+        <ReturnType Type="uim.solutionlifecycle.MtaOperation"/>
       </Action>
-      <Action Name="AssignSituation" IsBound="false">
+      <Action Name="UndeployMta" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="user" Type="Edm.String"/>
-        <ReturnType Type="uim.solutionlifecycle.Situation"/>
+        <ReturnType Type="uim.solutionlifecycle.MtaOperation"/>
       </Action>
-      <Action Name="ResolveSituation" IsBound="false">
+      <Action Name="PollOperation" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="actionId" Type="Edm.String"/>
-        <Parameter Name="message" Type="Edm.String"/>
-        <ReturnType Type="uim.solutionlifecycle.Situation"/>
+        <ReturnType Type="uim.solutionlifecycle.MtaOperation"/>
       </Action>
-      <Action Name="DismissSituation" IsBound="false">
+      <Action Name="AbortOperation" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="message" Type="Edm.String"/>
-        <ReturnType Type="uim.solutionlifecycle.Situation"/>
+        <ReturnType Type="uim.solutionlifecycle.MtaOperation"/>
       </Action>
-      <Action Name="EscalateSituation" IsBound="false">
-        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="message" Type="Edm.String"/>
-        <ReturnType Type="uim.solutionlifecycle.Situation"/>
+      <Action Name="SubscribeMta" IsBound="false">
+        <Parameter Name="providerTenantId" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="providerMtaId" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="providerSpaceId" Type="Edm.String"/>
+        <Parameter Name="extensionDescriptor" Type="Edm.String"/>
+        <ReturnType Type="uim.solutionlifecycle.MtaOperation"/>
       </Action>
-      <Action Name="SetSituationStatus" IsBound="false">
+      <Action Name="UnsubscribeMta" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
-        <Parameter Name="message" Type="Edm.String"/>
-        <ReturnType Type="uim.solutionlifecycle.Situation"/>
-      </Action>
-      <Action Name="ApplyRules" IsBound="false">
-        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
-        <ReturnType Type="uim.solutionlifecycle.Situation"/>
+        <ReturnType Type="uim.solutionlifecycle.MtaOperation"/>
       </Action>
       <Action Name="RunHousekeeping" IsBound="false">
         <ReturnType Type="uim.solutionlifecycle.HousekeepingResult"/>
@@ -283,55 +290,59 @@
         <ReturnType Type="uim.solutionlifecycle.SeedResult"/>
       </Action>
       <EntityContainer Name="SolutionLifecycleService">
-        <EntitySet Name="SituationTemplates" EntityType="uim.solutionlifecycle.SituationTemplate"/>
-        <EntitySet Name="Situations" EntityType="uim.solutionlifecycle.Situation"/>
-        <EntitySet Name="SituationActions" EntityType="uim.solutionlifecycle.SituationAction"/>
-        <EntitySet Name="AutomationRules" EntityType="uim.solutionlifecycle.AutomationRule"/>
+        <EntitySet Name="MtaArchives" EntityType="uim.solutionlifecycle.MtaArchive"/>
+        <EntitySet Name="Mtas" EntityType="uim.solutionlifecycle.Mta"/>
+        <EntitySet Name="MtaOperations" EntityType="uim.solutionlifecycle.MtaOperation"/>
+        <EntitySet Name="MtaSubscriptions" EntityType="uim.solutionlifecycle.MtaSubscription"/>
+        <EntitySet Name="ProvidedSolutions" EntityType="uim.solutionlifecycle.ProvidedSolution"/>
         <EntitySet Name="Tenants" EntityType="uim.solutionlifecycle.Tenant"/>
         <EntitySet Name="Users" EntityType="uim.solutionlifecycle.User"/>
         <EntitySet Name="Roles" EntityType="uim.solutionlifecycle.Role"/>
         <EntitySet Name="LogEntries" EntityType="uim.solutionlifecycle.LogEntry"/>
         <Singleton Name="Statistics" Type="uim.solutionlifecycle.Statistic"/>
-        <ActionImport Name="ActivateTemplate" Action="uim.solutionlifecycle.ActivateTemplate"/>
-        <ActionImport Name="DeactivateTemplate" Action="uim.solutionlifecycle.DeactivateTemplate"/>
-        <ActionImport Name="AssignSituation" Action="uim.solutionlifecycle.AssignSituation"/>
-        <ActionImport Name="ResolveSituation" Action="uim.solutionlifecycle.ResolveSituation"/>
-        <ActionImport Name="DismissSituation" Action="uim.solutionlifecycle.DismissSituation"/>
-        <ActionImport Name="EscalateSituation" Action="uim.solutionlifecycle.EscalateSituation"/>
-        <ActionImport Name="SetSituationStatus" Action="uim.solutionlifecycle.SetSituationStatus"/>
-        <ActionImport Name="ApplyRules" Action="uim.solutionlifecycle.ApplyRules"/>
+        <ActionImport Name="DeployMta" Action="uim.solutionlifecycle.DeployMta"/>
+        <ActionImport Name="UpdateMta" Action="uim.solutionlifecycle.UpdateMta"/>
+        <ActionImport Name="UndeployMta" Action="uim.solutionlifecycle.UndeployMta"/>
+        <ActionImport Name="PollOperation" Action="uim.solutionlifecycle.PollOperation"/>
+        <ActionImport Name="AbortOperation" Action="uim.solutionlifecycle.AbortOperation"/>
+        <ActionImport Name="SubscribeMta" Action="uim.solutionlifecycle.SubscribeMta"/>
+        <ActionImport Name="UnsubscribeMta" Action="uim.solutionlifecycle.UnsubscribeMta"/>
         <ActionImport Name="RunHousekeeping" Action="uim.solutionlifecycle.RunHousekeeping"/>
         <ActionImport Name="UnlockUser" Action="uim.solutionlifecycle.UnlockUser"/>
         <ActionImport Name="PurgeLogs" Action="uim.solutionlifecycle.PurgeLogs"/>
         <ActionImport Name="SeedDemoData" Action="uim.solutionlifecycle.SeedDemoData"/>
       </EntityContainer>
       <Annotations Target="uim.solutionlifecycle.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/severity"><Annotation Term="Common.Label" String="Default Severity"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/entityType"><Annotation Term="Common.Label" String="Business Object Type"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/sourceSystem"><Annotation Term="Common.Label" String="Source System"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/resolutionHours"><Annotation Term="Common.Label" String="Target Time (h)"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/labels"><Annotation Term="Common.Label" String="Labels"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/labelsText"><Annotation Term="Common.Label" String="Labels"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/situations"><Annotation Term="Common.Label" String="Situations"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/openSituations"><Annotation Term="Common.Label" String="Open Situations"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/rules"><Annotation Term="Common.Label" String="Rules"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/automationPercent"><Annotation Term="Common.Label" String="Automation (%)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationTemplate">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Situation Template"/><PropertyValue Property="TypeNamePlural" String="Situation Templates"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="openSituations"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rules"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="automationPercent"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="updatedAt"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/fileName"><Annotation Term="Common.Label" String="File Name"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/mtaId"><Annotation Term="Common.Label" String="MTA ID"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/mtaVersion"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/namespace"><Annotation Term="Common.Label" String="Namespace"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/fileSizeBytes"><Annotation Term="Common.Label" String="File Size (Bytes)"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/checksum"><Annotation Term="Common.Label" String="Checksum"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/descriptor"><Annotation Term="Common.Label" String="Deployment Descriptor (JSON)"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/targetPlatforms"><Annotation Term="Common.Label" String="Target Platforms"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/targetPlatformsText"><Annotation Term="Common.Label" String="Target Platforms"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/providedDependencies"><Annotation Term="Common.Label" String="Provided Interfaces"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/providedDependenciesText"><Annotation Term="Common.Label" String="Provided Interfaces"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/requiredDependencies"><Annotation Term="Common.Label" String="Required Services"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/requiredDependenciesText"><Annotation Term="Common.Label" String="Required Services"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/validated"><Annotation Term="Common.Label" String="Descriptor Checked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/modules"><Annotation Term="Common.Label" String="Modules (JSON)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/moduleCount"><Annotation Term="Common.Label" String="Modules"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/solutions"><Annotation Term="Common.Label" String="Solutions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaArchive">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="MTA Archive"/><PropertyValue Property="TypeNamePlural" String="MTA Archives"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaId"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaVersion"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="fileName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="fileSizeBytes"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="moduleCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="solutions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdBy"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>mtaId</PropertyPath><PropertyPath>namespace</PropertyPath><PropertyPath>validated</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.solutionlifecycle.SolutionLifecycleService/SituationTemplates">
+      <Annotations Target="uim.solutionlifecycle.SolutionLifecycleService/MtaArchives">
         <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
@@ -339,106 +350,129 @@
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/situationTemplateId"><Annotation Term="Common.Label" String="Situation Template"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/name"><Annotation Term="Common.Label" String="Title"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/entityId"><Annotation Term="Common.Label" String="Business Object"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/contextData"><Annotation Term="Common.Label" String="Context Data (JSON)"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/assignedTo"><Annotation Term="Common.Label" String="Processor"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/entityType"><Annotation Term="Common.Label" String="Business Object Type"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/statusMessage"><Annotation Term="Common.Label" String="Status Message"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/resolution"><Annotation Term="Common.Label" String="Resolution"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/actionId"><Annotation Term="Common.Label" String="Action"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/ruleId"><Annotation Term="Common.Label" String="Rule"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/resolvedBy"><Annotation Term="Common.Label" String="Resolved By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/detectedAt"><Annotation Term="Common.Label" String="Detected"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/dueAt"><Annotation Term="Common.Label" String="Due"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/resolvedAt"><Annotation Term="Common.Label" String="Resolved"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/statusChangedAt"><Annotation Term="Common.Label" String="Status Changed"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/overdue"><Annotation Term="Common.Label" String="Overdue"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/situationTemplateName"><Annotation Term="Common.Label" String="Template Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/actionName"><Annotation Term="Common.Label" String="Action Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/ruleName"><Annotation Term="Common.Label" String="Rule Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Situation">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Situation"/><PropertyValue Property="TypeNamePlural" String="Situations"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="entityId"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="situationTemplateName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="assignedTo"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dueAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="detectedAt"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>situationTemplateId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>assignedTo</PropertyPath><PropertyPath>resolution</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.solutionlifecycle.Mta/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/mtaId"><Annotation Term="Common.Label" String="MTA ID"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/mtaVersion"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/solutionType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/statusMessage"><Annotation Term="Common.Label" String="Status Message"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/archiveId"><Annotation Term="Common.Label" String="Archive"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/namespace"><Annotation Term="Common.Label" String="Namespace"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/spaceId"><Annotation Term="Common.Label" String="Space"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/extensionDescriptor"><Annotation Term="Common.Label" String="Extension Descriptor (JSON)"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/modules"><Annotation Term="Common.Label" String="Modules (JSON)"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/moduleCount"><Annotation Term="Common.Label" String="Modules"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/providedDependencies"><Annotation Term="Common.Label" String="Provided Interfaces"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/providedDependenciesText"><Annotation Term="Common.Label" String="Provided Interfaces"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/requiredDependencies"><Annotation Term="Common.Label" String="Required Services"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/requiredDependenciesText"><Annotation Term="Common.Label" String="Required Services"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/lastOperationId"><Annotation Term="Common.Label" String="Last Operation"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/deployedAt"><Annotation Term="Common.Label" String="Deployed"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/busy"><Annotation Term="Common.Label" String="Operation Running"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/updateArchiveId"><Annotation Term="Common.Label" String="Newer Archive"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/updateVersion"><Annotation Term="Common.Label" String="Available Version"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/subscribers"><Annotation Term="Common.Label" String="Subscribers"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Mta">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Solution"/><PropertyValue Property="TypeNamePlural" String="Solutions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaId"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaVersion"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="solutionType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="spaceId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="moduleCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="updateVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deployedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>mtaId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>solutionType</PropertyPath><PropertyPath>spaceId</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.solutionlifecycle.SolutionLifecycleService/Situations">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+      <Annotations Target="uim.solutionlifecycle.SolutionLifecycleService/Mtas">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
         <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/actionType"><Annotation Term="Common.Label" String="Type"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/target"><Annotation Term="Common.Label" String="Target"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/parameters"><Annotation Term="Common.Label" String="Parameters (JSON)"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/requiresConfirmation"><Annotation Term="Common.Label" String="Requires Confirmation"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/rules"><Annotation Term="Common.Label" String="Rules"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/executions"><Annotation Term="Common.Label" String="Executions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.SituationAction">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Action"/><PropertyValue Property="TypeNamePlural" String="Actions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="target"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actionType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="target"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rules"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="executions"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>actionType</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/operationType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/solutionId"><Annotation Term="Common.Label" String="Solution"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/subscriptionId"><Annotation Term="Common.Label" String="Subscription"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/archiveId"><Annotation Term="Common.Label" String="Archive"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/mtaId"><Annotation Term="Common.Label" String="MTA ID"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/mtaVersion"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/previousVersion"><Annotation Term="Common.Label" String="Previous Version"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/extensionDescriptor"><Annotation Term="Common.Label" String="Extension Descriptor (JSON)"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/progressPercent"><Annotation Term="Common.Label" String="Progress (%)"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/progressMessage"><Annotation Term="Common.Label" String="Progress"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/errorMessage"><Annotation Term="Common.Label" String="Error"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/logText"><Annotation Term="Common.Label" String="Log"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/active"><Annotation Term="Common.Label" String="Active"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/startedAt"><Annotation Term="Common.Label" String="Started"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/finishedAt"><Annotation Term="Common.Label" String="Ended"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/durationSeconds"><Annotation Term="Common.Label" String="Duration (s)"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaOperation">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Operation"/><PropertyValue Property="TypeNamePlural" String="Operations"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaId"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="operationType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="startedAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="operationType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="progressPercent"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdBy"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>operationType</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>mtaId</PropertyPath><PropertyPath>solutionId</PropertyPath><PropertyPath>createdBy</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.solutionlifecycle.SolutionLifecycleService/SituationActions">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+      <Annotations Target="uim.solutionlifecycle.SolutionLifecycleService/MtaOperations">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
         <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/situationTemplateId"><Annotation Term="Common.Label" String="Situation Template"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/actionId"><Annotation Term="Common.Label" String="Action"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/conditionField"><Annotation Term="Common.Label" String="Condition Field"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/conditionOperator"><Annotation Term="Common.Label" String="Operator"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/conditionValue"><Annotation Term="Common.Label" String="Condition Value"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/priority"><Annotation Term="Common.Label" String="Priority"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/autoResolve"><Annotation Term="Common.Label" String="Resolve Automatically"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/executions"><Annotation Term="Common.Label" String="Executions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/lastExecutedAt"><Annotation Term="Common.Label" String="Last Execution"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/condition"><Annotation Term="Common.Label" String="Condition"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/situationTemplateName"><Annotation Term="Common.Label" String="Template Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/actionName"><Annotation Term="Common.Label" String="Action Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.AutomationRule">
-        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Automation Rule"/><PropertyValue Property="TypeNamePlural" String="Automation Rules"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="condition"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="situationTemplateName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="condition"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actionName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="priority"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="autoResolve"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="executions"/></Record></Collection></Annotation>
-        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>situationTemplateId</PropertyPath><PropertyPath>actionId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>autoResolve</PropertyPath></Collection></Annotation>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/mtaId"><Annotation Term="Common.Label" String="MTA ID"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/mtaVersion"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/providerTenantId"><Annotation Term="Common.Label" String="Provider Tenant"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/providerSpaceId"><Annotation Term="Common.Label" String="Space of the Provider"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/providerSolutionId"><Annotation Term="Common.Label" String="Solution of the Provider"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/statusMessage"><Annotation Term="Common.Label" String="Status Message"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/extensionDescriptor"><Annotation Term="Common.Label" String="Extension Descriptor (JSON)"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/lastOperationId"><Annotation Term="Common.Label" String="Last Operation"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/busy"><Annotation Term="Common.Label" String="Operation Running"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/subscribedAt"><Annotation Term="Common.Label" String="Subscribed"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.MtaSubscription">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Subscription"/><PropertyValue Property="TypeNamePlural" String="Subscriptions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaId"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="providerTenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="providerTenantId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscribedAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdBy"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>mtaId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>providerTenantId</PropertyPath></Collection></Annotation>
       </Annotations>
-      <Annotations Target="uim.solutionlifecycle.SolutionLifecycleService/AutomationRules">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+      <Annotations Target="uim.solutionlifecycle.SolutionLifecycleService/MtaSubscriptions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.solutionlifecycle.ProvidedSolution/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.ProvidedSolution/mtaId"><Annotation Term="Common.Label" String="MTA ID"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.ProvidedSolution/mtaVersion"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.ProvidedSolution/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.ProvidedSolution/providerTenantId"><Annotation Term="Common.Label" String="Provider Tenant"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.ProvidedSolution/providerSpaceId"><Annotation Term="Common.Label" String="Space"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.ProvidedSolution/subscribed"><Annotation Term="Common.Label" String="Subscribed"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.ProvidedSolution">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Provided Solution"/><PropertyValue Property="TypeNamePlural" String="Provided Solutions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaId"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="providerTenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="mtaVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="providerTenantId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscribed"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>mtaId</PropertyPath><PropertyPath>providerTenantId</PropertyPath><PropertyPath>subscribed</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.solutionlifecycle.SolutionLifecycleService/ProvidedSolutions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
         <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
@@ -451,13 +485,14 @@
       <Annotations Target="uim.solutionlifecycle.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
       <Annotations Target="uim.solutionlifecycle.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
       <Annotations Target="uim.solutionlifecycle.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Tenant/maxSolutions"><Annotation Term="Common.Label" String="Max. Situation Templates"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Tenant/maxSubscriptions"><Annotation Term="Common.Label" String="Max. Active Rules"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Tenant/maxSolutions"><Annotation Term="Common.Label" String="Max. Solutions"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Tenant/maxSubscriptions"><Annotation Term="Common.Label" String="Max. Subscriptions"/></Annotations>
       <Annotations Target="uim.solutionlifecycle.Tenant/maxUsers"><Annotation Term="Common.Label" String="Max. Users"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Tenant/solutionQuota"><Annotation Term="Common.Label" String="Template Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Tenant/subscriptionQuota"><Annotation Term="Common.Label" String="Rule Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Tenant/solutionQuota"><Annotation Term="Common.Label" String="Solution Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Tenant/subscriptionQuota"><Annotation Term="Common.Label" String="Subscription Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
       <Annotations Target="uim.solutionlifecycle.Tenant/userQuota"><Annotation Term="Common.Label" String="User Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Tenant/templates"><Annotation Term="Common.Label" String="Situation Templates"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Tenant/solutions"><Annotation Term="Common.Label" String="Solutions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Tenant/subscriptions"><Annotation Term="Common.Label" String="Subscriptions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
       <Annotations Target="uim.solutionlifecycle.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
       <Annotations Target="uim.solutionlifecycle.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
       <Annotations Target="uim.solutionlifecycle.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
@@ -466,7 +501,7 @@
       <Annotations Target="uim.solutionlifecycle.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
       <Annotations Target="uim.solutionlifecycle.Tenant">
         <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="templates"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="solutions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="subscriptions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
         <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
       </Annotations>
       <Annotations Target="uim.solutionlifecycle.SolutionLifecycleService/Tenants">
@@ -560,31 +595,25 @@
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
       <Annotations Target="uim.solutionlifecycle.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/templates"><Annotation Term="Common.Label" String="Templates"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/activeTemplates"><Annotation Term="Common.Label" String="Active Templates"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/draftTemplates"><Annotation Term="Common.Label" String="Draft Templates"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/inactiveTemplates"><Annotation Term="Common.Label" String="Inactive Templates"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/situations"><Annotation Term="Common.Label" String="Situations"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/openSituations"><Annotation Term="Common.Label" String="Open Situations"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/inProgressSituations"><Annotation Term="Common.Label" String="In Progress Situations"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/escalatedSituations"><Annotation Term="Common.Label" String="Escalated Situations"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/overdueSituations"><Annotation Term="Common.Label" String="Overdue Situations"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/criticalSituations"><Annotation Term="Common.Label" String="Critical Situations"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/unassignedSituations"><Annotation Term="Common.Label" String="Unassigned Situations"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/resolvedSituations"><Annotation Term="Common.Label" String="Resolved Situations"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/dismissedSituations"><Annotation Term="Common.Label" String="Dismissed Situations"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/autoResolvedSituations"><Annotation Term="Common.Label" String="Auto Resolved Situations"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/automationPercent"><Annotation Term="Common.Label" String="Automation (%)"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/situationsLast24h"><Annotation Term="Common.Label" String="Situations (24 h)"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/resolvedLast24h"><Annotation Term="Common.Label" String="Resolved (24 h)"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/avgResolutionHours"><Annotation Term="Common.Label" String="Avg Resolution Hours"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/actions"><Annotation Term="Common.Label" String="Actions"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/activeActions"><Annotation Term="Common.Label" String="Active Actions"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/rules"><Annotation Term="Common.Label" String="Rules"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/activeRules"><Annotation Term="Common.Label" String="Active Rules"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/ruleExecutions"><Annotation Term="Common.Label" String="Rule Executions"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/solutionQuota"><Annotation Term="Common.Label" String="Template Quota"/></Annotations>
-      <Annotations Target="uim.solutionlifecycle.Statistic/subscriptionQuota"><Annotation Term="Common.Label" String="Rule Quota"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/archives"><Annotation Term="Common.Label" String="Archives"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/solutions"><Annotation Term="Common.Label" String="Solutions"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/deployedSolutions"><Annotation Term="Common.Label" String="Deployed Solutions"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/failedSolutions"><Annotation Term="Common.Label" String="Failed Solutions"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/busySolutions"><Annotation Term="Common.Label" String="Busy Solutions"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/providedSolutions"><Annotation Term="Common.Label" String="Provided Solutions"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/modules"><Annotation Term="Common.Label" String="Modules"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/updatesAvailable"><Annotation Term="Common.Label" String="Updates Available"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/subscriptions"><Annotation Term="Common.Label" String="Subscriptions"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/activeSubscriptions"><Annotation Term="Common.Label" String="Active Subscriptions"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/operations"><Annotation Term="Common.Label" String="Operations"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/runningOperations"><Annotation Term="Common.Label" String="Running Operations"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/operationsLast24h"><Annotation Term="Common.Label" String="Operations (24 h)"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/finishedLast24h"><Annotation Term="Common.Label" String="Finished (24 h)"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/failedLast24h"><Annotation Term="Common.Label" String="Failed (24 h)"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/successPercent"><Annotation Term="Common.Label" String="Success (%)"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/avgDurationSeconds"><Annotation Term="Common.Label" String="Avg Duration Seconds"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/solutionQuota"><Annotation Term="Common.Label" String="Solution Quota"/></Annotations>
+      <Annotations Target="uim.solutionlifecycle.Statistic/subscriptionQuota"><Annotation Term="Common.Label" String="Subscription Quota"/></Annotations>
       <Annotations Target="uim.solutionlifecycle.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
       <Annotations Target="uim.solutionlifecycle.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
       <Annotations Target="uim.solutionlifecycle.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
@@ -595,7 +624,7 @@
       <Annotations Target="uim.solutionlifecycle.Statistic/logWarningsLast24h"><Annotation Term="Common.Label" String="Log Warnings (24 h)"/></Annotations>
       <Annotations Target="uim.solutionlifecycle.Statistic">
         <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
-        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="templates"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeTemplates"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="draftTemplates"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="inactiveTemplates"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="situations"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="openSituations"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="inProgressSituations"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="escalatedSituations"/></Record></Collection></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="archives"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="solutions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="deployedSolutions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedSolutions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="busySolutions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="providedSolutions"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="modules"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="updatesAvailable"/></Record></Collection></Annotation>
       </Annotations>
       <Annotations Target="uim.solutionlifecycle.SolutionLifecycleService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Solution Lifecycle"/></Annotations>
     </Schema>

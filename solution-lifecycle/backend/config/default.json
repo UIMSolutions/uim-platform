@@ -27,12 +27,7 @@
   "operationRetentionDays": 90,
   "persistAuditLog": true,
   "frontendDir": "../frontend",
-  "webPath": "/ui",
-  "secureCookies": false,
-  "fileStore": "auto",
-  "fileDirectory": "data/files",
-  "maxFileBytes": 4194304,
-  "maxTenantFileBytes": 536870912,
+  "operationIntervalSeconds": 5,
   "housekeepingIntervalSeconds": 300,
   "workerTenants": [
     "default"

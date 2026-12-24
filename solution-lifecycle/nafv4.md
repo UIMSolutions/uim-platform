@@ -1,5 +1,7 @@
 # NAF v4 Architecture Description — Solution Lifecycle Management Service
 
+> Describes the service before version 3.0. The current description is [naf.md](naf.md).
+
 
 ## Documentation update
 

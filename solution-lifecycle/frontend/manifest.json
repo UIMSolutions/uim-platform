@@ -51,7 +51,8 @@
         "sap.ui.core": {},
         "sap.f": {},
         "sap.tnt": {},
-        "sap.ui.layout": {}
+        "sap.ui.layout": {},
+        "sap.ui.unified": {}
       }
     },
     "contentDensities": {
@@ -98,29 +99,29 @@
           "target": "overview"
         },
         {
-          "name": "situations",
-          "pattern": "situations",
-          "target": "situations"
+          "name": "solutions",
+          "pattern": "solutions",
+          "target": "solutions"
         },
         {
-          "name": "templates",
-          "pattern": "templates",
-          "target": "templates"
+          "name": "solution",
+          "pattern": "solutions/{id}/:tab:",
+          "target": "solution"
         },
         {
-          "name": "template",
-          "pattern": "templates/{id}/:tab:",
-          "target": "template"
+          "name": "archives",
+          "pattern": "archives",
+          "target": "archives"
         },
         {
-          "name": "rules",
-          "pattern": "rules",
-          "target": "rules"
+          "name": "operations",
+          "pattern": "operations",
+          "target": "operations"
         },
         {
-          "name": "actions",
-          "pattern": "actions",
-          "target": "actions"
+          "name": "subscriptions",
+          "pattern": "subscriptions",
+          "target": "subscriptions"
         },
         {
           "name": "admin",
@@ -134,29 +135,29 @@
           "name": "Overview",
           "level": 1
         },
-        "situations": {
-          "id": "situations",
-          "name": "Situations",
+        "solutions": {
+          "id": "solutions",
+          "name": "Solutions",
           "level": 2
         },
-        "templates": {
-          "id": "templates",
-          "name": "Templates",
-          "level": 2
-        },
-        "template": {
-          "id": "template",
-          "name": "TemplateDetail",
+        "solution": {
+          "id": "solution",
+          "name": "SolutionDetail",
           "level": 3
         },
-        "rules": {
-          "id": "rules",
-          "name": "Rules",
+        "archives": {
+          "id": "archives",
+          "name": "Archives",
           "level": 2
         },
-        "actions": {
-          "id": "actions",
-          "name": "Actions",
+        "operations": {
+          "id": "operations",
+          "name": "Operations",
+          "level": 2
+        },
+        "subscriptions": {
+          "id": "subscriptions",
+          "name": "Subscriptions",
           "level": 2
         },
         "admin": {

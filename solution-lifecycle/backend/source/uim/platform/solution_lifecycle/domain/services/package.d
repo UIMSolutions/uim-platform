@@ -6,8 +6,8 @@
 module uim.platform.solution_lifecycle.domain.services;
 
 public {
-  import uim.platform.solution_lifecycle.domain.services.automation;
+  import uim.platform.solution_lifecycle.domain.services.descriptors;
+  import uim.platform.solution_lifecycle.domain.services.upgrades;
   import uim.platform.solution_lifecycle.domain.services.quotas;
   import uim.platform.solution_lifecycle.domain.services.roles;
-  import uim.platform.solution_lifecycle.domain.services.files;
 }

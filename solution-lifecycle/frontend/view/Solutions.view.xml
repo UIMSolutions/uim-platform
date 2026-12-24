@@ -1,0 +1,66 @@
+<mvc:View controllerName="uim.solutionlifecycle.controller.Solutions" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="solutionsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>solutionsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="solutionsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/solStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="11rem" items="{path: 'view>/lists/solutionStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/solType}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTypes}"
+          width="11rem" items="{path: 'view>/lists/solutionTypes', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ToggleButton text="{i18n>onlyUpdates}" icon="sap-icon://upload" pressed="{= ${view>/solUpdate} === 'true' }" press=".onUpdateToggle"/>
+        <ToggleButton text="{i18n>onlyBusy}" icon="sap-icon://process" pressed="{= ${view>/solBusy} === 'true' }" press=".onBusyToggle"/>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="solutionsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50" itemPress=".onOpenSolution"
+        sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noSolutions}"
+        items="{path: '/Mtas', parameters: {$orderby: 'mtaId,spaceId', $select: 'updateArchiveId,updateVersion,namespace,extensionDescriptor,busy'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navSolutions}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="deployButton" text="{i18n>deploy}" icon="sap-icon://upload-to-cloud" press=".onDeploy" visible="{session>/canDeploy}" type="Emphasized"/>
+            <Button text="{i18n>update}" icon="sap-icon://upload" press=".onUpdateSolution" visible="{session>/canDeploy}"/>
+            <Button text="{i18n>undeploy}" icon="sap-icon://delete" press=".onUndeploySolution" visible="{session>/canManage}"/>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="20rem"><Text text="{i18n>colSolution}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colVersion}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colSpace}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colType}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="6rem" hAlign="End"><Text text="{i18n>colModules}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="8rem" hAlign="End"><Text text="{i18n>colSubscribers}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colDeployed}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{mtaId}" text="{description}"/>
+            <VBox>
+              <Text text="{mtaVersion}"/>
+              <ObjectStatus text="{path: 'updateVersion', formatter: '.updateText'}" state="Information" icon="sap-icon://upload"
+                visible="{path: 'updateVersion', targetType: 'any', formatter: '.hasText'}"/>
+            </VBox>
+            <Text text="{spaceId}"/>
+            <ObjectStatus text="{path: 'solutionType', formatter: '.enumText'}" state="{path: 'solutionType', formatter: '.formatter.state'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}" tooltip="{statusMessage}"/>
+            <Text text="{path: 'moduleCount', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'subscribers', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'deployedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"
+              tooltip="{path: 'deployedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

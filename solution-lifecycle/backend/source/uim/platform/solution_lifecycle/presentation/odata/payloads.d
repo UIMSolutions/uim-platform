@@ -232,31 +232,38 @@ string idParam(Json p, string name = "id") {
   return id;
 }
 
-/// The parameters of the ResolveSituation action → request.
-ResolveSituationRequest resolveRequestOf(const RequestContext ctx, bool enforce, Json p) {
-  ResolveSituationRequest r;
-  r.tenantId = tenantOf(ctx);
-  r.caller = callerOf(ctx, enforce);
-  r.id = idParam(p);
-  r.actionId = textOf(p, "actionId").strip;
-  r.message = textOf(p, "message");
-  return r;
+/// The parameters of the DeployMta action → request.
+DeployRequest deployRequestOf(const RequestContext ctx, bool enforce, Json p) {
+  return DeployRequest(tenantOf(ctx), callerOf(ctx, enforce), idParam(p, "archiveId"), textOf(p, "solutionType"),
+    textOf(p, "spaceId"), textOrJsonOf(p, "extensionDescriptor"));
+}
+
+/// The parameters of the UpdateMta action → request.
+UpdateMtaRequest updateMtaRequestOf(const RequestContext ctx, bool enforce, Json p) {
+  return UpdateMtaRequest(tenantOf(ctx), callerOf(ctx, enforce), idParam(p), idParam(p, "archiveId"),
+    textOrJsonOf(p, "extensionDescriptor"));
+}
+
+/// The parameters of the SubscribeMta action → request.
+SubscribeRequest subscribeRequestOf(const RequestContext ctx, bool enforce, Json p) {
+  return SubscribeRequest(tenantOf(ctx), callerOf(ctx, enforce), idParam(p, "providerTenantId"),
+    idParam(p, "providerMtaId"), textOf(p, "providerSpaceId"), textOrJsonOf(p, "extensionDescriptor"));
 }
 
 ///
 unittest {
-  auto c = changesOf!RuleInput(Json(["name": Json("r"), "priority": Json(5), "autoResolve": Json(true)]));
-  assert(c.has("name") && c.has("priority") && !c.has("description") && c.values.priority == 5 && c.values.autoResolve);
-  auto l = changesOf!TemplateInput(Json(["labels": Json("prod, eu")]));
-  assert(l.values.labels == ["prod", "eu"]);
-  auto ctx = changesOf!SituationInput(Json(["contextData": parseJsonString(`{"delayDays": 3}`)]));
-  assert(parseJsonString(ctx.values.contextData)["delayDays"].get!long == 3, "objects are sent as JSON");
+  auto c = changesOf!ArchiveInput(Json(["mtaId": Json("shop"), "namespace": Json("dev"), "fileSizeBytes": Json(5)]));
+  assert(c.has("mtaId") && c.has("namespace_") && !c.has("description") && c.values.fileSizeBytes == 5);
+  auto l = changesOf!ArchiveInput(Json(["targetPlatforms": Json("CF, KYMA")]));
+  assert(l.values.targetPlatforms == ["CF", "KYMA"]);
+  auto ctx = changesOf!ArchiveInput(Json(["descriptor": parseJsonString(`{"ID": "shop"}`)]));
+  assert(parseJsonString(ctx.values.descriptor)["ID"].get!string == "shop", "objects are sent as JSON");
   auto t = changesOf!TenantInput(Json(["maxSolutions": Json(25)]));
   assert(t.values.maxSolutions == 25);
   assert(failsWith(SolutionLifecycleErrorKind.invalid, () { changesOf!TenantInput(Json(["maxSolutions": Json(1.5)])); }));
   assert(listOf(Json(["roles": Json("Viewer, Deployer")]), "roles") == ["Viewer", "Deployer"]);
   assert(failsWith(SolutionLifecycleErrorKind.invalid, () { idParam(Json.emptyObject); }));
   assert(callerOf(RequestContext.local("t", "cli", "ada"), false).trusted);
-  auto r = resolveRequestOf(RequestContext.local("t", "cli", "ada"), false, Json(["id": Json(" a "), "actionId": Json(" x ")]));
-  assert(r.id == "a" && r.actionId == "x" && r.tenantId.value == "t");
+  auto r = deployRequestOf(RequestContext.local("t", "cli", "ada"), false, Json(["archiveId": Json(" a "), "spaceId": Json("dev")]));
+  assert(r.archiveId == "a" && r.spaceId == "dev" && r.tenantId.value == "t");
 }

@@ -38,72 +38,55 @@ class SolutionLifecycleStatisticsService : ISolutionLifecycleStatisticsService {
     s.tenantId = t;
     auto now = clock.now;
     auto since = plusDays(now, -1);
-    foreach (tpl; repos.templates.findAll(t)) {
-      s.templates++;
-      final switch (tpl.status) {
-      case TemplateStatus.active:
-        s.activeTemplates++;
-        break;
-      case TemplateStatus.draft:
-        s.draftTemplates++;
-        break;
-      case TemplateStatus.inactive:
-        s.inactiveTemplates++;
-        break;
+    auto archives = repos.archives.findAll(t);
+    s.archives = archives.length;
+    foreach (m; repos.solutions.findAll(t)) {
+      s.solutions++;
+      s.modules += m.modules.length;
+      if (m.status == MtaStatus.deployed)
+        s.deployedSolutions++;
+      else if (m.status == MtaStatus.failed)
+        s.failedSolutions++;
+      else
+        s.busySolutions++;
+      if (m.solutionType == SolutionType.provided)
+        s.providedSolutions++;
+      if (m.isRunning && !updateFor(m, archives).isNull)
+        s.updatesAvailable++;
+    }
+    foreach (x; repos.subscriptions.findAll(t)) {
+      s.subscriptions++;
+      if (x.status == SubscriptionStatus.subscribed)
+        s.activeSubscriptions++;
+    }
+    long finished, failed, seconds;
+    foreach (o; repos.operations.findAll(t)) {
+      s.operations++;
+      if (o.startedAt >= since)
+        s.operationsLast24h++;
+      if (o.isActive)
+        s.runningOperations++;
+      else if (o.status == OperationStatus.finished) {
+        finished++;
+        seconds += o.durationSeconds(now);
+        if (o.finishedAt >= since)
+          s.finishedLast24h++;
+      } else if (o.status == OperationStatus.failed) {
+        failed++;
+        if (o.finishedAt >= since)
+          s.failedLast24h++;
       }
     }
-    long resolutionHnsecs;
-    foreach (x; repos.situations.findAll(t)) {
-      s.situations++;
-      if (x.detectedAt >= since)
-        s.situationsLast24h++;
-      if (!x.isClosed) {
-        s.openSituations++;
-        if (x.status == SituationStatus.inProgress)
-          s.inProgressSituations++;
-        if (x.status == SituationStatus.escalated)
-          s.escalatedSituations++;
-        if (x.isOverdue(now))
-          s.overdueSituations++;
-        if (x.severity == SituationSeverity.critical)
-          s.criticalSituations++;
-        if (x.assignedTo.length == 0)
-          s.unassignedSituations++;
-        continue;
-      }
-      if (x.status == SituationStatus.dismissed) {
-        s.dismissedSituations++;
-        continue;
-      }
-      s.resolvedSituations++;
-      if (x.resolution == ResolutionType.automatic)
-        s.autoResolvedSituations++;
-      if (x.resolvedAt >= since)
-        s.resolvedLast24h++;
-      if (x.resolvedAt > x.detectedAt && x.detectedAt > 0)
-        resolutionHnsecs += x.resolvedAt - x.detectedAt;
-    }
-    if (s.resolvedSituations > 0) {
-      s.automationPercent = s.autoResolvedSituations * 100 / s.resolvedSituations;
-      s.avgResolutionHours = resolutionHnsecs / s.resolvedSituations / (3600 * hnsecsPerSecondL);
-    }
-    foreach (a; repos.actions.findAll(t)) {
-      s.actions++;
-      if (a.isActive)
-        s.activeActions++;
-    }
-    foreach (r; repos.rules.findAll(t)) {
-      s.rules++;
-      if (r.isActive)
-        s.activeRules++;
-      s.ruleExecutions += r.executions;
-    }
+    if (finished + failed > 0)
+      s.successPercent = finished * 100 / (finished + failed);
+    if (finished > 0)
+      s.avgDurationSeconds = seconds / finished;
     auto provider = TenantId(policy.providerTenant);
     if (t != provider) {
       auto entry = repos.tenants.findById(provider, TenantEntryId(t.value));
       if (!entry.isNull) {
-        s.solutionQuota = entry.quota.templates;
-        s.subscriptionQuota = entry.quota.rules;
+        s.solutionQuota = entry.quota.solutions;
+        s.subscriptionQuota = entry.quota.subscriptions;
       }
     } else
       foreach (e; repos.tenants.findAll(provider)) {
@@ -126,5 +109,5 @@ class SolutionLifecycleStatisticsService : ISolutionLifecycleStatisticsService {
 
 ///
 unittest {
-  assert(statisticNames[0] == "templates" && statisticNames.canFind("subscriptionQuota") && !statisticNames.canFind("tenantId"));
+  assert(statisticNames[0] == "archives" && statisticNames.canFind("subscriptionQuota") && !statisticNames.canFind("tenantId"));
 }

@@ -8,7 +8,6 @@ module uim.platform.solution_lifecycle.application.dtos;
 public {
   import uim.platform.solution_lifecycle.application.dtos.access;
   import uim.platform.solution_lifecycle.application.dtos.changes;
-  import uim.platform.solution_lifecycle.application.dtos.files;
   import uim.platform.solution_lifecycle.application.dtos.inputs;
   import uim.platform.solution_lifecycle.application.dtos.patch;
   import uim.platform.solution_lifecycle.application.dtos.results;

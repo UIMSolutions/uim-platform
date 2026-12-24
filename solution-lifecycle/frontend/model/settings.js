@@ -13,7 +13,7 @@ sap.ui.define([
   var THEMES = ["sap_fiori_3", "sap_fiori_3_dark", "sap_horizon", "sap_horizon_dark", "sap_fiori_3_hcb"];
   var DENSITIES = ["auto", "compact", "cozy"];
   var POLLING = [0, 30, 60, 300];
-  var START_PAGES = ["overview", "situations", "templates", "rules", "actions"];
+  var START_PAGES = ["overview", "solutions", "archives", "operations", "subscriptions"];
   var DEFAULTS = { theme: "sap_fiori_3", density: "auto", pollSeconds: 60, startPage: "overview" };
 
   function sanitize(value) {

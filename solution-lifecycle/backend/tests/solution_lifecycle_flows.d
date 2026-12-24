@@ -3,16 +3,14 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// End-to-end flows through the composition root: situation templates
-/// (activation, deletion rules), situations (reporting, state machine,
-/// assignment, resolution with actions, dismissal, reopening), automation
-/// rules (conditions, priorities, auto-resolution), the action catalog,
-/// tenants (onboarding, plan quotas, suspension, offboarding), the scopes
-/// (Read / Process / Manage / Admin), the built-in login (users, roles,
-/// profile, password, locks), the OData engine with scope enforcement,
-/// notifications, the central search, demo content, housekeeping, the file
-/// storage (rights, limits, offboarding), the web interface and every
-/// storage backend (MongoDB only with SOLUTION_LIFECYCLE_TEST_MONGO_URI).
+/// End-to-end flows through the composition root: archives (descriptors,
+/// uniqueness, use), solutions (deploy, update, undeploy, failures, abort),
+/// the worker, subscriptions between tenants, tenants (onboarding, plan
+/// quotas, suspension, offboarding), the scopes (Read / Deploy / Manage /
+/// Admin), the built-in login (users, roles, profile, password, locks), the
+/// OData engine with scope enforcement, notifications, the central search,
+/// demo content, housekeeping and every storage backend (MongoDB only with
+/// SOLUTION_LIFECYCLE_TEST_MONGO_URI).
 module backend.tests.solution_lifecycle_flows;
 
 import std.algorithm : all, any, canFind, count, filter, map, sort;
@@ -30,7 +28,8 @@ import uim.platform.solution_lifecycle;
 private enum string secret = "0123456789abcdef0123456789abcdef";
 
 /// A container over the storage with the built-in login (fast hashing).
-private SolutionLifecycleContainer newContainer(StorageSetup storage = StorageSetup.init, ManualClock clock = null) {
+private SolutionLifecycleContainer newContainer(StorageSetup storage = StorageSetup.init, ManualClock clock = null,
+  IDeploymentGateway gateway = null) {
   Json[string] o;
   o["storage"] = "memory";
   o["authMode"] = "jwt";
@@ -38,7 +37,7 @@ private SolutionLifecycleContainer newContainer(StorageSetup storage = StorageSe
   o["passwordIterations"] = 1000;
   o["persistAuditLog"] = true;
   auto c = new SolutionLifecycleContainer(loadSolutionLifecycleConfig(o, "/nonexistent"), storage,
-    clock !is null ? clock : new ManualClock(parseIsoTime("2026-06-01")));
+    clock !is null ? clock : new ManualClock(parseIsoTime("2026-06-01")), gateway);
   c.audit.log = false;
   c.bootstrapTenant("t");
   return c;
@@ -56,109 +55,94 @@ private auto system() {
   return Caller.system;
 }
 
-private TemplateInput template_(string name, string severity = "high", int hours = 48) {
-  TemplateInput i;
-  i.name = name;
-  i.category = "procurement";
-  i.severity = severity;
-  i.entityType = "PurchaseOrder";
-  i.resolutionHours = hours;
+private ArchiveInput archive(string mtaId, string version_, string namespace_ = "") {
+  ArchiveInput i;
+  i.namespace_ = namespace_;
+  i.fileSizeBytes = 1024;
+  i.targetPlatforms = ["CF"];
+  i.descriptor = `{"ID": "` ~ mtaId ~ `", "version": "` ~ version_ ~ `", "modules": [
+    {"name": "srv", "type": "nodejs", "provides": [{"name": "api"}], "requires": [{"name": "db"}]},
+    {"name": "ui", "type": "html5", "requires": ["api"]}], "resources": [{"name": "db"}]}`;
   return i;
 }
 
-private SituationInput situation(string templateId, string name, string context = "", string severity = "") {
-  SituationInput i;
-  i.situationTemplateId = templateId;
-  i.name = name;
-  i.entityId = name;
-  i.contextData = context;
-  i.severity = severity;
-  return i;
+private DeployRequest deployment(TenantId tenant, string archiveId, string type = "standard", string space = "dev",
+  string extension = "") {
+  return DeployRequest(tenant, as("dana", "Deploy"), archiveId, type, space, extension);
 }
 
-private ActionInput action(string name, string type = "notification", string target = "ops") {
-  ActionInput i;
-  i.name = name;
-  i.actionType = type;
-  i.target = target;
-  return i;
+/// Poll an operation to its end.
+private MtaOperation toEnd(SolutionLifecycleContainer c, MtaOperation o) {
+  foreach (_; 0 .. 20) {
+    if (!o.isActive)
+      return o;
+    o = c.ports.operations.poll(o.tenantId, o.id, Caller.system);
+  }
+  assert(false, "the operation never ends");
 }
 
-private RuleInput rule(string templateId, string actionId, string name, string field = "", string op = "always",
-  string value = "", int priority = 100, bool autoResolve = false) {
-  RuleInput i;
-  i.situationTemplateId = templateId;
-  i.actionId = actionId;
-  i.name = name;
-  i.conditionField = field;
-  i.conditionOperator = op;
-  i.conditionValue = value;
-  i.priority = priority;
-  i.autoResolve = autoResolve;
-  return i;
+private Mta solutionOf(SolutionLifecycleContainer c, MtaOperation o) {
+  return c.ports.solutions.getSolution(o.tenantId, o.solutionId, Caller.system);
 }
 
-/// Template, action and rules; report, automate, process and delete — on any storage.
-private void automationFlow(SolutionLifecycleContainer c) {
-  auto expert = as("alex", "Manage");
-  auto proc = as("paula", "Deploy");
+/// Register, deploy, update, abort, fail and undeploy — on any storage.
+private void lifecycleFlow(SolutionLifecycleContainer c) {
+  auto dana = as("dana", "Deploy");
+  auto max = as("max", "Manage");
   with (c.ports) {
-    auto tpl = templates.create(createCommand(t, expert, "late", template_("Late delivery")));
-    assert(tpl.status == TemplateStatus.draft && tpl.category == SituationCategory.procurement);
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () {
-        situations.create(createCommand(t, proc, "s0", situation("late", "PO 1")));
-      }), "drafts detect nothing");
-    templates.activate(t, tpl.id, expert);
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { templates.activate(t, tpl.id, expert); }));
-    actions.create(createCommand(t, expert, "shift", action("Shift date", "apiCall", "https://s4.example.com/po")));
-    actions.create(createCommand(t, expert, "notify", action("Notify purchasing", "email", "purchasing@example.com")));
-    rules.create(createCommand(t, expert, "small", rule("late", "shift", "Small delays", "delayDays", "lessOrEqual", "2", 10,
-      true)));
-    rules.create(createCommand(t, expert, "big", rule("late", "notify", "Big delays", "delayDays", "greaterThan", "2", 20)));
+    auto a = archives.create(createCommand(t, dana, "shop-1", archive("shop", "1.0.0")));
+    assert(a.validated && a.mtaId == "shop" && a.modules.length == 2 && a.requiredDependencies == ["db"]
+        && a.fileName == "shop_1.0.0.mtar", a.to!string);
+    archives.create(createCommand(t, dana, "shop-2", archive("shop", "1.1.0")));
 
-    // a small delay is resolved by the rule at once
-    auto s1 = situations.create(createCommand(t, proc, "s1", situation("late", "PO 1", `{"delayDays": 1}`)));
-    assert(s1.status == SituationStatus.resolved && s1.resolution == ResolutionType.automatic, s1.to!string);
-    assert(s1.ruleId.value == "small" && s1.actionId.value == "shift" && s1.resolvedBy == "automation");
-    assert(s1.severity == SituationSeverity.high && s1.entityType == "PurchaseOrder" && s1.dueAt > s1.detectedAt);
-    assert(situations.get(t, s1.id, system).isClosed, "persisted");
-    // a big delay runs the notification but stays open
-    auto s2 = situations.create(createCommand(t, proc, "s2", situation("late", "PO 2", `{"delayDays": 9}`, "critical")));
-    assert(s2.status == SituationStatus.open && s2.ruleId.value == "big" && s2.severity == SituationSeverity.critical);
-    assert(rules.get(t, AutomationRuleId("big"), system).executions == 1 && rules.get(t, AutomationRuleId("small"), system)
-        .lastExecutedAt > 0);
-    // processing
-    s2 = situations.assign(t, s2.id, "paula", proc);
-    s2 = situations.changeStatus(t, s2.id, "inProgress", "calling the supplier", proc);
-    assert(s2.status == SituationStatus.inProgress && s2.assignedTo == "paula" && s2.statusMessage == "calling the supplier");
-    s2 = situations.escalate(t, s2.id, "supplier does not answer", proc);
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { situations.changeStatus(t, s2.id, "open", "", proc); }),
-      "escalated goes back to processing, not to open");
-    s2 = situations.resolve(ResolveSituationRequest(t, proc, "s2", "notify", "new date agreed"));
-    assert(s2.status == SituationStatus.resolved && s2.resolution == ResolutionType.manual && s2.resolvedBy == "paula");
-    SituationInput edit;
-    edit.description = "x";
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () {
-        situations.update(updateCommand(t, proc, "s2", edit, "description"));
-      }), "closed situations are read-only");
-    s2 = situations.changeStatus(t, s2.id, "open", "date not confirmed", proc);
-    assert(s2.status == SituationStatus.open && s2.resolution == ResolutionType.none && s2.resolvedAt == 0, "reopened");
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { templates.remove(t, tpl.id, expert); }), "open situations");
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { actions.remove(t, SituationActionId("notify"), expert); }),
-      "used by a rule");
-    situations.dismiss(t, s2.id, "order cancelled", proc);
-    templates.remove(t, tpl.id, expert);
-    assert(situations.list(t, system).length == 0 && rules.list(t, system).length == 0, "cascade");
-    actions.remove(t, SituationActionId("notify"), expert);
+    auto o = solutions.deploy(deployment(t, "shop-1"));
+    assert(o.status == OperationStatus.queued && o.operationType == OperationType.deploy && o.createdBy.value == "dana");
+    assert(solutionOf(c, o).status == MtaStatus.deploying && solutionOf(c, o).modules.length == 0, "nothing runs yet");
+    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { solutions.deploy(deployment(t, "shop-2")); }), "busy");
+    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { archives.remove(t, a.id, max); }), "in use");
+    o = operations.poll(t, o.id, dana);
+    assert(o.status == OperationStatus.running && o.progressPercent == 25 && o.logLines.length == 2);
+    o = toEnd(c, o);
+    assert(o.status == OperationStatus.finished && o.progressPercent == 100 && o.finishedAt > 0);
+    auto m = solutionOf(c, o);
+    assert(m.status == MtaStatus.deployed && m.mtaVersion == "1.0.0" && m.deployedAt > 0 && m.modules.length == 2);
+    assert(m.modules[0].state == ModuleState.started && m.modules[0].urls.length == 1);
+    assert(operations.poll(t, o.id, dana).status == OperationStatus.finished, "polling an ended operation changes nothing");
+    assert(failsWith(SolutionLifecycleErrorKind.conflict, () { solutions.deploy(deployment(t, "shop-2")); }), "deployed: update it");
+    auto other = toEnd(c, solutions.deploy(deployment(t, "shop-2", "standard", "prod")));
+    assert(solutions.listSolutions(t, system).length == 2, "another space");
+
+    // an update changes the version only when it finishes; aborting restores the state
+    auto u = solutions.update(UpdateMtaRequest(t, dana, m.id.value, "shop-2", ""));
+    assert(u.operationType == OperationType.update && u.previousVersion == "1.0.0" && u.mtaVersion == "1.1.0");
+    assert(solutionOf(c, u).status == MtaStatus.updating && solutionOf(c, u).mtaVersion == "1.0.0");
+    operations.poll(t, u.id, dana);
+    u = operations.abort(t, u.id, dana);
+    assert(u.status == OperationStatus.aborted && solutionOf(c, u).status == MtaStatus.deployed);
+    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { operations.abort(t, u.id, dana); }), "already ended");
+    // a failing update keeps the running version
+    auto f = toEnd(c, solutions.update(UpdateMtaRequest(t, dana, m.id.value, "shop-2", `{"simulateFailure": true}`)));
+    assert(f.status == OperationStatus.failed && f.errorMessage.length);
+    m = solutionOf(c, f);
+    assert(m.status == MtaStatus.failed && m.mtaVersion == "1.0.0" && m.modules.length == 2 && m.statusMessage == f.errorMessage);
+    u = toEnd(c, solutions.update(UpdateMtaRequest(t, dana, m.id.value, "shop-2", `{"extends": "shop"}`)));
+    m = solutionOf(c, u);
+    assert(m.status == MtaStatus.deployed && m.mtaVersion == "1.1.0" && m.archiveId.value == "shop-2" && m.statusMessage == "");
+    archives.remove(t, a.id, max); // no longer used
+
+    auto r = toEnd(c, solutions.undeploy(t, m.id, max));
+    assert(r.status == OperationStatus.finished);
+    assert(failsWith(SolutionLifecycleErrorKind.notFound, () { solutions.getSolution(t, m.id, system); }));
+    toEnd(c, solutions.undeploy(t, other.solutionId, max));
+    assert(solutions.listSolutions(t, system).length == 0 && operations.list(t, system).length == 7);
   }
 }
 
 unittest {
   auto c = newContainer();
-  automationFlow(c);
-  foreach (e; ["template.created", "template.activated", "action.created", "automationRule.created", "situation.created",
-      "automationRule.executed", "situation.automated", "situation.assigned", "situation.statusChanged",
-      "situation.escalated", "situation.resolved", "situation.reopened", "situation.dismissed", "template.deleted"])
+  lifecycleFlow(c);
+  foreach (e; ["archive.created", "archive.deleted", "solution.deployStarted", "solution.deployed", "solution.updateStarted",
+      "solution.updated", "solution.undeployStarted", "solution.undeployed", "operation.failed", "operation.aborted"])
     assert(c.audit.types.canFind(e), e ~ " in " ~ c.audit.types.to!string);
 }
 
@@ -168,133 +152,210 @@ unittest {
   scope (exit)
     if (exists(dir))
       () @trusted { rmdirRecurse(dir); }();
-  automationFlow(newContainer(createStorage(StorageOptions("file", buildPath(dir, "data.json")))));
+  lifecycleFlow(newContainer(createStorage(StorageOptions("file", buildPath(dir, "data.json")))));
   auto sqlite = newContainer(createStorage(StorageOptions("sqlite", "", buildPath(dir, "data.db"))));
-  automationFlow(sqlite);
-  sqlite.ports.templates.create(createCommand(t, system, "kept", template_("Kept")));
+  lifecycleFlow(sqlite);
+  sqlite.ports.archives.create(createCommand(t, system, "kept", archive("kept", "1.0.0")));
   // a second process (CLI next to the server) sees the same data
   auto other = newContainer(createStorage(StorageOptions("sqlite", "", buildPath(dir, "data.db"))));
-  assert(other.ports.templates.list(t, system).length == 1);
+  auto kept = other.ports.archives.get(t, MtaArchiveId("kept"), system);
+  assert(kept.modules.length == 2 && kept.modules[1].requiredDependencies == ["api"]);
 
   auto mongoUri = () @trusted { return environment.get("SOLUTION_LIFECYCLE_TEST_MONGO_URI", ""); }();
   if (mongoUri.length) {
     auto db = "uim_solution_lifecycle_test_" ~ randomUUID.toString[0 .. 8];
-    automationFlow(newContainer(createStorage(StorageOptions("mongodb", "", "", mongoUri, db))));
+    lifecycleFlow(newContainer(createStorage(StorageOptions("mongodb", "", "", mongoUri, db))));
   }
 }
 
-/// Rules: names, JSON, rule order, inactive actions and rules, apply again, deactivation.
+/// Archives: validation, uniqueness, immutable content; deployments: first failures, retries, wrong input.
 unittest {
   auto c = newContainer();
-  auto expert = as("alex", "Manage");
+  auto dana = as("dana", "Deploy");
   with (c.ports) {
-    templates.create(createCommand(t, expert, "late", template_("Late delivery")));
-    assert(failsWith(SolutionLifecycleErrorKind.conflict, () { templates.create(createCommand(t, expert, "late2", template_("LATE DELIVERY"))); }));
-    templates.activate(t, SituationTemplateId("late"), expert);
+    archives.create(createCommand(t, dana, "a1", archive("shop", "1.0.0")));
+    assert(failsWith(SolutionLifecycleErrorKind.conflict, () { archives.create(createCommand(t, dana, "a2", archive("shop", "1.0"))); }),
+      "1.0 is 1.0.0");
+    archives.create(createCommand(t, dana, "ns", archive("shop", "1.0.0", "blue")));
+    auto wrong = archive("shop", "2.0.0");
+    wrong.mtaVersion = "3.0.0";
+    assert(failsWith(SolutionLifecycleErrorKind.invalid, () { archives.create(createCommand(t, dana, "w", wrong)); }));
+    ArchiveInput plain;
+    assert(failsWith(SolutionLifecycleErrorKind.invalid, () { archives.create(createCommand(t, dana, "p", plain)); }), "id is required");
+    plain.mtaId = "legacy";
+    plain.mtaVersion = "1.0.0";
+    assert(!archives.create(createCommand(t, dana, "p", plain)).validated, "no descriptor");
+    ArchiveInput edit;
+    edit.description = "Shop";
+    edit.mtaVersion = "9.0.0";
+    assert(archives.update(updateCommand(t, dana, "a1", edit, "description")).description == "Shop");
+    assert(failsWith(SolutionLifecycleErrorKind.invalid, () { archives.update(updateCommand(t, dana, "a1", edit, "mtaVersion")); }));
+
+    assert(failsWith(SolutionLifecycleErrorKind.notFound, () { solutions.deploy(deployment(t, "nope")); }));
+    assert(failsWith(SolutionLifecycleErrorKind.invalid, () { solutions.deploy(deployment(t, "a1", "galaxy")); }));
+    assert(failsWith(SolutionLifecycleErrorKind.invalid, () { solutions.deploy(deployment(t, "a1", "standard", "a b")); }));
     assert(failsWith(SolutionLifecycleErrorKind.invalid, () {
-        situations.create(createCommand(t, system, "bad", situation("late", "PO", "[1, 2]")));
-      }), "context data is an object");
-    assert(failsWith(SolutionLifecycleErrorKind.invalid, () {
-        actions.create(createCommand(t, expert, "hook", action("Hook", "webhook", "not a url")));
+        solutions.deploy(deployment(t, "a1", "standard", "dev", `{"extends": "other"}`));
       }));
-    actions.create(createCommand(t, expert, "a1", action("First")));
-    auto off = action("Off");
-    off.status = "inactive";
-    actions.create(createCommand(t, expert, "off", off));
+    assert(solutions.listSolutions(t, system).length == 0 && operations.list(t, system).length == 0, "nothing was started");
+    // a failed first deployment can be repeated on the same solution
+    auto f = toEnd(c, solutions.deploy(deployment(t, "a1", "standard", "dev", `{"simulateFailure": true}`)));
+    assert(solutionOf(c, f).status == MtaStatus.failed && !solutionOf(c, f).isRunning);
+    auto ok = toEnd(c, solutions.deploy(deployment(t, "a1")));
+    assert(ok.solutionId == f.solutionId && solutionOf(c, ok).status == MtaStatus.deployed);
     assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () {
-        rules.create(createCommand(t, expert, "r0", rule("late", "off", "Uses inactive")));
-      }), "inactive actions cannot be used");
-    assert(failsWith(SolutionLifecycleErrorKind.notFound, () {
-        rules.create(createCommand(t, expert, "r0", rule("nope", "a1", "Unknown template")));
-      }));
-    assert(failsWith(SolutionLifecycleErrorKind.invalid, () {
-        rules.create(createCommand(t, expert, "r0", rule("late", "a1", "No field", "", "equals", "x")));
-      }));
-    // the lower priority wins; an inactive rule is skipped
-    rules.create(createCommand(t, expert, "later", rule("late", "a1", "Later", "", "always", "", 50)));
-    auto first = rule("late", "a1", "First", "supplier", "contains", "acme", 10, true);
-    first.status = "inactive";
-    rules.create(createCommand(t, expert, "first", first));
-    auto s = situations.create(createCommand(t, system, "s1", situation("late", "PO 1", `{"supplier": "ACME Corp"}`)));
-    assert(s.ruleId.value == "later" && !s.isClosed);
-    RuleInput on;
-    on.status = "active";
-    rules.update(updateCommand(t, expert, "first", on, "status"));
-    s = situations.applyRules(t, s.id, system);
-    assert(s.ruleId.value == "first" && s.resolution == ResolutionType.automatic);
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { situations.applyRules(t, s.id, system); }), "closed");
-    RuleInput moved;
-    moved.situationTemplateId = "other";
-    assert(failsWith(SolutionLifecycleErrorKind.invalid, () {
-        rules.update(updateCommand(t, expert, "first", moved, "situationTemplateId"));
-      }), "the template of a rule is fixed");
-    // a situation no rule matches
-    rules.remove(t, AutomationRuleId("later"), expert);
-    auto x = situations.create(createCommand(t, system, "s2", situation("late", "PO 2", `{"supplier": "Other"}`)));
-    assert(x.ruleId.isNull && x.status == SituationStatus.open);
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { situations.applyRules(t, x.id, system); }));
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { situations.resolve(ResolveSituationRequest(t, system,
-        "s2", "off", "")); }), "inactive actions cannot resolve");
-    templates.deactivate(t, SituationTemplateId("late"), expert);
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () {
-        situations.create(createCommand(t, system, "s3", situation("late", "PO 3")));
-      }), "inactive templates detect nothing");
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { templates.deactivate(t, SituationTemplateId("late"), expert); }));
+        solutions.update(UpdateMtaRequest(t, dana, ok.solutionId.value, "p", ""));
+      }), "another MTA");
+    // an aborted first deployment leaves nothing running
+    auto b = operations.abort(t, solutions.deploy(deployment(t, "ns")).id, dana);
+    assert(solutionOf(c, b).status == MtaStatus.failed && solutionOf(c, b).statusMessage == "Aborted by dana");
   }
 }
 
-/// Scopes: Read reads, Process processes situations, Manage maintains templates, actions and rules.
+/// A deployer that throws fails the operation instead of the worker.
+private class BrokenGateway : SimulatedDeploymentGateway {
+  override DeploymentStep step(const MtaOperation operation, const MtaModule[] modules) {
+    throw new Exception("connection refused");
+  }
+}
+
+unittest {
+  auto broken = newContainer(StorageSetup.init, null, new BrokenGateway);
+  broken.ports.archives.create(createCommand(t, system, "a1", archive("shop", "1.0.0")));
+  auto o = broken.ports.solutions.deploy(deployment(t, "a1"));
+  auto worker = new OperationWorker(broken.ports, ["t"]);
+  assert(worker.runOnce() == 1 && worker.runOnce() == 0);
+  assert(broken.ports.operations.get(t, o.id, system).errorMessage == "connection refused");
+  // the worker finishes operations without polling
+  auto c = newContainer();
+  c.ports.archives.create(createCommand(t, system, "a1", archive("shop", "1.0.0")));
+  o = c.ports.solutions.deploy(deployment(t, "a1"));
+  worker = new OperationWorker(c.ports, ["t"]);
+  foreach (_; 0 .. 4)
+    assert(worker.runOnce() == 1);
+  assert(worker.runOnce() == 0 && solutionOf(c, o).status == MtaStatus.deployed);
+}
+
+/// Scopes: Read reads, Deploy deploys, Manage removes.
 unittest {
   auto c = newContainer();
   with (c.ports) {
     auto viewer = as("vic", "Read");
-    auto proc = as("paula", "Deploy");
-    auto expert = as("alex", "Manage");
-    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { templates.create(createCommand(t, proc, "late", template_("Late"))); }));
-    templates.create(createCommand(t, expert, "late", template_("Late")));
-    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { templates.activate(t, SituationTemplateId("late"), proc); }));
-    templates.activate(t, SituationTemplateId("late"), expert);
-    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { actions.create(createCommand(t, proc, "a", action("A"))); }));
-    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () {
-        situations.create(createCommand(t, viewer, "s", situation("late", "PO")));
-      }));
-    auto s = situations.create(createCommand(t, proc, "s", situation("late", "PO")));
-    assert(templates.list(t, viewer).length == 1 && situations.get(t, s.id, viewer).status == SituationStatus.open);
-    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { situations.assign(t, s.id, "vic", viewer); }));
-    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { situations.dismiss(t, s.id, "", viewer); }));
-    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { situations.remove(t, s.id, proc); }), "deleting needs Manage");
-    situations.remove(t, s.id, expert);
+    auto dana = as("dana", "Deploy");
+    auto nobody = Caller.withScopes("x", []);
+    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { archives.create(createCommand(t, viewer, "a", archive("shop", "1.0.0"))); }));
+    archives.create(createCommand(t, dana, "a", archive("shop", "1.0.0")));
+    auto request = deployment(t, "a");
+    request.caller = viewer;
+    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { solutions.deploy(request); }));
+    auto o = solutions.deploy(deployment(t, "a"));
+    assert(operations.get(t, o.id, viewer).isActive && solutions.listSolutions(t, viewer).length == 1);
+    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { operations.poll(t, o.id, viewer); }));
+    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { operations.abort(t, o.id, viewer); }));
+    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { solutions.listSolutions(t, nobody); }));
+    toEnd(c, o);
+    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { solutions.undeploy(t, o.solutionId, dana); }));
+    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { archives.remove(t, MtaArchiveId("a"), dana); }));
   }
 }
 
-/// Multi tenancy: onboarding, plan quotas, suspension and offboarding.
+private void onboard(SolutionLifecycleContainer c, string id, long maxSolutions = 0, long maxSubscriptions = 0) {
+  TenantInput i;
+  i.name = id;
+  i.plan = "free";
+  i.adminPassword = id ~ " admin password";
+  i.maxSolutions = maxSolutions;
+  i.maxSubscriptions = maxSubscriptions;
+  c.ports.tenants.create(createCommand(TenantId("default"), as("root", "Admin"), id, i));
+}
+
+private void setTenantStatus(SolutionLifecycleContainer c, string id, string status) {
+  TenantInput i;
+  i.status = status;
+  c.ports.tenants.update(updateCommand(TenantId("default"), as("root", "Admin"), id, i, "status"));
+}
+
+/// Subscriptions between tenants.
+unittest {
+  auto c = newContainer();
+  c.bootstrapTenant("default");
+  onboard(c, "vendor");
+  onboard(c, "buyer", 0, 1);
+  auto vendor = TenantId("vendor"), buyer = TenantId("buyer");
+  auto dana = as("dana", "Deploy");
+  auto max = as("max", "Manage");
+  with (c.ports) {
+    archives.create(createCommand(vendor, system, "inv", archive("invoicing", "2.0.0")));
+    archives.create(createCommand(vendor, system, "own", archive("internal", "1.0.0")));
+    auto offered = toEnd(c, solutions.deploy(deployment(vendor, "inv", "provided")));
+    toEnd(c, solutions.deploy(deployment(vendor, "own")));
+    auto request = SubscribeRequest(buyer, dana, "vendor", "invoicing");
+    assert(solutions.listProvided(buyer, dana).map!(m => m.mtaId).array == ["invoicing"], "standard solutions stay private");
+    assert(solutions.listProvided(vendor, dana).length == 0, "not the own ones");
+    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { solutions.subscribe(SubscribeRequest(buyer, dana, "vendor", "internal")); }));
+    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { solutions.subscribe(SubscribeRequest(vendor, dana, "vendor", "invoicing")); }));
+
+    auto o = solutions.subscribe(request);
+    assert(o.operationType == OperationType.subscribe && solutions.countSubscribers(vendor, offered.solutionId) == 1);
+    assert(failsWith(SolutionLifecycleErrorKind.conflict, () { solutions.subscribe(request); }));
+    o = toEnd(c, o);
+    auto s = solutions.getSubscription(buyer, o.subscriptionId, system);
+    assert(s.status == SubscriptionStatus.subscribed && s.mtaVersion == "2.0.0" && s.subscribedAt > 0);
+    assert(solutions.listSubscriptions(vendor, system).length == 0, "the provider does not get a record");
+    // the provider cannot take it away
+    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { solutions.undeploy(vendor, offered.solutionId, max); }));
+    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () {
+        tenants.remove(TenantId("default"), TenantEntryId("vendor"), as("root", "Admin"));
+      }));
+    // quota (one subscription)
+    archives.create(createCommand(vendor, system, "crm", archive("crm", "1.0.0")));
+    toEnd(c, solutions.deploy(deployment(vendor, "crm", "provided")));
+    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { solutions.subscribe(SubscribeRequest(buyer, dana, "vendor", "crm")); }));
+
+    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { solutions.unsubscribe(buyer, s.id, dana); }));
+    toEnd(c, solutions.unsubscribe(buyer, s.id, max));
+    assert(solutions.listSubscriptions(buyer, system).length == 0);
+    // a suspended provider offers nothing
+    setTenantStatus(c, "vendor", "suspended");
+    assert(solutions.listProvided(buyer, dana).length == 0);
+    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { solutions.subscribe(request); }));
+    setTenantStatus(c, "vendor", "active");
+    // aborting the first subscription leaves a failed one, which does not count and can be repeated
+    auto aborted = operations.abort(buyer, solutions.subscribe(request).id, dana);
+    assert(solutions.getSubscription(buyer, aborted.subscriptionId, system).status == SubscriptionStatus.failed);
+    assert(solutions.countSubscribers(vendor, offered.solutionId) == 0);
+    auto again = toEnd(c, solutions.subscribe(request));
+    assert(again.subscriptionId == aborted.subscriptionId);
+    // offboarding the subscriber frees the provider
+    tenants.remove(TenantId("default"), TenantEntryId("buyer"), as("root", "Admin"));
+    toEnd(c, solutions.undeploy(vendor, offered.solutionId, max));
+    assert(c.audit.types.canFind("subscription.subscribed") && c.audit.types.canFind("subscription.unsubscribed"));
+  }
+}
+
+/// Multi tenancy: onboarding, plan quotas, isolation, suspension and offboarding.
 unittest {
   auto c = newContainer();
   c.bootstrapTenant("default");
   auto provider = TenantId("default");
   auto admin = as("root", "Admin");
   with (c.ports) {
-    TenantInput i;
-    i.name = "ACME";
-    i.plan = "free";
-    i.adminPassword = "acme admin password";
-    i.maxSolutions = 2;
-    tenants.create(createCommand(provider, admin, "acme", i));
+    onboard(c, "acme", 1);
     assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { tenants.list(t, admin); }), "the registry lives in the provider tenant");
     auto acme = TenantId("acme");
     assert(users.listUsers(acme).length == 1 && roles.list(acme, system).length == 4);
-    assert(tenants.quotaOf(acme).templates == 2 && tenants.quotaOf(acme).rules == 10);
-    templates.create(createCommand(acme, system, "a", template_("A")));
-    templates.create(createCommand(acme, system, "b", template_("B")));
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { templates.create(createCommand(acme, system, "c", template_("C"))); }), "quota");
-    assert(failsWith(SolutionLifecycleErrorKind.notFound, () { templates.get(t, SituationTemplateId("a"), system); }), "tenants are isolated");
-    templates.create(createCommand(t, system, "a", template_("A")));
-    assert(templates.list(t, system).length == 1, "the same id in another tenant");
+    assert(tenants.quotaOf(acme).solutions == 1 && tenants.quotaOf(acme).subscriptions == 5);
+    archives.create(createCommand(acme, system, "a", archive("a", "1.0.0")));
+    archives.create(createCommand(acme, system, "b", archive("b", "1.0.0")));
+    auto o = toEnd(c, solutions.deploy(deployment(acme, "a")));
+    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { solutions.deploy(deployment(acme, "b")); }), "quota");
+    assert(failsWith(SolutionLifecycleErrorKind.notFound, () { solutions.getSolution(t, o.solutionId, system); }), "tenants are isolated");
+    assert(failsWith(SolutionLifecycleErrorKind.notFound, () { operations.get(t, o.id, system); }));
+    archives.create(createCommand(t, system, "a", archive("a", "1.0.0")));
+    assert(archives.list(t, system).length == 1, "the same id in another tenant");
     assert(notifications.list(acme, as("acme-admin", "Admin"), "en").any!(n => n.kind == "quota"));
-    assert(statistics.compute(acme).solutionQuota == 2);
-    TenantInput suspend;
-    suspend.status = "suspended";
-    tenants.update(updateCommand(provider, admin, "acme", suspend, "status"));
+    assert(statistics.compute(acme).solutionQuota == 1);
+    setTenantStatus(c, "acme", "suspended");
     assert(!tenants.isActive(acme) && statistics.compute(provider).suspendedTenants == 1);
     LoginRequest login;
     login.tenantId = acme;
@@ -303,32 +364,8 @@ unittest {
     assert(failsWith(SolutionLifecycleErrorKind.unauthorized, () { authentication.login(login); }) || failsWith(SolutionLifecycleErrorKind.forbidden,
         () { authentication.login(login); }), "suspended tenants cannot log in");
     tenants.remove(provider, TenantEntryId("acme"), admin);
-    assert(templates.list(acme, system).length == 0 && users.listUsers(acme).length == 0, "offboarded");
-  }
-}
-
-/// The rule quota of a plan counts active rules only.
-unittest {
-  auto c = newContainer();
-  c.bootstrapTenant("default");
-  with (c.ports) {
-    TenantInput i;
-    i.name = "Tiny";
-    i.plan = "free";
-    i.adminPassword = "tiny admin password";
-    i.maxSubscriptions = 1;
-    tenants.create(createCommand(TenantId("default"), as("root", "Admin"), "tiny", i));
-    auto tiny = TenantId("tiny");
-    templates.create(createCommand(tiny, system, "late", template_("Late")));
-    actions.create(createCommand(tiny, system, "a", action("A")));
-    rules.create(createCommand(tiny, system, "r1", rule("late", "a", "R1")));
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { rules.create(createCommand(tiny, system, "r2", rule("late", "a", "R2"))); }));
-    auto off = rule("late", "a", "R2");
-    off.status = "inactive";
-    rules.create(createCommand(tiny, system, "r2", off));
-    RuleInput on;
-    on.status = "active";
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { rules.update(updateCommand(tiny, system, "r2", on, "status")); }));
+    assert(archives.list(acme, system).length == 0 && solutions.listSolutions(acme, system).length == 0
+        && users.listUsers(acme).length == 0, "offboarded");
   }
 }
 
@@ -414,7 +451,6 @@ unittest {
   assert(c.audit.types.canFind("login.locked") && c.audit.types.canFind("user.unlocked"));
 }
 
-
 /// The OData engine with scope enforcement, actions, statistics and German messages.
 unittest {
   auto c = newContainer();
@@ -424,12 +460,12 @@ unittest {
   viewer.userId = "vic";
   viewer.scopes = ["Read"];
   viewer.authenticated = true;
-  RequestContext proc = viewer;
-  proc.userId = "paula";
-  proc.scopes = ["Read", "Deploy"];
-  RequestContext expert = viewer;
-  expert.userId = "alex";
-  expert.scopes = ["Read", "Deploy", "Manage"];
+  RequestContext dana = viewer;
+  dana.userId = "dana";
+  dana.scopes = ["Read", "Deploy"];
+  RequestContext max = viewer;
+  max.userId = "max";
+  max.scopes = ["Read", "Deploy", "Manage"];
 
   int status(scope void delegate() @safe dg) {
     try
@@ -439,325 +475,115 @@ unittest {
     return 0;
   }
 
-  auto body_ = Json(["id": Json("late"), "name": Json("Late delivery"), "category": Json("procurement"),
-      "severity": Json("high"), "resolutionHours": Json(48), "labels": Json([Json("po"), Json("supplier")])]);
-  assert(status(() { c.engine.create(proc, "SituationTemplates", body_); }) == 403);
-  auto row = c.engine.create(expert, "SituationTemplates", body_);
-  assert(row["status"].get!string == "draft" && row["labelsText"].get!string == "po, supplier" && row["openSituations"].get!long == 0,
-    row.toString);
-  auto x = c.engine.create(expert, "SituationTemplates", Json(["name": Json("X"), "status": Json("active")]));
-  assert(x["status"].get!string == "draft", "computed properties are dropped");
-  c.engine.remove(expert, "SituationTemplates", x["id"].get!string);
-  assert(status(() { c.engine.create(expert, "SituationTemplates", Json(["name": Json("Y"), "color": Json("red")])); }) == 400,
+  auto body_ = Json(["id": Json("a1"), "namespace": Json("blue"), "descriptor": Json(archive("shop", "1.0.0").descriptor),
+      "targetPlatforms": Json([Json("CF"), Json("KYMA")]), "fileSizeBytes": Json(5_000_000_000L)]);
+  assert(status(() { c.engine.create(viewer, "MtaArchives", body_); }) == 403);
+  auto row = c.engine.create(dana, "MtaArchives", body_);
+  assert(row["mtaId"].get!string == "shop" && row["targetPlatformsText"].get!string == "CF, KYMA"
+      && row["moduleCount"].get!long == 2 && row["fileSizeBytes"].get!long == 5_000_000_000L
+      && row["namespace"].get!string == "blue" && row["validated"].get!bool, row.toString);
+  assert(status(() { c.engine.create(dana, "MtaArchives", Json(["mtaId": Json("x"), "color": Json("red")])); }) == 400,
     "unknown properties");
-  assert(status(() { c.engine.invoke(proc, "ActivateTemplate", Json(["id": Json("late")])); }) == 403);
-  assert(c.engine.invoke(expert, "ActivateTemplate", Json(["id": Json("late")]))["status"].get!string == "active");
-  c.engine.create(expert, "SituationActions", Json(["id": Json("notify"), "name": Json("Notify"), "actionType": Json("email"),
-      "target": Json("ops@example.com")]));
-  auto r = c.engine.create(expert, "AutomationRules", Json(["id": Json("small"), "situationTemplateId": Json("late"),
-      "actionId": Json("notify"), "name": Json("Small"), "conditionField": Json("delayDays"),
-      "conditionOperator": Json("lessThan"), "conditionValue": Json("3"), "autoResolve": Json(true)]));
-  assert(r["condition"].get!string == "delayDays < 3" && r["actionName"].get!string == "Notify"
-      && r["situationTemplateName"].get!string == "Late delivery", r.toString);
-  auto s = c.engine.create(proc, "Situations", Json(["id": Json("s1"), "situationTemplateId": Json("late"),
-      "name": Json("PO 1"), "contextData": Json(`{"delayDays": 1}`)]));
-  assert(s["status"].get!string == "resolved" && s["ruleName"].get!string == "Small" && s["resolution"].get!string == "automatic",
-    s.toString);
-  auto s2 = c.engine.create(proc, "Situations", Json(["id": Json("s2"), "situationTemplateId": Json("late"),
-      "name": Json("PO 2"), "contextData": Json(`{"delayDays": 8}`)]));
-  assert(s2["status"].get!string == "open" && s2["nextStatuses"].get!string == "inProgress,escalated,resolved,dismissed"
-      && s2["situationTemplateName"].get!string == "Late delivery" && s2["dueAt"].type == Json.Type.string);
-  assert(status(() { c.engine.invoke(viewer, "AssignSituation", Json(["id": Json("s2"), "user": Json("paula")])); }) == 403);
-  assert(c.engine.invoke(proc, "AssignSituation", Json(["id": Json("s2"), "user": Json("paula")]))["assignedTo"].get!string == "paula");
-  assert(status(() { c.engine.invoke(proc, "SetSituationStatus", Json(["id": Json("s2"), "status": Json("open")])); }) == 422);
-  auto resolved = c.engine.invoke(proc, "ResolveSituation", Json(["id": Json("s2"), "actionId": Json("notify"),
-      "message": Json("done")]));
-  assert(resolved["status"].get!string == "resolved" && resolved["actionName"].get!string == "Notify");
-  auto tplRow = c.engine.read(viewer, "SituationTemplates", "late");
-  assert(tplRow["situations"].get!long == 2 && tplRow["rules"].get!long == 1 && tplRow["automationPercent"].get!long == 50,
-    tplRow.toString);
-  auto listed = c.engine.query(viewer, "Situations", ["$filter": "situationTemplateId eq 'late' and status eq 'resolved'"]);
-  assert(listed.total == 2);
-  assert(c.engine.read(viewer, "SituationActions", "notify")["executions"].get!long == 1);
-  assert(status(() { c.engine.query(expert, "Users", null); }) == 403);
+  assert(status(() { c.engine.create(dana, "Mtas", Json(["mtaId": Json("x")])); }) == 405, "solutions change by actions");
+  assert(status(() { c.engine.invoke(viewer, "DeployMta", Json(["archiveId": Json("a1")])); }) == 403);
+  auto o = c.engine.invoke(dana, "DeployMta", Json(["archiveId": Json("a1"), "spaceId": Json("dev"),
+      "solutionType": Json("provided")]));
+  assert(o["status"].get!string == "queued" && o["active"].get!bool && o["createdBy"].get!string == "dana", o.toString);
+  auto id = o["id"].get!string, solution = o["solutionId"].get!string;
+  assert(c.engine.read(viewer, "Mtas", solution)["busy"].get!bool);
+  foreach (_; 0 .. 4)
+    o = c.engine.invoke(dana, "PollOperation", Json(["id": Json(id)]));
+  assert(o["status"].get!string == "finished" && o["logText"].get!string.canFind("Finished") && !o["active"].get!bool);
+  c.engine.create(dana, "MtaArchives", Json(["id": Json("a2"), "namespace": Json("blue"),
+      "descriptor": Json(archive("shop", "1.2.0").descriptor)]));
+  auto s = c.engine.read(viewer, "Mtas", solution);
+  assert(s["status"].get!string == "deployed" && s["updateVersion"].get!string == "1.2.0"
+      && s["updateArchiveId"].get!string == "a2" && parseJsonString(s["modules"].get!string).length == 2, s.toString);
+  assert(status(() { c.engine.invoke(dana, "UndeployMta", Json(["id": Json(solution)])); }) == 403);
+  assert(status(() { c.engine.invoke(dana, "AbortOperation", Json(["id": Json(id)])); }) == 422);
+  assert(c.engine.query(viewer, "MtaOperations", ["$filter": "solutionId eq '" ~ solution ~ "' and status eq 'finished'"]).total == 1);
+  assert(c.engine.read(viewer, "MtaArchives", "a1")["solutions"].get!long == 1);
+  assert(c.engine.invoke(max, "UndeployMta", Json(["id": Json(solution)]))["operationType"].get!string == "undeploy");
+  assert(status(() { c.engine.query(max, "Users", null); }) == 403);
   auto stats = c.engine.read(viewer, "Statistics", "");
-  assert(stats["templates"].get!long == 1 && stats["resolvedSituations"].get!long == 2 && stats["automationPercent"].get!long == 50
-      && stats["ruleExecutions"].get!long == 1, stats.toString);
+  assert(stats["archives"].get!long == 2 && stats["solutions"].get!long == 1 && stats["busySolutions"].get!long == 1
+      && stats["runningOperations"].get!long == 1 && stats["successPercent"].get!long == 100, stats.toString);
+
+  // another tenant sees the offer without internals (nothing while it is being undeployed)
+  RequestContext buyer = dana;
+  buyer.tenantId = "default";
+  assert(c.engine.query(buyer, "ProvidedSolutions", null).total == 0);
 
   // German messages
   setDefaultLanguage("de");
   scope (exit)
     setDefaultLanguage("en");
   try {
-    c.engine.create(expert, "SituationTemplates", body_);
+    c.engine.create(max, "MtaArchives", body_);
     assert(false);
-  } catch (EntitySetException e) {
+  } catch (EntitySetException e)
     assert(e.status == 409 && e.msg.canFind("existiert bereits"), e.msg);
-  } catch (SolutionLifecycleException e) {
-    assert(e.kind == SolutionLifecycleErrorKind.conflict && e.localized("de").length > 0);
-  }
 }
 
-/// Notifications (escalated, overdue, critical, assigned, changes of others) and the central search.
+/// Notifications (failures, own operations, updates, changes of others) and the central search.
 unittest {
   auto clock = new ManualClock(parseIsoTime("2026-06-01"));
   auto c = newContainer(StorageSetup.init, clock);
+  auto dana = as("dana", "Deploy");
+  auto vic = as("vic", "Read");
   with (c.ports) {
-    auto expert = as("alex", "Manage");
-    templates.create(createCommand(t, expert, "late", template_("Late delivery", "high", 4)));
-    templates.activate(t, SituationTemplateId("late"), expert);
-    situations.create(createCommand(t, expert, "s1", situation("late", "PO 4500001234", "", "critical")));
-    assert(!notifications.list(t, as("alex", "Read"), "en").any!(n => n.kind == "change"), "not the own changes");
-    auto notes = notifications.list(t, as("vic", "Read"), "de");
-    assert(notes.any!(n => n.kind == "situationCritical"), notes.map!(n => n.kind).array.to!string);
-    assert(notes.any!(n => n.kind == "change" && n.targetType == "situation" && n.targetId == "s1"), "changes of others");
-    situations.assign(t, SituationId("s1"), "paula", expert);
-    notes = notifications.list(t, as("paula", "Read"), "en");
-    assert(notes.any!(n => n.kind == "situationAssigned") && !notes.any!(n => n.kind == "situationCritical"));
-    clock.advance(5 * 3600);
-    notes = notifications.list(t, as("vic", "Read"), "en");
-    assert(notes[0].kind == "situationOverdue" && notes[0].title == "Situation 'PO 4500001234' is overdue", notes[0].title);
-    situations.escalate(t, SituationId("s1"), "no answer", expert);
-    notes = notifications.list(t, as("vic", "Read"), "en");
-    assert(notes[0].kind == "situationEscalated" && !notes.any!(n => n.kind == "situationOverdue"));
-    assert(notes.any!(n => n.title == "Situation escalated: PO 4500001234 (Late delivery)"), notes.map!(n => n.title).array.to!string);
+    archives.create(createCommand(t, dana, "a1", archive("shop", "1.0.0")));
+    auto o = solutions.deploy(deployment(t, "a1"));
+    assert(notifications.list(t, dana, "en").any!(n => n.kind == "operationRunning" && n.targetId == o.id.value));
+    assert(!notifications.list(t, dana, "en").any!(n => n.kind == "change"), "not the own changes");
+    toEnd(c, o);
+    auto notes = notifications.list(t, vic, "de");
+    assert(notes.any!(n => n.title == "Lösung deployt: shop 1.0.0" && n.targetType == "solution"
+        && n.targetId == o.solutionId.value), notes.map!(n => n.title).array.to!string);
+    assert(!notes.any!(n => n.kind == "operationFinished") && notifications.list(t, dana, "en").any!(n => n.kind == "operationFinished"));
+    archives.create(createCommand(t, dana, "a2", archive("shop", "1.1.0")));
+    assert(notifications.list(t, dana, "en").any!(n => n.kind == "updateAvailable" && n.title == "Update for 'shop (dev)' available"));
+    assert(!notifications.list(t, vic, "en").any!(n => n.kind == "updateAvailable"), "only who can update");
+    toEnd(c, solutions.update(UpdateMtaRequest(t, dana, o.solutionId.value, "a2", `{"simulateFailure": true}`)));
+    notes = notifications.list(t, vic, "en");
+    assert(notes[0].kind == "operationFailed" && notes[0].title == "Update of 'shop' failed", notes[0].title);
+    toEnd(c, solutions.update(UpdateMtaRequest(t, dana, o.solutionId.value, "a2", "")));
+    assert(!notifications.list(t, vic, "en").any!(n => n.kind == "operationFailed"), "repaired");
 
-    auto hits = search.search(t, "late", 10, as("vic", "Read"));
-    assert(hits.length >= 1 && hits[0].type == "template", hits.map!(x => x.title).array.to!string);
-    assert(search.search(t, "4500001234", 10, as("vic", "Read")).any!(x => x.type == "situation" && x.situationTemplateId == "late"));
-    assert(search.search(t, "purchaseorder", 10, as("vic", "Read")).any!(x => x.type == "template"));
-    assert(!search.search(t, "admin", 10, as("vic", "Read")).any!(x => x.type == "role"));
-    assert(search.search(t, "admin", 10, as("root", "Admin")).any!(x => x.type == "role"));
-    assert(search.search(TenantId("other"), "late", 10, as("vic", "Read")).length == 0, "the own tenant only");
+    auto hits = search.search(t, "shop", 20, vic);
+    assert(hits[0].type == "solution" && hits.any!(h => h.type == "archive") && hits.any!(h => h.type == "operation"),
+      hits.map!(h => h.type).array.to!string);
+    assert(search.search(t, "SHOP 1.1", 20, vic)[0].id == "a2");
+    c.bootstrapTenant("t");
+    assert(!search.search(t, "viewer", 20, vic).any!(h => h.type == "role"));
+    assert(search.search(t, "viewer", 20, as("root", "Admin")).any!(h => h.type == "role"));
+    assert(search.search(TenantId("other"), "shop", 20, vic).length == 0, "tenants are isolated");
   }
 }
 
-/// Demo content, the capabilities and the housekeeping (escalation of overdue situations, retention).
+/// Demo content, the capabilities and the housekeeping (retention).
 unittest {
   auto clock = new ManualClock(parseIsoTime("2026-06-01"));
   auto c = newContainer(StorageSetup.init, clock);
-  auto r = seedDemoData(c.ports, t, UserId("demo"), clock.now);
-  assert(r.templates == 5 && r.situations == 9 && r.actions == 6 && r.rules == 5, resultJson(r).toString);
-  assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { seedDemoData(c.ports, t, UserId("demo"), clock.now); }));
+  auto seeded = seedDemoData(c.ports, t, UserId("max"));
+  assert(seeded == SeedResult(5, 4, 5), seeded.to!string);
+  assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { seedDemoData(c.ports, t, UserId("max")); }));
   auto s = c.ports.statistics.compute(t);
-  assert(s.activeTemplates == 4 && s.draftTemplates == 1 && s.autoResolvedSituations == 3 && s.resolvedSituations == 4
-      && s.dismissedSituations == 1 && s.escalatedSituations == 1 && s.inProgressSituations == 1 && s.openSituations == 4, s.to!string);
-  assert(s.automationPercent == 75 && s.criticalSituations == 1 && s.ruleExecutions == 7, s.to!string);
-  auto caps = capabilitiesJson("memory", "jwt", c.config.policy);
-  assert(caps["builtInRoles"].length == 4, caps.toString);
-  // after 10 days every open situation is overdue; after 100 days the closed ones are purged
-  clock.advance(10 * 86_400);
-  auto h = c.ports.housekeeping.run(t, UserId("system"));
-  assert(h.escalated == 3 && h.situations == 0, resultJson(h).toString);
-  assert(c.ports.statistics.compute(t).escalatedSituations == 4);
-  clock.advance(100 * 86_400);
-  h = c.ports.housekeeping.run(t, UserId("system"));
-  assert(h.situations == 5 && h.logEntries > 0 && h.escalated == 0, resultJson(h).toString);
-  assert(c.ports.situations.list(t, system).length == 4);
+  assert(s.archives == 5 && s.solutions == 4 && s.deployedSolutions == 2 && s.failedSolutions == 1 && s.busySolutions == 1
+      && s.providedSolutions == 1 && s.updatesAvailable == 1 && s.runningOperations == 1 && s.successPercent == 75, s.to!string);
+  foreach (_; 0 .. 4)
+    c.ports.operations.advanceAll(t);
+  assert(c.ports.statistics.compute(t).deployedSolutions == 3);
+  assert(c.ports.housekeeping.run(t, UserId("system")).total == 0);
+  clock.advance(91 * 86_400);
+  auto r = c.ports.housekeeping.run(t, UserId("system"));
+  // only the first deployment of the shop is not the last operation of a solution
+  assert(r.operations == 1 && r.logEntries > 0 && c.ports.operations.list(t, system).length == 4, r.to!string);
 }
 
-private UploadFileRequest uploadOf(TenantId tenant, Caller caller, string name, string content, string folder = "") {
-  UploadFileRequest r;
-  r.tenantId = tenant;
-  r.caller = caller;
-  r.name = name;
-  r.folder = folder;
-  r.content = cast(const(ubyte)[]) content;
-  return r;
-}
-
-/// File storage: upload, list by folder, download, rename / move, the rights
-/// (Read / Process for the own files / Manage), limits, the audit trail and
-/// offboarding of a tenant.
+/// The command line starts: no command clashes with the generic ones of the framework.
 unittest {
-  auto c = newContainer();
-  c.bootstrapTenant("default");
-  auto ada = as("ada", "Deploy"), bob = as("bob", "Deploy"), vic = as("vic", "Read"), net = as("net", "Manage");
-  with (c.ports) {
-    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { files.upload(uploadOf(t, vic, "a.txt", "x")); }), "Read cannot upload");
-    assert(failsWith(SolutionLifecycleErrorKind.invalid, () { files.upload(uploadOf(t, ada, "a.txt", "")); }), "empty");
-    assert(failsWith(SolutionLifecycleErrorKind.invalid, () { files.upload(uploadOf(t, ada, "a.txt", "x", "a/../b")); }), "folder");
-
-    auto f = files.upload(uploadOf(t, ada, "C:\\Users\\ada\\report.pdf", "%PDF-1.7", " /reports//2026/ "));
-    assert(f.name == "report.pdf" && f.folder == "reports/2026" && f.contentType == "application/pdf", f.to!string);
-    assert(f.size == 8 && f.sha256.length == 64 && f.createdBy == UserId("ada"));
-    files.upload(uploadOf(t, bob, "notes.txt", "hello", "misc"));
-
-    assert(files.list(t, vic).length == 2 && files.list(t, vic, "reports").length == 1 && files.list(t, vic, "report").length == 0);
-    auto d = files.download(t, f.id, vic);
-    assert(d.content == cast(const(ubyte)[]) "%PDF-1.7" && d.file.id == f.id);
-    auto u = files.usage(t, vic);
-    assert(u.files == 2 && u.bytes == 13 && u.folders == ["misc", "reports/2026"], u.to!string);
-
-    UpdateFileRequest rename;
-    rename.tenantId = t;
-    rename.caller = bob;
-    rename.id = f.id.value;
-    rename.name = "q2.pdf";
-    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { files.update(rename); }), "only the owner or Manage");
-    rename.caller = ada;
-    rename.folder = "archive";
-    auto renamed = files.update(rename);
-    assert(renamed.name == "q2.pdf" && renamed.folder == "archive" && renamed.path == "archive/q2.pdf");
-    rename.name = "bad/name";
-    assert(failsWith(SolutionLifecycleErrorKind.invalid, () { files.update(rename); }));
-
-    assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { files.remove(t, f.id, bob); }));
-    files.remove(t, f.id, net);
-    assert(failsWith(SolutionLifecycleErrorKind.notFound, () { files.download(t, f.id, vic); }) && !c.fileContents.exists(t, f.id.value));
-    assert(failsWith(SolutionLifecycleErrorKind.notFound, () { files.get(TenantId("other"), f.id, vic); }), "tenants are isolated");
-    assert(auditLog.list(t).any!(e => e.eventType == "file.deleted") && auditLog.list(t).any!(e => e.eventType == "file.uploaded"));
-
-    // offboarding removes metadata and contents
-    TenantInput acmeInput;
-    acmeInput.name = "ACME";
-    acmeInput.adminPassword = "acme admin password";
-    tenants.create(createCommand(TenantId("default"), as("root", "Admin"), "acme", acmeInput));
-    auto acmeFile = files.upload(uploadOf(TenantId("acme"), ada, "x.bin", "1234"));
-    tenants.remove(TenantId("default"), TenantEntryId("acme"), as("root", "Admin"));
-    assert(files.list(TenantId("acme"), vic).length == 0 && !c.fileContents.exists(TenantId("acme"), acmeFile.id.value));
-  }
-}
-
-/// File limits: per file and per tenant.
-unittest {
-  Json[string] o;
-  o["storage"] = "memory";
-  o["maxFileBytes"] = 10;
-  o["maxTenantFileBytes"] = 15;
-  auto c = new SolutionLifecycleContainer(loadSolutionLifecycleConfig(o, "/nonexistent"));
-  c.audit.log = false;
-  auto ada = as("ada", "Deploy");
-  with (c.ports) {
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { files.upload(uploadOf(t, ada, "big.bin", "0123456789X")); }));
-    files.upload(uploadOf(t, ada, "a.bin", "0123456789"));
-    assert(failsWith(SolutionLifecycleErrorKind.ruleViolation, () { files.upload(uploadOf(t, ada, "b.bin", "012345")); }), "tenant quota");
-    files.upload(uploadOf(t, ada, "c.bin", "01234"));
-    assert(files.usage(t, ada).percent == 100);
-  }
-}
-
-/// File storage on the file system and through the file document store.
-unittest {
-  auto dir = buildPath(tempDir, "sa-flow-files-" ~ randomUUID.toString);
-  scope (exit)
-    () @trusted { if (exists(dir)) rmdirRecurse(dir); }();
-  Json[string] o;
-  o["storage"] = "file";
-  o["dataFile"] = buildPath(dir, "data.json");
-  o["fileDirectory"] = buildPath(dir, "files");
-  auto c = new SolutionLifecycleContainer(loadSolutionLifecycleConfig(o, "/nonexistent"));
-  c.audit.log = false;
-  assert(c.fileContents.location == buildPath(dir, "files"));
-  auto f = c.ports.files.upload(uploadOf(t, system, "a.txt", "persisted"));
-  // a second container over the same files sees metadata and content
-  auto again = new SolutionLifecycleContainer(loadSolutionLifecycleConfig(o, "/nonexistent"));
-  again.audit.log = false;
-  assert(again.ports.files.download(t, f.id, as("vic", "Read")).content == cast(const(ubyte)[]) "persisted");
-}
-
-/// The web interface: pages with non-ASCII names, forms with the rights of
-/// the caller, the CSRF check and the state changes of a situation.
-unittest {
-  import vibe.http.common : HTTPMethod;
-  import vibe.http.router : URLRouter;
-  import vibe.http.server : createTestHTTPServerRequest, createTestHTTPServerResponse, TestHTTPResponseMode;
-  import vibe.inet.url : URL;
-  import vibe.stream.memory : createMemoryOutputStream;
-
-  // the real clock: the tokens of the requests must be valid now
-  Json[string] o = ["storage": Json("memory"), "authMode": Json("jwt"), "jwtSecret": Json(secret),
-    "passwordIterations": Json(1000), "defaultTenant": Json("t")];
-  auto c = new SolutionLifecycleContainer(loadSolutionLifecycleConfig(o, "/nonexistent"));
-  c.audit.log = false;
-  c.bootstrapTenant("t");
-  auto router = new URLRouter;
-  new WebController(c.ports, c.security, WebOptions("/ui")).registerRoutes(router);
-
-  enum csrf = "0123456789abcdef0123";
-  string[string] tokens;
-  foreach (user, role; ["vic": "Viewer", "paula": "Deployer", "alex": "SolutionManager"]) {
-    CreateUserRequest u;
-    u.tenantId = t;
-    u.actor = UserId("root");
-    u.id = user;
-    u.displayName = "Özan Übel";
-    u.password = "a long password";
-    u.roles = [role];
-    c.ports.users.createUser(u);
-    LoginRequest l;
-    l.tenantId = t;
-    l.username = user;
-    l.password = u.password;
-    tokens[user] = c.ports.authentication.login(l).token.accessToken;
-  }
-
-  string call(HTTPMethod method, string user, string path, string[string] form = null, string sent = csrf) @trusted {
-    auto req = createTestHTTPServerRequest(URL("http://localhost" ~ path), method);
-    req.headers["Authorization"] = "Bearer " ~ tokens[user];
-    req.cookies["sa_csrf"] = csrf;
-    if (method == HTTPMethod.POST)
-      req.form["_csrf"] = sent;
-    foreach (k, v; form)
-      req.form[k] = v;
-    auto sink = createMemoryOutputStream();
-    auto res = createTestHTTPServerResponse(sink, null, TestHTTPResponseMode.bodyOnly);
-    router.handleRequest(req, res);
-    return (cast(const(char)[]) sink.data).idup;
-  }
-
-  string get(string user, string path) {
-    return call(HTTPMethod.GET, user, path);
-  }
-
-  void post(string user, string path, string[string] form = null, string sent = csrf) {
-    call(HTTPMethod.POST, user, path, form, sent);
-  }
-
-  // a name that starts with an umlaut renders the whole page
-  auto home = get("vic", "/ui");
-  assert(home.canFind("ÖÜ") && home.canFind("</html>"), "the page is complete");
-
-  with (c.ports) {
-    post("vic", "/ui/templates", ["name": "Outage"]);
-    post("paula", "/ui/templates", ["name": "Outage"]);
-    post("alex", "/ui/templates", ["name": "Outage"], "wrong token 12345678");
-    assert(templates.list(t, system).length == 0, "maintaining needs Manage and the CSRF token");
-    post("alex", "/ui/templates", ["name": "Outage", "severity": "high", "resolutionHours": "x"]);
-    assert(templates.list(t, system).length == 0, "not a number");
-    post("alex", "/ui/templates", ["name": "Outage", "severity": "high", "resolutionHours": "8"]);
-    auto tpl = templates.list(t, system)[0];
-    assert(tpl.severity == SituationSeverity.high && tpl.resolutionHours == 8);
-    post("alex", "/ui/templates/" ~ tpl.id.value ~ "/activate");
-    post("alex", "/ui/actions", ["name": "Call", "actionType": "notification", "target": "ops"]);
-    auto act = actions.list(t, system)[0];
-    post("alex", "/ui/rules", ["name": "Short", "situationTemplateId": tpl.id.value, "actionId": act.id.value,
-      "conditionField": "minutes", "conditionOperator": "lessThan", "conditionValue": "5", "autoResolve": "1"]);
-    auto rule_ = rules.list(t, system)[0];
-    assert(rule_.autoResolve && rule_.priority == 100);
-    post("alex", "/ui/rules/" ~ rule_.id.value, ["name": "Short", "actionId": act.id.value,
-      "conditionField": "minutes", "conditionOperator": "lessThan", "conditionValue": "5", "autoResolve": "1", "priority": "7"]);
-    assert(rules.list(t, system)[0].priority == 7);
-
-    post("vic", "/ui/situations", ["name": "S", "situationTemplateId": tpl.id.value]);
-    assert(situations.list(t, system).length == 0, "raising needs Process");
-    post("paula", "/ui/situations", ["name": "S", "situationTemplateId": tpl.id.value, "contextData": `{"minutes": 30}`]);
-    auto s = situations.list(t, system)[0];
-    auto path = "/ui/situations/" ~ s.id.value;
-    assert(s.status == SituationStatus.open && s.severity == SituationSeverity.high);
-    assert(get("paula", path).canFind("/status") && !get("vic", path).canFind("<form"), "readers get no forms");
-    assert(!get("paula", path).canFind("/delete") && get("alex", path).canFind("/delete"));
-
-    post("paula", path ~ "/assign", ["assignedTo": "paula"]);
-    post("paula", path ~ "/status", ["status": "inProgress"]);
-    s = situations.get(t, s.id, system);
-    assert(s.assignedTo == "paula" && s.status == SituationStatus.inProgress);
-    post("paula", path ~ "/status", ["status": "resolved", "actionId": act.id.value, "message": "done"]);
-    s = situations.get(t, s.id, system);
-    assert(s.status == SituationStatus.resolved && s.actionId == act.id && s.statusMessage == "done");
-    post("paula", path ~ "/delete");
-    assert(situations.list(t, system).length == 1, "deleting needs Manage");
-    post("alex", path ~ "/delete");
-    assert(situations.list(t, system).length == 0);
-  }
+  auto app = buildSolutionLifecycleCli(newContainer(), (string text) {});
+  foreach (name; ["archives", "deploy", "upgrade", "undeploy", "subscribe", "poll"])
+    assert(app.registered.any!(c => c.path == [name]), name);
 }

@@ -1,19 +1,19 @@
 {
   "xsappname": "uim-solution-lifecycle",
   "tenant-mode": "dedicated",
-  "description": "UIM Solution Lifecycle — business situations detected from source systems, resolved by automation rules and actions or by processors",
+  "description": "UIM Solution Lifecycle — multitarget applications: archives, deployments, updates, operations and subscriptions",
   "scopes": [
     {
       "name": "$XSAPPNAME.Read",
-      "description": "Read situations, situation templates, automation rules, actions and the key figures"
+      "description": "Read archives, solutions, operations, subscriptions and the key figures"
     },
     {
       "name": "$XSAPPNAME.Deploy",
-      "description": "Raise, assign, resolve, escalate and dismiss situations and apply the rules (includes Read)"
+      "description": "Upload archives, deploy and update solutions, subscribe and abort operations (includes Read)"
     },
     {
       "name": "$XSAPPNAME.Manage",
-      "description": "Create, change and delete situation templates, automation rules and actions, delete situations, demo content and housekeeping (includes Process)"
+      "description": "Undeploy solutions, unsubscribe, delete archives, demo content and housekeeping (includes Deploy)"
     },
     {
       "name": "$XSAPPNAME.Admin",
@@ -30,7 +30,7 @@
     },
     {
       "name": "Deployer",
-      "description": "Process situations",
+      "description": "Deploy, update and subscribe",
       "scope-references": [
         "$XSAPPNAME.Read",
         "$XSAPPNAME.Deploy"
@@ -38,7 +38,7 @@
     },
     {
       "name": "SolutionManager",
-      "description": "Situation templates, automation rules and actions",
+      "description": "Undeploy, unsubscribe and delete archives",
       "scope-references": [
         "$XSAPPNAME.Read",
         "$XSAPPNAME.Deploy",

@@ -1,0 +1,101 @@
+_schema-version: "3.3"
+ID: uim-snowflake
+version: 3.0.0
+description: UIM Snowflake Connect — Snowflake accounts for SAP Business Data Cloud (accounts, connectors, warehouses, databases, data product shares, provisioning requests); D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  # ── D / vibe.d backend ────────────────────────────────────────────────────
+  # Users go through the approuter (XSUAA); the health check is public.
+  # dmd: uim-framework ~main does not build with ldc2 at the moment.
+  - name: snowflake-srv
+    type: custom
+    path: backend
+    build-parameters:
+      builder: custom
+      commands:
+        - dub build --build=release --config=defaultRun --compiler=dmd
+        - dub build --build=release --config=cli --compiler=dmd
+        - rm -rf dist && mkdir -p dist/config
+        - cp build/uim-snowflake-platform-service build/uim-snowflake-cli dist/
+        - cp config/default.json dist/config/
+      build-result: dist
+    parameters:
+      buildpack: binary_buildpack
+      command: ./uim-snowflake-platform-service
+      memory: 256M
+      disk-quota: 512M
+      health-check-type: http
+      health-check-http-endpoint: /health
+    properties:
+      SNOWFLAKE_HOST: 0.0.0.0
+      # The bound MongoDB service ("snowflake-mongodb") provides mongoUri;
+      # with several instances only mongodb is a shared storage.
+      SNOWFLAKE_STORAGE: mongodb
+      SNOWFLAKE_MONGO_DATABASE: uim_snowflake
+      SNOWFLAKE_FRONTEND_DIR: ""
+      # authentication: the XSUAA binding below switches the service to xsuaa mode
+      SNOWFLAKE_AUTH_MODE: open
+    provides:
+      - name: snowflake-srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: snowflake-xsuaa
+      - name: snowflake-mongodb
+      - name: snowflake-config
+
+  # ── Approuter (serves the Fiori app from resources/) ──────────────────────
+  - name: snowflake-approuter
+    type: approuter.nodejs
+    path: approuter
+    build-parameters:
+      builder: custom
+      commands:
+        - rm -rf resources
+        - cp -r ../frontend resources
+        - rm -rf resources/test resources/localService resources/node_modules resources/dist
+        - npm install --omit=dev
+    parameters:
+      memory: 256M
+      disk-quota: 512M
+      keep-existing-routes: true
+    requires:
+      - name: snowflake-xsuaa
+      - name: snowflake-srv-api
+        group: destinations
+        properties:
+          name: snowflake-srv
+          url: ~{srv-url}
+          forwardAuthToken: true
+          timeout: 60000
+
+resources:
+  - name: snowflake-xsuaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: approuter/xs-security.json
+      config:
+        xsappname: uim-snowflake-${space}
+
+  # A MongoDB instance (e.g. a user-provided service with {"uri": "mongodb://…"},
+  # tagged "mongodb"): cf cups snowflake-mongodb -p '{"uri":"mongodb://user:pw@host:27017"}' -t mongodb
+  - name: snowflake-mongodb
+    type: org.cloudfoundry.existing-service
+    parameters:
+      service-name: snowflake-mongodb
+
+  # The credentials of the service named "snowflake-config" in VCAP_SERVICES
+  # override the configuration (e.g. the JWT secret of the built-in login):
+  #   cf update-user-provided-service snowflake-config \
+  #     -p '{"jwtSecret":"<32+ random characters>","requestRetentionDays":60,"logRetentionDays":60,"defaultLanguage":"de"}'
+  - name: snowflake-config
+    type: org.cloudfoundry.user-provided-service
+    parameters:
+      service-name: snowflake-config
+      config:
+        workerTenants: ["default"]

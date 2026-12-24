@@ -1,7 +1,7 @@
 _schema-version: "3.3"
 ID: uim-solution-lifecycle
 version: 3.0.0
-description: UIM Solution Lifecycle — business situations resolved by automation rules and actions (situation templates, situations, rules, actions); D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+description: UIM Solution Lifecycle — lifecycle of multitarget applications (archives, solutions, operations, subscriptions); D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
 
 parameters:
   enable-parallel-deployments: true

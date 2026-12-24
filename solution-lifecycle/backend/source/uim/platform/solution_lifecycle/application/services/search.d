@@ -3,12 +3,11 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// The central search of the header (ISearch): situation templates (name,
-/// business object type, source system, labels), situations (title,
-/// business object, processor), actions (target), automation rules and —
-/// for administrators — users, roles and (in
-/// the provider tenant) tenants. Case insensitive; exact and prefix matches
-/// of names rank first. Password hashes are never searched.
+/// The central search of the header (ISearch): solutions (MTA id, space,
+/// modules), archives (file name, version), operations, subscriptions and —
+/// for administrators — users, roles and (in the provider tenant) tenants.
+/// Case insensitive; exact and prefix matches of names rank first. Password
+/// hashes are never searched.
 module uim.platform.solution_lifecycle.application.services.search;
 
 import std.uni : toLower;
@@ -54,30 +53,30 @@ class SearchService : ISearch {
     if (term.length == 0)
       return null;
     SearchHit[] hits;
-    void hit(string type, string id, string title, string description, int score, string templateId = "") {
+    void hit(string type, string id, string title, string description, int score) {
       if (score > 0)
-        hits ~= SearchHit(type, id, title, description, score, templateId);
+        hits ~= SearchHit(type, id, title, description, score);
     }
 
-    string[string] templates;
-    foreach (tpl; repos.templates.findAll(t)) {
-      templates[tpl.id.value] = tpl.name;
-      hit("template", tpl.id.value, tpl.name, cast(string) tpl.category ~ " · " ~ cast(string) tpl.severity ~ " · "
-        ~ cast(string) tpl.status, matchScore(term, tpl.name, tpl.id.value, tpl.description, tpl.entityType,
-          tpl.sourceSystem, tpl.labels.join(" ")), tpl.id.value);
+    static string joined(string[] parts...) {
+      return parts.filter!(p => p.length > 0).join(" · ");
     }
-    foreach (x; repos.situations.findAll(t))
-      hit("situation", x.id.value, x.name, templates.get(x.situationTemplateId.value, "") ~ (x.entityId.length
-          ? " · " ~ x.entityId : "") ~ " · " ~ cast(string) x.status, max(matchScore(term, x.name, x.id.value,
-          x.description, x.assignedTo, x.contextData), matchScore(term, x.entityId, x.entityId)) * (x.isClosed ? 5 : 9) / 10,
-        x.situationTemplateId.value);
-    foreach (a; repos.actions.findAll(t))
-      hit("action", a.id.value, a.name, cast(string) a.actionType ~ (a.target.length ? " · " ~ a.target : ""),
-        matchScore(term, a.name, a.id.value, a.description, a.target) * 8 / 10);
-    foreach (r; repos.rules.findAll(t))
-      hit("rule", r.id.value, r.name, templates.get(r.situationTemplateId.value, "") ~ " · " ~ cast(string) r.status,
-        matchScore(term, r.name, r.id.value, r.description, r.conditionField, r.conditionValue) * 7 / 10,
-        r.situationTemplateId.value);
+
+    foreach (m; repos.solutions.findAll(t))
+      hit("solution", m.id.value, m.mtaId, joined(m.mtaVersion, m.spaceId, cast(string) m.status),
+        matchScore(term, m.mtaId, m.id.value, m.description, m.spaceId, m.namespace_, m.mtaVersion,
+          m.modules.map!(x => x.name).join(" ")));
+    foreach (a; repos.archives.findAll(t))
+      hit("archive", a.id.value, a.mtaId ~ " " ~ a.mtaVersion, joined(a.fileName, a.namespace_), matchScore(term,
+          a.mtaId ~ " " ~ a.mtaVersion, a.id.value, a.fileName, a.description, a.namespace_,
+          a.modules.map!(x => x.name).join(" ")) * 9 / 10);
+    foreach (s; repos.subscriptions.findAll(t))
+      hit("subscription", s.id.value, s.mtaId, joined(s.providerTenantId.value, cast(string) s.status),
+        matchScore(term, s.mtaId, s.id.value, s.providerTenantId.value, s.mtaVersion) * 8 / 10);
+    foreach (o; repos.operations.findAll(t))
+      hit("operation", o.id.value, o.mtaId ~ " " ~ o.mtaVersion, joined(cast(string) o.operationType, cast(string) o.status,
+          o.createdBy.value), matchScore(term, o.mtaId ~ " " ~ o.mtaVersion, o.id.value, cast(string) o.operationType,
+          o.createdBy.value, o.errorMessage) * 5 / 10);
     if (caller.has(adminScope)) {
       foreach (u; repos.users.findAll(t))
         hit("user", u.id.value, u.displayName.length ? u.displayName : u.id.value, u.id.value ~ (u.email.length

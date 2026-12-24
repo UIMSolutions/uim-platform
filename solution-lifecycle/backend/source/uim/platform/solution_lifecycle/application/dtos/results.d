@@ -19,8 +19,7 @@ struct PurgeResult {
 /// What one housekeeping run did (all counts).
 struct HousekeepingResult {
   long logEntries; /// audit log entries beyond the retention
-  long situations; /// closed situations beyond the retention
-  long escalated; /// overdue situations escalated
+  long operations; /// ended operations beyond the retention
 
   /// Add the counts of another run.
   void add(const HousekeepingResult other) @trusted {
@@ -31,24 +30,43 @@ struct HousekeepingResult {
   }
 
   long total() const {
-    return logEntries + situations + escalated;
+    return logEntries + operations;
   }
 }
 
 struct SeedResult {
-  long templates;
-  long situations;
-  long actions;
-  long rules;
+  long archives;
+  long solutions;
+  long operations;
 }
 
-/// Resolve a situation, optionally running an action of the catalog.
-struct ResolveSituationRequest {
+/// Deploy an archive as a solution of a space.
+struct DeployRequest {
+  TenantId tenantId;
+  Caller caller;
+  string archiveId;
+  string solutionType; /// "" = standard
+  string spaceId;
+  string extensionDescriptor; /// JSON object, optional
+}
+
+/// Deploy another archive over a solution.
+struct UpdateMtaRequest {
   TenantId tenantId;
   Caller caller;
   string id;
-  string actionId; /// "" = resolved without an action
-  string message;
+  string archiveId;
+  string extensionDescriptor;
+}
+
+/// Subscribe to a solution another tenant provides.
+struct SubscribeRequest {
+  TenantId tenantId;
+  Caller caller;
+  string providerTenantId;
+  string providerMtaId;
+  string providerSpaceId; /// "" = any space
+  string extensionDescriptor;
 }
 
 /// A result as JSON: every member under its name (audit data, OData results).
@@ -72,8 +90,8 @@ Json resultJson(R)(const R r) @trusted {
 
 ///
 unittest {
-  auto a = HousekeepingResult(1, 2, 1);
-  a.add(HousekeepingResult(4, 1, 0));
-  assert(a.logEntries == 5 && a.situations == 3 && a.total == 9);
-  assert(resultJson(a)["situations"].get!long == 3 && resultJson(SeedResult(1, 2))["situations"].get!long == 2);
+  auto a = HousekeepingResult(1, 2);
+  a.add(HousekeepingResult(4, 1));
+  assert(a.logEntries == 5 && a.operations == 3 && a.total == 8);
+  assert(resultJson(a)["operations"].get!long == 3 && resultJson(SeedResult(1, 2))["solutions"].get!long == 2);
 }

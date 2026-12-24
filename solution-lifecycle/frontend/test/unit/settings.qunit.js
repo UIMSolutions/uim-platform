@@ -6,10 +6,10 @@ sap.ui.define(["uim/solutionlifecycle/model/settings", "uim/solutionlifecycle/mo
 
   QUnit.test("settings are sanitized", function (assert) {
     assert.deepEqual(settings.sanitize(null), settings.DEFAULTS);
-    var s = settings.sanitize({ theme: "evil", density: "cozy", pollSeconds: "30", startPage: "rules" });
+    var s = settings.sanitize({ theme: "evil", density: "cozy", pollSeconds: "30", startPage: "operations" });
     assert.strictEqual(s.theme, "sap_fiori_3", "unknown theme → default");
     assert.strictEqual(s.pollSeconds, 30, "the select delivers text");
-    assert.strictEqual(s.startPage, "rules");
+    assert.strictEqual(s.startPage, "operations");
     assert.strictEqual(settings.densityClass("auto", true), "sapUiSizeCozy");
     assert.strictEqual(settings.densityClass("auto", false), "sapUiSizeCompact");
     assert.strictEqual(settings.densityClass("cozy", false), "sapUiSizeCozy");

@@ -1,0 +1,54 @@
+<mvc:View controllerName="uim.solutionlifecycle.controller.Archives" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="archivesPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>archivesHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <Table id="archivesTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noArchives}"
+        items="{path: '/MtaArchives', parameters: {$orderby: 'createdAt desc', $select: 'id'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+              <customData><core:CustomData key="table" value="archivesTable"/></customData>
+            </SearchField>
+            <ToolbarSpacer/>
+            <Button id="createArchive" text="{i18n>uploadArchive}" icon="sap-icon://add" press=".onOpenDialog" visible="{session>/canDeploy}" type="Emphasized">
+              <customData><core:CustomData key="dialog" value="archive"/></customData>
+            </Button>
+            <Button text="{i18n>deploy}" icon="sap-icon://upload-to-cloud" press=".onDeploySelected" visible="{session>/canDeploy}"/>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDeploy}">
+              <customData><core:CustomData key="table" value="archivesTable"/><core:CustomData key="dialog" value="archive"/></customData>
+            </Button>
+            <Button text="{i18n>descriptor}" icon="sap-icon://syntax" press=".onDescriptor"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="archivesTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="20rem"><Text text="{i18n>colArchive}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colVersion}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="6rem" hAlign="End"><Text text="{i18n>colModules}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colPlatforms}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="7rem" hAlign="End"><Text text="{i18n>colSize}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colDescriptor}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="7rem" hAlign="End"><Text text="{i18n>colSolutions}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colUploaded}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <ObjectIdentifier title="{mtaId}" text="{fileName}" tooltip="{description}"/>
+            <Text text="{mtaVersion}"/>
+            <Text text="{path: 'moduleCount', formatter: '.formatter.count'}"/>
+            <Text text="{targetPlatformsText}"/>
+            <Text text="{path: 'fileSizeBytes', targetType: 'any', formatter: '.formatter.bytes'}"/>
+            <ObjectStatus text="{path: 'validated', targetType: 'any', formatter: '.validatedText'}" state="{path: 'validated', targetType: 'any', formatter: '.yesNoState'}"/>
+            <Text text="{path: 'solutions', formatter: '.formatter.count'}"/>
+            <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

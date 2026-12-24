@@ -39,9 +39,9 @@ struct TenantEntry {
   TenantQuota quota() const {
     auto q = planQuota(plan);
     if (maxSolutions > 0)
-      q.templates = maxSolutions;
+      q.solutions = maxSolutions;
     if (maxSubscriptions > 0)
-      q.rules = maxSubscriptions;
+      q.subscriptions = maxSubscriptions;
     if (maxUsers > 0)
       q.users = maxUsers;
     return q;
@@ -55,7 +55,7 @@ struct TenantEntry {
     requireId(adminUser, "adminUser");
     requireEmail(contactEmail, "contactEmail");
     requireRange(maxSolutions, 0, 1_000_000, "maxSolutions");
-    requireRange(maxSubscriptions, 0, 10_000_000, "maxSubscriptions");
+    requireRange(maxSubscriptions, 0, 1_000_000, "maxSubscriptions");
     requireRange(maxUsers, 0, 100_000, "maxUsers");
   }
 }
@@ -67,9 +67,9 @@ unittest {
   t.name = "ACME";
   t.plan = TenantPlan.free;
   t.validate();
-  assert(t.quota.templates == 3 && t.isActive);
+  assert(t.quota.solutions == 5 && t.isActive);
   t.maxSolutions = 7;
-  assert(t.quota.templates == 7 && t.quota.users == planQuota(TenantPlan.free).users);
+  assert(t.quota.solutions == 7 && t.quota.users == planQuota(TenantPlan.free).users);
   t.contactEmail = "x";
   assert(failsWith(SolutionLifecycleErrorKind.invalid, () { t.validate(); }));
 }

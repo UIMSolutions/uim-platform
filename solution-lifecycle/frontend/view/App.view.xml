@@ -29,10 +29,10 @@
       <tnt:SideNavigation id="sideNavigation" itemSelect=".onNavItemSelect" selectedKey="{view>/navKey}">
         <tnt:NavigationList>
           <tnt:NavigationListItem key="overview" text="{i18n>navOverview}" icon="sap-icon://home"/>
-          <tnt:NavigationListItem key="situations" text="{i18n>navSituations}" icon="sap-icon://alert"/>
-          <tnt:NavigationListItem key="templates" text="{i18n>navTemplates}" icon="sap-icon://document-text"/>
-          <tnt:NavigationListItem key="rules" text="{i18n>navRules}" icon="sap-icon://decision"/>
-          <tnt:NavigationListItem key="actions" text="{i18n>navActions}" icon="sap-icon://action"/>
+          <tnt:NavigationListItem key="solutions" text="{i18n>navSolutions}" icon="sap-icon://product"/>
+          <tnt:NavigationListItem key="archives" text="{i18n>navArchives}" icon="sap-icon://attachment-zip-file"/>
+          <tnt:NavigationListItem key="operations" text="{i18n>navOperations}" icon="sap-icon://activity-items"/>
+          <tnt:NavigationListItem key="subscriptions" text="{i18n>navSubscriptions}" icon="sap-icon://chain-link"/>
           <tnt:NavigationListItem key="admin" text="{i18n>navAdmin}" icon="sap-icon://key-user-settings"
             visible="{session>/isAdmin}"/>
         </tnt:NavigationList>

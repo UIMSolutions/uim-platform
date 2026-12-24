@@ -12,37 +12,39 @@ sap.ui.define([
 
   /** Status value → sap.ui.core.ValueState */
   var STATES = {
-    // situations
-    open: "Warning", inProgress: "Information", escalated: "Error", resolved: "Success", dismissed: "None",
-    // templates, actions, rules, tenants
-    draft: "Information", active: "Success", inactive: "None", suspended: "Error",
-    // resolutions
-    automatic: "Success", manual: "Information", none: "None",
-    // severities of situations and notifications, plans of tenants
-    critical: "Error", high: "Error", medium: "Warning", low: "Information",
-    free: "None", standard: "Information", enterprise: "Success",
+    // solutions, subscriptions
+    deployed: "Success", deploying: "Information", updating: "Information", deleting: "Warning", failed: "Error",
+    subscribed: "Success", subscribing: "Information", unsubscribing: "Warning",
+    // modules
+    started: "Success", starting: "Information", stopping: "Warning", stopped: "None", unknown: "None",
+    // operations
+    queued: "None", running: "Information", finished: "Success", aborted: "Warning",
+    // tenants and their plans
+    active: "Success", suspended: "Error", free: "None", standard: "None", provided: "Information", enterprise: "Success",
     // severities of the audit log
     info: "Information", warning: "Warning", error: "Error"
   };
 
   var ICONS = {
-    open: "sap-icon://alert", inProgress: "sap-icon://process", escalated: "sap-icon://high-priority",
-    resolved: "sap-icon://sys-enter-2", dismissed: "sap-icon://decline",
-    draft: "sap-icon://edit", active: "sap-icon://status-positive", inactive: "sap-icon://status-inactive",
-    suspended: "sap-icon://locked", automatic: "sap-icon://robot", manual: "sap-icon://employee",
-    critical: "sap-icon://error", high: "sap-icon://warning2", medium: "sap-icon://message-warning", low: "sap-icon://hint",
+    deployed: "sap-icon://sys-enter-2", deploying: "sap-icon://process", updating: "sap-icon://process",
+    deleting: "sap-icon://process", failed: "sap-icon://error",
+    subscribed: "sap-icon://sys-enter-2", subscribing: "sap-icon://process", unsubscribing: "sap-icon://process",
+    started: "sap-icon://status-positive", stopped: "sap-icon://status-inactive", starting: "sap-icon://process",
+    stopping: "sap-icon://process", unknown: "sap-icon://question-mark",
+    queued: "sap-icon://pending", running: "sap-icon://media-play", finished: "sap-icon://sys-enter-2",
+    aborted: "sap-icon://stop",
+    active: "sap-icon://status-positive", suspended: "sap-icon://locked", provided: "sap-icon://share-2",
     info: "sap-icon://hint", warning: "sap-icon://message-warning", error: "sap-icon://message-error",
-    // action types
-    notification: "sap-icon://bell", email: "sap-icon://email", apiCall: "sap-icon://chain-link",
-    webhook: "sap-icon://share-2", workflowTrigger: "sap-icon://workflow-tasks", dataUpdate: "sap-icon://edit",
-    approval: "sap-icon://approvals", script: "sap-icon://syntax",
+    // operation types
+    deploy: "sap-icon://upload-to-cloud", update: "sap-icon://upload", undeploy: "sap-icon://delete",
+    subscribe: "sap-icon://chain-link", unsubscribe: "sap-icon://broken-link",
     // search hits and notification targets
-    template: "sap-icon://document-text", situation: "sap-icon://alert", action: "sap-icon://action",
-    rule: "sap-icon://decision", tenant: "sap-icon://building", user: "sap-icon://person-placeholder",
-    role: "sap-icon://role", log: "sap-icon://activity-items",
+    archive: "sap-icon://attachment-zip-file", solution: "sap-icon://product", operation: "sap-icon://activity-items",
+    subscription: "sap-icon://chain-link", tenant: "sap-icon://building", user: "sap-icon://person-placeholder",
+    role: "sap-icon://role", log: "sap-icon://log",
     // notification kinds
-    situationEscalated: "sap-icon://high-priority", situationOverdue: "sap-icon://past",
-    situationCritical: "sap-icon://error", situationAssigned: "sap-icon://employee",
+    operationFailed: "sap-icon://error", operationRunning: "sap-icon://media-play",
+    operationFinished: "sap-icon://sys-enter-2", updateAvailable: "sap-icon://upload",
     quota: "sap-icon://gauge", suspendedTenant: "sap-icon://locked",
     change: "sap-icon://edit", lockedUser: "sap-icon://locked", failedLogins: "sap-icon://alert"
   };
@@ -69,9 +71,9 @@ sap.ui.define([
   }
 
   /** KPIs that are good news when non-zero, and those that need attention. */
-  var GOOD_KPIS = ["resolvedLast24h", "autoResolvedSituations", "automationPercent", "activeRules"];
-  var ERROR_KPIS = ["escalatedSituations", "overdueSituations", "criticalSituations", "lockedUsers"];
-  var CRITICAL_KPIS = ["openSituations", "unassignedSituations", "draftTemplates", "logWarningsLast24h"];
+  var GOOD_KPIS = ["deployedSolutions", "finishedLast24h", "activeSubscriptions", "successPercent"];
+  var ERROR_KPIS = ["failedSolutions", "failedLast24h", "lockedUsers"];
+  var CRITICAL_KPIS = ["updatesAvailable", "logWarningsLast24h"];
 
   return {
     num: num,
@@ -84,7 +86,7 @@ sap.ui.define([
       return ICONS[value] || "";
     },
 
-    /** Value → translated text ("enum_webAndMobile"), the value itself if unknown. */
+    /** Value → translated text ("enum_deployed"), the value itself if unknown. */
     enumText: function (value) {
       if (value === undefined || value === null || value === "") {
         return "";
@@ -220,26 +222,24 @@ sap.ui.define([
       return share >= 1 ? "Error" : share >= 0.8 ? "Warning" : "Success";
     },
 
-    /** "48 h", "30 d" (target time of a template) */
-    hours: function (value) {
+    /** "45 s", "2 min 5 s", "1 h 10 min" */
+    duration: function (value) {
       var n = num(value);
       if (n === null) {
         return "";
       }
-      return n >= 48 && n % 24 === 0 ? integer.format(n / 24) + " d" : integer.format(n) + " h";
+      n = Math.round(n);
+      if (n < 60) {
+        return n + " s";
+      }
+      if (n < 3600) {
+        return Math.floor(n / 60) + " min" + (n % 60 ? " " + n % 60 + " s" : "");
+      }
+      var minutes = Math.floor(n % 3600 / 60);
+      return Math.floor(n / 3600) + " h" + (minutes ? " " + minutes + " min" : "");
     },
 
-    /** The due date of a situation; empty once it is closed. */
-    dueText: function (due, status) {
-      return status === "resolved" || status === "dismissed" ? "" : (due ? relative.format(new Date(due)) : "");
-    },
-
-    /** State of the due date: overdue open situations are errors. */
-    dueState: function (overdue) {
-      return bool(overdue) ? "Error" : "None";
-    },
-
-    /** "2.4 KB", "512 B" */
+    /** "18.4 MB", "2.4 KB", "512 B" */
     bytes: function (value) {
       var n = num(value);
       if (n === null) {
@@ -248,7 +248,7 @@ sap.ui.define([
       if (n < 1024) {
         return integer.format(n) + " B";
       }
-      return decimal.format(n / 1024) + " KB";
+      return n < 1048576 ? decimal.format(n / 1024) + " KB" : decimal.format(n / 1048576) + " MB";
     },
 
     /** Notification counter of the ShellBar: "" hides the badge. */

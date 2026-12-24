@@ -1,0 +1,36 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:u="sap.ui.unified">
+  <Dialog id="archiveDialog" title="{= %{view>/form/archive/edit} ? ${i18n>editArchive} : ${i18n>uploadArchive} }" contentWidth="42rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>chooseFile}" visible="{= !%{view>/form/archive/edit} }"/>
+      <u:FileUploader id="archiveFile" change=".onArchiveFile" fileType="mtar,zip,json" width="100%" placeholder=".mtar / .json"
+        visible="{= !%{view>/form/archive/edit} }"/>
+      <Label text="" visible="{= !%{view>/form/archive/edit} }"/>
+      <Text text="{i18n>archiveFileHint}" visible="{= !%{view>/form/archive/edit} }"/>
+      <Label text="{i18n>colDescriptor}"/>
+      <TextArea id="archiveDescriptor" value="{view>/form/archive/descriptor}" rows="6" width="100%" class="plMono" change=".onDescriptorChange"
+        editable="{= !%{view>/form/archive/edit} }"/>
+      <Label text="{i18n>colMtaId}"/>
+      <Input id="archiveMtaId" value="{view>/form/archive/mtaId}" placeholder="com.example.shop" editable="{= !%{view>/form/archive/edit} }"/>
+      <Label text="{i18n>colVersion}"/>
+      <Input id="archiveMtaVersion" value="{view>/form/archive/mtaVersion}" placeholder="1.0.0" editable="{= !%{view>/form/archive/edit} }"/>
+      <Label text="{i18n>colNamespace}"/>
+      <Input id="archiveNamespace" value="{view>/form/archive/namespace}" editable="{= !%{view>/form/archive/edit} }"/>
+      <Label text="{i18n>colFileName}"/>
+      <Input id="archiveFileName" value="{view>/form/archive/fileName}" placeholder="com.example.shop_1.0.0.mtar"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/archive/description}" rows="2" width="100%"/>
+      <Label text="{i18n>colPlatforms}"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/archive/targetPlatforms', formatter: '.formatter.splitList'}" selectionFinish=".onListSelect" width="100%"
+        items="{path: 'view>/lists/platforms', templateShareable: false}">
+        <items><core:Item key="{view>key}" text="{view>key}"/></items>
+        <customData><core:CustomData key="target" value="/form/archive/targetPlatforms"/></customData>
+      </MultiComboBox>
+      <Label text="{i18n>colSizeBytes}"/>
+      <Input id="archiveFileSizeBytes" value="{view>/form/archive/fileSizeBytes}" type="Number" editable="{= !%{view>/form/archive/edit} }"/>
+      <Label text="{i18n>colChecksum}"/>
+      <Input id="archiveChecksum" value="{view>/form/archive/checksum}" placeholder="SHA-256" editable="{= !%{view>/form/archive/edit} }"/>
+    </form:SimpleForm>
+    <beginButton><Button id="archiveSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

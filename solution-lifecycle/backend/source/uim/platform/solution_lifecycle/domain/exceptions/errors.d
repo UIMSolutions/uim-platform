@@ -47,7 +47,7 @@ class SolutionLifecycleException : Exception {
     return new SolutionLifecycleException(SolutionLifecycleErrorKind.invalid, key, args);
   }
 
-  /// "<Term> '<id>' not found" — term: catalog term key ("template", "situation", …).
+  /// "<Term> '<id>' not found" — term: catalog term key ("archive", "solution", …).
   static SolutionLifecycleException notFound(string term, string id) {
     return new SolutionLifecycleException(SolutionLifecycleErrorKind.notFound, "error.notFound", ["@term." ~ term, id]);
   }
@@ -104,10 +104,10 @@ void requireRange(long value, long min, long max, string field) {
 
 ///
 unittest {
-  auto e = SolutionLifecycleException.notFound("situation", "beta");
-  assert(e.msg == "Situation 'beta' not found", e.msg);
-  assert(e.localized("de") == "Situation 'beta' wurde nicht gefunden", e.localized("de"));
-  assert(failsWith(SolutionLifecycleErrorKind.notFound, () { throw SolutionLifecycleException.notFound("automationRule", "x"); }));
+  auto e = SolutionLifecycleException.notFound("solution", "beta");
+  assert(e.msg == "Solution 'beta' not found", e.msg);
+  assert(e.localized("de") == "Lösung 'beta' wurde nicht gefunden", e.localized("de"));
+  assert(failsWith(SolutionLifecycleErrorKind.notFound, () { throw SolutionLifecycleException.notFound("operation", "x"); }));
   assert(!failsWith(SolutionLifecycleErrorKind.conflict, () {}));
   assert(failsWith(SolutionLifecycleErrorKind.invalid, () { requireText(" ", "name"); }));
   assert(failsWith(SolutionLifecycleErrorKind.invalid, () { requireMaxLength("abc", 2, "name"); }));

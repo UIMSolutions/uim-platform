@@ -1,0 +1,96 @@
+{
+  "xsappname": "uim-snowflake",
+  "tenant-mode": "dedicated",
+  "description": "UIM Snowflake Connect — Snowflake accounts for SAP Business Data Cloud with connectors, warehouses, databases and data product shares",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Read",
+      "description": "Read accounts, everything in them, provisioning requests and the key figures"
+    },
+    {
+      "name": "$XSAPPNAME.Operate",
+      "description": "Start and suspend warehouses, synchronize data product shares, request accounts (includes Read)"
+    },
+    {
+      "name": "$XSAPPNAME.Manage",
+      "description": "Maintain accounts and everything in them, process requests, demo content and housekeeping (includes Operate)"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Users and roles of the built-in login, the tenant registry and the audit log"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "Read only",
+      "scope-references": [
+        "$XSAPPNAME.Read"
+      ]
+    },
+    {
+      "name": "DataOperator",
+      "description": "Run warehouses, synchronize shares and request accounts",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Operate"
+      ]
+    },
+    {
+      "name": "AccountManager",
+      "description": "Maintain accounts and process requests",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Operate",
+        "$XSAPPNAME.Manage"
+      ]
+    },
+    {
+      "name": "Administrator",
+      "description": "Everything",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Operate",
+        "$XSAPPNAME.Manage",
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "SnowflakeViewer",
+      "role-template-references": [
+        "$XSAPPNAME.Viewer"
+      ]
+    },
+    {
+      "name": "SnowflakeDataOperator",
+      "role-template-references": [
+        "$XSAPPNAME.DataOperator"
+      ]
+    },
+    {
+      "name": "SnowflakeAccountManager",
+      "role-template-references": [
+        "$XSAPPNAME.AccountManager"
+      ]
+    },
+    {
+      "name": "SnowflakeAdministrator",
+      "role-template-references": [
+        "$XSAPPNAME.Administrator"
+      ]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.hana.ondemand.com/**",
+      "https://*.cfapps.*.hana.ondemand.com/**",
+      "http://localhost:5000/**"
+    ]
+  },
+  "authorities": [
+    "$XSAPPNAME.Read",
+    "$XSAPPNAME.Operate"
+  ]
+}

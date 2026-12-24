@@ -7,10 +7,11 @@
 /// OData v4 endpoint ($metadata incl. Fiori UI annotations), the REST API
 /// and the CLI.
 ///
-/// Entity set scopes (read / write): situation templates, actions and rules
-/// Read / Manage (activating is an action); situations Read / Process (the
-/// processing steps are actions); users, roles, the audit log and the
-/// tenants Admin.
+/// Entity set scopes (read / write): archives Read / Deploy (deleting:
+/// Manage); solutions, subscriptions, provided solutions and operations are
+/// read only — they change by actions (deploy, update, subscribe, poll,
+/// abort: Deploy; undeploy, unsubscribe: Manage); users, roles, the audit
+/// log and the tenants Admin.
 /// Passwords are write-only; computed values are marked as such. Times are
 /// Edm.DateTimeOffset.
 module uim.platform.solution_lifecycle.presentation.odata.model;
@@ -40,100 +41,114 @@ private ODataEntitySetDef listed(ODataEntitySetDef set, string name, string labe
 
 ODataServiceModel solutionLifecycleModel() {
   auto m = new ODataServiceModel(odataNamespace, "SolutionLifecycleService", "Solution Lifecycle");
-  // ── automation ──────────────────────────────────────────────────────────
-  audited(listed(m.entitySet("SituationTemplates", "SituationTemplate")
+  // ── solution lifecycle ──────────────────────────────────────────────────
+  audited(listed(listed(listed(m.entitySet("MtaArchives", "MtaArchive")
       .property("id", Edm.string_, "ID", false)
-      .property("name", Edm.string_, "Name")
+      .property("fileName", Edm.string_, "File Name")
+      .property("mtaId", Edm.string_, "MTA ID")
+      .property("mtaVersion", Edm.string_, "Version")
       .property("description", Edm.string_, "Description")
-      .property("category", Edm.string_, "Category")
-      .property("severity", Edm.string_, "Default Severity")
-      .property("entityType", Edm.string_, "Business Object Type")
-      .property("sourceSystem", Edm.string_, "Source System")
-      .property("resolutionHours", Edm.int32, "Target Time (h)"), "labels", "Labels")
-      .property("status", Edm.string_, "Status")
-      .property("situations", Edm.int32, "Situations")
-      .property("openSituations", Edm.int32, "Open Situations")
-      .property("rules", Edm.int32, "Rules")
-      .property("automationPercent", Edm.int32, "Automation (%)")
-      .computed("status", "situations", "openSituations", "rules", "automationPercent"))
+      .property("namespace", Edm.string_, "Namespace")
+      .property("fileSizeBytes", Edm.int64, "File Size (Bytes)")
+      .property("checksum", Edm.string_, "Checksum")
+      .property("descriptor", Edm.string_, "Deployment Descriptor (JSON)"), "targetPlatforms", "Target Platforms"),
+      "providedDependencies", "Provided Interfaces"), "requiredDependencies", "Required Services")
+      .property("validated", Edm.boolean, "Descriptor Checked")
+      .property("modules", Edm.string_, "Modules (JSON)")
+      .property("moduleCount", Edm.int32, "Modules")
+      .property("solutions", Edm.int32, "Solutions")
+      .computed("providedDependencies", "requiredDependencies", "validated", "modules", "moduleCount", "solutions"))
     .writable()
-    .titled("Situation Template", "Situation Templates", "name", "description")
-    .columns("name", "category", "severity", "status", "openSituations", "rules", "automationPercent", "updatedAt")
-    .filters("category", "severity", "status")
-    .scopes(readScope, manageScope);
-  audited(m.entitySet("Situations", "Situation")
+    .titled("MTA Archive", "MTA Archives", "mtaId", "mtaVersion")
+    .columns("mtaId", "mtaVersion", "fileName", "fileSizeBytes", "moduleCount", "solutions", "createdAt", "createdBy")
+    .filters("mtaId", "namespace", "validated")
+    .scopes(readScope, deployScope);
+
+  audited(listed(listed(m.entitySet("Mtas", "Mta")
       .property("id", Edm.string_, "ID", false)
-      .property("situationTemplateId", Edm.string_, "Situation Template")
-      .property("name", Edm.string_, "Title")
+      .property("mtaId", Edm.string_, "MTA ID")
+      .property("mtaVersion", Edm.string_, "Version")
       .property("description", Edm.string_, "Description")
-      .property("entityId", Edm.string_, "Business Object")
-      .property("contextData", Edm.string_, "Context Data (JSON)")
-      .property("severity", Edm.string_, "Severity")
-      .property("assignedTo", Edm.string_, "Processor")
-      .property("entityType", Edm.string_, "Business Object Type")
+      .property("solutionType", Edm.string_, "Type")
       .property("status", Edm.string_, "Status")
       .property("statusMessage", Edm.string_, "Status Message")
-      .property("resolution", Edm.string_, "Resolution")
-      .property("actionId", Edm.string_, "Action")
-      .property("ruleId", Edm.string_, "Rule")
-      .property("resolvedBy", Edm.string_, "Resolved By")
-      .property("detectedAt", Edm.dateTimeOffset, "Detected")
-      .property("dueAt", Edm.dateTimeOffset, "Due")
-      .property("resolvedAt", Edm.dateTimeOffset, "Resolved")
-      .property("statusChangedAt", Edm.dateTimeOffset, "Status Changed")
-      .property("overdue", Edm.boolean, "Overdue")
-      .property("nextStatuses", Edm.string_, "Next States")
-      .property("situationTemplateName", Edm.string_, "Template Name")
-      .property("actionName", Edm.string_, "Action Name")
-      .property("ruleName", Edm.string_, "Rule Name")
-      .computed("entityType", "status", "statusMessage", "resolution", "actionId", "ruleId", "resolvedBy", "detectedAt",
-        "dueAt", "resolvedAt", "statusChangedAt", "overdue", "nextStatuses", "situationTemplateName", "actionName",
-        "ruleName"))
-    .writable()
-    .titled("Situation", "Situations", "name", "entityId")
-    .columns("name", "situationTemplateName", "severity", "status", "assignedTo", "dueAt", "detectedAt")
-    .filters("situationTemplateId", "status", "severity", "assignedTo", "resolution")
+      .property("archiveId", Edm.string_, "Archive")
+      .property("namespace", Edm.string_, "Namespace")
+      .property("spaceId", Edm.string_, "Space")
+      .property("extensionDescriptor", Edm.string_, "Extension Descriptor (JSON)")
+      .property("modules", Edm.string_, "Modules (JSON)")
+      .property("moduleCount", Edm.int32, "Modules"), "providedDependencies", "Provided Interfaces"),
+      "requiredDependencies", "Required Services")
+      .property("lastOperationId", Edm.string_, "Last Operation")
+      .property("deployedAt", Edm.dateTimeOffset, "Deployed")
+      .property("busy", Edm.boolean, "Operation Running")
+      .property("updateArchiveId", Edm.string_, "Newer Archive")
+      .property("updateVersion", Edm.string_, "Available Version")
+      .property("subscribers", Edm.int32, "Subscribers"))
+    .writable(false, false, false)
+    .titled("Solution", "Solutions", "mtaId", "mtaVersion")
+    .columns("mtaId", "mtaVersion", "solutionType", "spaceId", "status", "moduleCount", "updateVersion", "deployedAt")
+    .filters("mtaId", "status", "solutionType", "spaceId")
     .scopes(readScope, deployScope);
-  audited(m.entitySet("SituationActions", "SituationAction")
+
+  audited(m.entitySet("MtaOperations", "MtaOperation")
       .property("id", Edm.string_, "ID", false)
-      .property("name", Edm.string_, "Name")
-      .property("description", Edm.string_, "Description")
-      .property("actionType", Edm.string_, "Type")
-      .property("target", Edm.string_, "Target")
-      .property("parameters", Edm.string_, "Parameters (JSON)")
-      .property("requiresConfirmation", Edm.boolean, "Requires Confirmation")
+      .property("operationType", Edm.string_, "Type")
       .property("status", Edm.string_, "Status")
-      .property("rules", Edm.int32, "Rules")
-      .property("executions", Edm.int32, "Executions")
-      .computed("rules", "executions"))
-    .writable()
-    .titled("Action", "Actions", "name", "target")
-    .columns("name", "actionType", "target", "status", "rules", "executions")
-    .filters("actionType", "status")
-    .scopes(readScope, manageScope);
-  audited(m.entitySet("AutomationRules", "AutomationRule")
+      .property("solutionId", Edm.string_, "Solution")
+      .property("subscriptionId", Edm.string_, "Subscription")
+      .property("archiveId", Edm.string_, "Archive")
+      .property("mtaId", Edm.string_, "MTA ID")
+      .property("mtaVersion", Edm.string_, "Version")
+      .property("previousVersion", Edm.string_, "Previous Version")
+      .property("extensionDescriptor", Edm.string_, "Extension Descriptor (JSON)")
+      .property("progressPercent", Edm.int32, "Progress (%)")
+      .property("progressMessage", Edm.string_, "Progress")
+      .property("errorMessage", Edm.string_, "Error")
+      .property("logText", Edm.string_, "Log")
+      .property("active", Edm.boolean, "Active")
+      .property("startedAt", Edm.dateTimeOffset, "Started")
+      .property("finishedAt", Edm.dateTimeOffset, "Ended")
+      .property("durationSeconds", Edm.int64, "Duration (s)"))
+    .writable(false, false, false)
+    .titled("Operation", "Operations", "mtaId", "operationType")
+    .columns("startedAt", "operationType", "mtaId", "mtaVersion", "status", "progressPercent", "createdBy")
+    .filters("operationType", "status", "mtaId", "solutionId", "createdBy")
+    .scopes(readScope, deployScope);
+
+  audited(m.entitySet("MtaSubscriptions", "MtaSubscription")
       .property("id", Edm.string_, "ID", false)
-      .property("situationTemplateId", Edm.string_, "Situation Template")
-      .property("actionId", Edm.string_, "Action")
-      .property("name", Edm.string_, "Name")
-      .property("description", Edm.string_, "Description")
-      .property("conditionField", Edm.string_, "Condition Field")
-      .property("conditionOperator", Edm.string_, "Operator")
-      .property("conditionValue", Edm.string_, "Condition Value")
-      .property("priority", Edm.int32, "Priority")
-      .property("autoResolve", Edm.boolean, "Resolve Automatically")
+      .property("mtaId", Edm.string_, "MTA ID")
+      .property("mtaVersion", Edm.string_, "Version")
+      .property("providerTenantId", Edm.string_, "Provider Tenant")
+      .property("providerSpaceId", Edm.string_, "Space of the Provider")
+      .property("providerSolutionId", Edm.string_, "Solution of the Provider")
       .property("status", Edm.string_, "Status")
-      .property("executions", Edm.int32, "Executions")
-      .property("lastExecutedAt", Edm.dateTimeOffset, "Last Execution")
-      .property("condition", Edm.string_, "Condition")
-      .property("situationTemplateName", Edm.string_, "Template Name")
-      .property("actionName", Edm.string_, "Action Name")
-      .computed("executions", "lastExecutedAt", "condition", "situationTemplateName", "actionName"))
-    .writable()
-    .titled("Automation Rule", "Automation Rules", "name", "condition")
-    .columns("name", "situationTemplateName", "condition", "actionName", "priority", "autoResolve", "status", "executions")
-    .filters("situationTemplateId", "actionId", "status", "autoResolve")
-    .scopes(readScope, manageScope);
+      .property("statusMessage", Edm.string_, "Status Message")
+      .property("extensionDescriptor", Edm.string_, "Extension Descriptor (JSON)")
+      .property("lastOperationId", Edm.string_, "Last Operation")
+      .property("busy", Edm.boolean, "Operation Running")
+      .property("subscribedAt", Edm.dateTimeOffset, "Subscribed"))
+    .writable(false, false, false)
+    .titled("Subscription", "Subscriptions", "mtaId", "providerTenantId")
+    .columns("mtaId", "mtaVersion", "providerTenantId", "status", "subscribedAt", "createdBy")
+    .filters("mtaId", "status", "providerTenantId")
+    .scopes(readScope, deployScope);
+
+  m.entitySet("ProvidedSolutions", "ProvidedSolution")
+      .property("id", Edm.string_, "ID", false)
+      .property("mtaId", Edm.string_, "MTA ID")
+      .property("mtaVersion", Edm.string_, "Version")
+      .property("description", Edm.string_, "Description")
+      .property("providerTenantId", Edm.string_, "Provider Tenant")
+      .property("providerSpaceId", Edm.string_, "Space")
+      .property("subscribed", Edm.boolean, "Subscribed")
+    .writable(false, false, false)
+    .titled("Provided Solution", "Provided Solutions", "mtaId", "providerTenantId")
+    .columns("mtaId", "mtaVersion", "providerTenantId", "description", "subscribed")
+    .filters("mtaId", "providerTenantId", "subscribed")
+    .scopes(readScope, deployScope);
+
   // ── multi tenancy ───────────────────────────────────────────────────────
   audited(m.entitySet("Tenants", "Tenant")
       .property("id", Edm.string_, "Tenant", false)
@@ -144,18 +159,19 @@ ODataServiceModel solutionLifecycleModel() {
       .property("adminUser", Edm.string_, "Administrator")
       .property("adminPassword", Edm.string_, "Administrator Password")
       .property("contactEmail", Edm.string_, "Contact E-Mail")
-      .property("maxSolutions", Edm.int32, "Max. Situation Templates")
-      .property("maxSubscriptions", Edm.int32, "Max. Active Rules")
+      .property("maxSolutions", Edm.int32, "Max. Solutions")
+      .property("maxSubscriptions", Edm.int32, "Max. Subscriptions")
       .property("maxUsers", Edm.int32, "Max. Users")
-      .property("solutionQuota", Edm.int32, "Template Quota")
-      .property("subscriptionQuota", Edm.int32, "Rule Quota")
+      .property("solutionQuota", Edm.int32, "Solution Quota")
+      .property("subscriptionQuota", Edm.int32, "Subscription Quota")
       .property("userQuota", Edm.int32, "User Quota")
-      .property("templates", Edm.int32, "Situation Templates")
+      .property("solutions", Edm.int32, "Solutions")
+      .property("subscriptions", Edm.int32, "Subscriptions")
       .property("users", Edm.int32, "Users")
-      .computed("solutionQuota", "subscriptionQuota", "userQuota", "templates", "users"))
+      .computed("solutionQuota", "subscriptionQuota", "userQuota", "solutions", "subscriptions", "users"))
     .writable()
     .titled("Tenant", "Tenants", "name", "id")
-    .columns("id", "name", "plan", "status", "templates", "users", "adminUser")
+    .columns("id", "name", "plan", "status", "solutions", "subscriptions", "users", "adminUser")
     .filters("plan", "status")
     .scopes(adminScope, adminScope);
   // ── identity and access management ──────────────────────────────────────
@@ -218,22 +234,18 @@ ODataServiceModel solutionLifecycleModel() {
   foreach (name; seedResultNames)
     seed.property(name, Edm.int32);
   // ── actions ─────────────────────────────────────────────────────────────
-  m.action("ActivateTemplate", "SituationTemplate").parameter("id", Edm.string_, false).labelled("Activate")
+  m.action("DeployMta", "MtaOperation").parameter("archiveId", Edm.string_, false).parameter("solutionType")
+    .parameter("spaceId").parameter("extensionDescriptor").labelled("Deploy").requires(deployScope);
+  m.action("UpdateMta", "MtaOperation").parameter("id", Edm.string_, false)
+    .parameter("archiveId", Edm.string_, false).parameter("extensionDescriptor").labelled("Update").requires(deployScope);
+  m.action("UndeployMta", "MtaOperation").parameter("id", Edm.string_, false).labelled("Undeploy").requires(manageScope);
+  m.action("PollOperation", "MtaOperation").parameter("id", Edm.string_, false).labelled("Poll").requires(deployScope);
+  m.action("AbortOperation", "MtaOperation").parameter("id", Edm.string_, false).labelled("Abort").requires(deployScope);
+  m.action("SubscribeMta", "MtaOperation").parameter("providerTenantId", Edm.string_, false)
+    .parameter("providerMtaId", Edm.string_, false).parameter("providerSpaceId").parameter("extensionDescriptor")
+    .labelled("Subscribe").requires(deployScope);
+  m.action("UnsubscribeMta", "MtaOperation").parameter("id", Edm.string_, false).labelled("Unsubscribe")
     .requires(manageScope);
-  m.action("DeactivateTemplate", "SituationTemplate").parameter("id", Edm.string_, false).labelled("Deactivate")
-    .requires(manageScope);
-  m.action("AssignSituation", "Situation").parameter("id", Edm.string_, false).parameter("user")
-    .labelled("Assign").requires(deployScope);
-  m.action("ResolveSituation", "Situation").parameter("id", Edm.string_, false).parameter("actionId")
-    .parameter("message").labelled("Resolve").requires(deployScope);
-  m.action("DismissSituation", "Situation").parameter("id", Edm.string_, false).parameter("message")
-    .labelled("Dismiss").requires(deployScope);
-  m.action("EscalateSituation", "Situation").parameter("id", Edm.string_, false).parameter("message")
-    .labelled("Escalate").requires(deployScope);
-  m.action("SetSituationStatus", "Situation").parameter("id", Edm.string_, false)
-    .parameter("status", Edm.string_, false).parameter("message").labelled("Change State").requires(deployScope);
-  m.action("ApplyRules", "Situation").parameter("id", Edm.string_, false).labelled("Apply Rules")
-    .requires(deployScope);
   m.action("RunHousekeeping", "HousekeepingResult").labelled("Run Housekeeping").requires(manageScope);
   m.action("UnlockUser", "User").parameter("id", Edm.string_, false).labelled("Unlock").requires(adminScope);
   m.action("PurgeLogs", "PurgeResult").labelled("Purge Old Entries").requires(adminScope);
@@ -242,10 +254,10 @@ ODataServiceModel solutionLifecycleModel() {
 }
 
 /// Members of the result types (API names).
-enum string[] seedResultNames = ["templates", "situations", "actions", "rules"];
-enum string[] housekeepingResultNames = ["logEntries", "situations", "escalated"];
+enum string[] seedResultNames = ["archives", "solutions", "operations"];
+enum string[] housekeepingResultNames = ["logEntries", "operations"];
 
-/// "situationsLast24h" → "Situations (24 h)", "automationPercent" → "Automation (%)"
+/// "operationsLast24h" → "Operations (24 h)", "successPercent" → "Success (%)"
 string statisticLabel(string name) {
   import std.uni : isUpper, toUpper;
 
@@ -274,10 +286,10 @@ unittest {
 
   auto m = solutionLifecycleModel();
   m.validate();
-  assert(m.has("SituationTemplates") && m.find("Statistics").singleton && m.find("LogEntries").key == "id");
-  assert(m.find("SituationTemplates").propertyOf("status").computed && !m.find("Situations").propertyOf("assignedTo").computed);
-  assert(m.findAction("ResolveSituation").returnEdmType == "uim.solutionlifecycle.Situation");
-  assert(statisticLabel("situationsLast24h") == "Situations (24 h)" && statisticLabel("automationPercent") == "Automation (%)");
+  assert(m.has("MtaArchives") && m.find("Statistics").singleton && m.find("LogEntries").key == "id");
+  assert(m.find("MtaArchives").propertyOf("modules").computed && !m.find("MtaArchives").propertyOf("mtaId").computed);
+  assert(m.findAction("DeployMta").returnEdmType == "uim.solutionlifecycle.MtaOperation");
+  assert(statisticLabel("operationsLast24h") == "Operations (24 h)" && statisticLabel("successPercent") == "Success (%)");
   string[] seed, housekeeping;
   static foreach (name; FieldNameTuple!SeedResult)
     seed ~= name;

@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Values of the platform around the automation model: tenants, notifications
+/// Values of the platform around the solution lifecycle model: tenants, notifications
 /// and the audit log.
 module uim.platform.solution_lifecycle.domain.enumerations.platform;
 
@@ -43,7 +43,7 @@ enum LogSeverity : string {
 enum LogCategory : string {
   security = "security", /// login, password, tokens
   administration = "administration", /// users, roles, tenants, log purge
-  configuration = "configuration", /// templates, actions and rules
-  operation = "operation", /// processing of situations, rule executions
+  configuration = "configuration", /// archives
+  operation = "operation", /// deployments, updates, subscriptions
   system = "system" /// start, demo content, housekeeping
 }

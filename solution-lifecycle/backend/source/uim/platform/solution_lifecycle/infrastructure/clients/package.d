@@ -7,4 +7,5 @@ module uim.platform.solution_lifecycle.infrastructure.clients;
 
 public {
   import uim.platform.solution_lifecycle.infrastructure.clients.clock;
+  import uim.platform.solution_lifecycle.infrastructure.clients.deployments;
 }

@@ -100,9 +100,9 @@ unittest {
   setDefaultLanguage("de-DE");
   assert(currentLanguage == "de");
   setDefaultLanguage("en");
-  assert(localizedMessage(SolutionLifecycleException.notFound("situation", "q9")) == "Situation 'q9' not found");
+  assert(localizedMessage(SolutionLifecycleException.notFound("solution", "q9")) == "Solution 'q9' not found");
   setDefaultLanguage("de");
-  assert(localizedMessage(SolutionLifecycleException.notFound("automationRule", "q9")) == "Automatisierungsregel 'q9' wurde nicht gefunden");
+  assert(localizedMessage(SolutionLifecycleException.notFound("operation", "q9")) == "Vorgang 'q9' wurde nicht gefunden");
   assert(localizedMessage(new Exception("Missing scope 'Develop'")) == "Fehlende Berechtigung (Scope) 'Develop'");
   setDefaultLanguage("en");
   assert(translateFrameworkMessage("Missing scope 'Develop'", "en") == "Missing scope 'Develop'");

@@ -6,12 +6,12 @@
 /// Authorization scopes (XSUAA local scope names; the built-in login maps
 /// roles to the same names) and the caller of a use case.
 ///
-///   Read     read templates, situations, actions, rules, the KPIs and notifications
-///   Process  report and process situations: assign, start, escalate, resolve
-///            (optionally running an action), dismiss and reopen; implies Read
-///   Manage   create, change and delete templates, actions and rules,
-///            activate templates, delete situations, demo content and
-///            housekeeping; implies Process
+///   Read     read archives, solutions, operations, subscriptions, the KPIs
+///            and notifications
+///   Deploy   register archives, deploy and update solutions, subscribe,
+///            follow and abort operations; implies Read
+///   Manage   undeploy solutions, unsubscribe, delete archives, demo content
+///            and housekeeping; implies Deploy
 ///   Admin    administration: users, roles, the audit log and — in the
 ///            provider tenant — the tenant registry
 module uim.platform.solution_lifecycle.domain.types.scopes;
@@ -41,7 +41,7 @@ string canonicalScope(string name) {
 }
 
 /// Validated, de-duplicated scopes in canonical order. Every scope implies
-/// Read; Manage implies Process.
+/// Read; Manage implies Deploy.
 string[] normalizeScopes(const string[] scopes) {
   bool[string] wanted;
   foreach (s; scopes) {
@@ -69,7 +69,7 @@ string[] grantScope(const string[] scopes, string scope_) {
 }
 
 /// The scopes after revoking one. The scopes that imply it go too
-/// (Manage ⊃ Process ⊃ Read; every scope implies Read), else normalizing
+/// (Manage ⊃ Deploy ⊃ Read; every scope implies Read), else normalizing
 /// would grant it again.
 string[] revokeScope(const string[] scopes, string scope_) {
   auto s = canonicalScope(scope_);
@@ -130,10 +130,10 @@ struct Caller {
 ///
 unittest {
   assert(normalizeScopes(["manage", " admin "]) == ["Read", "Deploy", "Manage", "Admin"]);
-  assert(normalizeScopes(["process"]) == ["Read", "Deploy"]);
+  assert(normalizeScopes(["deploy"]) == ["Read", "Deploy"]);
   assert(normalizeScopes([]).length == 0 && normalizeScopes(knownScopes) == knownScopes);
   assert(failsWith(SolutionLifecycleErrorKind.invalid, () { normalizeScopes(["root"]); }));
-  auto c = Caller.withScopes("ada", ["xsapp!t1.Process", "Read"]);
+  auto c = Caller.withScopes("ada", ["xsapp!t1.Deploy", "Read"]);
   assert(c.has("Deploy") && !c.has("Manage"));
   assert(failsWith(SolutionLifecycleErrorKind.forbidden, () { c.require(manageScope); }));
   assert(Caller.system.has(adminScope));

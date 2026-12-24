@@ -1,0 +1,60 @@
+<mvc:View controllerName="uim.solutionlifecycle.controller.Operations" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="operationsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>operationsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="operationsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/opStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="11rem" items="{path: 'view>/lists/operationStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/opType}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTypes}"
+          width="12rem" items="{path: 'view>/lists/operationTypes', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ToggleButton text="{i18n>onlyActive}" icon="sap-icon://media-play" pressed="{= ${view>/opActive} === 'true' }" press=".onActiveToggle"/>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="operationsTable" mode="None" fixedLayout="false" growing="true" growingThreshold="50" itemPress=".onOpenOperation"
+        sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noOperations}"
+        items="{path: '/MtaOperations', parameters: {$orderby: 'createdAt desc', $select: 'id'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navOperations}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="18rem"><Text text="{i18n>colOperation}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colVersion}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="14rem"><Text text="{i18n>colProgress}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colStarted}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colDuration}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colUser}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{mtaId}" text="{path: 'operationType', formatter: '.enumText'}"/>
+            <Text text="{mtaVersion}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}" tooltip="{errorMessage}"/>
+            <VBox width="100%">
+              <ProgressIndicator percentValue="{progressPercent}" showValue="true"
+                displayValue="{path: 'progressPercent', formatter: '.formatter.percentText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+              <Text text="{= ${errorMessage} || ${progressMessage} }" maxLines="2"/>
+            </VBox>
+            <Text text="{path: 'startedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"
+              tooltip="{path: 'startedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <Text text="{path: 'durationSeconds', targetType: 'any', formatter: '.formatter.duration'}"/>
+            <Text text="{createdBy}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

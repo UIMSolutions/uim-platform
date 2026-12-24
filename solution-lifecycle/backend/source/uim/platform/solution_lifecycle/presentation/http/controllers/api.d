@@ -3,29 +3,28 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// REST API under <root>/solution-lifecycle (default /api/v1/solution-lifecycle).
-/// Every management call goes through the OData engine, so REST, OData
-/// and the CLI validate, authorize and answer alike.
+/// REST API under <root>/slm (default /api/v1/slm). Every management call
+/// goes through the OData engine, so REST, OData and the CLI validate,
+/// authorize and answer alike.
 ///
 ///   GET    /<resource>[?$filter=…&$orderby=…&$top=…&$skip=…&$search=…]   → {count, resources}
 ///   GET    /<resource>/{id}
-///   POST   /<resource>                                                  → 201
-///   PUT    /<resource>/{id}      (also PATCH; partial update)
-///   DELETE /<resource>/{id}                                             → 204
 ///
-///   resources: situation-templates, situations, situation-actions,
-///   automation-rules, tenants (provider tenant), users, roles, logs (read only)
+///   resources: mta-archives, mtas, operations, subscriptions,
+///   provided-solutions, tenants (provider tenant), users, roles, logs
+///   mta-archives, tenants, users and roles also: POST → 201, PUT/PATCH/{id}
+///   (partial update), DELETE/{id} → 204
 ///
-///   Automation
-///   GET    /situation-templates/{id}/situations | /automation-rules
-///   POST   /situation-templates/{id}/activate | /deactivate
-///   POST   /situations/{id}/assign        {user}
-///   POST   /situations/{id}/resolve       {actionId?, message?}
-///   POST   /situations/{id}/dismiss       {message?}
-///   POST   /situations/{id}/escalate      {message?}
-///   POST   /situations/{id}/status        {status, message?}
-///   POST   /situations/{id}/apply-rules
-///   Operations
+///   Solutions (asynchronous: 202 and the operation to follow)
+///   POST   /mtas                    {archiveId, solutionType?, spaceId?, extensionDescriptor?}
+///   PUT    /mtas/{id}               {archiveId, extensionDescriptor?}
+///   DELETE /mtas/{id}
+///   POST   /subscriptions           {providerTenantId, providerMtaId, providerSpaceId?, extensionDescriptor?}
+///   DELETE /subscriptions/{id}
+///   GET    /mtas/{id}/operations
+///   POST   /operations/{id}/poll | /abort
+///   GET    /operations/{id}/logs    → {count, resources: [line, …]}
+///   Operations of the service
 ///   POST   /users/{id}/unlock | /logs/purge | /housekeeping | /demo-data
 ///   Header of the UI
 ///   GET    /notifications          → {count, resources} in the caller's language
@@ -48,12 +47,12 @@ mixin(ShowModule!());
 
 /// REST resource path → entity set.
 enum string[string] restResources = [
-    "situation-templates": "SituationTemplates", "situations": "Situations", "situation-actions": "SituationActions",
-    "automation-rules": "AutomationRules", "tenants": "Tenants", "users": "Users", "roles": "Roles", "logs": "LogEntries"
+    "mta-archives": "MtaArchives", "mtas": "Mtas", "operations": "MtaOperations", "subscriptions": "MtaSubscriptions",
+    "provided-solutions": "ProvidedSolutions", "tenants": "Tenants", "users": "Users", "roles": "Roles", "logs": "LogEntries"
   ];
 
-/// The children of a situation template (filtered by situationTemplateId) → default order.
-private enum string[string] templateChildren = ["situations": "createdAt desc", "automation-rules": "priority"];
+/// The path of the API below apiPath.
+enum string restRoot = "slm";
 
 /// The state of one REST call.
 struct ApiCall {
@@ -98,7 +97,7 @@ class SolutionLifecycleApiController {
     this.engine = engine;
     this.ports = ports;
     this.security = security;
-    this.root = "/" ~ apiPath.strip("/") ~ "/solution-lifecycle";
+    this.root = "/" ~ apiPath.strip("/") ~ "/" ~ restRoot;
     this.serviceVersion = serviceVersion;
     this.maxBody = maxBody;
     this.capabilities = capabilities;
@@ -111,15 +110,17 @@ class SolutionLifecycleApiController {
     route(router, "POST", "/demo-data", (ref ApiCall c) => engine.invoke(c.ctx, "SeedDemoData", Json.emptyObject));
     route(router, "POST", "/logs/purge", (ref ApiCall c) => engine.invoke(c.ctx, "PurgeLogs", Json.emptyObject));
     route(router, "POST", "/housekeeping", (ref ApiCall c) => engine.invoke(c.ctx, "RunHousekeeping", Json.emptyObject));
-    // automation
-    operation(router, "situation-templates", "activate", "ActivateTemplate");
-    operation(router, "situation-templates", "deactivate", "DeactivateTemplate");
-    operation(router, "situations", "assign", "AssignSituation", "user");
-    operation(router, "situations", "resolve", "ResolveSituation", "actionId", "message");
-    operation(router, "situations", "dismiss", "DismissSituation", "message");
-    operation(router, "situations", "escalate", "EscalateSituation", "message");
-    operation(router, "situations", "status", "SetSituationStatus", "status", "message");
-    operation(router, "situations", "apply-rules", "ApplyRules");
+    // solutions: every change starts an operation
+    starts(router, "POST", "/mtas", "DeployMta", "archiveId", "solutionType", "spaceId", "extensionDescriptor");
+    starts(router, "PUT", "/mtas/:id", "UpdateMta", "archiveId", "extensionDescriptor");
+    starts(router, "DELETE", "/mtas/:id", "UndeployMta");
+    starts(router, "POST", "/subscriptions", "SubscribeMta", "providerTenantId", "providerMtaId", "providerSpaceId",
+      "extensionDescriptor");
+    starts(router, "DELETE", "/subscriptions/:id", "UnsubscribeMta");
+    operation(router, "operations", "poll", "PollOperation");
+    operation(router, "operations", "abort", "AbortOperation");
+    route(router, "GET", "/operations/:id/logs", (ref ApiCall c) => list(ports.operations.get(tenantOf(c.ctx),
+      MtaOperationId(c.param("id")), caller(c)).logLines.map!(l => Json(l)).array));
     // header of the UI
     route(router, "GET", "/notifications", (ref ApiCall c) => list(ports.notifications.list(tenantOf(c.ctx), caller(c),
       currentLanguage).map!(n => notificationRow(n)).array));
@@ -133,9 +134,7 @@ class SolutionLifecycleApiController {
     });
     // operations
     operation(router, "users", "unlock", "UnlockUser");
-    // children
-    foreach (child, order; templateChildren)
-      children(router, "situation-templates", child, restResources[child], "situationTemplateId", order);
+    children(router, "mtas", "operations", "MtaOperations", "solutionId", "startedAt desc");
     // CRUD of every resource
     foreach (path, set; restResources)
       resource(router, path, set);
@@ -156,6 +155,18 @@ class SolutionLifecycleApiController {
       engine.remove(c.ctx, set, c.param("id"));
       c.status = 204;
       return Json(null);
+    });
+  }
+
+  /// A call that starts an asynchronous operation: 202 and the operation.
+  protected void starts(URLRouter router, string method, string path, string action, string[] members...) {
+    auto names = members.dup;
+    route(router, method, path, (ref ApiCall c) {
+      auto p = pick(c.body, names);
+      if (c.param("id").length)
+        p["id"] = c.param("id");
+      c.status = 202;
+      return engine.invoke(c.ctx, action, p);
     });
   }
 
@@ -223,7 +234,7 @@ class SolutionLifecycleApiController {
     auto j = Json.emptyObject;
     foreach (n; names)
       if (n in body && body[n].type != Json.Type.null_)
-        j[n] = body[n];
+        j[n] = body[n].isObject ? Json(body[n].toString) : body[n]; // descriptors may be sent as JSON
     return j;
   }
 

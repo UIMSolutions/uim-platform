@@ -24,8 +24,6 @@ mixin(ShowModule!());
 class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, TenantInput), IManageTenants {
   protected IManageRoles roles;
   protected IManageUsers users;
-  /// Contents of the stored files, purged on offboarding (optional).
-  IFileContentStore fileContents;
 
   this(SolutionLifecycleRepositories repos, IClock clock, IAuditTrail audit, ISolutionLifecycleUnitOfWork unitOfWork, SolutionLifecyclePolicy policy,
     IManageRoles roles, IManageUsers users) {
@@ -110,11 +108,13 @@ class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, Ten
       emit(e.isActive ? "tenant.resumed" : "tenant.suspended", t, caller.user, e.id.value);
   }
 
-  /// Offboarding removes every record of the tenant.
+  /// Offboarding removes every record of the tenant; refused while other
+  /// tenants are subscribed to its solutions.
   protected override Json beforeRemove(TenantId t, const TenantEntry e, const Caller caller) {
+    auto users = subscriptionsOf(TenantId(e.id.value)).length;
+    if (users > 0)
+      throw SolutionLifecycleException.ruleViolation("rule.tenantProvides", e.id.value, users.to!string);
     auto records = repos.tenants.purgeTenant(TenantId(e.id.value));
-    if (fileContents !is null)
-      records += fileContents.purgeTenant(TenantId(e.id.value));
     emit("tenant.offboarded", t, caller.user, e.id.value, Json(["records": Json(records)]));
     return Json(["records": Json(records)]);
   }
@@ -150,8 +150,7 @@ class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, Ten
   }
 
   bool isActive(TenantId t) {
-    auto e = tenantEntryOf(t);
-    return e.isNull || e.isActive;
+    return isUsable(t);
   }
 
   TenantQuota quotaOf(TenantId t) {

@@ -4,13 +4,15 @@ sap.ui.define([
   "sap/m/MessageToast",
   "uim/solutionlifecycle/model/session",
   "uim/solutionlifecycle/model/settings",
-  "uim/solutionlifecycle/model/notifications"
-], function (BaseController, Fragment, MessageToast, session, settings, notifications) {
+  "uim/solutionlifecycle/model/notifications",
+  "uim/solutionlifecycle/model/models"
+], function (BaseController, Fragment, MessageToast, session, settings, notifications, models) {
   "use strict";
 
   var SEARCH_DELAY = 250;
   var SUGGESTIONS = 8;
   var RESULTS = 50;
+  var FOLLOW_MS = 3000; // while operations run
 
   /**
    * The shell: ShellBar (menu, home, central search, notifications, help,
@@ -26,14 +28,19 @@ sap.ui.define([
       this.byId("shellBar").setHomeIcon(sap.ui.require.toUrl("uim/solutionlifecycle/css/logo.svg"));
       this.getRouter().attachRouteMatched(this.onRouteMatched, this);
       this._searchRequest = 0;
+      var bus = this.getOwnerComponent().getEventBus();
+      bus.subscribe("operations", "started", this.checkOperations, this);
+      bus.subscribe("operations", "open", function (channel, name, data) { this.showOperation(data.id); }, this);
     },
 
     onExit: function () {
       this.stopPolling();
+      window.clearTimeout(this._follow);
     },
 
     /** First page: notifications and version; then the polling of the settings. */
     onRouteMatched: function () {
+      this.checkOperations();
       if (this._started) {
         return;
       }
@@ -61,6 +68,69 @@ sap.ui.define([
         return;
       }
       this.getRouter().navTo(key);
+    },
+
+    // ── running operations ────────────────────────────────────────────────
+    /**
+     * Follow the running operations of the tenant: while there are any,
+     * their state is read every few seconds, and the shown page re-reads its
+     * data when something moved. Stops by itself when all have ended.
+     */
+    checkOperations: function () {
+      window.clearTimeout(this._follow);
+      var url = this.serviceUrl() + "MtaOperations?$filter=active%20eq%20true&$select=id,status,progressPercent&$orderby=id&$top=100";
+      return session.get(url, this.token()).then(function (r) {
+        var rows = r.value || [];
+        var state = rows.map(function (o) { return o.id + ":" + o.status + ":" + o.progressPercent; }).join("|");
+        var before = this._operations;
+        this._operations = state;
+        if (before !== undefined && before !== state) {
+          this.publish("progress");
+          this.refreshOperation();
+          if (rows.length < before.split("|").filter(Boolean).length) {
+            this.loadNotifications(); // one has ended
+          }
+        }
+        window.clearTimeout(this._follow);
+        if (rows.length) {
+          this._follow = window.setTimeout(this.checkOperations.bind(this), FOLLOW_MS);
+        }
+      }.bind(this), function () { /* offline or signed out: the next page or operation tries again */ });
+    },
+
+    /** The dialog with the progress and the log of an operation. */
+    showOperation: function (id) {
+      return this.fragment("_operationDialog", "OperationDialog").then(function (dialog) {
+        dialog.bindElement({ path: models.entityPath("MtaOperations", id), parameters: { $$groupId: "$direct" } });
+        dialog.open();
+      });
+    },
+
+    refreshOperation: function () {
+      if (this._operationDialog) {
+        this._operationDialog.then(function (dialog) {
+          if (dialog.isOpen() && dialog.getElementBinding()) {
+            dialog.getElementBinding().refresh();
+          }
+        });
+      }
+    },
+
+    onAbortOperation: function (event) {
+      var o = event.getSource().getBindingContext();
+      var id = o.getProperty("id");
+      this.confirm("confirmAbort", [o.getProperty("mtaId")]).then(function () {
+        return this.invokeAction("AbortOperation", { id: id }).then(function () {
+          this.toast("operationAborted");
+          this.publish("progress");
+          this.refreshOperation();
+          this.checkOperations();
+        }.bind(this), this.showError.bind(this));
+      }.bind(this));
+    },
+
+    onCloseOperation: function () {
+      this.close("_operationDialog");
     },
 
     // ── fragments of the shell ────────────────────────────────────────────
@@ -109,7 +179,7 @@ sap.ui.define([
       }.bind(this), SEARCH_DELAY);
     },
 
-    /** Hits of the backend (situation templates, situations, actions, rules; users, roles and tenants for administrators). */
+    /** Hits of the backend (solutions, archives, operations, subscriptions; users, roles and tenants for administrators). */
     searchFor: function (term, top) {
       var request = ++this._searchRequest;
       var view = this.getModel("view");
@@ -121,7 +191,8 @@ sap.ui.define([
           }
           var hits = (r.resources || []).map(function (h) {
             return Object.assign({}, h, { key: h.type + ":" + h.id, icon: this.formatter.icon(h.type),
-              typeText: this.hitTypeText(h.type) + (h.description ? " · " + h.description : "") });
+              description: this.hitDescription(h.description),
+              typeText: this.hitTypeText(h.type) + (h.description ? " · " + this.hitDescription(h.description) : "") });
           }.bind(this));
           view.setProperty("/search/term", term);
           view.setProperty("/search/hits", hits);
@@ -135,6 +206,11 @@ sap.ui.define([
         }.bind(this)).finally(function () {
           view.setProperty("/search/busy", false);
         });
+    },
+
+    /** "deploy · finished · dana" → "Deployment · Beendet · dana": the states in the UI language. */
+    hitDescription: function (text) {
+      return String(text || "").split(" · ").map(function (part) { return this.formatter.enumText.call(this, part); }, this).join(" · ");
     },
 
     /** A chosen suggestion opens its object; Enter shows all hits (one hit: opens it). */
@@ -158,7 +234,7 @@ sap.ui.define([
       }.bind(this));
     },
 
-    /** "Situation template", "Automatisierungsregel" … */
+    /** "Solution", "Vorgang" … */
     hitTypeText: function (type) {
       return this.formatter.enumText.call(this, "hit_" + type);
     },
@@ -183,7 +259,7 @@ sap.ui.define([
 
     /** Navigate to a search hit (or a notification target). */
     openHit: function (hit) {
-      this.openTarget(hit.type, hit.id, hit.situationTemplateId);
+      this.openTarget(hit.type, hit.id);
     },
 
     // ── notifications ─────────────────────────────────────────────────────
@@ -277,9 +353,9 @@ sap.ui.define([
       this.close("_userMenu");
       var view = this.getModel("view");
       var tab = view.getProperty("/tab");
-      var topic = { overview: "start", situations: "situations", templates: "templates", rules: "rules", actions: "actions",
-        admin: tab === "tenants" ? "tenants" : "admin",
-        template: ({ situations: "situations", rules: "rules" })[tab] || "templates" }[view.getProperty("/page")];
+      var topic = { overview: "start", solutions: "solutions", solution: "solutions", archives: "archives",
+        operations: "operations", subscriptions: "subscriptions",
+        admin: tab === "tenants" ? "tenants" : "admin" }[view.getProperty("/page")];
       view.setProperty("/helpTopic", topic || "start");
       this.fragment("_helpDialog", "HelpDialog").then(function (dialog) { dialog.open(); });
     },

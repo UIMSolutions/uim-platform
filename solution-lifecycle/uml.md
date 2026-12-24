@@ -1,313 +1,237 @@
-# UML — Solution Lifecycle Management Service
+# UML — Solution Lifecycle Service
 
+## Component diagram (hexagonal layers)
 
-## Documentation update
+```mermaid
+flowchart LR
+  subgraph Clients
+    UI[Fiori app /app]
+    PIPE[Pipelines]
+    CLI[CLI]
+  end
+  AR[Approuter + XSUAA]
+  subgraph Presentation
+    OD[OData v4 engine + EDM model]
+    REST[REST controller]
+    AUTH[Auth / health controllers]
+    CMD[CLI commands]
+  end
+  subgraph Application
+    UC[Use cases: archives, solutions, tenants, users, roles, housekeeping]
+    AS[Services: statistics, notifications, search, capabilities, demo data]
+  end
+  subgraph Domain
+    ENT[Entities: MtaArchive, Mta, MtaOperation, MtaSubscription, TenantEntry, UserAccount, Role, LogEntry]
+    DS[Domain services: descriptors, upgrades, quotas, roles]
+    MSG[Message catalog en/de]
+  end
+  subgraph Ports
+    DRV[Driving ports]
+    DRN[Driven ports: repositories, IDeploymentGateway, IClock, IAuditTrail]
+  end
+  subgraph Persistence
+    REPO[Document repositories + mappers]
+    ST[(memory / JSON file / SQLite / MongoDB)]
+  end
+  subgraph Infrastructure
+    SEC[Security JWT / XSUAA, tenant guard]
+    GW[SimulatedDeploymentGateway]
+    WRK[Operations and housekeeping workers]
+  end
+  UI --> AR --> OD
+  UI --> OD
+  PIPE --> REST
+  CLI --> CMD
+  REST --> OD
+  CMD --> OD
+  OD --> DRV
+  AUTH --> DRV
+  DRV --> UC
+  UC --> AS
+  UC --> ENT
+  UC --> DS
+  UC --> DRN
+  DRN --> REPO --> ST
+  DRN --> GW
+  SEC --> OD
+  WRK --> UC
+```
 
-This document is maintained alongside the implementation, deployment manifests, and tests for the same package so the service documentation stays aligned with the codebase.
-
-## 1. Domain Class Diagram
+## Class diagram — domain
 
 ```mermaid
 classDiagram
-    class MtaArchive {
-        +MtaArchiveId id
-        +TenantId tenantId
-        +string fileName
-        +string mtaId
-        +string mtaVersion
-        +long fileSizeBytes
-        +string checksum
-        +string uploadedBy
-        +string namespace_
-        +string[] targetPlatforms
-        +bool validated
-        +toJson() Json
-    }
-
-    class Mta {
-        +MtaId id
-        +TenantId tenantId
-        +string mtaId
-        +string version_
-        +string description
-        +SolutionType solutionType
-        +MtaStatus status
-        +string archiveId
-        +string deployedBy
-        +string spaceId
-        +string extensionDescriptor
-        +MtaModule[] modules
-        +string lastOperationId
-        +toJson() Json
-    }
-
-    class MtaModule {
-        +string name
-        +ModuleType moduleType
-        +ModuleState state
-        +string[] urls
-    }
-
-    class MtaOperation {
-        +MtaOperationId id
-        +TenantId tenantId
-        +OperationType operationType
-        +OperationStatus operationStatus
-        +string mtaId
-        +string archiveId
-        +string initiatedBy
-        +string errorMessage
-        +int progressPercent
-        +string[] logLines
-        +long startedAt
-        +long finishedAt
-        +toJson() Json
-    }
-
-    class MtaSubscription {
-        +MtaSubscriptionId id
-        +TenantId tenantId
-        +string mtaId
-        +string mtaVersion
-        +string providerTenantId
-        +SubscriptionStatus subscriptionStatus
-        +string subscribedBy
-        +string extensionDescriptor
-        +string lastOperationId
-        +toJson() Json
-    }
-
-    Mta "1" *-- "0..*" MtaModule : contains
-    MtaArchive ..> Mta : source for deployment
-    Mta ..> MtaOperation : tracked by
-    MtaSubscription ..> MtaOperation : tracked by
+  class MtaArchive {
+    +string mtaId
+    +string mtaVersion
+    +string namespace_
+    +string fileName
+    +long fileSizeBytes
+    +string checksum
+    +string descriptor
+    +bool validated
+    +MtaModule[] modules
+    +validate()
+  }
+  class Mta {
+    +string mtaId
+    +string mtaVersion
+    +SolutionType solutionType
+    +string spaceId
+    +MtaStatus status
+    +MtaModule[] modules
+    +long deployedAt
+    +isRunning() bool
+    +isBusy() bool
+    +isOffered() bool
+  }
+  class MtaModule {
+    +string name
+    +string moduleType
+    +ModuleState state
+    +string[] urls
+  }
+  class MtaOperation {
+    +OperationType operationType
+    +OperationStatus status
+    +int progressPercent
+    +string progressMessage
+    +string errorMessage
+    +isActive() bool
+  }
+  class MtaSubscription {
+    +string mtaId
+    +TenantId providerTenantId
+    +MtaId providerSolutionId
+    +SubscriptionStatus status
+    +isInUse() bool
+  }
+  class TenantEntry {
+    +Plan plan
+    +TenantStatus status
+    +quota() TenantQuota
+  }
+  class IDeploymentGateway {
+    <<port>>
+    +step(operation, modules) DeploymentStep
+    +deployedModules(operation, modules) MtaModule[]
+    +cancel(operation)
+  }
+  TenantEntry "1" --> "*" MtaArchive : owns
+  TenantEntry "1" --> "*" Mta : owns
+  MtaArchive "1" --> "*" Mta : deployed as
+  MtaArchive "1" *-- "*" MtaModule
+  Mta "1" *-- "*" MtaModule
+  Mta "1" --> "*" MtaOperation
+  MtaSubscription "1" --> "*" MtaOperation
+  MtaSubscription "*" --> "1" Mta : of the provider
+  IDeploymentGateway ..> MtaOperation
 ```
 
-## 2. Hexagonal Architecture
+## State diagrams
 
-```mermaid
-classDiagram
-    direction TB
-
-    class MtaArchiveRepository {
-        <<interface>>
-        +findByTenant(tenantId) MtaArchive[]
-        +save(archive)
-        +remove(id)
-    }
-    class MtaRepository {
-        <<interface>>
-        +findByTenant(tenantId) Mta[]
-        +save(mta)
-        +update(mta)
-    }
-    class MtaOperationRepository {
-        <<interface>>
-        +findByTenant(tenantId) MtaOperation[]
-        +save(op)
-        +update(op)
-    }
-    class MtaSubscriptionRepository {
-        <<interface>>
-        +findByTenant(tenantId) MtaSubscription[]
-        +save(sub)
-        +update(sub)
-    }
-
-    class DeploymentEngine {
-        +validateArchive(mtaId, version, platforms) string
-        +beginDeploy(archiveId, mtaId, version, tenant) DeploymentResult
-        +beginUpdate(archiveId, existingMtaId, tenant) DeploymentResult
-        +beginDelete(mtaId, tenant) DeploymentResult
-        +beginSubscribe(providerMtaId, providerTenant, subscriberTenant) DeploymentResult
-        +beginUnsubscribe(subscriptionId, tenant) DeploymentResult
-        +advanceOperation(current, percent) OperationStatus
-    }
-
-    class ManageMtaArchivesUseCase {
-        +uploadArchive(r) UsecaseResult
-        +listArchives(tenantId) MtaArchive[]
-        +getArchive(tenantId, id) MtaArchive
-        +deleteArchive(tenantId, id) UsecaseResult
-    }
-    class ManageMtasUseCase {
-        +deployMta(r) UsecaseResult
-        +updateMta(r) UsecaseResult
-        +listMtas(tenantId) Mta[]
-        +getMta(tenantId, id) Mta
-        +deleteMta(r) UsecaseResult
-    }
-    class ManageMtaOperationsUseCase {
-        +listOperations(tenantId) MtaOperation[]
-        +getOperation(tenantId, id) MtaOperation
-        +pollOperation(tenantId, id) UsecaseResult
-        +abortOperation(r) UsecaseResult
-        +getOperationLogs(tenantId, id) string[]
-    }
-    class ManageMtaSubscriptionsUseCase {
-        +listSubscriptions(tenantId) MtaSubscription[]
-        +getSubscription(tenantId, id) MtaSubscription
-        +subscribe(r) UsecaseResult
-        +unsubscribe(r) UsecaseResult
-    }
-
-    class MtaArchiveController {
-        +registerRoutes(router)
-        +handleUpload()
-        +handleList()
-        +handleGet()
-        +handleDelete()
-    }
-    class MtaController {
-        +registerRoutes(router)
-        +handleDeploy()
-        +handleList()
-        +handleGet()
-        +handleUpdate()
-        +handleDelete()
-    }
-    class MtaOperationController {
-        +registerRoutes(router)
-        +handleList()
-        +handleGet()
-        +handlePoll()
-        +handleAbort()
-        +handleLogs()
-    }
-    class MtaSubscriptionController {
-        +registerRoutes(router)
-        +handleList()
-        +handleGet()
-        +handleSubscribe()
-        +handleUnsubscribe()
-    }
-
-    MtaArchiveController --> ManageMtaArchivesUseCase
-    MtaController --> ManageMtasUseCase
-    MtaOperationController --> ManageMtaOperationsUseCase
-    MtaSubscriptionController --> ManageMtaSubscriptionsUseCase
-
-    ManageMtaArchivesUseCase --> MtaArchiveRepository
-    ManageMtaArchivesUseCase --> DeploymentEngine
-    ManageMtasUseCase --> MtaRepository
-    ManageMtasUseCase --> MtaOperationRepository
-    ManageMtasUseCase --> MtaArchiveRepository
-    ManageMtasUseCase --> DeploymentEngine
-    ManageMtaOperationsUseCase --> MtaOperationRepository
-    ManageMtaOperationsUseCase --> DeploymentEngine
-    ManageMtaSubscriptionsUseCase --> MtaSubscriptionRepository
-    ManageMtaSubscriptionsUseCase --> MtaOperationRepository
-    ManageMtaSubscriptionsUseCase --> DeploymentEngine
-```
-
-## 3. Sequence Diagram — Deploy MTA
-
-```mermaid
-sequenceDiagram
-    participant Client
-    participant MtaController
-    participant ManageMtasUseCase
-    participant MtaArchiveRepository
-    participant DeploymentEngine
-    participant MtaOperationRepository
-    participant MtaRepository
-
-    Client->>MtaController: POST /api/v1/slm/mtas {archiveId, solutionType, ...}
-    MtaController->>ManageMtasUseCase: deployMta(DeployMtaRequest)
-    ManageMtasUseCase->>MtaArchiveRepository: findByTenant(tenantId)
-    MtaArchiveRepository-->>ManageMtasUseCase: MtaArchive[]
-    ManageMtasUseCase->>DeploymentEngine: beginDeploy(archiveId, mtaId, version, tenantId)
-    DeploymentEngine-->>ManageMtasUseCase: DeploymentResult{success, operationId}
-    ManageMtasUseCase->>MtaOperationRepository: save(MtaOperation{queued})
-    ManageMtasUseCase->>MtaRepository: save(Mta{deploying})
-    ManageMtasUseCase-->>MtaController: UsecaseResult{success, operationId}
-    MtaController-->>Client: 202 Accepted {operationId}
-
-    Note over Client,MtaOperationRepository: Client polls operation until finished
-    Client->>MtaOperationController: POST /api/v1/slm/operations/{id}/poll
-    MtaOperationController->>ManageMtaOperationsUseCase: pollOperation(tenantId, id)
-    ManageMtaOperationsUseCase->>DeploymentEngine: advanceOperation(queued, 0%)
-    DeploymentEngine-->>ManageMtaOperationsUseCase: running, 25%
-    ManageMtaOperationsUseCase->>MtaOperationRepository: update(running, 25%)
-    MtaOperationController-->>Client: 200 OK {status: running, progressPercent: 25}
-```
-
-## 4. Sequence Diagram — Subscribe to Provided Solution
-
-```mermaid
-sequenceDiagram
-    participant Subscriber
-    participant MtaSubscriptionController
-    participant ManageMtaSubscriptionsUseCase
-    participant DeploymentEngine
-    participant MtaOperationRepository
-    participant MtaSubscriptionRepository
-
-    Subscriber->>MtaSubscriptionController: POST /api/v1/slm/subscriptions {providerMtaId, ...}
-    MtaSubscriptionController->>ManageMtaSubscriptionsUseCase: subscribe(SubscribeMtaRequest)
-    ManageMtaSubscriptionsUseCase->>DeploymentEngine: beginSubscribe(providerMtaId, providerTenant, subscriberTenant)
-    DeploymentEngine-->>ManageMtaSubscriptionsUseCase: DeploymentResult{success, operationId}
-    ManageMtaSubscriptionsUseCase->>MtaOperationRepository: save(MtaOperation{subscribe, queued})
-    ManageMtaSubscriptionsUseCase->>MtaSubscriptionRepository: save(MtaSubscription{subscribing})
-    ManageMtaSubscriptionsUseCase-->>MtaSubscriptionController: UsecaseResult{success, operationId}
-    MtaSubscriptionController-->>Subscriber: 202 Accepted {operationId}
-```
-
-## 5. State Diagram — MTA Operation Lifecycle
+### Operation
 
 ```mermaid
 stateDiagram-v2
-    [*] --> queued : operation created
-    queued --> running : first poll
-    running --> running : poll (progress < 100%)
-    running --> finished : poll (progress = 100%)
-    running --> failed : error during execution
-    queued --> aborted : abort request
-    running --> aborted : abort request
-    finished --> [*]
-    failed --> [*]
-    aborted --> [*]
+  [*] --> queued
+  queued --> running : first step
+  running --> running : step
+  running --> finished
+  running --> failed : error, archive or provider gone
+  queued --> failed
+  queued --> aborted
+  running --> aborted
 ```
 
-## 6. State Diagram — MTA Solution Status
+### Solution
 
 ```mermaid
 stateDiagram-v2
-    [*] --> deploying : deployMta()
-    deploying --> deployed : operation finished
-    deploying --> failed : operation failed
-    deployed --> updating : updateMta()
-    updating --> deployed : operation finished
-    updating --> failed : operation failed
-    deployed --> deleting : deleteMta()
-    deleting --> deleted : operation finished
-    failed --> deploying : retry deploy
-    deleted --> [*]
+  [*] --> deploying : deploy
+  deploying --> deployed : finished
+  deploying --> failed : failed / aborted
+  failed --> deploying : deploy again
+  deployed --> updating : update
+  failed --> updating : update (a version still runs)
+  updating --> deployed : finished / aborted
+  updating --> failed : failed (previous version stays)
+  deployed --> deleting : undeploy
+  failed --> deleting : undeploy
+  deleting --> [*] : finished
+  deleting --> failed : failed
 ```
 
-## 7. Component Deployment Diagram
+### Subscription
 
 ```mermaid
-C4Container
-    title Solution Lifecycle Management Service — Component Deployment
+stateDiagram-v2
+  [*] --> subscribing : subscribe
+  subscribing --> subscribed : finished
+  subscribing --> failed : failed / aborted
+  failed --> subscribing : subscribe again
+  subscribed --> unsubscribing : unsubscribe
+  unsubscribing --> [*] : finished
+  unsubscribing --> subscribed : aborted
+  unsubscribing --> failed : failed
+```
 
-    Container_Boundary(slm, "solution-lifecycle container") {
-        Component(api, "HTTP API (vibe.d)", "D/vibe.d", "Handles REST requests on port 8097")
-        Component(domain, "Domain Layer", "D structs/classes", "MtaArchive, Mta, MtaOperation, MtaSubscription entities")
-        Component(usecases, "Use Cases", "D classes", "ManageMtaArchives, ManageMtas, ManageMtaOperations, ManageMtaSubscriptions")
-        Component(engine, "DeploymentEngine", "D class", "Domain service: validate, deploy, subscribe, advance operations")
-        Component(repos, "Memory Repositories", "D classes", "In-memory storage implementing repository ports")
+## Sequence — deploy
 
-        Rel(api, usecases, "calls")
-        Rel(usecases, engine, "uses")
-        Rel(usecases, repos, "reads/writes")
-    }
+```mermaid
+sequenceDiagram
+  actor D as Deployer
+  participant UI as Fiori app
+  participant O as OData
+  participant U as SolutionLifecycleUseCase
+  participant W as Operations worker
+  participant G as IDeploymentGateway
+  D->>UI: Deploy (archive, space)
+  UI->>O: DeployMta
+  O->>U: deploy (scope, quota, no active operation)
+  U-->>O: operation queued, solution deploying
+  O-->>UI: operation
+  loop every operationIntervalSeconds
+    W->>U: advanceAll(tenant)
+    U->>G: step(operation, modules)
+    G-->>U: progress, message
+  end
+  U->>U: finished: version, modules, status deployed
+  loop while operations are active
+    UI->>O: read active operations
+    O-->>UI: progress, log
+  end
+```
 
-    Person(developer, "Developer / CI pipeline", "Deploys MTA solutions")
-    System_Ext(mta_registry, "MTA Archive Storage", "Real: Object Store / Nexus")
-    System_Ext(cf_api, "CF Deploy API", "Real: Cloud Foundry or BTP CF Deploy service")
+## Sequence — subscribe
 
-    Rel(developer, api, "HTTP REST", "port 8097")
-    Rel(engine, cf_api, "would call", "in production")
-    Rel(api, mta_registry, "would stream archive to", "in production")
+```mermaid
+sequenceDiagram
+  participant C as Consumer tenant
+  participant U as SolutionLifecycleUseCase
+  participant P as Solutions of the provider tenant
+  C->>U: SubscribeMta(provider, mtaId)
+  U->>P: offered and running?
+  P-->>U: solution
+  U->>U: quota, not yet subscribed
+  U-->>C: operation queued
+  Note over U: the worker advances the operation
+  U->>U: subscription subscribed
+  Note over P: undeploy is refused while subscribed
+```
+
+## Frontend structure
+
+```mermaid
+flowchart TB
+  C[Component.js + manifest.json] --> APP[App view: ShellBar search, notifications, help, user menu; SideNavigation; follows running operations]
+  APP --> OV[Overview]
+  APP --> SO[Solutions] --> SD[SolutionDetail: info, modules, operations]
+  APP --> AR[Archives]
+  APP --> OP[Operations]
+  APP --> SU[Subscriptions and offers]
+  APP --> AD[Admin: users, roles, tenants, audit log]
+  BC[BaseController: dialogs, actions, navigation, filters] -.-> OV & SO & SD & AR & OP & SU & AD
+  M[model: models, dialogs, formatter, session, settings, notifications] -.-> BC
+  F[fragments: Archive, Deploy, Update, Subscribe, Operation, Login, Password, Profile, Settings, Help, User, Role, Tenant] -.-> BC
 ```

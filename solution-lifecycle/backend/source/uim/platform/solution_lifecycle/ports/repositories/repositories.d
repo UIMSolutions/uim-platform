@@ -12,22 +12,22 @@ mixin(ShowModule!());
 
 @safe:
 
-/// Situations and rules reference their template ("situationTemplateId").
-interface ISituationTemplateRepository : ISolutionLifecycleRepository!(SituationTemplate, SituationTemplateId) {
+/// Archives and solutions are found by their "mtaId".
+interface IMtaArchiveRepository : ISolutionLifecycleRepository!(MtaArchive, MtaArchiveId) {
 }
 
-interface ISituationRepository : ISolutionLifecycleRepository!(Situation, SituationId) {
-  /// Number of situations of a template that are not closed.
-  size_t countOpen(TenantId t, SituationTemplateId template_);
+/// Solutions reference their "archiveId".
+interface IMtaRepository : ISolutionLifecycleRepository!(Mta, MtaId) {
 }
 
-interface ISituationActionRepository : ISolutionLifecycleRepository!(SituationAction, SituationActionId) {
+/// Operations reference "solutionId", "subscriptionId" and "archiveId".
+interface IMtaOperationRepository : ISolutionLifecycleRepository!(MtaOperation, MtaOperationId) {
+  /// The queued and running operations, oldest first.
+  MtaOperation[] findActive(TenantId t);
 }
 
-/// Rules also reference their action ("actionId").
-interface IAutomationRuleRepository : ISolutionLifecycleRepository!(AutomationRule, AutomationRuleId) {
-  /// Number of active rules of the tenant (quota).
-  size_t countActive(TenantId t);
+/// Subscriptions reference their "providerTenantId".
+interface IMtaSubscriptionRepository : ISolutionLifecycleRepository!(MtaSubscription, MtaSubscriptionId) {
 }
 
 /// The tenant registry (stored in the provider tenant).
@@ -51,21 +51,14 @@ interface ILogEntryRepository : ISolutionLifecycleRepository!(LogEntry, LogEntry
   LogEntry[] findSince(TenantId t, long since);
 }
 
-/// Metadata of the stored files.
-interface IStoredFileRepository : ISolutionLifecycleRepository!(StoredFile, StoredFileId) {
-  /// Sum of the sizes of the tenant's files (quota).
-  long totalBytes(TenantId t);
-}
-
 /// All repositories (passed to the interactors as one bundle).
 struct SolutionLifecycleRepositories {
-  ISituationTemplateRepository templates;
-  ISituationRepository situations;
-  ISituationActionRepository actions;
-  IAutomationRuleRepository rules;
+  IMtaArchiveRepository archives;
+  IMtaRepository solutions;
+  IMtaOperationRepository operations;
+  IMtaSubscriptionRepository subscriptions;
   ITenantEntryRepository tenants;
   IRoleRepository roles;
   IUserAccountRepository users;
   ILogEntryRepository logs;
-  IStoredFileRepository files;
 }

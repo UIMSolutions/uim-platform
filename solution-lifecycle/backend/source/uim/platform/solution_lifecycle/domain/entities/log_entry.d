@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// An entry of the audit log: what happened (event type, e.g.
-/// "situation.resolved"), to which resource (subject), by whom (createdBy) and
+/// "solution.deployed"), to which resource (subject), by whom (createdBy) and
 /// when (createdAt). Entries carry ids, states and changed field names —
 /// never passwords or tokens.
 module uim.platform.solution_lifecycle.domain.entities.log_entry;
@@ -48,14 +48,11 @@ LogCategory categoryOf(string eventType) pure {
   case "log":
   case "tenant":
     return LogCategory.administration;
-  case "template":
-  case "action":
-  case "automationRule":
-    return eventType.endsWith(".created") || eventType.endsWith(".updated") || eventType.endsWith(".deleted")
-      || eventType.endsWith(".activated") || eventType.endsWith(".deactivated") ? LogCategory.configuration
-      : LogCategory.operation;
-  case "situation":
-  case "file":
+  case "archive":
+    return LogCategory.configuration;
+  case "solution":
+  case "subscription":
+  case "operation":
     return LogCategory.operation;
   default:
     return LogCategory.system;
@@ -68,7 +65,7 @@ LogSeverity severityOf(string eventType) pure {
     return LogSeverity.error;
   if (eventType.endsWith(".failed") || eventType.endsWith(".locked") || eventType.endsWith(".deleted")
     || eventType.endsWith(".purged") || eventType.endsWith(".suspended") || eventType.endsWith(".offboarded")
-    || eventType.endsWith(".expired") || eventType.endsWith(".escalated") || eventType.endsWith(".dismissed"))
+    || eventType.endsWith(".expired") || eventType.endsWith(".aborted") || eventType.endsWith(".undeployed") || eventType.endsWith(".unsubscribed"))
     return LogSeverity.warning;
   return LogSeverity.info;
 }
@@ -76,9 +73,9 @@ LogSeverity severityOf(string eventType) pure {
 ///
 unittest {
   assert(categoryOf("login.failed") == LogCategory.security && severityOf("login.failed") == LogSeverity.warning);
-  assert(categoryOf("template.created") == LogCategory.configuration && severityOf("template.created") == LogSeverity.info);
-  assert(categoryOf("template.activated") == LogCategory.configuration && categoryOf("automationRule.executed") == LogCategory.operation);
-  assert(categoryOf("situation.resolved") == LogCategory.operation && severityOf("situation.escalated") == LogSeverity.warning);
+  assert(categoryOf("archive.created") == LogCategory.configuration && severityOf("archive.created") == LogSeverity.info);
+  assert(categoryOf("solution.deployed") == LogCategory.operation && severityOf("solution.undeployed") == LogSeverity.warning);
+  assert(categoryOf("subscription.subscribed") == LogCategory.operation && severityOf("operation.failed") == LogSeverity.warning);
   assert(categoryOf("user.created") == LogCategory.administration && categoryOf("seed") == LogCategory.system);
   LogEntry e;
   e.id = LogEntryId("x");

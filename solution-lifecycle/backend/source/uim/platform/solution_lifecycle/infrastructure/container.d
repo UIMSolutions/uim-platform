@@ -22,13 +22,13 @@ class SolutionLifecycleContainer {
   SolutionLifecycleRepositories repositories;
   SolutionLifecyclePorts ports;
   HousekeepingMetrics metrics;
-  IFileContentStore fileContents; /// bytes of the stored files
+  IDeploymentGateway deployments; /// the deployer behind the operations
   ODataEngine engine; /// drives OData, REST and the CLI
   SecuritySetup security; /// authentication mode, verifier and token issuer
 
-  /// storage and clock may be injected (tests); defaults follow the configuration.
+  /// storage, clock and deployer may be injected (tests); defaults follow the configuration.
   this(SolutionLifecycleConfig config, StorageSetup storage = StorageSetup.init, IClock clock = null,
-    IFileContentStore fileContents = null) {
+    IDeploymentGateway deployments = null) {
     this.config = config;
     setDefaultLanguage(config.defaultLanguage);
     if (storage.store is null)
@@ -41,8 +41,7 @@ class SolutionLifecycleContainer {
 
     // driven adapters
     repositories = createRepositories(store);
-    this.fileContents = fileContents !is null ? fileContents
-      : createFileContentStore(config.fileStore, storage.kind, config.fileDirectory);
+    this.deployments = deployments !is null ? deployments : new SimulatedDeploymentGateway;
     audit = new LoggingAuditTrail(config.persistAuditLog ? repositories.logs : null, this.clock);
 
     // security (token verification and issuing, password hashing)
@@ -55,20 +54,17 @@ class SolutionLifecycleContainer {
       return new T(repositories, this.clock, audit, unitOfWork, p, extra);
     }
 
-    ports.templates = wire!ManageTemplatesUseCase();
-    ports.situations = wire!ManageSituationsUseCase();
-    ports.actions = wire!ManageActionsUseCase();
-    ports.rules = wire!ManageRulesUseCase();
+    ports.archives = wire!ManageArchivesUseCase();
+    auto lifecycle = wire!SolutionLifecycleUseCase(this.deployments);
+    ports.solutions = lifecycle;
+    ports.operations = lifecycle;
     ports.housekeeping = wire!HousekeepingUseCase();
     auto access = wire!AccessUseCase(cast(IPasswordHasher) hasher, security.issuer);
     ports.authentication = access;
     ports.users = access;
     auto roles = wire!ManageRolesUseCase();
     ports.roles = roles;
-    auto tenants = wire!ManageTenantsUseCase(cast(IManageRoles) roles, cast(IManageUsers) access);
-    tenants.fileContents = this.fileContents;
-    ports.tenants = tenants;
-    ports.files = wire!ManageFilesUseCase(this.fileContents);
+    ports.tenants = wire!ManageTenantsUseCase(cast(IManageRoles) roles, cast(IManageUsers) access);
     ports.auditLog = wire!AuditLogUseCase();
     ports.statistics = new SolutionLifecycleStatisticsService(repositories, this.clock, p);
     ports.notifications = new NotificationService(repositories, this.clock, p);

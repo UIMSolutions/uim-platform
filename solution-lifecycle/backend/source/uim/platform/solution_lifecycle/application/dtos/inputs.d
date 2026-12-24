@@ -15,51 +15,21 @@ mixin(ShowModule!());
 @safe:
 
 /// The inputs carry the maintainable attributes under the names of the
-/// entity (see application.services.mapping). Computed attributes (states,
-/// resolution, statistics) are not part of them.
-struct TemplateInput {
-  string name;
-  string description;
-  string category;
-  string severity;
-  string entityType;
-  string sourceSystem;
-  int resolutionHours = 24;
-  string[] labels;
-}
+/// entity (see application.services.mapping). Computed attributes (modules,
+/// validation, statistics) are not part of them.
 
-/// A reported situation; severity "" = the default of the template.
-struct SituationInput {
-  string situationTemplateId;
-  string name;
+/// Registering an archive. With a descriptor (mtad as JSON) id and version
+/// may be omitted.
+struct ArchiveInput {
+  string fileName;
+  string mtaId;
+  string mtaVersion;
   string description;
-  string entityId;
-  string contextData;
-  string severity;
-  string assignedTo;
-}
-
-struct ActionInput {
-  string name;
-  string description;
-  string actionType;
-  string target;
-  string parameters;
-  bool requiresConfirmation;
-  string status;
-}
-
-struct RuleInput {
-  string situationTemplateId;
-  string actionId;
-  string name;
-  string description;
-  string conditionField;
-  string conditionOperator;
-  string conditionValue;
-  int priority = 100;
-  bool autoResolve;
-  string status;
+  string namespace_;
+  long fileSizeBytes;
+  string checksum;
+  string[] targetPlatforms;
+  string descriptor;
 }
 
 /// Onboarding: adminPassword is the initial password of the tenant's

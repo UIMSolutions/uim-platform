@@ -1,0 +1,18 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:u="sap.ui.unified">
+  <Dialog id="updateDialog" title="{i18n>updateSolution}" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colSolution}"/>
+      <Text text="{parts: ['view>/form/update/number', 'view>/form/update/current'], formatter: '.joinDot'}"/>
+      <Label text="{i18n>colArchive}" required="true"/>
+      <Select id="updateArchive" selectedKey="{view>/form/update/archiveId}" width="100%" items="{path: 'view>/archiveChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>text}"/>
+      </Select>
+      <Label text="{i18n>colExtension}"/>
+      <TextArea value="{view>/form/update/extensionDescriptor}" rows="4" width="100%" class="plMono"/>
+      <Label text=""/>
+      <Text text="{i18n>extensionHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="updateSave" text="{i18n>update}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

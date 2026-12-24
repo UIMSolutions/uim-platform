@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Parsing of the string valued domain enumerations (case insensitive;
-/// "IN_PROGRESS", "in-progress" and "inProgress" name the same value).
+/// "LAST_24H", "last-24h" and "last24h" name the same value).
 module uim.platform.solution_lifecycle.domain.enumerations.parse;
 
 import std.traits : EnumMembers;
@@ -51,10 +51,10 @@ E domainEnumOr(E)(string text, E fallback) if (is(E : string) && is(E == enum)) 
 
 ///
 unittest {
-  assert(parseDomainEnum!SituationStatus("IN_PROGRESS", "status") == SituationStatus.inProgress);
-  assert(parseDomainEnum!SituationStatus("in-progress", "status") == SituationStatus.inProgress);
+  assert(parseDomainEnum!MtaStatus("DEPLOYED", "status") == MtaStatus.deployed);
+  assert(parseDomainEnum!OperationType("un-deploy", "status") == OperationType.undeploy);
   assert(parseDomainEnumOr!TenantPlan("", TenantPlan.standard, "plan") == TenantPlan.standard);
-  assert(domainEnumOr!SituationStatus("garbage", SituationStatus.open) == SituationStatus.open);
+  assert(domainEnumOr!MtaStatus("garbage", MtaStatus.failed) == MtaStatus.failed);
   assert(failsWith(SolutionLifecycleErrorKind.invalid, () { parseDomainEnum!TenantPlan("gold", "plan"); }));
   assert(domainEnumValues!TenantStatus == ["active", "suspended"]);
 }

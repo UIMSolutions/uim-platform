@@ -6,7 +6,7 @@
 module uim.platform.solution_lifecycle.domain.enumerations;
 
 public {
-  import uim.platform.solution_lifecycle.domain.enumerations.automation;
+  import uim.platform.solution_lifecycle.domain.enumerations.solutions;
   import uim.platform.solution_lifecycle.domain.enumerations.platform;
   import uim.platform.solution_lifecycle.domain.enumerations.parse;
 }

@@ -5,8 +5,8 @@
 *****************************************************************************************************************/
 /// Background worker (vibe.d timer, same fiber scheduler as the server):
 /// every housekeepingIntervalSeconds the housekeeping use case runs for the
-/// configured worker tenants and every active tenant of the registry (revoked
-/// overdue escalation, situation and audit log retention).
+/// configured worker tenants and every active tenant of the registry (operation
+/// and audit log retention).
 /// Runs never overlap and never throw.
 module uim.platform.solution_lifecycle.infrastructure.workers.housekeeping;
 

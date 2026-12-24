@@ -8,4 +8,5 @@ module uim.platform.solution_lifecycle.ports.gateways;
 public {
   import uim.platform.solution_lifecycle.ports.gateways.clock;
   import uim.platform.solution_lifecycle.ports.gateways.credentials;
+  import uim.platform.solution_lifecycle.ports.gateways.deployments;
 }

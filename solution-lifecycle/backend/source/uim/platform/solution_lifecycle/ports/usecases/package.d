@@ -7,8 +7,7 @@ module uim.platform.solution_lifecycle.ports.usecases;
 
 public {
   import uim.platform.solution_lifecycle.ports.usecases.access;
-  import uim.platform.solution_lifecycle.ports.usecases.automation;
-  import uim.platform.solution_lifecycle.ports.usecases.files;
   import uim.platform.solution_lifecycle.ports.usecases.logging;
   import uim.platform.solution_lifecycle.ports.usecases.resources;
+  import uim.platform.solution_lifecycle.ports.usecases.solutions;
 }

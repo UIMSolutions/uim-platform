@@ -3,8 +3,9 @@ sap.ui.define([], function () {
 
   /**
    * Read state of the notifications. The backend computes the
-   * notifications (escalated, overdue, critical or assigned situations, quotas, changes of others, locked users …) with stable ids; which of them the user has read is kept
-   * in localStorage per tenant and user. Ids no longer delivered are
+   * notifications (failed, running and finished operations, available
+   * updates, quotas, changes of others, locked users …) with stable ids;
+   * which of them the user has read is kept in localStorage per tenant and user. Ids no longer delivered are
    * forgotten so the list does not grow.
    */
   var PREFIX = "uim.solutionlifecycle.read.";

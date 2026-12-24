@@ -12,8 +12,8 @@
       "scope": "$XSAPPNAME.Read"
     },
     {
-      "source": "^/api/v1/solution-lifecycle/(.*)$",
-      "target": "/api/v1/solution-lifecycle/$1",
+      "source": "^/api/v1/slm/(.*)$",
+      "target": "/api/v1/slm/$1",
       "destination": "solution-lifecycle-srv",
       "authenticationType": "xsuaa",
       "csrfProtection": true,

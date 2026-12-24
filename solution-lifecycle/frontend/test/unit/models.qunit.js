@@ -11,18 +11,17 @@ sap.ui.define(["uim/solutionlifecycle/model/models", "uim/solutionlifecycle/mode
     assert.strictEqual(models.number("1433"), 1433);
     assert.strictEqual(models.number(""), undefined);
     assert.strictEqual(models.number("x"), "x");
-    assert.strictEqual(models.entityPath("SituationTemplates", "it's"), "/SituationTemplates('it''s')");
+    assert.strictEqual(models.entityPath("MtaArchives", "it's"), "/MtaArchives('it''s')");
   });
 
-  QUnit.test("situation states, operators and targets", function (assert) {
-    assert.deepEqual(models.nextStatuses("open"), ["inProgress", "escalated", "resolved", "dismissed"]);
-    assert.deepEqual(models.nextStatuses("escalated"), ["inProgress", "resolved", "dismissed"], "no way back to open");
-    assert.deepEqual(models.nextStatuses("resolved"), ["open"], "closed situations can only be reopened");
-    assert.deepEqual(models.nextStatuses("unknown"), []);
-    assert.ok(models.isClosed("dismissed") && !models.isClosed("escalated"));
-    assert.ok(models.needsValue("equals") && !models.needsValue("always") && !models.needsValue("isEmpty"));
-    assert.ok(models.targetHint("webhook").indexOf("https://") === 0);
-    assert.strictEqual(models.targetHint("unknown"), "");
+  QUnit.test("modules and descriptors", function (assert) {
+    assert.deepEqual(models.modules("[{\"name\": \"srv\"}]"), [{ name: "srv" }]);
+    assert.deepEqual(models.modules(""), []);
+    assert.deepEqual(models.modules("{"), [], "no JSON: no modules");
+    assert.deepEqual(models.descriptorFacts("{\"ID\": \"a.b\", \"version\": \"1.0.0\"}"),
+      { mtaId: "a.b", mtaVersion: "1.0.0", description: "" });
+    assert.strictEqual(models.descriptorFacts("ID: a.b"), null, "YAML is not taken");
+    assert.strictEqual(models.descriptorFacts("[]"), null);
   });
 
   QUnit.test("forms and the view model", function (assert) {
@@ -31,12 +30,11 @@ sap.ui.define(["uim/solutionlifecycle/model/models", "uim/solutionlifecycle/mode
       assert.ok(forms[key], key + " form");
     });
     var view = models.createViewModel();
-    assert.deepEqual(view.getProperty("/lists/situationSeverities").map(function (i) { return i.key; }),
-      ["low", "medium", "high", "critical"]);
-    assert.strictEqual(view.getProperty("/lists/situationStates").length, 5);
-    assert.strictEqual(view.getProperty("/lists/conditionOperators").length, 11);
+    assert.deepEqual(view.getProperty("/lists/solutionTypes").map(function (i) { return i.key; }), ["standard", "provided"]);
+    assert.strictEqual(view.getProperty("/lists/operationTypes").length, 5);
+    assert.strictEqual(view.getProperty("/lists/operationStates").length, 5);
     assert.strictEqual(view.getProperty("/notifications/unread"), 0);
-    assert.deepEqual(view.getProperty("/templateChoices"), []);
-    assert.strictEqual(models.KPIS[0][0], "openSituations");
+    assert.deepEqual(view.getProperty("/archiveChoices"), []);
+    assert.strictEqual(models.KPIS[0][0], "deployedSolutions");
   });
 });

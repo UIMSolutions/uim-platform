@@ -1,251 +1,151 @@
-# Solution Lifecycle Management Service
+# Solution Lifecycle Service
 
+Manages multitarget applications (MTA) of a tenant from the archive to the running solution: deploy, update, undeploy, and subscribe to solutions of other tenants. Part of the UIM platform, modelled on SAP Solution Lifecycle Management.
 
-## Documentation update
+An **archive** holds one version of an MTA; its deployment descriptor supplies id, version, modules and dependencies. Deploying it into a space creates a **solution**. Every deployment, update, undeployment and subscription runs as an **operation** with progress and log. **Provided** solutions are offered to the other tenants, which use them through **subscriptions**.
 
-This document is maintained alongside the implementation, deployment manifests, and tests for the same package so the service documentation stays aligned with the codebase.
+- **Backend**: D, vibe.d 0.10.7 and uim-framework (hexagonal architecture). It serves REST, OData v4 for SAP Fiori, a built-in JWT login and a CLI.
+- **Frontend**: SAP Fiori 3 / OpenUI5 (English and German).
+- **Approuter**: XSUAA login and routing on SAP BTP. `mta.yaml` deploys all modules together.
 
-A D-language microservice implementing the core features of the **SAP Solution Lifecycle Management service for SAP BTP**. Built with [vibe.d](https://vibed.org/) using **Clean Architecture** (Hexagonal/Ports-and-Adapters) principles.
-
-## Overview
-
-The Solution Lifecycle Management (SLM) service provides a full API for managing the lifecycle of **Multi-Target Applications (MTA)** — the packaging and deployment format for SAP BTP solutions. It supports uploading MTA archives, deploying standard and provided solutions, subscribing to third-party solutions, tracking async operations, and transporting across landscapes.
-
-## Features
-
-| Feature | Description |
-|---|---|
-| MTA Archive Management | Upload, validate, list, and delete `.mtar` archive files |
-| Solution Deployment | Deploy standard, provided, and subscribed MTA solutions |
-| Solution Update | Update deployed MTAs with new archive versions |
-| Solution Deletion | Async delete with operation tracking |
-| Async Operations | Queue-based operation lifecycle (deploy/update/delete/subscribe/unsubscribe/abort) |
-| Operation Logs | Streaming log lines per async operation |
-| Subscription Management | Subscribe/unsubscribe to solutions provided by other subaccounts |
-| Extension Descriptors | Apply YAML extension descriptors on deploy/subscribe |
-| Multi-Tenancy | All operations scoped via `X-Tenant-Id` HTTP header |
-| Health Endpoint | Liveness/readiness probe at `/api/v1/health` |
-
-## Architecture
+> **The deployer is simulated.** Operations go through their steps, but no platform is called. A real deployer implements `IDeploymentGateway` (`ports/gateways/deployments.d`) and is wired in the container. The service keeps the facts and the descriptor of an archive, not the `.mtar` file.
 
 ```
 solution-lifecycle/
-├── source/
-│   ├── app.d                              # Entry point — composition root
-│   └── uim/platform/solution_lifecycle/
-│       ├── package.d                      # Umbrella module import
-│       ├── domain/
-│       │   ├── types.d                    # ID structs, enums
-│       │   ├── entities/
-│       │   │   ├── mta_archive.d          # Uploaded MTA archive
-│       │   │   ├── mta.d                  # Deployed MTA solution + modules
-│       │   │   ├── mta_operation.d        # Async operation record
-│       │   │   └── mta_subscription.d     # Subscription to provided solution
-│       │   ├── ports/repositories/        # Repository interfaces (driven ports)
-│       │   └── services/
-│       │       └── deployment_engine.d    # Domain service: deploy/validate logic
-│       ├── application/
-│       │   ├── dto.d                      # Request DTOs
-│       │   └── usecases/manage/
-│       │       ├── mta_archives.d         # Upload / list / delete archives
-│       │       ├── mtas.d                 # Deploy / update / list / delete MTAs
-│       │       ├── mta_operations.d       # Poll / abort / log operations
-│       │       └── mta_subscriptions.d    # Subscribe / unsubscribe
-│       ├── infrastructure/
-│       │   ├── config.d                   # SrvConfig, loadConfig()
-│       │   ├── container.d                # buildContainer() DI wiring
-│       │   └── persistence/memory/        # In-memory repository implementations
-│       └── presentation/
-│           └── http/controllers/
-│               ├── mta_archive.d          # /api/v1/slm/mta-archives
-│               ├── mta.d                  # /api/v1/slm/mtas
-│               ├── mta_operation.d        # /api/v1/slm/operations
-│               └── mta_subscription.d     # /api/v1/slm/subscriptions
-├── k8s/
-│   ├── deployment.yaml
-│   ├── service.yaml
-│   └── configmap.yaml
-├── Dockerfile
-├── Containerfile
-├── dub.sdl
-├── README.md
-├── UML.md
-└── NAFv4.md
+├── mta.yaml                 MTA descriptor (backend, approuter, XSUAA, MongoDB, config)
+├── backend/                 D / vibe.d service
+│   ├── config/default.json  defaults (overridden by SOLUTION_LIFECYCLE_* variables and VCAP_SERVICES)
+│   ├── docs/                lifecycle, descriptors and the deployment gateway
+│   ├── source/uim/platform/solution_lifecycle/
+│   │   ├── domain/          entities, enumerations, versions, descriptors, upgrades, quotas, messages (en/de)
+│   │   ├── ports/           driving ports (use cases, services) and driven ports (repositories, gateways, clock)
+│   │   ├── application/     use cases, application services (statistics, notifications, search, demo data), DTOs
+│   │   ├── persistence/     repositories, mappers, storages (memory, JSON file, SQLite, MongoDB)
+│   │   ├── infrastructure/  configuration, security (JWT/XSUAA), i18n, logging, monitoring, clients, workers
+│   │   └── presentation/    OData v4, REST, auth and health controllers, Fiori file server, CLI
+│   ├── source/app.d         HTTP server (composition root)
+│   ├── source/cli.d         command line
+│   └── tests/               end-to-end flows
+├── frontend/                OpenUI5 app (view, controller, model, fragment, i18n, localService, test)
+├── approuter/               @sap/approuter, xs-app.json, xs-security.json (default-env.json is git-ignored)
+└── k8s/                     Kubernetes manifests (secret.example.yaml is a template)
 ```
 
-## API Endpoints
+See [naf.md](naf.md) for the architecture description, [uml.md](uml.md) for the diagrams and [backend/docs/solution-lifecycle.md](backend/docs/solution-lifecycle.md) for the lifecycle rules.
 
-### MTA Archives — `/api/v1/slm/mta-archives`
+## Quick start
 
-| Method | Path | Description |
-|---|---|---|
-| `POST` | `/api/v1/slm/mta-archives` | Register/upload an MTA archive metadata |
-| `GET` | `/api/v1/slm/mta-archives` | List all archives for the tenant |
-| `GET` | `/api/v1/slm/mta-archives/{id}` | Get a specific archive |
-| `DELETE` | `/api/v1/slm/mta-archives/{id}` | Delete an archive |
-
-**POST request body:**
-```json
-{
-  "fileName": "my-app-1.0.0.mtar",
-  "mtaId": "com.example.my-app",
-  "mtaVersion": "1.0.0",
-  "fileSizeBytes": 204800,
-  "checksum": "sha256:abc123...",
-  "uploadedBy": "user@example.com",
-  "namespace": "",
-  "targetPlatforms": ["CF", "NEO"]
-}
-```
-
-### MTA Solutions — `/api/v1/slm/mtas`
-
-| Method | Path | Description |
-|---|---|---|
-| `POST` | `/api/v1/slm/mtas` | Deploy an MTA from archive (async, returns operationId) |
-| `GET` | `/api/v1/slm/mtas` | List all deployed MTAs for the tenant |
-| `GET` | `/api/v1/slm/mtas/{id}` | Get a specific deployed MTA |
-| `PUT` | `/api/v1/slm/mtas/{id}` | Update MTA with new archive version (async) |
-| `DELETE` | `/api/v1/slm/mtas/{id}` | Delete a deployed MTA (async) |
-
-**POST deploy request body:**
-```json
-{
-  "archiveId": "<archive-id>",
-  "solutionType": "standard",
-  "spaceId": "my-cf-space",
-  "deployedBy": "user@example.com",
-  "namespace": "",
-  "extensionDescriptor": ""
-}
-```
-
-**Response (202 Accepted):**
-```json
-{
-  "operationId": "op-tenant01-1234567890",
-  "message": "Deploy operation started"
-}
-```
-
-### Async Operations — `/api/v1/slm/operations`
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/v1/slm/operations` | List all operations for the tenant |
-| `GET` | `/api/v1/slm/operations/{id}` | Get operation details and current status |
-| `POST` | `/api/v1/slm/operations/{id}/poll` | Advance operation one step (mock simulation) |
-| `POST` | `/api/v1/slm/operations/{id}/abort` | Abort a running operation |
-| `GET` | `/api/v1/slm/operations/{id}/logs` | Retrieve streaming log lines |
-
-**Operation status values:** `queued` → `running` → `finished` / `failed` / `aborted`
-
-### Subscriptions — `/api/v1/slm/subscriptions`
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/v1/slm/subscriptions` | List all subscriptions for the tenant |
-| `GET` | `/api/v1/slm/subscriptions/{id}` | Get a specific subscription |
-| `POST` | `/api/v1/slm/subscriptions` | Subscribe to a provided solution (async) |
-| `DELETE` | `/api/v1/slm/subscriptions/{id}` | Unsubscribe from a solution (async) |
-
-**POST subscribe request body:**
-```json
-{
-  "providerMtaId": "com.example.provider-app",
-  "providerTenantId": "provider-tenant-001",
-  "providerSpaceId": "provider-space",
-  "subscribedBy": "user@example.com",
-  "extensionDescriptor": ""
-}
-```
-
-### Health — `/api/v1/health`
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/v1/health` | Service health check |
-
-**Response:**
-```json
-{ "status": "UP", "service": "solution-lifecycle" }
-```
-
-## Solution Types
-
-| Type | Description |
-|---|---|
-| `standard` | Deployed only in the deploying subaccount; no subscription possible |
-| `provided` | Deployed and made available for other subaccounts to subscribe |
-| `subscribed` | A solution subscribed from a provider subaccount |
-
-## MTA Module Types
-
-| Type | Runtime |
-|---|---|
-| `java.main` | SAP BTP Java (main) |
-| `java.tomcat` | SAP BTP Java (Tomcat) |
-| `html5.application` | SAP HTML5 Application Repository |
-| `nodejs` | Node.js runtime |
-| `portal.site` | SAP Fiori Launchpad site |
-| `jobscheduler` | SAP Job Scheduling service |
-| `com.sap.application.content` | Content deployment |
-
-## Build
+The upstream uim-framework `~main` currently builds with **dmd** only.
 
 ```bash
-# Build binary
-cd solution-lifecycle
-dub build --config=defaultRun
+cd backend
+dub build --compiler=dmd                    # HTTP server
+dub build --compiler=dmd --config=cli       # command line
+dub test  --compiler=dmd                    # unit tests and end-to-end flows
 
-# Run tests
-dub test --config=defaultTest
-
-# Run locally
-./build/uim-solution-lifecycle-platform-service
+SOLUTION_LIFECYCLE_JWT_SECRET=$(openssl rand -base64 48) SOLUTION_LIFECYCLE_ADMIN_PASSWORD='change me now' \
+  ./build/uim-solution-lifecycle-platform-service
+# http://localhost:8097/app/index.html  (user admin)
 ```
 
-## Docker
+"Create demo content" on the overview adds five archives, four solutions (one with an update, one provided, one failed) and their operations. With `SOLUTION_LIFECYCLE_AUTH_MODE=open` the service runs without a login (development only).
 
 ```bash
-# Build image (Docker)
-docker build -f solution-lifecycle/Dockerfile -t uim-solution-lifecycle-platform-service:latest .
-
-# Build image (Podman)
-podman build -f solution-lifecycle/Containerfile -t uim-solution-lifecycle-platform-service:latest .
-
-# Run container
-docker run -p 8097:8097 \
-  -e SOLUTION_LIFECYCLE_HOST=0.0.0.0 \
-  -e SOLUTION_LIFECYCLE_PORT=8097 \
-  uim-solution-lifecycle-platform-service:latest
+./build/uim-solution-lifecycle-cli seed
+./build/uim-solution-lifecycle-cli register mtad.json --file-name=shop.mtar
+./build/uim-solution-lifecycle-cli deploy shop-1.2.0 --space=qa --wait
+./build/uim-solution-lifecycle-cli solutions --status=deployed
+./build/uim-solution-lifecycle-cli upgrade <solution id> shop-1.2.0 --wait
+./build/uim-solution-lifecycle-cli operation-log <operation id>
 ```
 
-## Kubernetes
+## Features
 
-```bash
-kubectl apply -f solution-lifecycle/k8s/configmap.yaml
-kubectl apply -f solution-lifecycle/k8s/deployment.yaml
-kubectl apply -f solution-lifecycle/k8s/service.yaml
+- **Archives**: registered with a deployment descriptor (mtad as JSON), or with id and version alone. The descriptor is checked: names are unique and every required name is provided. The content is fixed afterwards; an archive in use cannot be deleted.
+- **Solutions**: one MTA id per space. Deploy, update to another archive of the same id (with an optional extension descriptor), undeploy. A failed update keeps the previous version and marks the solution as failed. Newer archives are shown as available updates.
+- **Operations**: one at a time per solution, advanced by a worker (`operationIntervalSeconds`) or by polling. They can be aborted; the solution then returns to its previous state.
+- **Subscriptions**: solutions of type *provided* are offered to all other active tenants. A solution with subscribers cannot be undeployed.
+- **Overview**: key figures that lead to the filtered lists, quotas of the plan, running and failed operations, available updates.
+- **Header**: central search (solutions, archives, operations, subscriptions; users, roles and tenants for administrators), notifications (failed, running and finished operations, updates, quotas, locked users, changes of others) and help for the current page.
+- **User menu**: profile, password change, language (English / German), settings (theme, density, start page, notification polling) and sign-out.
+- **Administration**: users (create, lock, unlock, roles), roles (scopes), tenants and the audit log.
 
-# Port-forward for local testing
-kubectl port-forward svc/cloud-solution-lifecycle 8097:8097
-```
+## Permissions
+
+| Scope | Allows | Built-in role |
+|---|---|---|
+| Read | read archives, solutions, operations, subscriptions and key figures | Viewer |
+| Deploy | register archives, deploy, update, subscribe, abort operations (includes Read) | Deployer |
+| Manage | undeploy, unsubscribe, delete archives, demo content, housekeeping (includes Deploy) | SolutionManager |
+| Admin | users, roles, audit log and tenants | Administrator |
+
+The same scopes and roles are defined for XSUAA in `approuter/xs-security.json` (role collections `SolutionLifecycleViewer`, `SolutionLifecycleDeployer`, `SolutionLifecycleSolutionManager`, `SolutionLifecycleAdministrator`).
+
+## Multi tenancy
+
+Every tenant has its own archives, solutions, operations, subscriptions, users and roles. The tenant comes from the token (the `zid` claim with XSUAA), never from a header or a parameter. The provider tenant (`defaultTenant`) keeps the registry: it onboards tenants with a plan and a first administrator, suspends them (no sign-in, tokens stop working) and offboards them (all data is removed).
+
+| Plan | Solutions | Subscriptions | Users |
+|---|---|---|---|
+| free | 5 | 5 | 5 |
+| standard | 100 | 100 | 100 |
+| enterprise | unlimited | unlimited | unlimited |
+
+The limits can be overridden per tenant. On SAP BTP `xs-security.json` uses `tenant-mode: dedicated`: subscribing other subaccounts through the SaaS registry (`shared` mode with its callbacks) is not included.
+
+## Security
+
+- Built-in login: HS256 tokens, PBKDF2 passwords, lockout after failed attempts. On SAP BTP an XSUAA binding switches to XSUAA (RS256) behind the approuter.
+- Without `jwtSecret` the service uses a random secret per start: tokens end with the process and do not work across instances. Set the secret (at least 32 characters) and the first administrator's password through the environment or the `solution-lifecycle-config` service, never in `default.json`.
+- Every change is recorded in the audit log.
+
+## API
+
+REST under `/api/v1/slm`. Every call goes through the OData engine, so validation and authorization are the same. Lists take `$filter`, `$orderby`, `$top`, `$skip` and `$search`.
+
+| Method | Path | |
+|---|---|---|
+| GET/POST/PUT/PATCH/DELETE | `/mta-archives`, `/tenants`, `/users`, `/roles` | |
+| GET, POST, PUT, DELETE | `/mtas` | deploy, update, undeploy: 202 with the operation |
+| GET, POST, DELETE | `/subscriptions` | subscribe, unsubscribe: 202 with the operation |
+| GET | `/provided-solutions`, `/operations`, `/operations/{id}/logs`, `/mtas/{id}/operations`, `/logs` | |
+| POST | `/operations/{id}/poll`, `/operations/{id}/abort` | |
+| GET | `/notifications`, `/search?q=…`, `/statistics`, `/capabilities`, `/meta` | |
+| POST | `/users/{id}/unlock`, `/housekeeping`, `/logs/purge`, `/demo-data` | |
+
+OData v4 under `/odata/v4/solution-lifecycle`: the sets MtaArchives, Mtas, MtaOperations, MtaSubscriptions, ProvidedSolutions, Tenants, Users, Roles and LogEntries, the singleton Statistics and the actions DeployMta, UpdateMta, UndeployMta, PollOperation, AbortOperation, SubscribeMta, UnsubscribeMta, RunHousekeeping, UnlockUser, PurgeLogs and SeedDemoData.
+
+Authentication: `GET /auth/config`, `POST /auth/login`, `GET` and `PATCH /auth/me` (profile), `POST /auth/password`, `POST /auth/logout`. Health: `/health`. The language of messages comes from `Accept-Language`.
 
 ## Configuration
 
-| Environment Variable | Default | Description |
+Later sources win: `backend/config/default.json`, then `SOLUTION_LIFECYCLE_<KEY>` environment variables (`jwtSecret` → `SOLUTION_LIFECYCLE_JWT_SECRET`), then `VCAP_SERVICES` (the service `solution-lifecycle-config`, XSUAA, MongoDB).
+
+| Key | Default | |
 |---|---|---|
-| `SOLUTION_LIFECYCLE_HOST` | `0.0.0.0` | Bind address |
-| `SOLUTION_LIFECYCLE_PORT` | `8097` | Listen port |
+| port | 8097 | HTTP port |
+| storage | file | memory, file (`dataFile`), sqlite (`databaseFile`), mongodb (`mongoUri`, `mongoDatabase`) |
+| authMode | jwt | jwt (built-in login) or open; an XSUAA binding has priority |
+| jwtSecret, adminUser, adminPassword | | token secret (at least 32 characters) and the first administrator |
+| defaultTenant | default | the provider tenant |
+| defaultLanguage | en | en or de |
+| operationIntervalSeconds | 5 | how often the worker advances running operations |
+| operationRetentionDays, logRetentionDays | 90, 30 | housekeeping of ended operations and the audit log |
+| housekeepingIntervalSeconds, workerTenants | 300, [default] | the housekeeping worker |
+| maxFailedLogins, lockSeconds, minPasswordLength | 5, 900, 10 | login policy |
+| frontendDir | ../frontend | serves the Fiori app under `/app` (empty behind the approuter) |
 
-## Multi-Tenancy
+## Tests
 
-All API calls must include the `X-Tenant-Id` HTTP header. Data is strictly isolated per tenant.
+- Backend: `dub test --compiler=dmd` in `backend/` (unit tests and the end-to-end flows in `tests/`).
+- Frontend: `test/unit/unitTests.qunit.html` and `test/integration/opaTests.qunit.html`, served by the running service under `/app/test/…`. The OPA journey needs open mode and the demo content.
 
-## References
+## Deployment
 
-- [SAP Solution Lifecycle Management Service](https://help.sap.com/viewer/p/SOLUTIONS_LIFECYCLE_MANAGEMENT)
-- [Multitarget Applications for SAP BTP Neo Environment](https://help.sap.com/docs/BTP/ea72206b834e4ace9cd834feed6c0e09/e1bb7eb746d34237b8b47035adff5022.html)
-- [Operating Solutions](https://help.sap.com/docs/BTP/ea72206b834e4ace9cd834feed6c0e09/2abf7d47063542208d0d99f7bc05f4f4.html)
-- [The MTA Model v2 Specification](https://help.sap.com/doc/multitarget-application-modelv2/Cloud/en-US/The%20Multitarget%20Application%20Model.pdf)
+- **SAP BTP / Cloud Foundry**: `mbt build && cf deploy mta_archives/uim-solution-lifecycle_3.0.0.mtar`. Create the MongoDB service first and set the JWT secret (see the comments in `mta.yaml`). For local approuter development, create `approuter/default-env.json` (git-ignored) and run `npm start` in `approuter/`.
+- **Containers**: `docker build -t uim-platform/solution-lifecycle .`. The image uses SQLite on the volume `/data`.
+- **Kubernetes**: copy `k8s/secret.example.yaml` to `k8s/secret.yaml`, fill it in and apply the manifests in `k8s/` (not the example).
+
+## License
+
+Apache 2.0, see LICENSE in the repository root.

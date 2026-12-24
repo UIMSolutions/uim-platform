@@ -9,22 +9,20 @@ sap.ui.define([
    * (target: page[:tab] or page?filter=value, see Overview.onKpiPress).
    */
   var KPIS = [
-    ["openSituations", "sap-icon://alert", "situations?sitStatus=open"],
-    ["inProgressSituations", "sap-icon://process", "situations?sitStatus=inProgress"],
-    ["escalatedSituations", "sap-icon://high-priority", "situations?sitStatus=escalated"],
-    ["overdueSituations", "sap-icon://past", "situations?sitOverdue=true"],
-    ["criticalSituations", "sap-icon://error", "situations?sitSeverity=critical"],
-    ["unassignedSituations", "sap-icon://employee-rejections", "situations?sitAssigned=none"],
-    ["situationsLast24h", "sap-icon://add-activity", "situations"],
-    ["resolvedLast24h", "sap-icon://sys-enter-2", "situations?sitStatus=resolved"],
-    ["autoResolvedSituations", "sap-icon://robot", "situations?sitResolution=automatic"],
-    ["automationPercent", "sap-icon://line-chart", "rules"],
-    ["avgResolutionHours", "sap-icon://history", "situations?sitStatus=resolved"],
-    ["activeTemplates", "sap-icon://document-text", "templates?tplStatus=active"],
-    ["draftTemplates", "sap-icon://edit", "templates?tplStatus=draft"],
-    ["activeRules", "sap-icon://decision", "rules?ruleStatus=active"],
-    ["ruleExecutions", "sap-icon://media-play", "rules"],
-    ["activeActions", "sap-icon://action", "actions?actStatus=active"],
+    ["deployedSolutions", "sap-icon://sys-enter-2", "solutions?solStatus=deployed"],
+    ["busySolutions", "sap-icon://process", "solutions?solBusy=true"],
+    ["failedSolutions", "sap-icon://error", "solutions?solStatus=failed"],
+    ["updatesAvailable", "sap-icon://upload", "solutions?solUpdate=true"],
+    ["providedSolutions", "sap-icon://share-2", "solutions?solType=provided"],
+    ["modules", "sap-icon://puzzle", "solutions"],
+    ["archives", "sap-icon://attachment-zip-file", "archives"],
+    ["activeSubscriptions", "sap-icon://chain-link", "subscriptions?subStatus=subscribed"],
+    ["runningOperations", "sap-icon://media-play", "operations?opActive=true"],
+    ["operationsLast24h", "sap-icon://history", "operations"],
+    ["finishedLast24h", "sap-icon://accept", "operations?opStatus=finished"],
+    ["failedLast24h", "sap-icon://alert", "operations?opStatus=failed"],
+    ["successPercent", "sap-icon://line-chart", "operations"],
+    ["avgDurationSeconds", "sap-icon://fob-watch", "operations?opStatus=finished"],
     ["changesLast24h", "sap-icon://edit", "notifications"]
   ];
 
@@ -39,44 +37,16 @@ sap.ui.define([
 
   /** Value lists of the selects (the domain enumerations of the backend, domain/enumerations/). */
   var LISTS = {
-    categories: ["financial", "logistics", "procurement", "production", "sales", "humanResources", "maintenance", "quality",
-      "compliance", "custom"],
-    situationSeverities: ["low", "medium", "high", "critical"],
-    templateStates: ["draft", "active", "inactive"],
-    situationStates: ["open", "inProgress", "escalated", "resolved", "dismissed"],
-    resolutions: ["none", "manual", "automatic", "dismissed"],
-    actionTypes: ["notification", "email", "apiCall", "webhook", "workflowTrigger", "dataUpdate", "approval", "script"],
-    activeStates: ["active", "inactive"],
-    conditionOperators: ["always", "equals", "notEquals", "contains", "startsWith", "greaterThan", "lessThan",
-      "greaterOrEqual", "lessOrEqual", "isEmpty", "isNotEmpty"],
+    solutionTypes: ["standard", "provided"],
+    solutionStates: ["deployed", "deploying", "updating", "deleting", "failed"],
+    operationTypes: ["deploy", "update", "undeploy", "subscribe", "unsubscribe"],
+    operationStates: ["queued", "running", "finished", "failed", "aborted"],
+    subscriptionStates: ["subscribed", "subscribing", "unsubscribing", "failed"],
+    platforms: ["CF", "KYMA", "NEO", "ABAP"],
     languages: ["en", "de"],
     severities: ["error", "warning", "info"],
     plans: ["free", "standard", "enterprise"],
     tenantStates: ["active", "suspended"]
-  };
-
-  /** Next states of a situation (domain rule canTransition of the backend). */
-  var TRANSITIONS = {
-    open: ["inProgress", "escalated", "resolved", "dismissed"],
-    inProgress: ["open", "escalated", "resolved", "dismissed"],
-    escalated: ["inProgress", "resolved", "dismissed"],
-    resolved: ["open"],
-    dismissed: ["open"]
-  };
-
-  /** Operators that compare with no value. */
-  var NO_VALUE_OPERATORS = ["always", "isEmpty", "isNotEmpty"];
-
-  /** Placeholders of the target per action type (the backend checks URLs and e-mail addresses). */
-  var TARGET_HINTS = {
-    notification: "paula.processor",
-    email: "purchasing@example.com",
-    apiCall: "https://s4.example.com/sap/opu/odata4/…",
-    webhook: "https://hooks.example.com/teams/on-call",
-    workflowTrigger: "wf-reorder-material",
-    dataUpdate: "batch-status",
-    approval: "credit-management",
-    script: "scripts/recalculate"
   };
 
   function items(values) {
@@ -88,24 +58,25 @@ sap.ui.define([
     ADMIN_KPIS: ADMIN_KPIS,
     LISTS: LISTS,
 
-    /** Next states of a situation ("escalated" → inProgress, resolved, dismissed); the backend has the last word. */
-    nextStatuses: function (status) {
-      return (TRANSITIONS[status] || []).slice();
+    /** The modules of a solution or archive from their JSON text; [] for anything else. */
+    modules: function (text) {
+      try {
+        var rows = JSON.parse(text || "[]");
+        return Array.isArray(rows) ? rows : [];
+      } catch (e) {
+        return [];
+      }
     },
 
-    /** Closed situations (resolved, dismissed) are read-only until they are reopened. */
-    isClosed: function (status) {
-      return status === "resolved" || status === "dismissed";
-    },
-
-    /** Whether a condition operator compares with a value ("always" and "isEmpty" do not). */
-    needsValue: function (operator) {
-      return NO_VALUE_OPERATORS.indexOf(operator) < 0;
-    },
-
-    /** The example of a target for an action type. */
-    targetHint: function (actionType) {
-      return TARGET_HINTS[actionType] || "";
+    /** Facts of a deployment descriptor (mtad as JSON): id, version, description; null if it is no JSON object. */
+    descriptorFacts: function (text) {
+      try {
+        var d = JSON.parse(text);
+        return d && typeof d === "object" && !Array.isArray(d)
+          ? { mtaId: d.ID || "", mtaVersion: String(d.version || ""), description: d.description || "" } : null;
+      } catch (e) {
+        return null;
+      }
     },
 
     createDeviceModel: function () {
@@ -121,22 +92,14 @@ sap.ui.define([
      */
     emptyForms: function () {
       return {
-        // automation; situationTemplateName: shown when the template is fixed
-        template: { id: "", name: "", description: "", category: "custom", severity: "medium", entityType: "",
-          sourceSystem: "", resolutionHours: "24", labels: "", edit: false },
-        situation: { id: "", situationTemplateId: "", situationTemplateName: "", name: "", description: "", entityId: "",
-          contextData: "", severity: "", assignedTo: "", edit: false },
-        action: { id: "", name: "", description: "", actionType: "notification", target: "", parameters: "",
-          requiresConfirmation: false, status: "active", edit: false },
-        rule: { id: "", situationTemplateId: "", situationTemplateName: "", actionId: "", name: "", description: "",
-          conditionField: "", conditionOperator: "always", conditionValue: "", priority: "100", autoResolve: false,
-          status: "active", edit: false },
-        // processing of situations; number: the name of the situation in the dialog title and the toast
-        assign: { id: "", number: "", user: "" },
-        resolve: { id: "", number: "", actionId: "", message: "" },
-        escalate: { id: "", number: "", message: "" },
-        dismiss: { id: "", number: "", message: "" },
-        situationStatus: { id: "", number: "", current: "", status: "", message: "", choices: [] },
+        // archive: its content is fixed after the upload
+        archive: { id: "", fileName: "", mtaId: "", mtaVersion: "", description: "", namespace: "", fileSizeBytes: "",
+          checksum: "", descriptor: "", targetPlatforms: "CF", edit: false },
+        // lifecycle of a solution; number: the name in the dialog and the toast
+        deploy: { number: "", archiveId: "", solutionType: "standard", spaceId: "", extensionDescriptor: "" },
+        update: { id: "", number: "", current: "", archiveId: "", extensionDescriptor: "" },
+        subscribe: { number: "", providerTenantId: "", providerMtaId: "", providerSpaceId: "", mtaVersion: "",
+          extensionDescriptor: "" },
         // identity and access management, tenants (Admin)
         user: { id: "", displayName: "", email: "", language: "en", password: "", roles: "Viewer", locked: false,
           edit: false },
@@ -158,26 +121,19 @@ sap.ui.define([
         tab: "",
         routeArgs: {},
         // filters
-        tplCategory: "",
-        tplSeverity: "",
-        tplStatus: "",
-        sitStatus: "",
-        sitSeverity: "",
-        sitTemplate: "",
-        sitAssigned: "",
-        sitResolution: "",
-        sitOverdue: "",
-        actType: "",
-        actStatus: "",
-        ruleStatus: "",
-        ruleTemplate: "",
-        ruleAction: "",
+        solStatus: "",
+        solType: "",
+        solBusy: "",
+        solUpdate: "",
+        opStatus: "",
+        opType: "",
+        opActive: "",
+        subStatus: "",
         logSeverity: "",
         logCategory: "",
-        // the template page and the choices of the situation, rule and resolve dialogs
-        template: { id: "" },
-        templateChoices: [],
-        actionChoices: [],
+        // the solution page and the choices of the deploy and update dialogs
+        solution: { id: "", modules: [] },
+        archiveChoices: [],
         // header
         search: { term: "", hits: [], busy: false },
         notifications: { items: [], unread: 0, loaded: false, error: "" },
@@ -220,7 +176,7 @@ sap.ui.define([
       return isNaN(n) ? t : n;
     },
 
-    /** Path of an entity with a string key: "/SituationTemplates('it''s')" */
+    /** Path of an entity with a string key: "/MtaArchives('it''s')" */
     entityPath: function (set, key) {
       return "/" + set + "('" + String(key).replace(/'/g, "''") + "')";
     }

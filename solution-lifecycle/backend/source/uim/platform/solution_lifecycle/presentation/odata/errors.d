@@ -72,6 +72,6 @@ unittest {
     return 0;
   }
 
-  assert(status(() { translated!int(delegate int() { throw SolutionLifecycleException.exists("template", "x"); }); }) == 409);
+  assert(status(() { translated!int(delegate int() { throw SolutionLifecycleException.exists("archive", "x"); }); }) == 409);
   assert(status(() { translated!int(delegate int() { throw SolutionLifecycleException.forbidden("error.missingScope", "Admin"); }); }) == 403);
 }

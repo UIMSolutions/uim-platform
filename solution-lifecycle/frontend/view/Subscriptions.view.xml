@@ -1,0 +1,76 @@
+<mvc:View controllerName="uim.solutionlifecycle.controller.Subscriptions" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="subscriptionsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>subscriptionsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <Table id="subscriptionsTable" mode="SingleSelectLeft" class="sapUiMediumMarginBottom" fixedLayout="false" growing="true" growingThreshold="50"
+        sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noSubscriptions}"
+        items="{path: '/MtaSubscriptions', parameters: {$orderby: 'mtaId', $select: 'id,busy,lastOperationId'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>mySubscriptions}" level="H3"/>
+            <ToolbarSpacer/>
+            <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+              <customData><core:CustomData key="table" value="subscriptionsTable"/></customData>
+            </SearchField>
+            <ComboBox selectedKey="{view>/subStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+              width="11rem" items="{path: 'view>/lists/subscriptionStates', templateShareable: false}">
+              <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+            </ComboBox>
+            <Button text="{i18n>unsubscribe}" icon="sap-icon://broken-link" press=".onUnsubscribe" visible="{session>/canManage}"/>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="20rem"><Text text="{i18n>colSolution}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colVersion}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="12rem"><Text text="{i18n>colProvider}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colSubscribed}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="4rem" hAlign="End"><Text text=""/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <ObjectIdentifier title="{mtaId}" text="{statusMessage}"/>
+            <Text text="{mtaVersion}"/>
+            <Text text="{parts: ['providerTenantId', 'providerSpaceId'], formatter: '.joinDot'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}" tooltip="{statusMessage}"/>
+            <Text text="{path: 'subscribedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"
+              tooltip="{path: 'subscribedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <Button icon="sap-icon://activity-items" type="Transparent" tooltip="{i18n>lastOperation}" press=".onLastOperation"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table id="offersTable" mode="None" fixedLayout="false" growing="true" growingThreshold="50"
+        sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noOffers}"
+        items="{path: '/ProvidedSolutions', parameters: {$orderby: 'mtaId'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>offers}" level="H3"/>
+            <ToolbarSpacer/>
+
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="20rem"><Text text="{i18n>colSolution}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colVersion}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="12rem"><Text text="{i18n>colProvider}"/></Column>
+          <Column width="10rem" hAlign="End"><Text text=""/></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <ObjectIdentifier title="{mtaId}" text="{description}"/>
+            <Text text="{mtaVersion}"/>
+            <Text text="{parts: ['providerTenantId', 'providerSpaceId'], formatter: '.joinDot'}"/>
+            <HBox justifyContent="End">
+              <Button text="{i18n>subscribe}" icon="sap-icon://chain-link" press=".onSubscribe"
+                visible="{parts: ['session>/canDeploy', {path: 'subscribed', targetType: 'any'}], formatter: '.canSubscribe'}"/>
+              <ObjectStatus text="{i18n>enum_subscribed}" state="Success" visible="{path: 'subscribed', targetType: 'any', formatter: '.formatter.bool'}"/>
+            </HBox>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

@@ -7,7 +7,4 @@ module uim.platform.solution_lifecycle.presentation.web;
 
 public {
   import uim.platform.solution_lifecycle.presentation.web.frontend;
-  import uim.platform.solution_lifecycle.presentation.web.texts;
-  import uim.platform.solution_lifecycle.presentation.web.page;
-  import uim.platform.solution_lifecycle.presentation.web.controller;
 }

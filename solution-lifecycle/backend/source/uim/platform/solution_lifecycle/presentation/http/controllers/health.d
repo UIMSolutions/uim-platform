@@ -26,11 +26,13 @@ class SolutionLifecycleHealthController {
     info["version"] = config.serviceVersion;
     info["storage"] = config.storage.kind;
     info["security"] = securityMode;
-    info["api"] = config.apiPath ~ "/solution-lifecycle";
+    info["api"] = config.apiPath ~ "/" ~ restRoot;
     info["odata"] = config.odataPath;
     info["languages"] = texts(supportedLanguages);
     info["housekeeping"] = config.housekeepingIntervalSeconds > 0
       ? "every " ~ config.housekeepingIntervalSeconds.to!string ~ "s" : "on demand";
+    info["operations"] = config.operationIntervalSeconds > 0
+      ? "every " ~ config.operationIntervalSeconds.to!string ~ "s" : "by polling";
   }
 
   void registerRoutes(URLRouter router, string apiPath) {

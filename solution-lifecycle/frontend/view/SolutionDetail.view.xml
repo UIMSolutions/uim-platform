@@ -1,0 +1,130 @@
+<mvc:View controllerName="uim.solutionlifecycle.controller.SolutionDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="solutionPage" title="{mtaId}" showNavButton="true" navButtonPress=".onNavBack" class="sapUiResponsiveContentPadding">
+    <headerContent>
+      <Button id="updateSolution" text="{i18n>update}" icon="sap-icon://upload" press=".onUpdateSolution"
+        visible="{parts: ['session>/canDeploy', {path: 'busy', targetType: 'any'}, {path: 'status', targetType: 'any'}], formatter: '.canRun'}"/>
+      <Button id="undeploySolution" text="{i18n>undeploy}" icon="sap-icon://delete" press=".onUndeploySolution"
+        visible="{parts: ['session>/canManage', {path: 'busy', targetType: 'any'}, {path: 'status', targetType: 'any'}], formatter: '.canRun'}"/>
+      <Button text="{i18n>lastOperation}" icon="sap-icon://activity-items" press=".onLastOperation"/>
+      <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+    </headerContent>
+    <content>
+      <ObjectHeader title="{mtaId}" icon="sap-icon://product" responsive="true" backgroundDesign="Transparent"
+        number="{mtaVersion}">
+        <attributes>
+          <ObjectAttribute title="{i18n>colDescription}" text="{description}"/>
+          <ObjectAttribute title="{i18n>colSpace}" text="{spaceId}"/>
+        </attributes>
+        <statuses>
+          <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+            icon="{path: 'status', formatter: '.formatter.icon'}"/>
+          <ObjectStatus title="{i18n>colType}" text="{path: 'solutionType', formatter: '.enumText'}"/>
+        </statuses>
+      </ObjectHeader>
+      <MessageStrip text="{statusMessage}" type="Error" showIcon="true" class="sapUiSmallMarginBeginEnd"
+        visible="{path: 'statusMessage', targetType: 'any', formatter: '.hasText'}"/>
+      <MessageStrip text="{path: 'updateVersion', formatter: '.updateText'}" type="Information" showIcon="true"
+        class="sapUiSmallMarginBeginEnd" visible="{path: 'updateVersion', targetType: 'any', formatter: '.hasText'}"/>
+      <IconTabBar id="solutionTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="info" text="{i18n>tabInfo}" icon="sap-icon://hint">
+            <form:SimpleForm layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3" columnsL="2" columnsXL="2">
+              <core:Title text="{i18n>sectionSolution}"/>
+              <Label text="{i18n>colSolution}"/>
+              <Text text="{mtaId}"/>
+              <Label text="{i18n>colVersion}"/>
+              <Text text="{mtaVersion}"/>
+              <Label text="{i18n>colNamespace}"/>
+              <Text text="{namespace}"/>
+              <Label text="{i18n>colSpace}"/>
+              <Text text="{spaceId}"/>
+              <Label text="{i18n>colArchive}"/>
+              <Text text="{archiveId}" class="plMono"/>
+              <Label text="{i18n>colId}"/>
+              <Text text="{id}" class="plMono"/>
+              <core:Title text="{i18n>sectionDependencies}"/>
+              <Label text="{i18n>colProvides}"/>
+              <Text text="{providedDependenciesText}"/>
+              <Label text="{i18n>colRequires}"/>
+              <Text text="{requiredDependenciesText}"/>
+              <Label text="{i18n>colSubscribers}"/>
+              <Text text="{path: 'subscribers', formatter: '.formatter.count'}"/>
+              <Label text="{i18n>colDeployed}"/>
+              <Text text="{path: 'deployedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"
+                tooltip="{path: 'deployedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+              <Label text="{i18n>colCreated}"/>
+              <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+              <Label text="{i18n>colChanged}"/>
+              <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+              <Label text="{i18n>colExtension}"/>
+              <Text text="{extensionDescriptor}" class="plMono"/>
+            </form:SimpleForm>
+          </IconTabFilter>
+          <IconTabFilter key="modules" text="{i18n>colModules}" icon="sap-icon://puzzle"
+            count="{path: 'moduleCount', formatter: '.formatter.count'}">
+            <Table id="solutionModules" noDataText="{i18n>noModules}" fixedLayout="false"
+              items="{path: 'view>/solution/modules', templateShareable: false}">
+              <columns>
+                <Column><Text text="{i18n>colModule}"/></Column>
+                <Column width="9rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colProvides}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colRequires}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colUrls}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{view>name}" text="{view>moduleType}"/>
+                  <ObjectStatus text="{path: 'view>state', formatter: '.enumText'}" state="{path: 'view>state', formatter: '.formatter.state'}"
+                    icon="{path: 'view>state', formatter: '.formatter.icon'}"/>
+                  <Text text="{path: 'view>providedInterfaces', formatter: '.listText'}"/>
+                  <Text text="{path: 'view>requiredDependencies', formatter: '.listText'}"/>
+                  <Text text="{path: 'view>urls', formatter: '.listText'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="operations" text="{i18n>navOperations}" icon="sap-icon://activity-items">
+            <Table id="solutionOperations" mode="None" fixedLayout="false" growing="true" growingThreshold="50" itemPress=".onOpenOperation"
+              sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noOperations}"
+              items="{path: '/MtaOperations', parameters: {$orderby: 'createdAt desc', $select: 'id'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Text text="{i18n>solutionOperationsHint}"/>
+                  <ToolbarSpacer/>
+                  <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="18rem"><Text text="{i18n>colOperation}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colVersion}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="14rem"><Text text="{i18n>colProgress}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colStarted}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colDuration}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colUser}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{mtaId}" text="{path: 'operationType', formatter: '.enumText'}"/>
+                  <Text text="{mtaVersion}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}" tooltip="{errorMessage}"/>
+                  <VBox width="100%">
+                    <ProgressIndicator percentValue="{progressPercent}" showValue="true"
+                      displayValue="{path: 'progressPercent', formatter: '.formatter.percentText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+                    <Text text="{= ${errorMessage} || ${progressMessage} }" maxLines="2"/>
+                  </VBox>
+                  <Text text="{path: 'startedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"
+                    tooltip="{path: 'startedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+                  <Text text="{path: 'durationSeconds', targetType: 'any', formatter: '.formatter.duration'}"/>
+                  <Text text="{createdBy}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

@@ -28,12 +28,12 @@ struct RoleDefinition {
 /// The built-in roles (also the XSUAA role templates).
 RoleDefinition[] builtInRoleDefinitions() {
   return [
-    RoleDefinition(viewerRole, "Viewer", "Read situations, templates, actions, rules and the KPIs", [readScope]),
-    RoleDefinition("Deployer", "Situation Processor",
-      "Report situations, assign, escalate, resolve (running actions), dismiss and reopen them",
+    RoleDefinition(viewerRole, "Viewer", "Read archives, solutions, operations, subscriptions and the KPIs", [readScope]),
+    RoleDefinition("Deployer", "Deployer",
+      "Register archives, deploy and update solutions, subscribe, follow and abort operations",
       [readScope, deployScope]),
-    RoleDefinition("SolutionManager", "Automation Expert",
-      "Maintain situation templates, actions and automation rules, activate templates, housekeeping",
+    RoleDefinition("SolutionManager", "Solution Manager",
+      "Also undeploy solutions, unsubscribe, delete archives, demo content and housekeeping",
       [readScope, deployScope, manageScope]),
     RoleDefinition(administratorRole, "Administrator",
       "Everything, including users, roles, the audit log and the tenants", knownScopes.dup)

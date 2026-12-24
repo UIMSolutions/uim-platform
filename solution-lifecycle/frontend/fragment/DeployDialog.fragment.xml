@@ -1,0 +1,24 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:u="sap.ui.unified">
+  <Dialog id="deployDialog" title="{i18n>deploySolution}" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colArchive}" required="true"/>
+      <Select id="deployArchive" selectedKey="{view>/form/deploy/archiveId}" width="100%" items="{path: 'view>/archiveChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>text}"/>
+      </Select>
+      <Label text="{i18n>colSpace}"/>
+      <Input id="deploySpace" value="{view>/form/deploy/spaceId}" placeholder="dev"/>
+      <Label text="{i18n>colType}"/>
+      <SegmentedButton selectedKey="{view>/form/deploy/solutionType}" items="{path: 'view>/lists/solutionTypes', templateShareable: false}">
+        <items><SegmentedButtonItem key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/></items>
+      </SegmentedButton>
+      <Label text=""/>
+      <Text text="{i18n>solutionTypeHint}"/>
+      <Label text="{i18n>colExtension}"/>
+      <TextArea value="{view>/form/deploy/extensionDescriptor}" rows="4" width="100%" class="plMono"/>
+      <Label text=""/>
+      <Text text="{i18n>extensionHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="deploySave" text="{i18n>deploy}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

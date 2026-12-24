@@ -104,86 +104,39 @@ ODataEngine solutionLifecycleEngine(SolutionLifecyclePorts ports, IClock clock, 
   // ── lookups (the system view: facts, not visibility) ────────────────────
   auto system = Caller.system();
 
-  /// id → name of templates and actions, for the rows of situations and rules.
-  string[string] templateNames(TenantId t) {
-    string[string] names;
-    foreach (e; ports.templates.list(t, system))
-      names[e.id.value] = e.name;
-    return names;
-  }
-
-  string[string] actionNames(TenantId t) {
-    string[string] names;
-    foreach (e; ports.actions.list(t, system))
-      names[e.id.value] = e.name;
-    return names;
-  }
-
   // ── row builders with derived facts ─────────────────────────────────────
-  Json[] templateRows(const RequestContext ctx, SituationTemplate[] items) {
+
+  Json[] archiveRows(const RequestContext ctx, MtaArchive[] items) {
+    long[string] users;
+    foreach (m; ports.solutions.listSolutions(tenantOf(ctx), system))
+      users[m.archiveId.value]++;
+    return items.map!(e => archiveRow(e, users.get(e.id.value, 0))).array;
+  }
+
+  Json[] solutionRows(const RequestContext ctx, Mta[] items) {
     auto t = tenantOf(ctx);
-    TemplateFacts[string] facts;
-    foreach (x; ports.situations.list(t, system)) {
-      auto f = facts.get(x.situationTemplateId.value, TemplateFacts.init);
-      f.situations++;
-      if (!x.isClosed)
-        f.openSituations++;
-      else if (x.status == SituationStatus.resolved) {
-        f.resolved++;
-        if (x.resolution == ResolutionType.automatic)
-          f.autoResolved++;
-      }
-      facts[x.situationTemplateId.value] = f;
-    }
-    foreach (r; ports.rules.list(t, system)) {
-      auto f = facts.get(r.situationTemplateId.value, TemplateFacts.init);
-      f.rules++;
-      facts[r.situationTemplateId.value] = f;
-    }
-    return items.map!(e => templateRow(e, facts.get(e.id.value, TemplateFacts.init))).array;
+    auto archives = ports.archives.list(t, system);
+    return items.map!(e => solutionRow(e, e.isRunning ? updateFor(e, archives) : MtaArchive.init,
+      e.solutionType == SolutionType.provided ? ports.solutions.countSubscribers(t, e.id) : 0)).array;
   }
 
-  Json[] situationRows(const RequestContext ctx, Situation[] items) {
-    auto t = tenantOf(ctx);
-    auto templates = templateNames(t);
-    auto actions = actionNames(t);
-    string[string] rules;
-    foreach (r; ports.rules.list(t, system))
-      rules[r.id.value] = r.name;
-    auto at = clock.now;
-    return items.map!(e => situationRow(e, SituationNames(templates.get(e.situationTemplateId.value, ""),
-      actions.get(e.actionId.value, ""), rules.get(e.ruleId.value, "")), at)).array;
+  Json operationRowOf(MtaOperation o) {
+    return operationRow(o, clock.now);
   }
 
-  Json[] actionRows(const RequestContext ctx, SituationAction[] items) {
-    long[string] rules, executions;
-    foreach (r; ports.rules.list(tenantOf(ctx), system)) {
-      rules[r.actionId.value]++;
-      executions[r.actionId.value] += r.executions;
-    }
-    return items.map!(e => actionRow(e, rules.get(e.id.value, 0), executions.get(e.id.value, 0))).array;
-  }
-
-  Json[] ruleRows(const RequestContext ctx, AutomationRule[] items) {
-    auto t = tenantOf(ctx);
-    auto templates = templateNames(t);
-    auto actions = actionNames(t);
-    return items.map!(e => ruleRow(e, templates.get(e.situationTemplateId.value, ""), actions.get(e.actionId.value, ""))).array;
-  }
-
-  Json templateRowOf(const RequestContext ctx, SituationTemplate e) {
-    return templateRows(ctx, [e])[0];
-  }
-
-  Json situationRowOf(const RequestContext ctx, Situation e) {
-    return situationRows(ctx, [e])[0];
+  /// A read only set over a list and a get call.
+  PortProvider readOnly(Json[] delegate(const RequestContext) @safe list, Json delegate(const RequestContext, string) @safe get) {
+    auto p = new DelegateEntitySetProvider;
+    p.onList = list;
+    p.onGet = get;
+    return new PortProvider(p);
   }
 
   Json[] tenantRows(const RequestContext ctx, TenantEntry[] items) {
     return items.map!((e) {
       auto tenant = TenantId(e.id.value);
-      return tenantRow(e, TenantUsage(ports.templates.list(tenant, system).length,
-        ports.users.listUsers(tenant).length));
+      return tenantRow(e, TenantUsage(ports.solutions.listSolutions(tenant, system).length,
+        ports.solutions.listSubscriptions(tenant, system).length, ports.users.listUsers(tenant).length));
     }).array;
   }
 
@@ -200,14 +153,28 @@ ODataEngine solutionLifecycleEngine(SolutionLifecyclePorts ports, IClock clock, 
   }
 
   // ── entity sets ─────────────────────────────────────────────────────────
-  engine.provide("SituationTemplates", resourceProvider(cast(IManageResource!(SituationTemplate, SituationTemplateId,
-      TemplateInput)) ports.templates, &templateRows));
-  engine.provide("Situations", resourceProvider(cast(IManageResource!(Situation, SituationId,
-      SituationInput)) ports.situations, &situationRows));
-  engine.provide("SituationActions", resourceProvider(cast(IManageResource!(SituationAction, SituationActionId,
-      ActionInput)) ports.actions, &actionRows));
-  engine.provide("AutomationRules", resourceProvider(cast(IManageResource!(AutomationRule, AutomationRuleId,
-      RuleInput)) ports.rules, &ruleRows));
+  engine.provide("MtaArchives", resourceProvider(cast(IManageResource!(MtaArchive, MtaArchiveId, ArchiveInput))
+      ports.archives, &archiveRows));
+  engine.provide("Mtas", readOnly((ctx) => solutionRows(ctx, ports.solutions.listSolutions(tenantOf(ctx), caller(ctx))),
+      (ctx, key) => solutionRows(ctx, [ports.solutions.getSolution(tenantOf(ctx), MtaId(key), caller(ctx))])[0]));
+  engine.provide("MtaOperations", readOnly((ctx) => ports.operations.list(tenantOf(ctx), caller(ctx))
+      .map!(o => operationRowOf(o)).array, (ctx, key) => operationRowOf(ports.operations.get(tenantOf(ctx),
+      MtaOperationId(key), caller(ctx)))));
+  engine.provide("MtaSubscriptions", readOnly((ctx) => ports.solutions.listSubscriptions(tenantOf(ctx), caller(ctx))
+      .map!(s => subscriptionRow(s)).array, (ctx, key) => subscriptionRow(ports.solutions.getSubscription(tenantOf(ctx),
+      MtaSubscriptionId(key), caller(ctx)))));
+  Json[] offers(const RequestContext ctx) {
+    auto mine = ports.solutions.listSubscriptions(tenantOf(ctx), system);
+    return ports.solutions.listProvided(tenantOf(ctx), caller(ctx)).map!(m => providedSolutionRow(m,
+      mine.any!(s => s.isInUse && s.providerTenantId == m.tenantId && s.providerSolutionId == m.id))).array;
+  }
+
+  engine.provide("ProvidedSolutions", readOnly(&offers, (ctx, key) {
+      foreach (row; offers(ctx))
+        if (row["id"].get!string == key)
+          return row;
+      throw SolutionLifecycleException.notFound("solution", key);
+    }));
   engine.provide("Tenants", resourceProvider(
       cast(IManageResource!(TenantEntry, TenantEntryId, TenantInput)) ports.tenants, &tenantRows));
   engine.provide("Roles", resourceProvider(cast(IManageResource!(Role, RoleId, RoleInput)) ports.roles, &roleRows));
@@ -243,27 +210,22 @@ ODataEngine solutionLifecycleEngine(SolutionLifecyclePorts ports, IClock clock, 
     engine.handle(name, (const RequestContext ctx, Json p) => translated!Json(() => handler(ctx, p)));
   }
 
-  action("ActivateTemplate", (ctx, p) => templateRowOf(ctx, ports.templates.activate(tenantOf(ctx),
-      SituationTemplateId(idParam(p)), caller(ctx))));
-  action("DeactivateTemplate", (ctx, p) => templateRowOf(ctx, ports.templates.deactivate(tenantOf(ctx),
-      SituationTemplateId(idParam(p)), caller(ctx))));
-  action("AssignSituation", (ctx, p) => situationRowOf(ctx, ports.situations.assign(tenantOf(ctx),
-      SituationId(idParam(p)), textOf(p, "user"), caller(ctx))));
-  action("ResolveSituation", (ctx, p) => situationRowOf(ctx, ports.situations.resolve(resolveRequestOf(ctx,
+  action("DeployMta", (ctx, p) => operationRowOf(ports.solutions.deploy(deployRequestOf(ctx, engine.enforceScopes, p))));
+  action("UpdateMta", (ctx, p) => operationRowOf(ports.solutions.update(updateMtaRequestOf(ctx, engine.enforceScopes, p))));
+  action("UndeployMta", (ctx, p) => operationRowOf(ports.solutions.undeploy(tenantOf(ctx), MtaId(idParam(p)), caller(ctx))));
+  action("PollOperation", (ctx, p) => operationRowOf(ports.operations.poll(tenantOf(ctx), MtaOperationId(idParam(p)),
+      caller(ctx))));
+  action("AbortOperation", (ctx, p) => operationRowOf(ports.operations.abort(tenantOf(ctx), MtaOperationId(idParam(p)),
+      caller(ctx))));
+  action("SubscribeMta", (ctx, p) => operationRowOf(ports.solutions.subscribe(subscribeRequestOf(ctx,
       engine.enforceScopes, p))));
-  action("DismissSituation", (ctx, p) => situationRowOf(ctx, ports.situations.dismiss(tenantOf(ctx),
-      SituationId(idParam(p)), textOf(p, "message"), caller(ctx))));
-  action("EscalateSituation", (ctx, p) => situationRowOf(ctx, ports.situations.escalate(tenantOf(ctx),
-      SituationId(idParam(p)), textOf(p, "message"), caller(ctx))));
-  action("SetSituationStatus", (ctx, p) => situationRowOf(ctx, ports.situations.changeStatus(tenantOf(ctx),
-      SituationId(idParam(p)), idParam(p, "status"), textOf(p, "message"), caller(ctx))));
-  action("ApplyRules", (ctx, p) => situationRowOf(ctx, ports.situations.applyRules(tenantOf(ctx),
-      SituationId(idParam(p)), caller(ctx))));
+  action("UnsubscribeMta", (ctx, p) => operationRowOf(ports.solutions.unsubscribe(tenantOf(ctx),
+      MtaSubscriptionId(idParam(p)), caller(ctx))));
   action("RunHousekeeping", (ctx, p) => resultJson(ports.housekeeping.run(tenantOf(ctx), actorOf(ctx))));
   action("UnlockUser", (ctx, p) => userRowOf(tenantOf(ctx), ports.users.unlockUser(tenantOf(ctx),
       UserAccountId(idParam(p)), actorOf(ctx))));
   action("PurgeLogs", (ctx, p) => resultJson(ports.auditLog.purge(tenantOf(ctx), actorOf(ctx))));
-  action("SeedDemoData", (ctx, p) => resultJson(seedDemoData(ports, tenantOf(ctx), actorOf(ctx), clock.now)));
+  action("SeedDemoData", (ctx, p) => resultJson(seedDemoData(ports, tenantOf(ctx), actorOf(ctx))));
   engine.maxPageSize = maxPageSize;
   engine.verify();
   return engine;

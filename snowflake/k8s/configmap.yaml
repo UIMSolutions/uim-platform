@@ -1,7 +1,20 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: cloud-snowflake-config
+  name: snowflake-config
+  namespace: uim-platform
+  labels:
+    app: uim-snowflake-platform-service
+    component: snowflake
 data:
   SNOWFLAKE_HOST: "0.0.0.0"
   SNOWFLAKE_PORT: "8100"
+  # sqlite on the volume /data (one replica) | mongodb (several replicas, SNOWFLAKE_MONGO_URI in the secret)
+  SNOWFLAKE_STORAGE: "sqlite"
+  SNOWFLAKE_DATABASE_FILE: "/data/snowflake.db"
+  SNOWFLAKE_FRONTEND_DIR: "/app/frontend"
+  # built-in login (users, roles, tenants); an XSUAA binding switches to XSUAA
+  SNOWFLAKE_AUTH_MODE: "jwt"
+  SNOWFLAKE_DEFAULT_LANGUAGE: "en"
+  SNOWFLAKE_REQUEST_RETENTION_DAYS: "90"
+  SNOWFLAKE_LOG_RETENTION_DAYS: "30"

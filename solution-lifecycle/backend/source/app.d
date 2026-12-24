@@ -4,12 +4,9 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// HTTP server entry point (composition root):
-///   REST    /api/v1/solution-lifecycle/...          (situation templates, situations, actions, rules,
-///                                           tenants, notifications, search, statistics, users, roles, logs)
+///   REST    /api/v1/slm/...                 (archives, solutions, operations, subscriptions, tenants,
+///                                           notifications, search, statistics, users, roles, logs)
 ///   OData   /odata/v4/solution-lifecycle            ($metadata, $batch — SAP Fiori)
-///   Files   /api/v1/solution-lifecycle/files/...  (file storage: upload, download, rename, delete)
-///   Web     /ui                             (tabler.io + htmx: dashboard, files, users, roles & rights;
-///                                           collapsible sidebars, English and German)
 ///   Fiori   /app/index.html                 (local development; approuter on BTP)
 ///   Auth    /auth/config, /auth/login, /auth/me, /auth/password, /auth/logout (built-in JWT login)
 ///   Health  /health, /api/v1/health
@@ -43,34 +40,24 @@ version (unittest) {
     new SolutionLifecycleApiController(container.engine, container.ports, security, config.apiPath, config.serviceVersion,
       config.maxRequestBytes, capabilitiesJson(config.storage.kind, security.mode, config.policy)).registerRoutes(router);
 
-    new FilesApiController(container.ports, security, config.apiPath, config.policy.maxFileBytes).registerRoutes(router);
-
     auto odata = new ODataController(container.engine, config.odataPath, config.defaultTenant);
     odata.verifier = security.verifier;
     odata.requireAuthentication = security.requireAuthentication;
     odata.maxBodySize = config.maxRequestBytes;
     odata.registerRoutes(router);
 
-    auto frontend = new FrontendController(config.frontendDir, config.webPath);
-    if (config.webPath.length) {
-      WebOptions web;
-      web.base = config.webPath;
-      web.secureCookies = config.secureCookies;
-      web.sessionSeconds = config.tokenTtlSeconds;
-      web.maxFileBytes = config.policy.maxFileBytes;
-      web.fioriAvailable = frontend.available;
-      new WebController(container.ports, security, web).registerRoutes(router);
-    }
+    auto frontend = new FrontendController(config.frontendDir);
     frontend.registerRoutes(router);
 
     auto worker = new HousekeepingWorker(container.ports, config.workerTenants, container.metrics);
     worker.start(config.housekeepingIntervalSeconds);
+    auto operations = new OperationWorker(container.ports, config.workerTenants, container.metrics);
+    operations.start(config.operationIntervalSeconds);
 
     auto settings = new HTTPServerSettings;
     settings.port = config.port;
     settings.bindAddresses = [config.host];
-    // uploads may be larger than JSON requests (multipart overhead included)
-    settings.maxRequestSize = max(config.maxRequestBytes, cast(size_t) config.policy.maxFileBytes + 64 * 1024);
+    settings.maxRequestSize = config.maxRequestBytes;
     auto ports = container.ports;
     auto guarded = withTenantGuard(&router.handleRequest, security, (TenantId t) => ports.tenants.isActive(t));
     auto listener = listenHTTP(settings, withRequestLogging(withLanguage(guarded, config.defaultLanguage),
@@ -83,9 +70,8 @@ version (unittest) {
     logServiceEvent("info", "listening", Json([
         "host": Json(config.host), "port": Json(config.port), "storage": Json(config.storage.kind),
         "location": Json(maskUriCredentials(container.storage.location)), "security": Json(security.mode),
-        "api": Json(config.apiPath ~ "/solution-lifecycle"), "odata": Json(config.odataPath),
+        "api": Json(config.apiPath ~ "/" ~ restRoot), "odata": Json(config.odataPath),
         "fiori": Json(frontend.available ? "/app/index.html" : ""),
-        "web": Json(config.webPath), "files": Json(container.fileContents.location),
         "language": Json(config.defaultLanguage),
         "sources": Json(config.sources.map!(s => Json(s)).array)
       ]));

@@ -59,19 +59,19 @@ void assignInput(string[] skip = null, E, TInput)(ref E e, const TInput i) {
 
 ///
 unittest {
-  RuleInput i;
-  i.situationTemplateId = "late";
-  i.name = " small delays ";
-  i.priority = 5;
-  AutomationRule r;
-  assignInput(r, i);
-  assert(r.situationTemplateId.value == "late" && r.name == "small delays" && r.priority == 5);
-  assert(inputOf!RuleInput(r).name == "small delays");
-  TemplateInput ti;
-  ti.category = "PROCUREMENT";
-  SituationTemplate st;
-  assignInput(st, ti);
-  assert(st.category == SituationCategory.procurement && inputOf!TemplateInput(st).category == "procurement");
-  ti.category = "galaxy";
-  assert(failsWith(SolutionLifecycleErrorKind.invalid, () { assignInput(st, ti); }));
+  ArchiveInput i;
+  i.mtaId = " shop ";
+  i.fileSizeBytes = 5;
+  i.targetPlatforms = ["CF", " CF", ""];
+  MtaArchive a;
+  assignInput(a, i);
+  assert(a.mtaId == "shop" && a.fileSizeBytes == 5 && a.targetPlatforms == ["CF"]);
+  assert(inputOf!ArchiveInput(a).mtaId == "shop");
+  TenantInput ti;
+  ti.plan = "FREE";
+  TenantEntry e;
+  assignInput(e, ti);
+  assert(e.plan == TenantPlan.free && inputOf!TenantInput(e).plan == "free");
+  ti.plan = "galaxy";
+  assert(failsWith(SolutionLifecycleErrorKind.invalid, () { assignInput(e, ti); }));
 }

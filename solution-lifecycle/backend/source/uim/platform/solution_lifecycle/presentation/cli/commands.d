@@ -22,7 +22,7 @@ CliApplication buildSolutionLifecycleCli(SolutionLifecycleContainer container, C
   auto engine = container.engine;
   auto config = container.config;
   auto app = new CliApplication(cliProgram,
-    "Solution Lifecycle: situation templates, situations, actions, automation rules, tenants, users, roles and the audit log",
+    "Solution Lifecycle: archives, solutions, operations, subscriptions, tenants, users, roles and the audit log",
     output);
   app.defaultTenant = config.defaultTenant;
   app.defaultUser = "cli";
@@ -53,9 +53,9 @@ CliApplication buildSolutionLifecycleCli(SolutionLifecycleContainer container, C
     return translated!Json(() => engine.invoke(c.request, action, parameters));
   }
 
-  /// Filters of the --status / --action / --severity / … options.
-  enum string[string] filterAttributes = ["template": "situationTemplateId", "assignee": "assignedTo",
-    "action": "actionId", "type": "actionType"];
+  /// Filters of the --status / --mta / --type / … options.
+  enum string[string] filterAttributes = ["mta": "mtaId", "space": "spaceId", "user": "createdBy",
+    "provider": "providerTenantId"];
   string[string] filtered(CliContext c, string[string] options, string[] names...) {
     string[] filters;
     foreach (n; names)
@@ -75,92 +75,102 @@ CliApplication buildSolutionLifecycleCli(SolutionLifecycleContainer container, C
 
   app.command("seed", "", "Create the demo content in an empty tenant", (CliContext c) {
     auto r = invoke(c, "SeedDemoData", Json.emptyObject);
-    return c.done(r, format("Seeded tenant '%s': %d templates, %d situations, %d actions, %d rules",
-      c.request.tenantId, r["templates"].get!long, r["situations"].get!long, r["actions"].get!long, r["rules"].get!long));
+    return c.done(r, format("Seeded tenant '%s': %d archives, %d solutions, %d operations",
+      c.request.tenantId, r["archives"].get!long, r["solutions"].get!long, r["operations"].get!long));
   }, []);
 
-  // ── automation ──────────────────────────────────────────────────────────
-  app.command("templates", "[--category=<category>] [--status=<draft|active|inactive>]", "List the situation templates",
-    (CliContext c) => listOf(c, "SituationTemplates", filtered(c, ["$orderby": "name"], "category", "status"), ["id",
-      "name", "category", "severity", "status", "openSituations", "rules", "automationPercent"]), ["category", "status"]);
-  app.command("situations", "[--template=<id>] [--status=<status>] [--severity=<severity>] [--assignee=<user>]",
-    "List the situations (newest first)", (CliContext c) => listOf(c, "Situations", filtered(c, [
-      "$orderby": "createdAt desc"
-    ], "template", "status", "severity", "assignee"), ["id", "name", "situationTemplateName", "severity", "status",
-      "assignedTo", "dueAt"]), ["template", "status", "severity", "assignee"]);
-  app.command("actions", "[--type=<action type>] [--status=<active|inactive>]", "List the action catalog",
-    (CliContext c) => listOf(c, "SituationActions", filtered(c, ["$orderby": "name"], "type", "status"), ["id", "name",
-      "actionType", "target", "status", "rules", "executions"]), ["type", "status"]);
-  app.command("rules", "[--template=<id>] [--action=<id>] [--status=<active|inactive>]", "List the automation rules",
-    (CliContext c) => listOf(c, "AutomationRules", filtered(c, ["$orderby": "priority"], "template", "action", "status"),
-      ["id", "name", "situationTemplateName", "condition", "actionName", "priority", "autoResolve", "status", "executions"]),
-    ["template", "action", "status"]);
-  app.command("activate", "<template id>", "Activate a situation template", (CliContext c) {
-    auto e = invoke(c, "ActivateTemplate", Json(["id": Json(c.operand(0, "template id"))]));
-    return c.done(e, "Situation template '" ~ e["name"].get!string ~ "' is " ~ e["status"].get!string);
-  }, []);
-  app.command("deactivate", "<template id>", "Deactivate a situation template", (CliContext c) {
-    auto e = invoke(c, "DeactivateTemplate", Json(["id": Json(c.operand(0, "template id"))]));
-    return c.done(e, "Situation template '" ~ e["name"].get!string ~ "' is " ~ e["status"].get!string);
-  }, []);
-  app.command("report", "<template id> <title> [--entity=<key>] [--context=<json>] [--severity=<severity>]",
-    "Report a situation (the rules of the template run at once)", (CliContext c) {
-    auto p = Json(["situationTemplateId": Json(c.operand(0, "template id")), "name": Json(c.operand(1, "title"))]);
-    foreach (option, member; ["entity": "entityId", "context": "contextData", "severity": "severity"])
+  // ── solution lifecycle ──────────────────────────────────────────────────
+  app.command("archives", "[--mta=<mta id>]", "List the MTA archives",
+    (CliContext c) => listOf(c, "MtaArchives", filtered(c, ["$orderby": "mtaId,createdAt"], "mta"), ["id", "mtaId",
+      "mtaVersion", "fileName", "moduleCount", "solutions", "createdBy"]), ["mta"]);
+  app.command("solutions", "[--mta=<mta id>] [--status=<status>] [--space=<space>]", "List the solutions",
+    (CliContext c) => listOf(c, "Mtas", filtered(c, ["$orderby": "mtaId"], "mta", "status", "space"), ["id", "mtaId",
+      "mtaVersion", "solutionType", "spaceId", "status", "moduleCount", "updateVersion"]), ["mta", "status", "space"]);
+  app.command("operations", "[--mta=<mta id>] [--status=<status>]", "List the operations (newest first)",
+    (CliContext c) => listOf(c, "MtaOperations", filtered(c, ["$orderby": "startedAt desc"], "mta", "status"), ["id",
+      "operationType", "mtaId", "mtaVersion", "status", "progressPercent", "progressMessage", "createdBy"]),
+    ["mta", "status"]);
+  app.command("subscriptions", "[--mta=<mta id>] [--status=<status>] [--provider=<tenant>]", "List the subscriptions",
+    (CliContext c) => listOf(c, "MtaSubscriptions", filtered(c, ["$orderby": "mtaId"], "mta", "status", "provider"), ["id",
+      "mtaId", "mtaVersion", "providerTenantId", "status", "subscribedAt"]), ["mta", "status", "provider"]);
+  app.command("provided", "", "List the solutions other tenants provide", (CliContext c) => listOf(c, "ProvidedSolutions", [
+      "$orderby": "mtaId"
+    ], ["mtaId", "mtaVersion", "providerTenantId", "providerSpaceId", "subscribed"]), []);
+
+  /// Report a started operation; with --wait advance it to its end first.
+  int follow(CliContext c, Json o) {
+    if (c.args.has("wait"))
+      while (o["active"].get!bool)
+        o = invoke(c, "PollOperation", Json(["id": o["id"]]));
+    auto text = format("%s of %s %s: %s (operation %s)", o["operationType"].get!string, o["mtaId"].get!string,
+      o["mtaVersion"].get!string, o["status"].get!string, o["id"].get!string);
+    auto failed = o["status"].get!string == "failed";
+    if (failed)
+      text ~= " - " ~ o["errorMessage"].get!string;
+    auto code = c.done(o, text);
+    return failed ? 1 : code;
+  }
+
+  Json withOptions(CliContext c, Json p, string[string] members) {
+    foreach (option, member; members)
       if (c.args.has(option))
         p[member] = c.args.opt(option);
-    auto e = translated!Json(() => engine.create(c.request, "Situations", p));
-    return c.done(e, "Situation '" ~ e["id"].get!string ~ "' is " ~ e["status"].get!string);
-  }, ["entity", "context", "severity"]);
-  app.command("assign", "<situation id> <user>", "Assign a situation to a processor", (CliContext c) {
-    auto e = invoke(c, "AssignSituation", Json(["id": Json(c.operand(0, "situation id")), "user": Json(c.operand(1,
-      "user"))]));
-    return c.done(e, "Situation '" ~ e["name"].get!string ~ "' assigned to " ~ e["assignedTo"].get!string);
+    return p;
+  }
+
+  app.command("register", "<descriptor file> [--file-name=<name>] [--size=<bytes>] [--checksum=<hex>]",
+    "Register an archive by its deployment descriptor (mtad as JSON)", (CliContext c) @trusted {
+    import std.file : readText;
+
+    auto p = withOptions(c, Json(["descriptor": Json(readText(c.operand(0, "descriptor file")))]),
+      ["file-name": "fileName", "checksum": "checksum"]);
+    if (c.args.has("size"))
+      p["fileSizeBytes"] = c.args.opt("size").to!long;
+    auto e = translated!Json(() => engine.create(c.request, "MtaArchives", p));
+    return c.done(e, "Archive '" ~ e["id"].get!string ~ "': " ~ e["mtaId"].get!string ~ " " ~ e["mtaVersion"].get!string);
+  }, ["file-name", "size", "checksum"]);
+  app.command("deploy", "<archive id> [--type=<standard|provided>] [--space=<space>] [--extension=<json>] [--wait]",
+    "Deploy an archive", (CliContext c) => follow(c, invoke(c, "DeployMta", withOptions(c, Json([
+      "archiveId": Json(c.operand(0, "archive id"))
+    ]), ["type": "solutionType", "space": "spaceId", "extension": "extensionDescriptor"]))),
+    ["type", "space", "extension", "wait"]);
+  app.command("upgrade", "<solution id> <archive id> [--extension=<json>] [--wait]", "Update a solution with another archive",
+    (CliContext c) => follow(c, invoke(c, "UpdateMta", withOptions(c, Json([
+      "id": Json(c.operand(0, "solution id")), "archiveId": Json(c.operand(1, "archive id"))
+    ]), ["extension": "extensionDescriptor"]))), ["extension", "wait"]);
+  app.command("undeploy", "<solution id> [--wait]", "Undeploy a solution",
+    (CliContext c) => follow(c, invoke(c, "UndeployMta", Json(["id": Json(c.operand(0, "solution id"))]))), ["wait"]);
+  app.command("subscribe", "<provider tenant> <mta id> [--space=<space>] [--extension=<json>] [--wait]",
+    "Subscribe to a provided solution", (CliContext c) => follow(c, invoke(c, "SubscribeMta", withOptions(c, Json([
+      "providerTenantId": Json(c.operand(0, "provider tenant")), "providerMtaId": Json(c.operand(1, "mta id"))
+    ]), ["space": "providerSpaceId", "extension": "extensionDescriptor"]))), ["space", "extension", "wait"]);
+  app.command("unsubscribe", "<subscription id> [--wait]", "End a subscription",
+    (CliContext c) => follow(c, invoke(c, "UnsubscribeMta", Json(["id": Json(c.operand(0, "subscription id"))]))), ["wait"]);
+  app.command("poll", "<operation id> [--wait]", "Advance an operation by one step (--wait: to its end)",
+    (CliContext c) => follow(c, invoke(c, "PollOperation", Json(["id": Json(c.operand(0, "operation id"))]))), ["wait"]);
+  app.command("abort", "<operation id>", "Abort an active operation", (CliContext c) {
+    auto o = invoke(c, "AbortOperation", Json(["id": Json(c.operand(0, "operation id"))]));
+    return c.done(o, "Operation '" ~ o["id"].get!string ~ "' is " ~ o["status"].get!string);
   }, []);
-  app.command("resolve", "<situation id> [--action=<action id>] [--message=<text>]",
-    "Resolve a situation, optionally running an action", (CliContext c) {
-    auto p = Json(["id": Json(c.operand(0, "situation id")), "message": Json(c.args.opt("message", ""))]);
-    if (c.args.has("action"))
-      p["actionId"] = c.args.opt("action");
-    auto e = invoke(c, "ResolveSituation", p);
-    return c.done(e, "Situation '" ~ e["name"].get!string ~ "' resolved");
-  }, ["action", "message"]);
-  app.command("dismiss", "<situation id> [--message=<text>]", "Dismiss a situation", (CliContext c) {
-    auto e = invoke(c, "DismissSituation", Json(["id": Json(c.operand(0, "situation id")), "message": Json(c.args.opt(
-      "message", ""))]));
-    return c.done(e, "Situation '" ~ e["name"].get!string ~ "' dismissed");
-  }, ["message"]);
-  app.command("escalate", "<situation id> [--message=<text>]", "Escalate a situation", (CliContext c) {
-    auto e = invoke(c, "EscalateSituation", Json(["id": Json(c.operand(0, "situation id")), "message": Json(c.args.opt(
-      "message", ""))]));
-    return c.done(e, "Situation '" ~ e["name"].get!string ~ "' escalated");
-  }, ["message"]);
-  app.command("situation-status", "<situation id> <status> [--message=<text>]",
-    "Change the state of a situation (open, inProgress, escalated, resolved, dismissed)", (CliContext c) {
-    auto e = invoke(c, "SetSituationStatus", Json(["id": Json(c.operand(0, "situation id")), "status": Json(c.operand(1,
-      "status")), "message": Json(c.args.opt("message", ""))]));
-    return c.done(e, "Situation '" ~ e["name"].get!string ~ "' is " ~ e["status"].get!string);
-  }, ["message"]);
-  app.command("apply-rules", "<situation id>", "Run the first matching automation rule on a situation", (CliContext c) {
-    auto e = invoke(c, "ApplyRules", Json(["id": Json(c.operand(0, "situation id"))]));
-    return c.done(e, "Situation '" ~ e["name"].get!string ~ "' is " ~ e["status"].get!string ~ " (rule: "
-      ~ (e["ruleName"].type == Json.Type.string ? e["ruleName"].get!string : "-") ~ ")");
+  app.command("operation-log", "<operation id>", "Show the log of an operation", (CliContext c) {
+    auto o = engine.read(c.request, "MtaOperations", c.operand(0, "operation id"));
+    return c.done(o, o["logText"].get!string);
   }, []);
 
   // ── tenants ─────────────────────────────────────────────────────────────
   app.command("tenants", "", "List the tenants (provider tenant only)", (CliContext c) => listOf(c, "Tenants", [
       "$orderby": "id"
-    ], ["id", "name", "plan", "status", "templates", "solutionQuota", "users", "userQuota"]), []);
+    ], ["id", "name", "plan", "status", "solutions", "solutionQuota", "subscriptions", "subscriptionQuota", "users", "userQuota"]), []);
 
   // ── header ──────────────────────────────────────────────────────────────
-  app.command("notifications", "", "What needs attention (escalated, overdue and critical situations, quotas, locked users)",
+  app.command("notifications", "", "What needs attention (failed operations, available updates, quotas, locked users)",
     (CliContext c) {
     auto t = TenantId(c.request.tenantId);
     auto rows = translated!(Json[])(() => container.ports.notifications.list(t, Caller.system(c.request.actor),
       currentLanguage).map!(n => notificationRow(n)).array);
     return c.emit(Json(rows), TextTable.fromRows(rows, ["createdAt", "priority", "title", "description"]));
   }, []);
-  app.command("search", "<term>", "Search templates, situations, actions, rules, users and roles",
+  app.command("search", "<term>", "Search solutions, archives, operations, subscriptions, users and roles",
     (CliContext c) {
     auto t = TenantId(c.request.tenantId);
     auto term = c.operand(0, "term");
@@ -168,7 +178,7 @@ CliApplication buildSolutionLifecycleCli(SolutionLifecycleContainer container, C
       .map!(h => searchHitRow(h)).array);
     return c.emit(Json(rows), TextTable.fromRows(rows, ["type", "id", "title", "description"]));
   }, []);
-  app.command("housekeeping", "", "Escalate overdue situations; remove old closed situations and audit log entries",
+  app.command("housekeeping", "", "Remove old ended operations and audit log entries",
     (CliContext c) => show(c, invoke(c, "RunHousekeeping", Json.emptyObject)), []);
 
   app.command("logs", "[--severity=<info|warning|error>] [--category=<category>] [--top=<n>]",

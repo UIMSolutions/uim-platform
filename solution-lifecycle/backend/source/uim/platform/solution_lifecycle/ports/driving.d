@@ -13,11 +13,10 @@ mixin(ShowModule!());
 @safe:
 
 struct SolutionLifecyclePorts {
-  // automation
-  IManageTemplates templates;
-  IManageSituations situations;
-  IManageActions actions;
-  IManageRules rules;
+  // solution lifecycle
+  IManageArchives archives;
+  IManageSolutions solutions;
+  IFollowOperations operations;
   IHousekeeping housekeeping;
   // multi tenancy
   IManageTenants tenants;
@@ -26,8 +25,6 @@ struct SolutionLifecyclePorts {
   IManageUsers users;
   IManageRoles roles;
   IAuditLog auditLog;
-  // file storage
-  IManageFiles files;
   // overview and header
   ISolutionLifecycleStatisticsService statistics;
   INotifications notifications;

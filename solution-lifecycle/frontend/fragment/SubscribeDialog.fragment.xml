@@ -1,0 +1,16 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form" xmlns:u="sap.ui.unified">
+  <Dialog id="subscribeDialog" title="{i18n>subscribeSolution}" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colSolution}"/>
+      <Text text="{parts: ['view>/form/subscribe/number', 'view>/form/subscribe/mtaVersion'], formatter: '.joinDot'}"/>
+      <Label text="{i18n>colProvider}"/>
+      <Text text="{parts: ['view>/form/subscribe/providerTenantId', 'view>/form/subscribe/providerSpaceId'], formatter: '.joinDot'}"/>
+      <Label text="{i18n>colExtension}"/>
+      <TextArea value="{view>/form/subscribe/extensionDescriptor}" rows="4" width="100%" class="plMono"/>
+      <Label text=""/>
+      <Text text="{i18n>extensionHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="subscribeSave" text="{i18n>subscribe}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

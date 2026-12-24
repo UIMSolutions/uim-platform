@@ -9,24 +9,24 @@
             <FormattedText htmlText="{i18n>helpStartText}"/>
           </ScrollContainer>
         </IconTabFilter>
-        <IconTabFilter key="situations" text="{i18n>navSituations}" icon="sap-icon://alert">
+        <IconTabFilter key="solutions" text="{i18n>navSolutions}" icon="sap-icon://product">
           <ScrollContainer height="100%" vertical="true">
-            <FormattedText htmlText="{i18n>helpSituationsText}"/>
+            <FormattedText htmlText="{i18n>helpSolutionsText}"/>
           </ScrollContainer>
         </IconTabFilter>
-        <IconTabFilter key="templates" text="{i18n>navTemplates}" icon="sap-icon://document-text">
+        <IconTabFilter key="archives" text="{i18n>navArchives}" icon="sap-icon://attachment-zip-file">
           <ScrollContainer height="100%" vertical="true">
-            <FormattedText htmlText="{i18n>helpTemplatesText}"/>
+            <FormattedText htmlText="{i18n>helpArchivesText}"/>
           </ScrollContainer>
         </IconTabFilter>
-        <IconTabFilter key="rules" text="{i18n>navRules}" icon="sap-icon://decision">
+        <IconTabFilter key="operations" text="{i18n>navOperations}" icon="sap-icon://activity-items">
           <ScrollContainer height="100%" vertical="true">
-            <FormattedText htmlText="{i18n>helpRulesText}"/>
+            <FormattedText htmlText="{i18n>helpOperationsText}"/>
           </ScrollContainer>
         </IconTabFilter>
-        <IconTabFilter key="actions" text="{i18n>navActions}" icon="sap-icon://action">
+        <IconTabFilter key="subscriptions" text="{i18n>navSubscriptions}" icon="sap-icon://chain-link">
           <ScrollContainer height="100%" vertical="true">
-            <FormattedText htmlText="{i18n>helpActionsText}"/>
+            <FormattedText htmlText="{i18n>helpSubscriptionsText}"/>
           </ScrollContainer>
         </IconTabFilter>
         <IconTabFilter key="admin" text="{i18n>helpAccess}" icon="sap-icon://key-user-settings">

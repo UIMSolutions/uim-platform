@@ -120,6 +120,7 @@
                 <Column minScreenWidth="Tablet" demandPopin="true" width="7rem"><Text text="{i18n>colPlan}"/></Column>
                 <Column minScreenWidth="Tablet" demandPopin="true" width="7rem"><Text text="{i18n>colStatus}"/></Column>
                 <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>quota_solutions}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>quota_subscriptions}"/></Column>
                 <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>quota_users}"/></Column>
                 <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colContact}"/></Column>
               </columns>
@@ -128,9 +129,12 @@
                   <ObjectIdentifier title="{name}" text="{id}"/>
                   <ObjectStatus text="{path: 'plan', formatter: '.formatter.enumText'}" state="{path: 'plan', formatter: '.formatter.state'}"/>
                   <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
-                  <ProgressIndicator percentValue="{parts: [{path: 'templates', targetType: 'any'}, {path: 'solutionQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
-                    displayValue="{parts: [{path: 'templates', targetType: 'any'}, {path: 'solutionQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
-                    state="{parts: [{path: 'templates', targetType: 'any'}, {path: 'solutionQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}"/>
+                  <ProgressIndicator percentValue="{parts: [{path: 'solutions', targetType: 'any'}, {path: 'solutionQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+                    displayValue="{parts: [{path: 'solutions', targetType: 'any'}, {path: 'solutionQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+                    state="{parts: [{path: 'solutions', targetType: 'any'}, {path: 'solutionQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}"/>
+                  <ProgressIndicator percentValue="{parts: [{path: 'subscriptions', targetType: 'any'}, {path: 'subscriptionQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
+                    displayValue="{parts: [{path: 'subscriptions', targetType: 'any'}, {path: 'subscriptionQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
+                    state="{parts: [{path: 'subscriptions', targetType: 'any'}, {path: 'subscriptionQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}"/>
                   <ProgressIndicator percentValue="{parts: [{path: 'users', targetType: 'any'}, {path: 'userQuota', targetType: 'any'}], formatter: '.formatter.quotaPercent'}"
                     displayValue="{parts: [{path: 'users', targetType: 'any'}, {path: 'userQuota', targetType: 'any'}], formatter: '.formatter.quota'}"
                     state="{parts: [{path: 'users', targetType: 'any'}, {path: 'userQuota', targetType: 'any'}], formatter: '.formatter.quotaState'}"/>

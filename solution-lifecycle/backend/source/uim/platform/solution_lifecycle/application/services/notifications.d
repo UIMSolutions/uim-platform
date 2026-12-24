@@ -5,17 +5,18 @@
 *****************************************************************************************************************/
 /// Computes the notifications of the header (INotifications):
 ///
-///   situationEscalated  an escalated situation (high)
-///   situationOverdue    a situation past its target time, not yet escalated (high)
-///   situationCritical   critical situations nobody is assigned to (medium)
-///   situationAssigned   open situations assigned to the caller (medium)
-///   quota            80 % of a quota of the tenant's plan used (Admin; medium)
-///   suspendedTenant  a registered tenant is suspended (Admin of the provider; low)
-///   change           configuration and operation changes of others (24 h)
-///   lockedUser       a locked account (Admin; high)
-///   failedLogins     three or more failed logins in 24 h (Admin; medium)
+///   operationFailed   an operation failed in the last 24 h, unless a later
+///                     one repaired its solution (high)
+///   operationRunning  an active operation of the caller (medium)
+///   operationFinished an operation of the caller finished in the last 24 h (low)
+///   updateAvailable   a newer archive of a deployed solution (Deploy; medium)
+///   quota             80 % of a quota of the tenant's plan used (Admin; medium)
+///   suspendedTenant   a registered tenant is suspended (Admin of the provider; low)
+///   change            configuration and operation changes of others (24 h)
+///   lockedUser        a locked account (Admin; high)
+///   failedLogins      three or more failed logins in 24 h (Admin; medium)
 ///
-/// Ids are stable for the same situation, so the client can keep the read
+/// Ids are stable for the same fact, so the client can keep the read
 /// state; texts come in the caller's language; the most urgent come first.
 module uim.platform.solution_lifecycle.application.services.notifications;
 
@@ -42,51 +43,52 @@ class NotificationService : INotifications {
   Notification[] list(TenantId t, const Caller caller, string language) {
     caller.require(readScope);
     auto now = clock.now;
+    auto yesterday = plusDays(now, -1);
     Notification[] items;
     string text(string key, const string[] args...) {
       return renderMessage(language, key, args);
     }
 
-    // ── situations ────────────────────────────────────────────────────────
-    string[string] names; /// template id → name
-    foreach (tpl; repos.templates.findAll(t))
-      names[tpl.id.value] = tpl.name;
-    size_t critical, mine;
-    long lastCritical, lastMine;
-    foreach (x; repos.situations.findAll(t)) {
-      if (x.isClosed)
-        continue;
-      auto tplName = names.get(x.situationTemplateId.value, x.situationTemplateId.value);
-      if (x.status == SituationStatus.escalated)
-        items ~= Notification("situationEscalated:" ~ x.id.value ~ ":" ~ x.statusChangedAt.to!string,
-          "situationEscalated", NotificationPriority.high, text("notification.situationEscalated", x.name),
-          text("notification.situationEscalatedText", tplName, x.statusMessage).stripRight, x.statusChangedAt,
-          "situation", x.id.value);
-      else if (x.isOverdue(now))
-        items ~= Notification("situationOverdue:" ~ x.id.value ~ ":" ~ x.dueAt.to!string, "situationOverdue",
-          NotificationPriority.high, text("notification.situationOverdue", x.name),
-          text("notification.situationOverdueText", tplName), x.dueAt, "situation", x.id.value);
-      if (x.severity == SituationSeverity.critical && x.assignedTo.length == 0) {
-        critical++;
-        lastCritical = max(lastCritical, x.detectedAt);
-      }
-      if (x.assignedTo.length && x.assignedTo == caller.user.value) {
-        mine++;
-        lastMine = max(lastMine, x.updatedAt.toStdTime);
-      }
+    // ── operations ────────────────────────────────────────────────────────
+    auto solutions = repos.solutions.findAll(t);
+    auto subscriptions = repos.subscriptions.findAll(t);
+    bool[string] unrepaired; /// operations that left their target failed
+    foreach (m; solutions)
+      if (m.status == MtaStatus.failed)
+        unrepaired[m.lastOperationId.value] = true;
+    foreach (s; subscriptions)
+      if (s.status == SubscriptionStatus.failed)
+        unrepaired[s.lastOperationId.value] = true;
+    foreach (o; repos.operations.findAll(t)) {
+      auto what = "@operationType." ~ cast(string) o.operationType;
+      if (o.status == OperationStatus.failed && o.finishedAt >= yesterday && o.id.value in unrepaired)
+        items ~= Notification("operationFailed:" ~ o.id.value, "operationFailed", NotificationPriority.high,
+          text("notification.operationFailed", what, o.mtaId), o.errorMessage, o.finishedAt, "operation", o.id.value);
+      else if (o.createdBy == caller.user && o.isActive)
+        items ~= Notification("operationRunning:" ~ o.id.value, "operationRunning", NotificationPriority.medium,
+          text("notification.operationRunning", what, o.mtaId), text("notification.operationRunningText",
+            o.progressPercent.to!string, o.progressMessage), o.startedAt, "operation", o.id.value);
+      else if (o.createdBy == caller.user && o.status == OperationStatus.finished && o.finishedAt >= yesterday)
+        items ~= Notification("operationFinished:" ~ o.id.value, "operationFinished", NotificationPriority.low,
+          text("notification.operationFinished", what, o.mtaId), text("notification.operationFinishedText", o.mtaVersion),
+          o.finishedAt, "operation", o.id.value);
     }
-    if (critical)
-      items ~= Notification("situationCritical:" ~ critical.to!string ~ ":" ~ lastCritical.to!string, "situationCritical",
-        NotificationPriority.medium, text("notification.situationCritical", critical.to!string),
-        text("notification.situationCriticalText"), lastCritical, "situation", "");
-    if (mine)
-      items ~= Notification("situationAssigned:" ~ mine.to!string ~ ":" ~ lastMine.to!string, "situationAssigned",
-        NotificationPriority.medium, text("notification.situationAssigned", mine.to!string),
-        text("notification.situationAssignedText"), lastMine, "situation", "");
+    if (caller.has(deployScope)) {
+      auto archives = repos.archives.findAll(t);
+      foreach (m; solutions)
+        if (m.isRunning && !m.isBusy) {
+          auto a = updateFor(m, archives);
+          if (!a.isNull)
+            items ~= Notification("updateAvailable:" ~ m.id.value ~ ":" ~ a.id.value, "updateAvailable",
+              NotificationPriority.medium, text("notification.updateAvailable", m.mtaId ~ (m.spaceId.length ? " (" ~ m.spaceId
+                ~ ")" : "")), text("notification.updateAvailableText", m.mtaVersion, a.mtaVersion), a.createdAt.toStdTime,
+              "solution", m.id.value);
+        }
+    }
 
     // ── recent changes of others ──────────────────────────────────────────
     size_t changes;
-    foreach (e; repos.logs.findSince(t, plusDays(now, -1))) {
+    foreach (e; repos.logs.findSince(t, yesterday)) {
       if (changes >= maxChangeNotifications)
         break;
       if ((e.category != LogCategory.configuration && e.category != LogCategory.operation) || e.createdBy == caller.user)
@@ -94,30 +96,13 @@ class NotificationService : INotifications {
       auto key = "change." ~ e.eventType;
       if (catalogText(language, key) == key)
         continue; // not a reported change
-      auto details = jsonOrUndefined(e.details);
-      auto name = e.subject, templateId = e.eventType.startsWith("template.") ? e.subject : "";
-      if (details.isObject) {
-        if (textField(details, "name").length)
-          name = textField(details, "name");
-        if (textField(details, "situationTemplateId").length)
-          templateId = textField(details, "situationTemplateId");
-      }
-      // where to look: the situation, action or rule itself, else its template
-      string targetType, targetId;
+      auto name = memberText(jsonOrUndefined(e.details), "name");
       auto kind = e.eventType[0 .. max(0, e.eventType.indexOf('.'))];
-      if ((kind == "situation" || kind == "action" || kind == "automationRule") && !e.eventType.endsWith(".deleted")) {
-        targetType = kind == "automationRule" ? "rule" : kind;
-        targetId = e.subject;
-      } else if (templateId in names) {
-        targetType = "template";
-        targetId = templateId;
-      }
-      if (templateId in names && names[templateId] != name && kind != "template")
-        name ~= " (" ~ names[templateId] ~ ")";
+      auto gone = [".deleted", ".undeployed", ".unsubscribed"].any!(end => e.eventType.endsWith(end));
       items ~= Notification("change:" ~ e.id.value, "change", NotificationPriority.low,
-        text("notification.change", catalogText(language, key), name),
+        text("notification.change", catalogText(language, key), name.length ? name : e.subject),
         text("notification.changeText", e.createdBy.value),
-        e.createdAt.toStdTime, targetType, targetId);
+        e.createdAt.toStdTime, gone ? "" : kind, gone ? "" : e.subject);
       changes++;
     }
 
@@ -136,8 +121,8 @@ class NotificationService : INotifications {
                 now, "tenant", t.value);
           }
 
-          quota("templates", q.templates, names.length);
-          quota("rules", q.rules, repos.rules.countActive(t));
+          quota("solutions", q.solutions, solutions.length);
+          quota("subscriptions", q.subscriptions, subscriptions.count!(s => s.isInUse));
           quota("users", q.users, repos.users.countAll(t));
         }
       } else
@@ -151,7 +136,7 @@ class NotificationService : INotifications {
           items ~= Notification("lockedUser:" ~ u.id.value ~ ":" ~ (u.locked ? "admin" : u.lockedUntil.to!string),
             "lockedUser", NotificationPriority.high, text("notification.lockedUser", u.id.value),
             text("notification.lockedUserText"), u.updatedAt.toStdTime, "user", u.id.value);
-      auto failures = repos.logs.findSince(t, plusDays(now, -1)).filter!(e => e.eventType == "login.failed").array;
+      auto failures = repos.logs.findSince(t, yesterday).filter!(e => e.eventType == "login.failed").array;
       if (failures.length >= 3)
         items ~= Notification("failedLogins:" ~ isoDateText(now) ~ ":" ~ failures.length.to!string, "failedLogins",
           NotificationPriority.medium, text("notification.failedLogins", failures.length.to!string),

@@ -1,0 +1,30 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="operationDialog" title="{i18n>colOperation}" contentWidth="44rem" draggable="true" resizable="true" icon="sap-icon://activity-items">
+    <VBox class="sapUiSmallMargin">
+      <ObjectHeader title="{mtaId}" number="{mtaVersion}" backgroundDesign="Transparent" responsive="true"
+        intro="{path: 'operationType', formatter: '.enumText'}">
+        <statuses>
+          <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+            icon="{path: 'status', formatter: '.formatter.icon'}"/>
+        </statuses>
+        <attributes>
+          <ObjectAttribute title="{i18n>colPreviousVersion}" text="{previousVersion}"
+            visible="{path: 'previousVersion', targetType: 'any', formatter: '.hasText'}"/>
+          <ObjectAttribute title="{i18n>colStarted}" text="{parts: ['createdBy', {path: 'startedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          <ObjectAttribute title="{i18n>colDuration}" text="{path: 'durationSeconds', targetType: 'any', formatter: '.formatter.duration'}"/>
+        </attributes>
+      </ObjectHeader>
+      <ProgressIndicator id="operationProgress" percentValue="{progressPercent}" showValue="true"
+        displayValue="{path: 'progressPercent', formatter: '.formatter.percentText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+      <MessageStrip text="{errorMessage}" type="Error" showIcon="true" class="sapUiTinyMarginTopBottom"
+        visible="{path: 'errorMessage', targetType: 'any', formatter: '.hasText'}"/>
+      <Label text="{i18n>operationLog}" class="sapUiSmallMarginTop"/>
+      <TextArea id="operationLog" value="{path: 'logText', mode: 'OneWay'}" editable="false" growing="true" growingMaxLines="16" rows="8" width="100%" class="plMono"/>
+    </VBox>
+    <buttons>
+      <Button id="abortOperation" text="{i18n>abort}" icon="sap-icon://stop" press=".onAbortOperation"
+        visible="{parts: ['session>/canDeploy', {path: 'active', targetType: 'any'}], formatter: '.both'}"/>
+      <Button text="{i18n>close}" press=".onCloseOperation"/>
+    </buttons>
+  </Dialog>
+</core:FragmentDefinition>

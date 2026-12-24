@@ -28,7 +28,6 @@ Json capabilitiesJson(string storage, string securityMode, const SolutionLifecyc
   j["languages"] = texts(supportedLanguages);
   j["maxJsonBytes"] = maxJsonBytes;
   j["values"] = valueListsJson();
-  j["situationTransitions"] = situationTransitionsJson();
   j["plans"] = texts(domainEnumValues!TenantPlan);
   j["logCategories"] = texts(domainEnumValues!LogCategory);
   j["kpis"] = texts(statisticNames);
@@ -37,7 +36,7 @@ Json capabilitiesJson(string storage, string securityMode, const SolutionLifecyc
   auto quotas = Json.emptyObject;
   foreach (plan; domainEnumValues!TenantPlan) {
     auto q = planQuota(cast(TenantPlan) plan);
-    quotas[plan] = Json(["templates": Json(q.templates), "rules": Json(q.rules), "users": Json(q.users)]);
+    quotas[plan] = Json(["solutions": Json(q.solutions), "subscriptions": Json(q.subscriptions), "users": Json(q.users)]);
   }
   j["planQuotas"] = quotas;
   auto p = Json.emptyObject;
@@ -51,7 +50,7 @@ Json capabilitiesJson(string storage, string securityMode, const SolutionLifecyc
   return j;
 }
 
-/// The allowed values of every enumerated attribute of the automation model.
+/// The allowed values of every enumerated attribute of the lifecycle model.
 Json valueListsJson() {
   auto j = Json.emptyObject;
   void put(E)(string name) {
@@ -61,35 +60,18 @@ Json valueListsJson() {
     j[name] = a;
   }
 
-  put!SituationCategory("category");
-  put!SituationSeverity("severity");
-  put!TemplateStatus("templateStatus");
-  put!SituationStatus("situationStatus");
-  put!ResolutionType("resolution");
-  put!ActionType("actionType");
-  put!ActionStatus("actionStatus");
-  put!RuleStatus("ruleStatus");
-  put!ConditionOperator("conditionOperator");
-  return j;
-}
-
-/// The state machine of the situations: state → allowed next states.
-Json situationTransitionsJson() {
-  auto j = Json.emptyObject;
-  foreach (from; domainEnumValues!SituationStatus) {
-    auto a = Json.emptyArray;
-    foreach (to; domainEnumValues!SituationStatus)
-      if (canTransition(cast(SituationStatus) from, cast(SituationStatus) to))
-        a ~= Json(to);
-    j[from] = a;
-  }
+  put!SolutionType("solutionType");
+  put!MtaStatus("mtaStatus");
+  put!ModuleState("moduleState");
+  put!OperationType("operationType");
+  put!OperationStatus("operationStatus");
+  put!SubscriptionStatus("subscriptionStatus");
   return j;
 }
 
 ///
 unittest {
   auto j = capabilitiesJson("memory", "open", SolutionLifecyclePolicy.init);
-  assert(j["values"]["situationStatus"].length == 5 && j["scopes"].length == 4 && j["languages"].length == 2);
-  assert(j["planQuotas"]["free"]["templates"].get!long == 3 && j["policy"]["operationRetentionDays"].get!long == 90);
-  assert(j["situationTransitions"]["open"].length == 4 && j["situationTransitions"]["resolved"].length == 1);
+  assert(j["values"]["operationStatus"].length == 5 && j["scopes"].length == 4 && j["languages"].length == 2);
+  assert(j["planQuotas"]["free"]["solutions"].get!long == 5 && j["policy"]["operationRetentionDays"].get!long == 90);
 }

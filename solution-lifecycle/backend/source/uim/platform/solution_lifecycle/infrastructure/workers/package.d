@@ -7,4 +7,5 @@ module uim.platform.solution_lifecycle.infrastructure.workers;
 
 public {
   import uim.platform.solution_lifecycle.infrastructure.workers.housekeeping;
+  import uim.platform.solution_lifecycle.infrastructure.workers.operations;
 }
