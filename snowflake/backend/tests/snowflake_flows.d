@@ -261,6 +261,8 @@ unittest {
     assert(failsWith(Kind.forbidden, () { tenants.list(t, admin); }), "the registry lives in the provider tenant");
     auto acme = TenantId("acme");
     assert(users.listUsers(acme).length == 1 && roles.list(acme, system).length == 4);
+    assert(failsWith(Kind.ruleViolation, () { seedDemoData(c.ports, acme, UserId("demo")); }));
+    assert(accounts.list(acme, system).length == 0, "the demo content is refused as a whole");
     assert(tenants.quotaOf(acme).accounts == 1 && tenants.quotaOf(acme).warehouses == 5);
     accounts.create(createCommand(acme, system, "a", account("A")));
     assert(failsWith(Kind.ruleViolation, () { accounts.create(createCommand(acme, system, "b", account("B"))); }), "quota");
@@ -490,7 +492,7 @@ unittest {
   auto clock = new ManualClock(parseIsoTime("2026-06-01"));
   auto c = newContainer(StorageSetup.init, clock);
   auto r = seedDemoData(c.ports, t, UserId("demo"), clock.now);
-  assert(r.accounts == 4 && r.connectors == 3 && r.warehouses == 5 && r.databases == 4 && r.shares == 4
+  assert(r.accounts == seedAccounts && r.warehouses == seedWarehouses && r.connectors == 3 && r.warehouses == 5 && r.databases == 4 && r.shares == 4
       && r.snowflakeRoles == 3 && r.requests == 4, resultJson(r).toString);
   assert(failsWith(Kind.ruleViolation, () { seedDemoData(c.ports, t, UserId("demo"), clock.now); }));
   auto s = c.ports.statistics.compute(t);

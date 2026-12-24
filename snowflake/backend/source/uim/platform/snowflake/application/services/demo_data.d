@@ -14,9 +14,18 @@ mixin(ShowModule!());
 
 @safe:
 
+/// What the demo content needs of the quotas of a plan.
+enum int seedAccounts = 4;
+enum int seedWarehouses = 5; /// ditto
+
+/// Creates the demo content; refused in tenants with accounts or too small a plan.
 SeedResult seedDemoData(SnowflakePorts ports, TenantId t, UserId actor, long now = 0) @trusted {
   if (ports.accounts.list(t, Caller.system(actor.value)).length > 0)
     throw SnowflakeException.ruleViolation("rule.seedNotEmpty", t.value);
+  // refuse before anything is created: a half-filled tenant could not be seeded again
+  auto quota = ports.tenants.quotaOf(t);
+  if ((quota.accounts > 0 && quota.accounts < seedAccounts) || (quota.warehouses > 0 && quota.warehouses < seedWarehouses))
+    throw SnowflakeException.ruleViolation("rule.seedQuota", t.value, seedAccounts.to!string, seedWarehouses.to!string);
   SeedResult r;
   auto manager = Caller.system("mia.manager");
   auto operator = Caller.system("otto.operator");

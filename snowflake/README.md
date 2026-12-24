@@ -48,7 +48,7 @@ SNOWFLAKE_JWT_SECRET=$(openssl rand -base64 48) SNOWFLAKE_ADMIN_PASSWORD='change
 # http://localhost:8100/app/index.html  (user admin)
 ```
 
-"Create demo content" on the overview fills an empty tenant with accounts, connectors, warehouses, databases, shares, roles and requests. With `SNOWFLAKE_AUTH_MODE=open` the service runs without a login (development only).
+"Create demo content" on the overview fills an empty tenant with accounts, connectors, warehouses, databases, shares, roles and requests. It needs the standard plan or larger; the provider tenant is unlimited. With `SNOWFLAKE_AUTH_MODE=open` the service runs without a login (development only).
 
 The CLI works on the storage given by its options, for example the data file of the server:
 
