@@ -1,0 +1,49 @@
+//- A user in the right sidebar: roles (editable) and the effective rights (htmx partial).
+.d-flex.align-items-center.justify-content-between.mb-3
+  h3.m-0 #{p.t("users.details")}
+  a.btn.btn-sm.btn-ghost-secondary(href=p.root ~ "/aside", hx-get=p.root ~ "/aside", hx-target="#dc-aside-body")
+    i.ti.ti-arrow-left.me-1(aria-hidden="true")
+    | #{p.t("action.back")}
+.d-flex.align-items-center.gap-3.mb-3
+  span.avatar.avatar-md #{user.id.value[0 .. 1]}
+  div
+    strong #{user.displayName.length ? user.displayName : user.id.value}
+    .text-secondary.small #{user.id.value}
+    - if (user.email.length)
+      .text-secondary.small #{user.email}
+dl.row.small
+  dt.col-5.text-secondary #{p.t("users.language")}
+  dd.col-7 #{p.t("lang." ~ user.language)}
+  dt.col-5.text-secondary #{p.t("users.status")}
+  dd.col-7 #{p.locked(user) ? p.t("users.locked") : p.t("users.active")}
+  dt.col-5.text-secondary #{p.t("users.lastLogin")}
+  dd.col-7 #{user.lastLoginAt > 0 ? p.dateTime(user.lastLoginAt) : p.t("users.never")}
+h4.mb-2 #{p.t("users.rights")}
+ul.list-unstyled.small.mb-4
+  - foreach (s; ["Read", "Compose", "Configure", "Admin"])
+    - bool has = false;
+    - foreach (x; userScopes)
+      - if (x == s)
+        - has = true;
+    li.d-flex.gap-2.mb-1(title=p.rightText(s))
+      - if (has)
+        i.ti.ti-circle-check.text-green(aria-hidden="true")
+      - else
+        i.ti.ti-circle-x.text-secondary(aria-hidden="true")
+      span(class=has ? "" : "text-secondary") #{p.rightLabel(s)}
+      span.visually-hidden #{has ? p.t("common.yes") : p.t("common.no")}
+form(method="post", action=p.root ~ "/users/" ~ user.id.value ~ "/roles", hx-boost="true", hx-target="body")
+  fieldset.mb-3
+    legend.h4 #{p.t("users.roles")}
+    - foreach (r; roles)
+      - bool assigned = false;
+      - foreach (x; user.roles)
+        - if (x == r.id.value)
+          - assigned = true;
+      label.form-check
+        input.form-check-input(type="checkbox", name="roles", value=r.id.value, checked=assigned)
+        span.form-check-label #{r.name}
+          - if (r.builtIn)
+            span.badge.bg-secondary-lt.ms-1 #{p.t("roles.builtIn")}
+        span.form-check-description #{r.description}
+  button.btn.btn-primary.w-100(type="submit") #{p.t("action.save")}

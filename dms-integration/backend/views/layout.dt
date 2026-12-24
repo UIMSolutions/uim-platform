@@ -107,7 +107,8 @@ html(lang=page.lang)
                 a.btn-close(data-bs-dismiss="alert", aria-label=page.t("common.cancel"))
             #toast-area
             block content
-      //- ── right sidebar ─────────────────────────────────────────────
+      //- ── right sidebar (with a backdrop on small screens) ──────────
+      #right-backdrop(aria-hidden="true")
       aside#right-sidebar(aria-label=page.t("panel.title"))
         .d-flex.align-items-center.justify-content-between.p-3.border-bottom
           h3.m-0= page.t("panel.title")

@@ -36,6 +36,21 @@ struct StoredFile {
     return id.value.length == 0;
   }
 
+  /// Does the file match a search term (case-insensitive part of the name,
+  /// folder, description or MIME type)? An empty term matches every file.
+  bool matches(string term) const @trusted {
+    import std.uni : toLower;
+    import std.algorithm.searching : canFind;
+
+    auto t = term.strip.toLower;
+    if (t.length == 0)
+      return true;
+    foreach (text; [name, folder, description, mimeType])
+      if (text.toLower.canFind(t))
+        return true;
+    return false;
+  }
+
   /// "folder/name" (or the name only).
   string path() const {
     return folder.length ? folder ~ "/" ~ name : name;
@@ -142,5 +157,9 @@ unittest {
   assert(baseFileName("C:\\tmp\\a.json") == "a.json" && baseFileName("/x/y/b.txt") == "b.txt");
   assert(normalizeFolder(" /a//b/ ") == "a/b" && normalizeFolder("") == "");
   assert(mimeTypeOf("Orders.PROTO") == "text/plain" && mimeTypeOf("orders.avsc") == "application/json" && mimeTypeOf("Orders.WSDL") == "application/xml" && mimeTypeOf("x.bin") == "application/octet-stream");
+  f.folder = "schemas/orders";
+  f.mimeType = "application/json";
+  assert(f.matches("") && f.matches(" ORDERS ") && f.matches("schemas/") && f.matches("json"));
+  assert(!f.matches("invoice"));
   assert(mimeTypeOf("Offer.DOCX").startsWith("application/vnd.openxmlformats"));
 }

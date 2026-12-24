@@ -1,0 +1,37 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      h3.card-title #{page.t("nav.deployments")}
+      .card-actions.text-secondary.small #{page.tf("count", page.num(items.length))}
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th #{page.t("col.created")}
+            th #{page.t("col.app")}
+            th #{page.t("col.operation")}
+            th #{page.t("col.version")}
+            th #{page.t("col.status")}
+            th.d-none.d-md-table-cell #{page.t("col.createdBy")}
+        tbody
+          - if (items.length == 0)
+            tr
+              td.text-secondary(colspan="6") #{page.t("empty")}
+          - foreach (d; items)
+            tr
+              td.text-secondary.small.text-nowrap #{page.date(d.createdAt)}
+              td.fw-bold #{d.appName}
+              td #{page.term("operation." ~ cast(string) d.operation)}
+              td.pl-mono
+                - if (d.previousVersionCode.length && d.previousVersionCode != d.versionCode)
+                  span.text-secondary #{d.previousVersionCode} →
+                  |  #{d.versionCode}
+                - else
+                  | #{d.versionCode.length ? d.versionCode : "–"}
+              td
+                span(class=page.statusClass(cast(string) d.status)) #{page.statusText(cast(string) d.status)}
+                - if (d.message.length)
+                  .small.text-secondary #{d.message}
+              td.d-none.d-md-table-cell.small #{d.createdBy.value}

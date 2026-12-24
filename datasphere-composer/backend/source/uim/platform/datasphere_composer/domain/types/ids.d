@@ -50,6 +50,8 @@ struct TenantEntryId { mixin IdTemplate!TenantEntryId; }
 struct RoleId { mixin IdTemplate!RoleId; }
 struct UserAccountId { mixin IdTemplate!UserAccountId; }
 struct LogEntryId { mixin IdTemplate!LogEntryId; }
+/// A file of the file storage.
+struct StoredFileId { mixin IdTemplate!StoredFileId; }
 
 enum size_t maxIdLength = 64;
 

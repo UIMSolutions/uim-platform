@@ -34,3 +34,5 @@
                   input(type="hidden", name="_csrf", value=page.csrf)
                   button.btn.btn-sm.btn-icon.btn-ghost-danger(type="submit", title=page.t("common.delete"), aria-label=page.t("common.delete"))
                     i.ti.ti-trash
+  - if (total > items.length)
+    .card-footer.text-secondary= page.t("common.more", items.length.to!string, total.to!string)

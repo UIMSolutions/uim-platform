@@ -1,0 +1,70 @@
+//- Application shell: collapsible left sidebar (navigation), top bar,
+//- content, collapsible right sidebar (details, user, notifications).
+//- Desktop: the sidebars collapse (state kept in localStorage).
+//- Below 992px: they slide in over the content.
+doctype html
+html(lang=p.lang)
+  head
+    include _head
+  body(hx-boost="true")
+    a.visually-hidden-focusable.position-absolute.m-2.btn.btn-primary(href="#dc-content") #{p.t("app.title")}
+    .dc-shell
+      aside#dc-left.dc-left(aria-label=p.t("nav.workspace"))
+        .dc-brand
+          a(href=p.root, title=p.t("app.title"))
+            i.ti.ti-hexagons(aria-hidden="true")
+            span.dc-label #{p.t("app.title")}
+        nav.dc-nav
+          - string section;
+          - foreach (item; p.nav)
+            - if (item.section != section)
+              - section = item.section;
+              .dc-nav-section #{p.t(section)}
+            - if (item.external)
+              a.dc-nav-link(href=item.href, title=p.t("nav." ~ item.key), hx-boost="false", target="_blank", rel="noopener")
+                i.ti(class="ti-" ~ item.icon, aria-hidden="true")
+                span.dc-label #{p.t("nav." ~ item.key)}
+                i.ti.ti-external-link.ms-auto.dc-label.opacity-50(aria-hidden="true")
+            - else
+              a.dc-nav-link(href=item.href, title=p.t("nav." ~ item.key), class=item.active ? "active" : "")
+                i.ti(class="ti-" ~ item.icon, aria-hidden="true")
+                span.dc-label #{p.t("nav." ~ item.key)}
+        .dc-left-foot v#{p.serviceVersion} · #{p.t("mode." ~ p.mode)}
+      .dc-main
+        header.dc-topbar
+          button.btn.btn-icon.btn-ghost-secondary(type="button", data-dc-toggle="left", aria-controls="dc-left", aria-expanded="true", title=p.t("action.toggleLeft") ~ " ( [ )", aria-label=p.t("action.toggleLeft"))
+            i.ti.ti-layout-sidebar(aria-hidden="true")
+          h1 #{p.title}
+          .ms-auto.d-flex.align-items-center.gap-2
+            .btn-group.btn-group-sm(role="group", aria-label=p.t("lang.label"))
+              - foreach (code; ["en", "de"])
+                a.btn(href=p.langUrl(code), hx-boost="false", class=code == p.lang ? "btn-primary" : "btn-outline-secondary", lang=code, aria-current=code == p.lang ? "true" : "false") #{code == "en" ? "EN" : "DE"}
+            button.btn.btn-icon.btn-ghost-secondary(type="button", data-dc-theme, title="Theme", aria-label="Theme")
+              i.ti.ti-moon(aria-hidden="true")
+            - if (p.loginEnabled && p.user.length)
+              form.m-0(method="post", action=p.root ~ "/logout", hx-boost="false")
+                button.btn.btn-sm.btn-ghost-secondary(type="submit", title=p.t("action.logout"))
+                  i.ti.ti-logout.me-1(aria-hidden="true")
+                  span.d-none.d-md-inline #{p.t("action.logout")}
+            button.btn.btn-icon.btn-ghost-secondary(type="button", data-dc-toggle="right", aria-controls="dc-right", aria-expanded="true", title=p.t("action.toggleRight") ~ " ( ] )", aria-label=p.t("action.toggleRight"))
+              i.ti.ti-layout-sidebar-right(aria-hidden="true")
+        main#dc-content.dc-content(tabindex="-1")
+          .container-xl
+            - foreach (f; p.flashes)
+              .alert.alert-dismissible(class="alert-" ~ f.level, role=f.level == "danger" ? "alert" : "status")
+                .d-flex.gap-2
+                  i.ti(class=f.level == "success" ? "ti-circle-check" : f.level == "danger" ? "ti-alert-circle" : "ti-info-circle", aria-hidden="true")
+                  div #{f.text}
+                button.btn-close(type="button", data-bs-dismiss="alert", aria-label=p.t("common.close"))
+            block content
+      aside#dc-right.dc-right(aria-label=p.t("aside.title"))
+        .dc-right-inner
+          .dc-right-head
+            strong #{p.t("aside.title")}
+            button.btn.btn-icon.btn-ghost-secondary.btn-sm(type="button", data-dc-toggle="right", aria-controls="dc-right", aria-label=p.t("common.close"))
+              i.ti.ti-x(aria-hidden="true")
+          #dc-aside-body.dc-right-body(aria-live="polite")
+            include _aside
+    .dc-backdrop(aria-hidden="true")
+    #dc-toasts.dc-toasts(aria-live="polite")
+    include _script

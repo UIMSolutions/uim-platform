@@ -26,7 +26,8 @@ enum Collections : string {
   tenants = "dc.tenants",
   roles = "dc.roles",
   users = "dc.users",
-  logs = "dc.logs"
+  logs = "dc.logs",
+  files = "dc.files"
 }
 
 /// Every collection (offboarding a tenant removes its records in all).

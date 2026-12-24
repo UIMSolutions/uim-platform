@@ -1,0 +1,71 @@
+extends layout
+
+block content
+  .row.row-deck.row-cards.mb-3
+    .col-sm-6.col-xl-3
+      .card
+        .card-body
+          .subheader #{page.t("dashboard.hosts")}
+          .h1.mb-1 #{stats.appHosts}
+          .text-secondary #{page.tf("dashboard.suspendedHosts", page.num(stats.suspendedHosts))}
+    .col-sm-6.col-xl-3
+      .card
+        .card-body
+          .subheader #{page.t("dashboard.apps")}
+          .h1.mb-1 #{stats.apps}
+          .text-secondary #{page.tf("dashboard.deployedApps", page.num(stats.deployedApps))}
+    .col-sm-6.col-xl-3
+      .card
+        .card-body
+          .subheader #{page.t("dashboard.deployments")}
+          .h1.mb-1 #{stats.deploymentsLast24h}
+          .text-secondary #{page.tf("dashboard.failed24h", page.num(stats.failedDeploymentsLast24h))}
+    .col-sm-6.col-xl-3
+      .card
+        .card-body
+          .subheader #{page.t("dashboard.routes")}
+          .h1.mb-1 #{stats.enabledRoutes}
+          .text-secondary #{page.tf("dashboard.brokenRoutes", page.num(stats.brokenRoutes))}
+  .row.row-cards
+    .col-lg-6
+      .card.mb-3
+        .card-body
+          .subheader.mb-2 #{page.t("dashboard.cache")}
+          .h2.mb-2 #{cache.hitPercent} %
+          .progress.progress-sm.mb-2
+            .progress-bar.bg-green(style="width: #{cache.hitPercent}%", role="progressbar")
+          .text-secondary.small #{page.tf("dashboard.cacheFacts", page.num(cache.entries), page.size(cache.bytes), page.num(cache.hits), page.num(cache.misses))}
+      .card.mb-3
+        .card-body
+          .subheader.mb-2 #{page.t("dashboard.storage")}
+          - if (usage.maxTenantBytes > 0)
+            .mb-2 #{page.tf("files.usage", page.size(usage.bytes), page.size(usage.maxTenantBytes))}
+            .progress.progress-sm
+              .progress-bar(style="width: #{usage.percent}%", role="progressbar")
+          - else
+            .mb-2 #{page.tf("files.usageUnlimited", page.size(usage.bytes))}
+          - if (page.can("Admin"))
+            .mt-3.d-flex.gap-4.text-secondary
+              span
+                i.ti.ti-users.me-1
+                | #{page.t("dashboard.users")}: #{stats.users}
+              span
+                i.ti.ti-shield-lock.me-1
+                | #{page.t("dashboard.roles")}: #{stats.roles}
+    .col-lg-6
+      - if (page.can("Admin"))
+        .card
+          .card-header
+            h3.card-title #{page.t("dashboard.recent")}
+            .card-actions.text-secondary.small #{page.tf("dashboard.changes24h", page.num(stats.changesLast24h))}
+          .list-group.list-group-flush
+            - if (recent.length == 0)
+              .list-group-item.text-secondary #{page.t("empty")}
+            - foreach (e; recent)
+              .list-group-item
+                .d-flex.justify-content-between.gap-2
+                  span
+                    span(class=page.severityClass(cast(string) e.severity)) #{e.eventType}
+                    span.ms-2 #{e.subject}
+                  span.text-secondary.small.text-nowrap #{page.date(e.createdAt)}
+                .small.text-secondary #{e.createdBy.value}

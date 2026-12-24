@@ -31,6 +31,8 @@ struct ComposerPorts {
   IManageUsers users;
   IManageRoles roles;
   IAuditLog auditLog;
+  // file storage
+  IManageFiles files;
   // overview and header
   IComposerStatisticsService statistics;
   INotifications notifications;

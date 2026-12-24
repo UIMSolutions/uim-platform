@@ -23,6 +23,8 @@ struct ComposerPolicy {
   long logRetentionDays = 30; /// audit log entries are purged afterwards
   long runRetentionDays = 90; /// composition runs are purged afterwards (not the last successful one)
   string providerTenant = "default"; /// the tenant that holds the tenant registry
+  long maxFileBytes = 25 * 1024 * 1024; /// largest file of the file storage
+  long fileQuotaBytes = 0; /// all files of a tenant (0 = unlimited)
 }
 
 /// API name of an input member ("version_" → "version": D keywords).

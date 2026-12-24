@@ -7,4 +7,7 @@ module uim.platform.datasphere_composer.presentation.web;
 
 public {
   import uim.platform.datasphere_composer.presentation.web.frontend;
+  import uim.platform.datasphere_composer.presentation.web.texts;
+  import uim.platform.datasphere_composer.presentation.web.pages;
+  import uim.platform.datasphere_composer.presentation.web.controller;
 }

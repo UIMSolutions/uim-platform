@@ -55,6 +55,7 @@ LogCategory categoryOf(string eventType) pure {
   case "mapping":
   case "record":
   case "profile":
+  case "file":
     return LogCategory.configuration;
   case "run":
     return LogCategory.operation;

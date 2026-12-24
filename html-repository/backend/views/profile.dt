@@ -1,0 +1,44 @@
+extends layout
+
+block content
+  - if (account.isNull)
+    .alert.alert-info #{page.t("profile.noAccount")}
+  - else
+    .row.row-cards
+      .col-lg-6
+        .card
+          .card-header
+            h3.card-title #{page.t("profile.title")}
+          .card-body
+            form(method="post", action=page.url("/profile"))
+              input(type="hidden", name="_csrf", value=page.csrf)
+              .mb-3
+                label.form-label #{page.term("field.userName")}
+                input.form-control(type="text", value=account.id.value, disabled)
+              .mb-3
+                label.form-label(for="p-name") #{page.term("field.displayName")}
+                input#p-name.form-control(type="text", name="displayName", value=account.displayName)
+              .mb-3
+                label.form-label(for="p-email") #{page.term("field.email")}
+                input#p-email.form-control(type="email", name="email", value=account.email)
+              .mb-3
+                label.form-label(for="p-language") #{page.term("field.language")}
+                select#p-language.form-select(name="language")
+                  option(value="en", selected=(account.language == "en")) #{page.t("lang.en")}
+                  option(value="de", selected=(account.language == "de")) #{page.t("lang.de")}
+                .form-hint #{page.t("profile.languageHint")}
+              button.btn.btn-primary(type="submit") #{page.t("action.save")}
+      .col-lg-6
+        .card
+          .card-header
+            h3.card-title #{page.t("profile.changePassword")}
+          .card-body
+            form(method="post", action=page.url("/profile/password"), autocomplete="off")
+              input(type="hidden", name="_csrf", value=page.csrf)
+              .mb-3
+                label.form-label(for="p-current") #{page.t("profile.currentPassword")}
+                input#p-current.form-control(type="password", name="currentPassword", autocomplete="current-password", required)
+              .mb-3
+                label.form-label(for="p-new") #{page.t("profile.newPassword")}
+                input#p-new.form-control(type="password", name="newPassword", autocomplete="new-password", required)
+              button.btn.btn-primary(type="submit") #{page.t("profile.changePassword")}

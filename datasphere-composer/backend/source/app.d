@@ -6,8 +6,9 @@
 /// HTTP server entry point (composition root):
 ///   REST    /api/v1/datasphere-composer/...  (providers, data products, rules, source configurations,
 ///                                           mappings, records, runs, profiles, tenants, notifications,
-///                                           search, statistics, users, roles, logs)
+///                                           search, statistics, users, roles, rights, files, logs)
 ///   OData   /odata/v4/datasphere-composer            ($metadata, $batch — SAP Fiori)
+///   Web UI  /ui                             (tabler.io + htmx: overview, file storage, users, roles & rights)
 ///   Fiori   /app/index.html                 (local development; approuter on BTP)
 ///   Auth    /auth/config, /auth/login, /auth/me, /auth/password, /auth/logout (built-in JWT login)
 ///   Health  /health, /api/v1/health
@@ -17,7 +18,7 @@ module app;
 
 import vibe.core.core : runApplication;
 import vibe.http.router : URLRouter;
-import vibe.http.server : HTTPServerSettings, listenHTTP;
+import vibe.http.server : HTTPServerRequest, HTTPServerResponse, HTTPServerSettings, listenHTTP;
 import uim.platform.datasphere_composer;
 
 @safe:
@@ -38,8 +39,10 @@ version (unittest) {
     new ComposerHealthController(config, container.storage.location, security.mode, container.metrics)
       .registerRoutes(router, config.apiPath);
     new AuthController(container.ports, security, config.defaultLanguage).registerRoutes(router);
-    new ComposerApiController(container.engine, container.ports, security, config.apiPath, config.serviceVersion,
-      config.maxRequestBytes, capabilitiesJson(config.storage.kind, security.mode, config.policy)).registerRoutes(router);
+    auto api = new ComposerApiController(container.engine, container.ports, security, config.apiPath, config.serviceVersion,
+      config.maxRequestBytes, capabilitiesJson(config.storage.kind, security.mode, config.policy));
+    api.maxFileBytes = config.policy.maxFileBytes;
+    api.registerRoutes(router);
 
     auto odata = new ODataController(container.engine, config.odataPath, config.defaultTenant);
     odata.verifier = security.verifier;
@@ -48,7 +51,20 @@ version (unittest) {
     odata.registerRoutes(router);
 
     auto frontend = new FrontendController(config.frontendDir);
+    frontend.redirectRoot = !config.webEnabled;
     frontend.registerRoutes(router);
+
+    if (config.webEnabled) {
+      WebOptions web;
+      web.defaultLanguage = config.defaultLanguage;
+      web.apiRoot = config.apiPath ~ "/datasphere-composer";
+      web.tokenTtlSeconds = config.tokenTtlSeconds;
+      web.fiori = frontend.available;
+      web.serviceVersion = config.serviceVersion;
+      web.minPasswordLength = config.policy.minPasswordLength;
+      new WebController(container.ports, security, web).registerRoutes(router);
+      router.get("/", (HTTPServerRequest req, HTTPServerResponse res) { res.redirect("/ui"); });
+    }
 
     auto worker = new HousekeepingWorker(container.ports, config.workerTenants, container.metrics);
     worker.start(config.housekeepingIntervalSeconds);
@@ -56,7 +72,8 @@ version (unittest) {
     auto settings = new HTTPServerSettings;
     settings.port = config.port;
     settings.bindAddresses = [config.host];
-    settings.maxRequestSize = config.maxRequestBytes;
+    // uploads of the file storage may be larger than JSON bodies
+    settings.maxRequestSize = max(config.maxRequestBytes, cast(ulong) config.policy.maxFileBytes + 64 * 1024);
     auto ports = container.ports;
     auto guarded = withTenantGuard(&router.handleRequest, security, (TenantId t) => ports.tenants.isActive(t));
     auto listener = listenHTTP(settings, withRequestLogging(withLanguage(guarded, config.defaultLanguage),
@@ -70,7 +87,8 @@ version (unittest) {
         "host": Json(config.host), "port": Json(config.port), "storage": Json(config.storage.kind),
         "location": Json(maskUriCredentials(container.storage.location)), "security": Json(security.mode),
         "api": Json(config.apiPath ~ "/datasphere-composer"), "odata": Json(config.odataPath),
-        "fiori": Json(frontend.available ? "/app/index.html" : ""),
+        "fiori": Json(frontend.available ? "/app/index.html" : ""), "web": Json(config.webEnabled ? "/ui" : ""),
+        "files": Json(container.fileContents.kind ~ (container.fileContents.location.length ? " " ~ container.fileContents.location : "")),
         "secretKey": Json(container.secretKey.source), "language": Json(config.defaultLanguage),
         "sources": Json(config.sources.map!(s => Json(s)).array)
       ]));

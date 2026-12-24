@@ -24,6 +24,8 @@ mixin(ShowModule!());
 class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, TenantInput), IManageTenants {
   protected IManageRoles roles;
   protected IManageUsers users;
+  /// Content of the stored files (removed on offboarding; optional).
+  IFileContentStorage fileContents;
 
   this(ComposerRepositories repos, IClock clock, IAuditTrail audit, IComposerUnitOfWork unitOfWork, ComposerPolicy policy,
     IManageRoles roles, IManageUsers users) {
@@ -111,6 +113,8 @@ class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, Ten
   /// Offboarding removes every record of the tenant.
   protected override Json beforeRemove(TenantId t, const TenantEntry e, const Caller caller) {
     auto records = repos.tenants.purgeTenant(TenantId(e.id.value));
+    if (fileContents !is null)
+      records += fileContents.purgeTenant(TenantId(e.id.value));
     emit("tenant.offboarded", t, caller.user, e.id.value, Json(["records": Json(records)]));
     return Json(["records": Json(records)]);
   }

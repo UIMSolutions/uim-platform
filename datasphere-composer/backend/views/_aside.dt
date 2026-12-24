@@ -1,0 +1,45 @@
+//- Default content of the right sidebar: the caller, language, rights and notifications.
+.d-flex.align-items-center.gap-3.mb-3
+  span.avatar.avatar-md.bg-primary-lt #{p.displayName.length ? p.displayName[0 .. 1] : "?"}
+  div.text-truncate
+    .text-secondary.small #{p.t("aside.signedInAs")}
+    strong #{p.displayName}
+    - if (p.displayName != p.user)
+      .text-secondary.small #{p.user}
+dl.row.small.mb-3
+  dt.col-5.text-secondary #{p.t("aside.tenant")}
+  dd.col-7.mb-1 #{p.tenant}
+  dt.col-5.text-secondary #{p.t("aside.mode")}
+  dd.col-7.mb-1 #{p.t("mode." ~ p.mode)}
+  - if (p.roles.length)
+    dt.col-5.text-secondary #{p.t("aside.roles")}
+    dd.col-7.mb-1
+      - foreach (r; p.roles)
+        span.badge.bg-blue-lt.me-1 #{r}
+.mb-3
+  .text-secondary.small.mb-1 #{p.t("aside.rights")}
+  - foreach (s; ["Read", "Compose", "Configure", "Admin"])
+    - if (p.can(s))
+      span.badge.bg-green-lt.me-1.mb-1(title=p.rightText(s))
+        i.ti.ti-check.me-1(aria-hidden="true")
+        | #{p.rightLabel(s)}
+    - else
+      span.badge.bg-secondary-lt.me-1.mb-1.text-decoration-line-through(title=p.rightText(s)) #{p.rightLabel(s)}
+- if (p.mode == "open")
+  .alert.alert-warning.small.py-2 #{p.t("mode.open")}
+h4.mt-4.mb-2 #{p.t("aside.notifications")}
+- if (p.notifications.length == 0)
+  p.text-secondary.small #{p.t("aside.none")}
+- else
+  .list-group.list-group-flush
+    - foreach (n; p.notifications.length > 6 ? p.notifications[0 .. 6] : p.notifications)
+      .list-group-item.px-0
+        .d-flex.gap-2
+          span.badge.badge-dot.mt-2(class="bg-" ~ p.priorityColor(n.priority))
+          div
+            .fw-medium.small #{n.title}
+            .text-secondary.small #{n.description}
+            .text-secondary.small.opacity-75 #{p.dateTime(n.createdAt)}
+p.text-secondary.small.mt-4.mb-0
+  i.ti.ti-keyboard.me-1(aria-hidden="true")
+  | #{p.t("aside.shortcuts")}

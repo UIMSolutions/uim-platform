@@ -1,0 +1,79 @@
+//- Behaviour of the shell: sidebar toggles (buttons, "[" and "]", Escape),
+//- persisted state, opening the right sidebar for htmx details, toasts, theme.
+script.
+  (function () {
+    // boosted navigation re-runs body scripts: install the listeners once
+    if (window.dcShell) { window.dcShell.sync(); return; }
+    var root = document.documentElement;
+    var mobile = window.matchMedia('(max-width: 991.98px)');
+    function isOpen(side) {
+      return mobile.matches ? root.classList.contains('dc-' + side + '-open') : !root.classList.contains('dc-' + side + '-collapsed');
+    }
+    function sync() {
+      document.querySelectorAll('[data-dc-toggle]').forEach(function (b) {
+        b.setAttribute('aria-expanded', isOpen(b.getAttribute('data-dc-toggle')) ? 'true' : 'false');
+      });
+      ['left', 'right'].forEach(function (side) {
+        var el = document.getElementById('dc-' + side);
+        if (el) { if (isOpen(side)) el.removeAttribute('inert'); else el.setAttribute('inert', ''); }
+      });
+    }
+    function store(side, collapsed) {
+      try { localStorage.setItem('dc-' + side + '-collapsed', collapsed ? '1' : '0'); } catch (e) {}
+    }
+    function toggle(side, open) {
+      if (mobile.matches) {
+        var want = open === undefined ? !root.classList.contains('dc-' + side + '-open') : open;
+        root.classList.toggle('dc-' + side + '-open', want);
+        if (want) root.classList.remove('dc-' + (side === 'left' ? 'right' : 'left') + '-open');
+      } else {
+        var collapsed = open === undefined ? !root.classList.contains('dc-' + side + '-collapsed') : !open;
+        root.classList.toggle('dc-' + side + '-collapsed', collapsed);
+        store(side, collapsed);
+      }
+      sync();
+    }
+    function closeOverlays() { root.classList.remove('dc-left-open', 'dc-right-open'); sync(); }
+    function toast(level, message) {
+      var box = document.getElementById('dc-toasts');
+      if (!box || !message) return;
+      var el = document.createElement('div');
+      el.className = 'alert alert-' + (level || 'info') + ' alert-dismissible shadow-sm mb-0';
+      el.setAttribute('role', level === 'danger' ? 'alert' : 'status');
+      var text = document.createElement('div');
+      text.textContent = message;
+      var close = document.createElement('button');
+      close.type = 'button'; close.className = 'btn-close'; close.setAttribute('aria-label', 'Close');
+      close.addEventListener('click', function () { el.remove(); });
+      el.appendChild(text); el.appendChild(close); box.appendChild(el);
+      setTimeout(function () { el.remove(); }, level === 'danger' ? 9000 : 4000);
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-dc-toggle]');
+      if (b) { e.preventDefault(); toggle(b.getAttribute('data-dc-toggle')); return; }
+      if (e.target.closest('.dc-backdrop')) { closeOverlays(); return; }
+      if (e.target.closest('[data-dc-theme]')) {
+        var dark = root.getAttribute('data-bs-theme') !== 'dark';
+        if (dark) root.setAttribute('data-bs-theme', 'dark'); else root.removeAttribute('data-bs-theme');
+        try { localStorage.setItem('dc-theme', dark ? 'dark' : 'light'); } catch (err) {}
+        return;
+      }
+      if (mobile.matches && e.target.closest('.dc-nav-link')) closeOverlays();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (e.key === '[') { e.preventDefault(); toggle('left'); }
+      else if (e.key === ']') { e.preventDefault(); toggle('right'); }
+      else if (e.key === 'Escape') closeOverlays();
+    });
+    mobile.addEventListener('change', function () { closeOverlays(); });
+    document.addEventListener('htmx:afterSwap', function (e) {
+      if (e.detail.target && e.detail.target.id === 'dc-aside-body') toggle('right', true);
+      sync();
+    });
+    document.addEventListener('dc-toast', function (e) { toast(e.detail.level, e.detail.message); });
+    document.addEventListener('htmx:sendError', function () { toast('danger', 'Network error'); });
+    document.addEventListener('DOMContentLoaded', sync);
+    window.dcShell = { sync: sync, toggle: toggle, toast: toast };
+    sync();
+  })();

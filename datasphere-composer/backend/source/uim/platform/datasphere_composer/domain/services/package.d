@@ -10,4 +10,5 @@ public {
   import uim.platform.datasphere_composer.domain.services.unifier;
   import uim.platform.datasphere_composer.domain.services.quotas;
   import uim.platform.datasphere_composer.domain.services.roles;
+  import uim.platform.datasphere_composer.domain.services.rights;
 }

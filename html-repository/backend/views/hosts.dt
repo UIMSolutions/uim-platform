@@ -1,0 +1,51 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      h3.card-title #{page.t("nav.hosts")}
+      .card-actions.text-secondary.small #{page.tf("count", page.num(items.length))}
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th #{page.t("col.name")}
+            th #{page.t("col.plan")}
+            th #{page.t("col.status")}
+            th #{page.t("col.apps")}
+            th #{page.t("col.usage")}
+            th.d-none.d-md-table-cell #{page.t("col.created")}
+            - if (page.can("Manage"))
+              th.w-1 #{page.t("col.actions")}
+        tbody
+          - if (items.length == 0)
+            tr
+              td.text-secondary(colspan="7") #{page.t("empty")}
+          - foreach (h; items)
+            - auto bytes = used.get(h.id.value, 0);
+            - auto pct = h.sizeLimitMb > 0 ? cast(long) (bytes * 100 / h.sizeLimitBytes) : 0;
+            tr
+              td
+                .fw-bold #{h.name}
+                .small.text-secondary #{h.description}
+                - if (h.statusMessage.length)
+                  .small.text-warning #{h.statusMessage}
+              td #{page.t("hostPlan." ~ cast(string) h.plan)}
+              td
+                span(class=page.statusClass(cast(string) h.status)) #{page.statusText(cast(string) h.status)}
+              td #{apps.get(h.id.value, 0)}
+              td(style="min-width: 10rem")
+                .small #{page.size(bytes)} / #{h.sizeLimitMb} MB
+                .progress.progress-sm
+                  .progress-bar(class=pct >= 90 ? "bg-red" : "", style="width: #{pct > 100 ? 100 : pct}%", role="progressbar")
+              td.d-none.d-md-table-cell.text-secondary.small #{page.date(h.createdAt)}
+              - if (page.can("Manage"))
+                td
+                  - if (h.isActive)
+                    form.d-inline(method="post", action=page.url("/hosts/" ~ h.id.value ~ "/suspend"))
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.btn.btn-sm.btn-outline-warning(type="submit") #{page.t("action.suspend")}
+                  - else
+                    form.d-inline(method="post", action=page.url("/hosts/" ~ h.id.value ~ "/resume"))
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.btn.btn-sm.btn-outline-success(type="submit") #{page.t("action.resume")}

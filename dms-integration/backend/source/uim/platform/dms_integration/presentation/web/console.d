@@ -13,11 +13,13 @@
 ///   POST /ui/logout
 ///   GET  /ui/lang/{en|de}             switch the language (cookie; also the own profile)
 ///   GET  /ui/panel/notifications      htmx partial of the right sidebar
-///   GET  /ui/connections              data connections (Read); POST /ui/connections/{id}/check (Manage)
-///   GET  /ui/assets[?kind=&status=]   assets (Read; htmx table)
-///   POST /ui/assets/{id}/publish | unpublish (Publish) | archive | restore | delete (Manage)
-///   GET  /ui/files[?folder=…]         file storage (Read); POST upload (Manage)
-///   GET  /ui/files/{id}/download, POST /ui/files/{id}/delete
+///   GET  /ui/repositories             content repositories (Read); POST /ui/repositories/{id}/check (Manage)
+///   GET  /ui/documents[?status=…]     documents (Read; htmx table)
+///   GET  /ui/documents/{id}/download, POST /ui/documents/{id}/content (Write)
+///   POST /ui/documents/{id}/{checkout|checkin|activate|obsolete|archive|restore}
+///   GET  /ui/files[?folder=&q=]       file storage (Read; htmx table with search)
+///   POST /ui/files                    upload one or more files (Write; multipart, drag and drop)
+///   GET  /ui/files/{id}/download, POST /ui/files/{id}/delete (uploader or Admin)
 ///   GET  /ui/users …, /ui/roles …     identity and access management (Admin)
 ///   GET  /ui/rights, POST /ui/rights/toggle   rights matrix (htmx)
 ///   GET  /ui/audit[?category=…]       audit log (Admin)
@@ -270,7 +272,7 @@ class WebConsoleController {
     auto sent = req.headers.get("X-CSRF-Token", "");
     if (sent.length == 0)
       sent = req.form.get("_csrf", "");
-    if (sent.length && sent == page.csrf)
+    if (sent.length && constantTimeEquals(sent, page.csrf))
       return true;
     res.writeBody("CSRF token missing or wrong", 403, "text/plain; charset=UTF-8");
     return false;
@@ -344,7 +346,7 @@ class WebConsoleController {
       return;
     }
     auto csrf = req.cookies.get(csrfCookie, "");
-    if (csrf.length < 32 || req.form.get("_csrf", "") != csrf) {
+    if (csrf.length < 32 || !constantTimeEquals(req.form.get("_csrf", ""), csrf)) {
       res.writeBody("CSRF token missing or wrong", 403, "text/plain; charset=UTF-8");
       return;
     }
@@ -372,7 +374,7 @@ class WebConsoleController {
 
   void logout(HTTPServerRequest req, HTTPServerResponse res) @trusted {
     auto csrf = req.cookies.get(csrfCookie, "");
-    if (csrf.length < 32 || req.form.get("_csrf", "") != csrf) {
+    if (csrf.length < 32 || !constantTimeEquals(req.form.get("_csrf", ""), csrf)) {
       res.writeBody("CSRF token missing or wrong", 403, "text/plain; charset=UTF-8");
       return;
     }
@@ -594,6 +596,24 @@ class WebConsoleController {
     immutable(ubyte)[] content;
   }
 
+  /// Every file of a multipart form (field "file", several with "multiple").
+  protected static Upload[] uploadedFiles(HTTPServerRequest req) @trusted {
+    import std.file : read;
+
+    Upload[] uploads;
+    foreach (part; req.files.getAll("file")) {
+      if (part.filename.name.length == 0)
+        continue; // the empty part of a form without a chosen file
+      Upload u;
+      u.name = baseFileName(part.filename.name);
+      u.content = cast(immutable(ubyte)[]) read(part.tempPath.toString);
+      uploads ~= u;
+    }
+    if (uploads.length == 0)
+      throw DmsException.invalid("error.fileEmpty");
+    return uploads;
+  }
+
   /// The file of a multipart form (field "file").
   protected static Upload uploadedFile(HTTPServerRequest req) @trusted {
     import std.file : read;
@@ -614,16 +634,20 @@ class WebConsoleController {
     if (page is null || !allowed(res, page, readScope))
       return;
     auto folder = normalizeFolder(req.query.get("folder", ""));
+    auto search = req.query.get("q", "").strip;
     // one pass over the storage: folders and usage come from the same list
     auto all = ports.files.list(tenantOf(page), callerOf(page));
     auto folders = all.map!(f => f.folder).filter!(f => f.length > 0).array.sort.uniq.array;
     long[2] usage = [cast(long) all.length, all.map!(f => f.sizeBytes).sum(0L)];
-    auto items = folder.length ? all.filter!(f => f.folder == folder).array : all;
+    auto items = all.filter!(f => (folder.length == 0 || f.folder == folder) && f.matches(search)).array;
+    auto total = items.length;
+    if (items.length > maxListRows)
+      items = items[0 .. maxListRows];
     auto documents = documentNames(page);
     if (wantsPartial(req))
-      res.render!("files_table.dt", page, items, documents);
+      res.render!("files_table.dt", page, items, total, documents);
     else
-      res.render!("files.dt", page, items, folders, folder, usage, documents);
+      res.render!("files.dt", page, items, total, folders, folder, search, usage, documents);
   }
 
   void fileUpload(HTTPServerRequest req, HTTPServerResponse res) @trusted {
@@ -638,21 +662,32 @@ class WebConsoleController {
       back(req, res, target, "danger", localizedMessage(DmsException.forbidden("error.missingScope", editScope)));
       return;
     }
+    // several files: each is stored on its own, failures are reported by name
+    string[] stored, failed;
     try {
-      auto upload = uploadedFile(req);
-      UploadFileCommand c;
-      c.tenantId = tenantOf(page);
-      c.caller = callerOf(page);
-      c.fileName = upload.name;
-      c.folder = folder;
-      c.documentId = req.form.get("documentId", "");
-      c.description = req.form.get("description", "");
-      c.content = upload.content;
-      c.channel = "ui";
-      auto f = ports.files.upload(c);
-      back(req, res, target, "success", page.t("files.stored", f.path));
+      foreach (upload; uploadedFiles(req)) {
+        UploadFileCommand c;
+        c.tenantId = tenantOf(page);
+        c.caller = callerOf(page);
+        c.fileName = upload.name.length ? upload.name : "upload.bin";
+        c.folder = folder;
+        c.documentId = req.form.get("documentId", "");
+        c.description = req.form.get("description", "");
+        c.content = upload.content;
+        c.channel = "ui";
+        try
+          stored ~= ports.files.upload(c).path;
+        catch (DmsException e)
+          failed ~= c.fileName ~ ": " ~ localizedMessage(e);
+      }
     } catch (DmsException e)
-      back(req, res, target, "danger", localizedMessage(e));
+      failed ~= localizedMessage(e);
+    if (failed.length == 0)
+      back(req, res, target, "success", stored.length == 1 ? page.t("files.stored", stored[0])
+          : page.t("files.storedMany", stored.length.to!string));
+    else
+      back(req, res, target, stored.length ? "warning" : "danger",
+        (stored.length ? page.t("files.storedMany", stored.length.to!string) ~ " · " : "") ~ failed.join(" · "));
   }
 
   void fileDownload(HTTPServerRequest req, HTTPServerResponse res) @trusted {

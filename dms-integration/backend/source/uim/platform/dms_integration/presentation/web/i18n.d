@@ -93,7 +93,7 @@ private immutable string[string] webEnglish = [
     "kpi.users": "Users",
     "kpi.roles": "Roles",
     // files
-    "files.upload": "Upload a file",
+    "files.upload": "Upload files",
     "files.file": "File",
     "files.folder": "Folder",
     "files.folderHint": "e.g. schemas/orders",
@@ -103,6 +103,9 @@ private immutable string[string] webEnglish = [
     "files.uploadedAt": "Uploaded",
     "files.download": "Download",
     "files.stored": "'{0}' was stored",
+    "files.storedMany": "{0} files were stored",
+    "files.dropHint": "Drop files here or click to choose",
+    "files.selected": "{0} files selected",
     // users
     "users.user": "User",
     "users.new": "New user",
@@ -340,7 +343,7 @@ private immutable string[string] webGerman = [
     "kpi.users": "Benutzer",
     "kpi.roles": "Rollen",
     // files
-    "files.upload": "Datei hochladen",
+    "files.upload": "Dateien hochladen",
     "files.file": "Datei",
     "files.folder": "Ordner",
     "files.folderHint": "z. B. schemas/orders",
@@ -350,6 +353,9 @@ private immutable string[string] webGerman = [
     "files.uploadedAt": "Hochgeladen",
     "files.download": "Herunterladen",
     "files.stored": "'{0}' wurde gespeichert",
+    "files.storedMany": "{0} Dateien wurden gespeichert",
+    "files.dropHint": "Dateien hierher ziehen oder klicken zum Auswählen",
+    "files.selected": "{0} Dateien ausgewählt",
     // users
     "users.user": "Benutzer",
     "users.new": "Neuer Benutzer",
@@ -537,6 +543,7 @@ unittest {
   assert(webTextKeys("en") == webTextKeys("de"), "the German console texts must have every English key");
   assert(webText("de", "nav.files") == "Dateiablage" && webText("fr", "nav.files") == "File storage");
   assert(webText("en", "files.stored", ["a.json"]) == "'a.json' was stored");
+  assert(webText("de", "files.storedMany", ["3"]) == "3 Dateien wurden gespeichert");
   foreach (s; knownScopes)
     assert(webText("de", "scope." ~ s) != "scope." ~ s);
   foreach (c; domainEnumValues!LogCategory)

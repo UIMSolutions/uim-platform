@@ -1,0 +1,22 @@
+//- One role of the rights matrix (also the htmx answer of switching a right).
+tr(id="dc-role-" ~ role.id.value)
+  td(title=role.description)
+    .fw-medium #{role.name}
+    .text-secondary.small
+      span.dc-mono #{role.id.value}
+      - if (role.builtIn)
+        span.badge.bg-secondary-lt.ms-1 #{p.t("roles.builtIn")}
+      - else
+        span.badge.bg-purple-lt.ms-1 #{p.t("roles.custom")}
+  - foreach (d; rights)
+    - auto state = p.rightState(role.scopes, d.scope_);
+    - auto fixed = role.builtIn && role.id.value == "Administrator";
+    td.dc-cell(class=state == "implied" ? "dc-implied" : "")
+      input.form-check-input(type="checkbox", name="on", checked=state != "none", disabled=fixed, hx-post=p.root ~ "/roles/" ~ role.id.value ~ "/rights/" ~ d.scope_, hx-target="closest tr", hx-swap="outerHTML", title=fixed ? p.t("roles.adminLocked") : state == "implied" ? p.rightLabel(d.scope_) ~ " – " ~ p.t("roles.implied") : p.rightLabel(d.scope_), aria-label=role.name ~ ": " ~ p.rightLabel(d.scope_))
+  td.text-center
+    span.badge.bg-secondary-lt #{userCount}
+  td.w-1
+    - if (!role.builtIn)
+      form.m-0(method="post", action=p.root ~ "/roles/" ~ role.id.value ~ "/delete", hx-boost="true", hx-target="body", hx-confirm=p.t("roles.confirmDelete", role.name))
+        button.btn.btn-sm.btn-icon.btn-ghost-danger(type="submit", disabled=userCount > 0, title=p.t("action.delete"), aria-label=p.t("action.delete") ~ ": " ~ role.name)
+          i.ti.ti-trash(aria-hidden="true")

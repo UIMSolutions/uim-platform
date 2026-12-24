@@ -26,6 +26,7 @@ class ComposerContainer {
   SecuritySetup security; /// authentication mode, verifier and token issuer
   ISecretCipher cipher; /// seals secrets at rest
   MasterKey secretKey; /// where the key of the cipher came from
+  IFileContentStorage fileContents; /// content of the stored files
 
   /// storage and clock may be injected (tests); defaults follow the configuration.
   this(ComposerConfig config, StorageSetup storage = StorageSetup.init, IClock clock = null) {
@@ -69,7 +70,11 @@ class ComposerContainer {
     ports.users = access;
     auto roles = wire!ManageRolesUseCase();
     ports.roles = roles;
-    ports.tenants = wire!ManageTenantsUseCase(cast(IManageRoles) roles, cast(IManageUsers) access);
+    fileContents = createFileStorage(config.files, storage.kind.length ? storage.kind : config.storage.kind);
+    ports.files = wire!ManageFilesUseCase(fileContents);
+    auto tenants = wire!ManageTenantsUseCase(cast(IManageRoles) roles, cast(IManageUsers) access);
+    tenants.fileContents = fileContents;
+    ports.tenants = tenants;
     ports.auditLog = wire!AuditLogUseCase();
     ports.statistics = new ComposerStatisticsService(repositories, this.clock, p);
     ports.notifications = new NotificationService(repositories, this.clock, p);

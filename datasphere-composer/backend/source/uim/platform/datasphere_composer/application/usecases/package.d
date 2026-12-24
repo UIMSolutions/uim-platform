@@ -13,4 +13,5 @@ public {
   import uim.platform.datasphere_composer.application.usecases.logging;
   import uim.platform.datasphere_composer.application.usecases.records;
   import uim.platform.datasphere_composer.application.usecases.tenants;
+  import uim.platform.datasphere_composer.application.usecases.files;
 }

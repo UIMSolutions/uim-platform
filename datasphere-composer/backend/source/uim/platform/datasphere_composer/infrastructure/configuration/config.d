@@ -48,6 +48,8 @@ struct ComposerConfig {
   uint passwordIterations = 120_000; /// PBKDF2 rounds
   bool persistAuditLog = true; /// audit trail also into the persistent audit log
   string frontendDir = "../frontend";
+  FileStorageOptions files; /// file storage: auto | memory | filesystem (fileDir)
+  bool webEnabled = true; /// server rendered web UI (tabler.io + htmx) under /ui
   uint housekeepingIntervalSeconds = 300; /// build and log retention; 0 = only on demand
   string[] workerTenants = ["default"];
   ComposerPolicy policy;
@@ -112,6 +114,11 @@ Json defaultConfigJson() {
   j["runRetentionDays"] = d.policy.runRetentionDays;
   j["persistAuditLog"] = d.persistAuditLog;
   j["frontendDir"] = d.frontendDir;
+  j["fileStorage"] = d.files.kind;
+  j["fileDir"] = d.files.directory;
+  j["maxFileBytes"] = d.policy.maxFileBytes;
+  j["fileQuotaBytes"] = d.policy.fileQuotaBytes;
+  j["webEnabled"] = d.webEnabled;
   j["housekeepingIntervalSeconds"] = d.housekeepingIntervalSeconds;
   auto tenants = Json.emptyArray;
   foreach (t; d.workerTenants)
@@ -188,6 +195,11 @@ ComposerConfig loadComposerConfig(Json[string] overrides = null, string configDi
   c.policy.providerTenant = c.defaultTenant;
   c.persistAuditLog = flag(j, "persistAuditLog", c.persistAuditLog);
   c.frontendDir = text(j, "frontendDir", c.frontendDir);
+  c.files.kind = text(j, "fileStorage", c.files.kind).strip.toLower;
+  c.files.directory = text(j, "fileDir", c.files.directory);
+  c.policy.maxFileBytes = number(j, "maxFileBytes", c.policy.maxFileBytes);
+  c.policy.fileQuotaBytes = number(j, "fileQuotaBytes", c.policy.fileQuotaBytes);
+  c.webEnabled = flag(j, "webEnabled", c.webEnabled);
   c.housekeepingIntervalSeconds = cast(uint) number(j, "housekeepingIntervalSeconds", c.housekeepingIntervalSeconds);
   if ("workerTenants" in j && j["workerTenants"].type == Json.Type.array) {
     c.workerTenants = null;
@@ -217,6 +229,11 @@ void validateConfig(const ComposerConfig c) {
   enforce(c.policy.logRetentionDays >= 1 && c.policy.logRetentionDays <= 3650, "logRetentionDays must be between 1 and 3650");
   enforce(c.policy.runRetentionDays >= 1 && c.policy.runRetentionDays <= 3650, "runRetentionDays must be between 1 and 3650");
   enforce(c.secretKey.length == 0 || c.secretKey.length >= 32, "secretKey must have at least 32 characters");
+  enforce(fileStorageKinds.canFind(c.files.kind), "fileStorage must be 'auto', 'memory' or 'filesystem', not '" ~ c.files.kind ~ "'");
+  enforce(c.files.kind != "filesystem" || c.files.directory.strip.length > 0, "fileStorage 'filesystem' needs a fileDir");
+  enforce(c.policy.maxFileBytes >= 1024 && c.policy.maxFileBytes <= 2L * 1024 * 1024 * 1024,
+    "maxFileBytes must be between 1024 and 2147483648");
+  enforce(c.policy.fileQuotaBytes >= 0, "fileQuotaBytes must be >= 0 (0 = unlimited)");
   enforce(c.housekeepingIntervalSeconds <= 86_400, "housekeepingIntervalSeconds must be between 0 and 86400");
 }
 
@@ -249,6 +266,7 @@ unittest {
   assert(c.port == 9001 && c.storage.kind == "sqlite" && c.odataPath == "/odata/v4/abc");
   assert(c.policy.providerTenant == "provider" && c.policy.runRetentionDays == 90);
   assert(c.authMode == "open" && c.defaultLanguage == "en" && c.maxRequestBytes == 4 * 1024 * 1024);
+  assert(c.files.kind == "auto" && c.policy.maxFileBytes == 25 * 1024 * 1024 && c.webEnabled);
   o["requireAuthentication"] = true;
   assert(loadComposerConfig(o, "/nonexistent").authMode == "jwt");
   o.remove("requireAuthentication");

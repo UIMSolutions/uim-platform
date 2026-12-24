@@ -69,6 +69,12 @@ interface ILogEntryRepository : IComposerRepository!(LogEntry, LogEntryId) {
   LogEntry[] findSince(TenantId t, long since);
 }
 
+/// Metadata of the stored files (content: IFileContentStorage).
+interface IStoredFileRepository : IComposerRepository!(StoredFile, StoredFileId) {
+  /// Number and total size (bytes) of the files of the tenant.
+  long[2] usage(TenantId t);
+}
+
 /// All repositories (passed to the interactors as one bundle).
 struct ComposerRepositories {
   IDataProviderRepository providers;
@@ -83,4 +89,5 @@ struct ComposerRepositories {
   IRoleRepository roles;
   IUserAccountRepository users;
   ILogEntryRepository logs;
+  IStoredFileRepository files;
 }

@@ -1,0 +1,101 @@
+extends layout
+
+block content
+  - import std.conv : to;
+  .page-header.mb-3
+    .text-secondary #{p.t("users.subtitle")}
+  - if (!manageable)
+    .alert.alert-info #{p.t("users.notJwt", p.mode)}
+  .row.row-cards
+    .col-xl-8
+      .card
+        .card-header
+          h3.card-title #{p.t("users.title")}
+          .card-actions
+            span.badge.bg-secondary-lt #{users.length}
+        - if (users.length == 0)
+          .card-body
+            p.text-secondary #{p.t("users.empty")}
+        - else
+          .table-responsive
+            table.table.table-vcenter.card-table.table-hover
+              thead
+                tr
+                  th #{p.t("users.id")}
+                  th #{p.t("users.roles")}
+                  th #{p.t("users.status")}
+                  th.d-none.d-lg-table-cell #{p.t("users.lastLogin")}
+                  th.w-1
+                    span.visually-hidden #{p.t("action.details")}
+              tbody
+                - foreach (u; users)
+                  tr
+                    td
+                      .d-flex.align-items-center.gap-2
+                        span.avatar.avatar-sm #{u.id.value[0 .. 1]}
+                        div
+                          a.fw-medium.text-reset(href=p.root ~ "/users/" ~ u.id.value ~ "/panel", hx-get=p.root ~ "/users/" ~ u.id.value ~ "/panel", hx-target="#dc-aside-body") #{u.displayName.length ? u.displayName : u.id.value}
+                          - if (u.id.value == p.user)
+                            span.badge.bg-blue-lt.ms-1 #{p.t("users.you")}
+                          .text-secondary.small #{u.id.value}#{u.email.length ? " · " ~ u.email : ""}
+                    td
+                      - foreach (r; u.roles)
+                        span.badge.bg-blue-lt.me-1 #{r}
+                    td
+                      - if (p.locked(u))
+                        span.badge.bg-red-lt
+                          i.ti.ti-lock.me-1(aria-hidden="true")
+                          | #{p.t("users.locked")}
+                      - else
+                        span.badge.bg-green-lt #{p.t("users.active")}
+                    td.d-none.d-lg-table-cell.text-secondary.small #{u.lastLoginAt > 0 ? p.dateTime(u.lastLoginAt) : p.t("users.never")}
+                    td.text-nowrap
+                      .btn-list.flex-nowrap
+                        button.btn.btn-sm.btn-icon.btn-ghost-primary(type="button", hx-get=p.root ~ "/users/" ~ u.id.value ~ "/panel", hx-target="#dc-aside-body", title=p.t("action.details"), aria-label=p.t("action.details") ~ ": " ~ u.id.value)
+                          i.ti.ti-adjustments(aria-hidden="true")
+                        - if (p.locked(u))
+                          form.m-0(method="post", action=p.root ~ "/users/" ~ u.id.value ~ "/unlock")
+                            button.btn.btn-sm.btn-icon.btn-ghost-success(type="submit", title=p.t("action.unlock"), aria-label=p.t("action.unlock") ~ ": " ~ u.id.value)
+                              i.ti.ti-lock-open(aria-hidden="true")
+                        - else if (u.id.value != p.user)
+                          form.m-0(method="post", action=p.root ~ "/users/" ~ u.id.value ~ "/lock")
+                            button.btn.btn-sm.btn-icon.btn-ghost-warning(type="submit", title=p.t("action.lock"), aria-label=p.t("action.lock") ~ ": " ~ u.id.value)
+                              i.ti.ti-lock(aria-hidden="true")
+                        - if (u.id.value != p.user)
+                          form.m-0(method="post", action=p.root ~ "/users/" ~ u.id.value ~ "/delete", hx-confirm=p.t("users.confirmDelete", u.id.value))
+                            button.btn.btn-sm.btn-icon.btn-ghost-danger(type="submit", title=p.t("action.delete"), aria-label=p.t("action.delete") ~ ": " ~ u.id.value)
+                              i.ti.ti-trash(aria-hidden="true")
+    .col-xl-4
+      .card
+        .card-header
+          h3.card-title
+            i.ti.ti-user-plus.me-2(aria-hidden="true")
+            | #{p.t("users.create")}
+        .card-body
+          form(method="post", action=p.root ~ "/users", autocomplete="off")
+            .mb-3
+              label.form-label.required(for="dc-u-id") #{p.t("users.id")}
+              input#dc-u-id.form-control(type="text", name="id", required, maxlength="64", pattern="[A-Za-z0-9][A-Za-z0-9._\\-]*", autocomplete="off")
+            .mb-3
+              label.form-label(for="dc-u-name") #{p.t("users.displayName")}
+              input#dc-u-name.form-control(type="text", name="displayName", maxlength="256")
+            .mb-3
+              label.form-label(for="dc-u-email") #{p.t("users.email")}
+              input#dc-u-email.form-control(type="email", name="email")
+            .mb-3
+              label.form-label(for="dc-u-lang") #{p.t("users.language")}
+              select#dc-u-lang.form-select(name="language")
+                option(value="en", selected=p.lang == "en") #{p.t("lang.en")}
+                option(value="de", selected=p.lang == "de") #{p.t("lang.de")}
+            .mb-3
+              label.form-label.required(for="dc-u-pw") #{p.t("users.password")}
+              input#dc-u-pw.form-control(type="password", name="password", required, minlength=minPassword.to!string, autocomplete="new-password")
+              .form-hint #{p.t("users.passwordHint", minPassword.to!string)}
+            fieldset.mb-3
+              legend.form-label.required #{p.t("users.roles")}
+              - foreach (r; roles)
+                label.form-check
+                  input.form-check-input(type="checkbox", name="roles", value=r.id.value, checked=r.id.value == "Viewer")
+                  span.form-check-label #{r.name}
+                  span.form-check-description #{r.description}
+            button.btn.btn-primary.w-100(type="submit", disabled=!manageable) #{p.t("action.create")}

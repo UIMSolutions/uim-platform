@@ -1,0 +1,74 @@
+- import uim.platform.html_repository;
+.card.mb-3.border-primary
+  .card-header
+    h3.card-title.text-truncate
+      i.ti.ti-app-window.me-2
+      | #{app.name}
+    .card-actions
+      a.btn-close(href="#", data-pl-clear, aria-label=page.t("action.close"))
+  .card-body
+    dl.row.small.mb-3
+      dt.col-5 #{page.t("col.status")}
+      dd.col-7
+        span(class=page.statusClass(cast(string) app.status)) #{page.statusText(cast(string) app.status)}
+      dt.col-5 #{page.t("col.version")}
+      dd.col-7.pl-mono #{app.activeVersionCode.length ? app.activeVersionCode : "–"}
+      dt.col-5 #{page.term("field.cloudService")}
+      dd.col-7.pl-mono #{app.cloudService.length ? app.cloudService : "–"}
+      dt.col-5 #{page.term("field.visibility")}
+      dd.col-7 #{page.t(app.isPublic ? "apps.public" : "apps.private")}
+    - if (app.isDeployed)
+      .d-flex.gap-2.mb-3
+        a.btn.btn-outline-primary.btn-sm(href=contentUrl, target="_blank", rel="noopener")
+          i.ti.ti-external-link.me-1
+          | #{page.t("apps.open")}
+        - if (mayDeploy)
+          form.d-inline(method="post", action=page.url("/apps/" ~ app.id.value ~ "/undeploy"))
+            input(type="hidden", name="_csrf", value=page.csrf)
+            button.btn.btn-outline-danger.btn-sm(type="submit") #{page.t("action.undeploy")}
+    h4.subheader #{page.t("apps.versions")}
+    .list-group.list-group-flush.mb-3
+      - if (versions.length == 0)
+        .list-group-item.text-secondary #{page.t("empty")}
+      - foreach (v; versions)
+        .list-group-item.px-0
+          .d-flex.justify-content-between.align-items-center.gap-2
+            span
+              span.pl-mono.fw-bold #{v.versionCode}
+              span.ms-2(class=page.statusClass(cast(string) v.status)) #{page.statusText(cast(string) v.status)}
+            span.small.text-secondary #{page.tf("apps.versionFacts", page.num(v.fileCount), page.size(v.totalBytes))}
+          - if (mayDeploy && !v.isActive && v.status != VersionStatus.archived)
+            form.mt-2.d-flex.gap-2(method="post", action=page.url("/apps/" ~ app.id.value ~ "/deploy"))
+              input(type="hidden", name="_csrf", value=page.csrf)
+              input(type="hidden", name="versionId", value=v.id.value)
+              input.form-control.form-control-sm(type="text", name="message", placeholder=page.t("apps.messageHint"))
+              button.btn.btn-primary.btn-sm(type="submit") #{page.t("action.deploy")}
+          - if (mayDeploy && v.isEditable)
+            form.mt-2(method="post", action=page.url("/versions/" ~ v.id.value ~ "/upload"), enctype="multipart/form-data")
+              input(type="hidden", name="_csrf", value=page.csrf)
+              .input-group.input-group-sm
+                input.form-control(type="file", name="file", required)
+                input.form-control(type="text", name="path", placeholder=page.t("apps.pathHint"))
+                button.btn.btn-outline-secondary(type="submit")
+                  i.ti.ti-upload
+              .form-hint #{page.t("apps.uploadHint")}
+    - if (files.length)
+      h4.subheader #{page.t("apps.files")}
+      .list-group.list-group-flush.mb-3(style="max-height: 14rem; overflow: auto")
+        - foreach (f; files)
+          a.list-group-item.list-group-item-action.px-0.d-flex.justify-content-between(href=page.url("/files/" ~ f.id.value ~ "/download"))
+            span.pl-mono.small.text-truncate #{f.path}
+            span.small.text-secondary.text-nowrap #{page.size(f.size)}
+    h4.subheader #{page.t("nav.deployments")}
+    .list-group.list-group-flush
+      - if (history.length == 0)
+        .list-group-item.text-secondary #{page.t("empty")}
+      - foreach (d; history)
+        .list-group-item.px-0
+          .d-flex.justify-content-between.gap-2
+            span
+              span(class=page.statusClass(cast(string) d.status)) #{page.term("operation." ~ cast(string) d.operation)}
+              span.pl-mono.ms-2 #{d.versionCode}
+            span.small.text-secondary.text-nowrap #{page.date(d.createdAt)}
+          - if (d.message.length)
+            .small.text-secondary #{d.message}

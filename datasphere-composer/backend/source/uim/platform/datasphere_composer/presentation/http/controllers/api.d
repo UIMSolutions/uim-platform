@@ -32,6 +32,17 @@
 ///   GET    /notifications          → {count, resources} in the caller's language
 ///   GET    /search?q=…&top=…       → {count, resources}
 ///   GET    /statistics | /capabilities | /meta
+///   Role and right management
+///   GET    /rights                 → {count, resources: [{scope, label, description, implies}]}
+///   File storage (Read: list, download; Configure: upload, change, delete)
+///   GET    /files[?folder=…&q=…]   → {count, resources, usage}
+///   GET    /files/folders          → {count, resources}
+///   POST   /files                  multipart/form-data (file, folder?, description?, id?) or the raw
+///                                  content with ?name=…&folder=…&description=… → the file (201)
+///   GET    /files/{id}             the metadata
+///   GET    /files/{id}/content     the content (?inline=true for safe types)
+///   PATCH  /files/{id}             {name?, folder?, description?}
+///   DELETE /files/{id}                                                  → 204
 ///
 /// Errors answer {"error": {code, message, requestId, target}} with
 /// 400/401/403/404/405/409/413/422/500; messages in the caller's language.
@@ -84,6 +95,7 @@ struct ApiCall {
   const(ubyte)[] file;
   string fileType;
   string fileName;
+  bool fileInline; /// Content-Disposition inline instead of attachment
 
   string param(string name) @trusted {
     return req.params.get(name, "");
@@ -113,6 +125,7 @@ class ComposerApiController {
   protected string root;
   protected string serviceVersion;
   protected size_t maxBody;
+  long maxFileBytes = 25 * 1024 * 1024; /// largest upload (file storage)
   protected Json capabilities;
 
   this(ODataEngine engine, ComposerPorts ports, SecuritySetup security, string apiPath = "/api/v1",
@@ -159,6 +172,10 @@ class ComposerApiController {
       }
       return list(ports.search.search(tenantOf(c.ctx), c.query("q"), top, caller(c)).map!(h => searchHitRow(h)).array);
     });
+    // role and right management
+    route(router, "GET", "/rights", (ref ApiCall c) => list(rightDefinitions.map!(d => rightRow(d, currentLanguage)).array));
+    // file storage
+    fileRoutes(router);
     // operations
     operation(router, "users", "unlock", "UnlockUser");
     // children
@@ -167,6 +184,128 @@ class ComposerApiController {
     // CRUD of every resource
     foreach (path, set; restResources)
       resource(router, path, set);
+  }
+
+  // ── file storage ──────────────────────────────────────────────────────────
+
+  protected void fileRoutes(URLRouter router) {
+    route(router, "GET", "/files", (ref ApiCall c) {
+      auto rows = ports.files.list(tenantOf(c.ctx), caller(c), c.query("folder"), c.query("q")).map!(f => fileRow(f)).array;
+      auto j = list(rows);
+      auto u = ports.files.usage(tenantOf(c.ctx), caller(c));
+      j["usage"] = Json(["files": Json(u.files), "bytes": Json(u.bytes), "maxFileBytes": Json(u.maxFileBytes),
+          "quotaBytes": Json(u.quotaBytes)]);
+      return j;
+    });
+    route(router, "GET", "/files/folders", (ref ApiCall c) => list(ports.files.folders(tenantOf(c.ctx), caller(c))
+      .map!(f => Json(f)).array));
+    route(router, "POST", "/files", (ref ApiCall c) @trusted {
+      auto r = uploadRequest(c);
+      c.status = 201;
+      return fileRow(ports.files.upload(r));
+    }, false);
+    route(router, "GET", "/files/:id", (ref ApiCall c) => fileRow(ports.files.get(tenantOf(c.ctx),
+      StoredFileId(c.param("id")), caller(c))));
+    route(router, "GET", "/files/:id/content", (ref ApiCall c) {
+      auto d = ports.files.download(tenantOf(c.ctx), StoredFileId(c.param("id")), caller(c));
+      c.file = d.content;
+      c.fileType = d.file.contentType;
+      c.fileName = d.file.name;
+      c.fileInline = c.query("inline") == "true" && isInlineSafe(d.file.contentType);
+      return Json(null);
+    });
+    auto change = (ref ApiCall c) {
+      UpdateFileRequest r;
+      r.tenantId = tenantOf(c.ctx);
+      r.caller = caller(c);
+      r.id = c.param("id");
+      foreach (k; ["name", "folder", "description"])
+        if (k in c.body && c.body[k].type == Json.Type.string) {
+          auto v = c.body[k].get!string;
+          final switch (k) {
+          case "name":
+            r.name = v;
+            break;
+          case "folder":
+            r.folder = v;
+            break;
+          case "description":
+            r.description = v;
+            break;
+          }
+        }
+      return fileRow(ports.files.update(r));
+    };
+    route(router, "PATCH", "/files/:id", change);
+    route(router, "PUT", "/files/:id", change);
+    route(router, "DELETE", "/files/:id", (ref ApiCall c) {
+      ports.files.remove(tenantOf(c.ctx), StoredFileId(c.param("id")), caller(c));
+      c.status = 204;
+      return Json(null);
+    });
+  }
+
+  /// An upload: multipart/form-data with a "file" part, or the raw body.
+  protected UploadFileRequest uploadRequest(ref ApiCall c) @trusted {
+    import std.file : read;
+    import vibe.stream.operations : readAll;
+
+    UploadFileRequest r;
+    r.tenantId = tenantOf(c.ctx);
+    r.caller = caller(c);
+    auto limit = cast(size_t) maxFileBytes + 1;
+    if (c.header("Content-Type").startsWith("multipart/form-data")) {
+      auto part = "file" in c.req.files;
+      if (part is null)
+        throw ComposerException.invalid("error.required", "@field.content");
+      r.name = part.filename.name;
+      auto declared = part.headers.get("Content-Type", "");
+      r.contentType = declared == "application/octet-stream" ? "" : declared;
+      r.content = cast(const(ubyte)[]) read(part.tempPath.toString);
+      r.folder = c.req.form.get("folder", "");
+      r.description = c.req.form.get("description", "");
+      r.id = c.req.form.get("id", "");
+      auto name = c.req.form.get("name", "");
+      if (name.length)
+        r.name = name;
+    } else {
+      r.name = c.query("name");
+      r.folder = c.query("folder");
+      r.description = c.query("description");
+      r.id = c.query("id");
+      auto declared = c.header("Content-Type");
+      r.contentType = declared == "application/octet-stream" ? "" : declared;
+      try
+        r.content = c.req.bodyReader.readAll(limit);
+      catch (Exception)
+        throw ComposerException.invalid("error.tooLarge", "@term.file", maxFileBytes.to!string);
+    }
+    return r;
+  }
+
+  static Json fileRow(const StoredFile f) {
+    auto j = Json.emptyObject;
+    j["id"] = f.id.value;
+    j["name"] = f.name;
+    j["folder"] = f.folder;
+    j["description"] = f.description;
+    j["contentType"] = f.contentType;
+    j["size"] = f.size;
+    j["checksum"] = f.checksum;
+    j["createdAt"] = isoTimeText(f.createdAt.toStdTime);
+    j["createdBy"] = f.createdBy.value;
+    j["updatedAt"] = isoTimeText(f.updatedAt.toStdTime);
+    j["updatedBy"] = f.updatedBy.value;
+    return j;
+  }
+
+  static Json rightRow(const RightDefinition d, string language) {
+    auto j = Json.emptyObject;
+    j["scope"] = d.scope_;
+    j["label"] = rightLabel(language, d.scope_);
+    j["description"] = rightDescription(language, d.scope_);
+    j["implies"] = texts(d.implies);
+    return j;
   }
 
   // ── building blocks ───────────────────────────────────────────────────────
@@ -266,8 +405,13 @@ class ComposerApiController {
   // ── routing ───────────────────────────────────────────────────────────────
 
   protected void route(URLRouter router, string method, string path, Json delegate(ref ApiCall) @safe action) {
+    route(router, method, path, action, method == "POST" || method == "PUT" || method == "PATCH");
+  }
+
+  /// withBody = false: the action reads the request body itself (uploads).
+  protected void route(URLRouter router, string method, string path, Json delegate(ref ApiCall) @safe action,
+    bool withBody) {
     auto full = root ~ path;
-    auto withBody = method == "POST" || method == "PUT" || method == "PATCH";
     auto handler = (HTTPServerRequest req, HTTPServerResponse res) @safe { serve(req, res, withBody, action); };
     switch (method) {
     case "GET":
@@ -296,6 +440,7 @@ class ComposerApiController {
     int status;
     const(ubyte)[] fileOf;
     string fileType, fileName;
+    bool fileInline;
     auto requestId = randomUUID.toString;
     auto target = req.requestPath.toString;
     try {
@@ -321,6 +466,7 @@ class ComposerApiController {
         fileOf = c.file;
         fileType = c.fileType;
         fileName = c.fileName;
+        fileInline = c.fileInline;
       }
     } catch (EntitySetException e) {
       status = e.status;
@@ -337,13 +483,22 @@ class ComposerApiController {
     }
     res.headers["Cache-Control"] = "no-store";
     if (status == 200 && fileOf.length) {
-      res.headers["Content-Disposition"] = `attachment; filename="` ~ fileName.replace(`"`, "") ~ `"`;
+      res.headers["Content-Disposition"] = contentDisposition(fileName, fileInline);
+      res.headers["X-Content-Type-Options"] = "nosniff";
       res.writeBody(fileOf, fileType);
     } else if (status == 204 || status == 304) {
       res.statusCode = status;
       res.writeVoidBody();
     } else
       res.writeJsonBody(body, status);
+  }
+
+  /// Content-Disposition with an ASCII fallback and the UTF-8 name (RFC 6266 / 5987).
+  static string contentDisposition(string fileName, bool inline = false) {
+    import std.uri : encodeComponent;
+
+    auto ascii = fileName.map!(c => c < 0x20 || c >= 0x7F || c == '"' || c == '\\' ? '_' : cast(char) c).to!string;
+    return (inline ? "inline" : "attachment") ~ `; filename="` ~ ascii ~ `"; filename*=UTF-8''` ~ encodeComponent(fileName);
   }
 
   static Json parseBody(string text) @trusted {

@@ -1,0 +1,102 @@
+extends layout
+
+block content
+  - import std.conv : to;
+  .page-header.mb-3
+    .row.align-items-center.g-2
+      .col
+        .text-secondary #{p.t("files.subtitle")}
+      .col-auto.text-secondary.small
+        i.ti.ti-database.me-1(aria-hidden="true")
+        | #{p.t("files.usage", usage.files.to!string, p.size(usage.bytes))} · #{p.t("files.maxSize", p.size(usage.maxFileBytes))}
+        - if (usage.quotaBytes > 0)
+          |  · #{p.t("files.quota", p.size(usage.quotaBytes))}
+  - if (p.can("Configure"))
+    .card.mb-3
+      .card-header
+        h3.card-title
+          i.ti.ti-upload.me-2(aria-hidden="true")
+          | #{p.t("files.upload")}
+      .card-body
+        form.row.g-3(method="post", action=p.root ~ "/files", enctype="multipart/form-data", hx-boost="false")
+          .col-lg-4
+            label.form-label.required(for="dc-file") #{p.t("files.file")}
+            input#dc-file.form-control(type="file", name="file", required)
+          .col-lg-3
+            label.form-label(for="dc-folder") #{p.t("files.folder")}
+            input#dc-folder.form-control(type="text", name="folder", value=folder, list="dc-folders", placeholder=p.t("files.folderHint"), maxlength="512")
+            datalist#dc-folders
+              - foreach (f; folders)
+                option(value=f)
+          .col-lg-3
+            label.form-label(for="dc-description") #{p.t("files.description")}
+            input#dc-description.form-control(type="text", name="description", maxlength="1000")
+          .col-lg-2.d-flex.align-items-end
+            button.btn.btn-primary.w-100(type="submit")
+              i.ti.ti-upload.me-1(aria-hidden="true")
+              | #{p.t("action.upload")}
+  - else
+    .alert.alert-info #{p.t("files.readOnly")}
+  .card
+    .card-header
+      form.row.g-2.w-100.align-items-center(method="get", action=p.root ~ "/files", role="search")
+        .col-md-4
+          select.form-select(name="folder", aria-label=p.t("files.folder"), onchange="this.form.requestSubmit()")
+            option(value="", selected=folder.length == 0) #{p.t("files.allFolders")}
+            - foreach (f; folders)
+              option(value=f, selected=f == folder) #{f}
+        .col-md-5
+          .input-icon
+            span.input-icon-addon
+              i.ti.ti-search(aria-hidden="true")
+            input.form-control(type="search", name="q", value=query, placeholder=p.t("files.searchHint"), aria-label=p.t("action.search"))
+        .col-md-3.d-flex.gap-2
+          button.btn.btn-outline-primary(type="submit") #{p.t("action.filter")}
+          - if (filtered)
+            a.btn.btn-ghost-secondary(href=p.root ~ "/files") #{p.t("action.reset")}
+    - if (files.length == 0)
+      .card-body
+        .empty
+          .empty-icon
+            i.ti.ti-folder-open(aria-hidden="true")
+          p.empty-title #{filtered ? p.t("files.noMatch") : p.t("files.empty")}
+          - if (!filtered && p.can("Configure"))
+            p.empty-subtitle.text-secondary #{p.t("files.emptyHint")}
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table.table-hover
+          thead
+            tr
+              th #{p.t("files.name")}
+              th.d-none.d-md-table-cell #{p.t("files.folder")}
+              th.text-end #{p.t("files.size")}
+              th.d-none.d-lg-table-cell #{p.t("files.changed")}
+              th.w-1
+                span.visually-hidden #{p.t("action.details")}
+          tbody
+            - foreach (f; files)
+              tr
+                td
+                  .d-flex.align-items-center.gap-2
+                    i.ti.text-secondary(class="ti-" ~ p.fileIcon(f.contentType), aria-hidden="true")
+                    div.text-truncate(style="max-width: 28rem")
+                      a.fw-medium.text-reset(href=p.root ~ "/files/" ~ f.id.value ~ "/panel", hx-get=p.root ~ "/files/" ~ f.id.value ~ "/panel", hx-target="#dc-aside-body", hx-swap="innerHTML", hx-push-url="false") #{f.name}
+                      - if (f.description.length)
+                        .text-secondary.small.text-truncate #{f.description}
+                td.d-none.d-md-table-cell
+                  - if (f.folder.length)
+                    a.badge.bg-secondary-lt(href=p.root ~ "/files?folder=" ~ p.enc(f.folder)) #{f.folder}
+                  - else
+                    span.text-secondary.small #{p.t("files.root")}
+                td.text-end.text-nowrap #{p.size(f.size)}
+                td.d-none.d-lg-table-cell.text-secondary.small.text-nowrap
+                  | #{p.dateTime(f.updatedAt)}
+                  .opacity-75 #{p.t("files.by", f.updatedBy.value)}
+                td.text-nowrap
+                  .btn-list.flex-nowrap
+                    a.btn.btn-sm.btn-icon.btn-ghost-primary(href=p.root ~ "/files/" ~ f.id.value ~ "/download", hx-boost="false", download=f.name, title=p.t("action.download"), aria-label=p.t("action.download") ~ ": " ~ f.name)
+                      i.ti.ti-download(aria-hidden="true")
+                    - if (p.can("Configure"))
+                      form.m-0(method="post", action=p.root ~ "/files/" ~ f.id.value ~ "/delete", hx-confirm=p.t("files.confirmDelete", f.name))
+                        button.btn.btn-sm.btn-icon.btn-ghost-danger(type="submit", title=p.t("action.delete"), aria-label=p.t("action.delete") ~ ": " ~ f.name)
+                          i.ti.ti-trash(aria-hidden="true")

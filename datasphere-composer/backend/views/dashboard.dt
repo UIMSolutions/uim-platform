@@ -1,0 +1,75 @@
+extends layout
+
+block content
+  - import std.conv : to;
+  .page-header.mb-4
+    .text-secondary #{p.t("dash.subtitle", p.tenant)}
+  .row.row-cards
+    - struct Kpi { string label; long value; string hint; string icon; string color; string href; }
+    - Kpi[] kpis = [Kpi(p.t("dash.providers"), stats.providers, p.t("dash.active", stats.activeProviders.to!string), "building-warehouse", "blue", ""), Kpi(p.t("dash.products"), stats.dataProducts, p.t("dash.active", stats.enabledDataProducts.to!string), "database", "indigo", ""), Kpi(p.t("dash.rules"), stats.rules, p.t("dash.active", stats.activeRules.to!string), "git-merge", "purple", ""), Kpi(p.t("dash.records"), stats.sourceRecords, "", "list-details", "cyan", ""), Kpi(p.t("dash.profiles"), stats.profiles, p.t("dash.merged", stats.mergedProfiles.to!string), "users-group", "teal", ""), Kpi(p.t("dash.runs"), stats.runsLast24h, p.t("dash.failed", stats.failedRunsLast24h.to!string), "player-play", stats.failedRunsLast24h > 0 ? "red" : "green", ""), Kpi(p.t("dash.files"), usage.files, p.size(usage.bytes), "folders", "orange", p.root ~ "/files")];
+    - if (p.can("Admin"))
+      - kpis ~= Kpi(p.t("dash.users"), stats.users, p.t("dash.locked", stats.lockedUsers.to!string), "users", "azure", p.root ~ "/users");
+      - kpis ~= Kpi(p.t("dash.roles"), stats.roles, "", "shield-check", "lime", p.root ~ "/roles");
+    - foreach (k; kpis)
+      .col-sm-6.col-lg-4.col-xxl-3
+        .card.card-sm
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar(class="bg-" ~ k.color ~ "-lt")
+                  i.ti(class="ti-" ~ k.icon, aria-hidden="true")
+              .col
+                - if (k.href.length)
+                  a.fw-medium.text-reset(href=k.href) #{k.label}
+                - else
+                  .fw-medium #{k.label}
+                .d-flex.align-items-baseline.gap-2
+                  .h2.mb-0 #{k.value}
+                  - if (k.hint.length)
+                    .text-secondary.small #{k.hint}
+  .row.row-cards.mt-1
+    .col-lg-7
+      .card
+        .card-header
+          h3.card-title #{p.t("dash.notifications")}
+        - if (p.notifications.length == 0)
+          .card-body
+            .empty.py-4
+              .empty-icon
+                i.ti.ti-mood-happy(aria-hidden="true")
+              p.empty-title #{p.t("dash.noNotifications")}
+        - else
+          .list-group.list-group-flush
+            - foreach (n; p.notifications)
+              .list-group-item
+                .row.align-items-center
+                  .col-auto
+                    span.status-dot(class="status-" ~ p.priorityColor(n.priority))
+                  .col.text-truncate
+                    .fw-medium #{n.title}
+                    .text-secondary.small.text-truncate #{n.description}
+                  .col-auto.text-secondary.small #{p.dateTime(n.createdAt)}
+    .col-lg-5
+      .card
+        .card-header
+          h3.card-title #{p.t("dash.successRate")}
+        .card-body
+          .d-flex.align-items-baseline.mb-2
+            .h1.mb-0.me-2 #{stats.successRatePercent}%
+            .text-secondary.small #{p.t("dash.runs")}: #{stats.runsLast24h}
+          .progress.progress-sm(role="progressbar", aria-valuenow=stats.successRatePercent.to!string, aria-valuemin="0", aria-valuemax="100", aria-label=p.t("dash.successRate"))
+            .progress-bar.bg-green(style="width: " ~ stats.successRatePercent.to!string ~ "%")
+      .card.mt-3
+        .card-header
+          h3.card-title #{p.t("dash.storage")}
+        .card-body
+          .d-flex.align-items-baseline.mb-2
+            .h1.mb-0.me-2 #{p.size(usage.bytes)}
+            .text-secondary.small #{p.t("files.usage", usage.files.to!string, p.size(usage.bytes))}
+          - if (usage.quotaBytes > 0)
+            - auto percent = usage.bytes * 100 / usage.quotaBytes;
+            .progress.progress-sm(role="progressbar", aria-valuenow=percent.to!string, aria-valuemin="0", aria-valuemax="100", aria-label=p.t("dash.storage"))
+              .progress-bar(class=percent > 90 ? "bg-red" : "bg-orange", style="width: " ~ percent.to!string ~ "%")
+            .text-secondary.small.mt-1 #{p.t("files.quota", p.size(usage.quotaBytes))}
+          - else
+            .text-secondary.small #{p.t("files.maxSize", p.size(usage.maxFileBytes))}

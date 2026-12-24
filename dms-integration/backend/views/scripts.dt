@@ -33,6 +33,8 @@ script.
       if (r) r.addEventListener("click", function () { toggleRight(); });
       var c = document.getElementById("right-close");
       if (c) c.addEventListener("click", function () { toggleRight(false); });
+      var bd = document.getElementById("right-backdrop");
+      if (bd) bd.addEventListener("click", function () { toggleRight(false); });
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && !h.classList.contains("right-closed") && window.innerWidth < 992) toggleRight(false);
         if (e.altKey && e.key === "[") toggleLeft();
@@ -47,6 +49,36 @@ script.
       if (!a) return;
       a.parentNode.querySelectorAll(".btn-primary").forEach(function (b) { b.classList.remove("btn-primary"); });
       a.classList.add("btn-primary");
+      // the file search keeps the chosen folder
+      var hidden = document.getElementById("file-folder");
+      if (hidden && a.dataset.folder !== undefined) hidden.value = a.dataset.folder;
+    });
+    // drop zone of the file upload: dropped files go into the file input
+    document.addEventListener("DOMContentLoaded", function () {
+      var zone = document.getElementById("file-drop"), input = document.getElementById("file");
+      if (!zone || !input) return;
+      var text = zone.querySelector(".dropzone-text"), hint = text ? text.textContent : "";
+      function show() {
+        if (!text) return;
+        var n = input.files ? input.files.length : 0;
+        text.textContent = n === 0 ? hint : n === 1 ? input.files[0].name : zone.dataset.selected.replace("{0}", String(n));
+      }
+      ["dragenter", "dragover"].forEach(function (t) {
+        zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.add("dragover"); });
+      });
+      ["dragleave", "drop"].forEach(function (t) {
+        zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.remove("dragover"); });
+      });
+      zone.addEventListener("drop", function (e) {
+        if (e.dataTransfer && e.dataTransfer.files.length) { input.files = e.dataTransfer.files; show(); }
+      });
+      input.addEventListener("change", show);
+      // a spinner while large files are sent
+      var form = input.form;
+      if (form) form.addEventListener("submit", function () {
+        var b = form.querySelector("button[type=submit]");
+        if (b) { b.classList.add("htmx-request"); b.disabled = true; }
+      });
     });
     // errors of htmx actions (HX-Trigger: {"evm-error": "…"})
     document.addEventListener("evm-error", function (e) {

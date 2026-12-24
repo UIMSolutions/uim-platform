@@ -17,7 +17,8 @@ mixin(ShowModule!());
 @safe:
 
 /// Paths that are not guarded (prefixes).
-enum string[] unguardedPaths = ["/health", "/app", "/auth/config", "/auth/login", "/auth/logout", "/favicon"];
+/// The web UI (/ui) checks the tenant of its session cookie itself.
+enum string[] unguardedPaths = ["/health", "/app", "/ui", "/auth/config", "/auth/login", "/auth/logout", "/favicon"];
 
 bool isGuardedPath(string path) pure {
   if (path == "/" || path.length == 0)

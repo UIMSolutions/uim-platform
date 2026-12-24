@@ -1,0 +1,53 @@
+extends layout
+
+block content
+  .card.mb-3
+    .card-body
+      form.row.g-2.align-items-end(method="get", action=page.url("/routes"))
+        .col
+          label.form-label(for="path") #{page.t("routes.test")}
+          input#path.form-control.pl-mono(type="text", name="path", value=testPath, placeholder="/orders/index.html")
+        .col-auto
+          button.btn.btn-primary(type="submit")
+            i.ti.ti-route.me-1
+            | #{page.t("action.resolve")}
+      - if (testPath.length)
+        - if (resolution.found)
+          .alert.alert-success.mt-3.mb-0
+            | #{page.tf("routes.resolved", resolution.routeName, resolution.appName, resolution.versionCode, resolution.filePath)}
+        - else
+          .alert.alert-warning.mt-3.mb-0 #{page.tf("routes.unresolved", page.termf(resolution.reason.length ? resolution.reason : "rule.contentNotFound", resolution.appName.length ? resolution.appName : testPath))}
+  .card
+    .card-header
+      h3.card-title #{page.t("nav.routes")}
+      .card-actions.text-secondary.small #{page.tf("count", page.num(items.length))}
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th #{page.t("col.source")}
+            th #{page.t("col.app")}
+            th #{page.t("col.target")}
+            th #{page.t("col.authentication")}
+            th #{page.t("col.priority")}
+            th #{page.t("col.status")}
+        tbody
+          - if (items.length == 0)
+            tr
+              td.text-secondary(colspan="6") #{page.t("empty")}
+          - foreach (r; items)
+            tr
+              td
+                .pl-mono.fw-bold #{r.source}
+                .small.text-secondary #{r.name}
+              td #{names.get(r.appId.value, "–")}
+              td.pl-mono #{r.target}
+              td #{page.t("authentication." ~ cast(string) r.authenticationType)}
+              td #{r.priority}
+              td
+                - if (!r.enabled)
+                  span.badge.bg-secondary-lt #{page.t("status.disabled")}
+                - else if (r.appId.value !in deployed)
+                  span.badge.bg-red-lt #{page.t("status.broken")}
+                - else
+                  span.badge.bg-green-lt #{page.t("status.enabled")}

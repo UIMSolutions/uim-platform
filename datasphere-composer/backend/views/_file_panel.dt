@@ -1,0 +1,51 @@
+//- Details of a file in the right sidebar (htmx partial).
+.d-flex.align-items-center.justify-content-between.mb-3
+  h3.m-0 #{p.t("files.details")}
+  a.btn.btn-sm.btn-ghost-secondary(href=p.root ~ "/aside", hx-get=p.root ~ "/aside", hx-target="#dc-aside-body")
+    i.ti.ti-arrow-left.me-1(aria-hidden="true")
+    | #{p.t("action.back")}
+.d-flex.align-items-center.gap-2.mb-3
+  span.avatar.bg-orange-lt
+    i.ti(class="ti-" ~ p.fileIcon(file.contentType), aria-hidden="true")
+  strong.text-break #{file.name}
+dl.row.small
+  dt.col-5.text-secondary #{p.t("files.size")}
+  dd.col-7 #{p.size(file.size)}
+  dt.col-5.text-secondary #{p.t("files.type")}
+  dd.col-7.text-break #{file.contentType}
+  dt.col-5.text-secondary #{p.t("files.created")}
+  dd.col-7 #{p.dateTime(file.createdAt)}
+    .text-secondary #{p.t("files.by", file.createdBy.value)}
+  dt.col-5.text-secondary #{p.t("files.changed")}
+  dd.col-7 #{p.dateTime(file.updatedAt)}
+    .text-secondary #{p.t("files.by", file.updatedBy.value)}
+  dt.col-12.text-secondary #{p.t("files.checksum")}
+  dd.col-12.dc-mono #{file.checksum}
+.btn-list.mb-4
+  a.btn.btn-primary(href=p.root ~ "/files/" ~ file.id.value ~ "/download", hx-boost="false", download=file.name)
+    i.ti.ti-download.me-1(aria-hidden="true")
+    | #{p.t("action.download")}
+  - if (p.inlineSafe(file.contentType))
+    a.btn.btn-outline-secondary(href=p.root ~ "/files/" ~ file.id.value ~ "/download?inline=true", hx-boost="false", target="_blank", rel="noopener")
+      i.ti.ti-eye.me-1(aria-hidden="true")
+      | #{p.t("action.open")}
+- if (p.can("Configure"))
+  form(method="post", action=p.root ~ "/files/" ~ file.id.value, hx-boost="true", hx-target="body")
+    .mb-2
+      label.form-label(for="dc-p-name") #{p.t("files.name")}
+      input#dc-p-name.form-control(type="text", name="name", value=file.name, required, maxlength="255")
+    .mb-2
+      label.form-label(for="dc-p-folder") #{p.t("files.folder")}
+      input#dc-p-folder.form-control(type="text", name="folder", value=file.folder, list="dc-p-folders", placeholder=p.t("files.folderHint"))
+      datalist#dc-p-folders
+        - foreach (f; folders)
+          option(value=f)
+    .mb-3
+      label.form-label(for="dc-p-description") #{p.t("files.description")}
+      textarea#dc-p-description.form-control(name="description", rows="3", maxlength="1000") #{file.description}
+    .d-flex.justify-content-between
+      button.btn.btn-primary(type="submit") #{p.t("action.save")}
+  form.mt-2(method="post", action=p.root ~ "/files/" ~ file.id.value ~ "/delete", hx-boost="true", hx-target="body", hx-confirm=p.t("files.confirmDelete", file.name))
+    button.btn.btn-outline-danger.w-100(type="submit")
+      i.ti.ti-trash.me-1(aria-hidden="true")
+      | #{p.t("action.delete")}

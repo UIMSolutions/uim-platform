@@ -7,4 +7,5 @@ module uim.platform.datasphere_composer.ports.storages;
 
 public {
   import uim.platform.datasphere_composer.ports.storages.unit_of_work;
+  import uim.platform.datasphere_composer.ports.storages.files;
 }

@@ -18,6 +18,8 @@ mixin(ShowModule!());
 
 class FrontendController {
   protected string dir;
+  /// "/" redirects to the Fiori app (off while the web UI owns "/").
+  bool redirectRoot = true;
 
   this(string dir) {
     this.dir = dir;
@@ -36,6 +38,7 @@ class FrontendController {
     auto fs = new HTTPFileServerSettings;
     fs.serverPathPrefix = "/app";
     router.get("/app/*", serveStaticFiles(dir.stripRight("/") ~ "/", fs));
-    router.get("/", (HTTPServerRequest req, HTTPServerResponse res) { res.redirect("/app/index.html"); });
+    if (redirectRoot)
+      router.get("/", (HTTPServerRequest req, HTTPServerResponse res) { res.redirect("/app/index.html"); });
   }
 }

@@ -148,7 +148,7 @@ class DmsApiController {
     });
     // file storage
     route(router, "GET", "/files", (ref ApiCall c) @trusted => list(ports.files.list(tenantOf(c.ctx), caller(c),
-      "folder" in c.req.query ? c.query("folder") : null).map!(f => storedFileJson(f)).array));
+      "folder" in c.req.query ? c.query("folder") : null, c.query("q")).map!(f => storedFileJson(f)).array));
     router.post(root ~ "/files", (HTTPServerRequest req, HTTPServerResponse res) @safe {
       serve(req, res, true, (ref ApiCall c) => uploadFile(c), true);
     });

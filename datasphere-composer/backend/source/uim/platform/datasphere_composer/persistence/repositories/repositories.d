@@ -113,6 +113,21 @@ class LogEntryRepository : DocumentRepository!(LogEntry, LogEntryId), ILogEntryR
   }
 }
 
+class StoredFileRepository : DocumentRepository!(StoredFile, StoredFileId), IStoredFileRepository {
+  this(IDocumentStore store) {
+    super(store, Collections.files);
+  }
+
+  long[2] usage(TenantId t) {
+    long[2] u;
+    foreach (doc; store.all(collection, t.value)) {
+      u[0]++;
+      u[1] += longField(doc, "size");
+    }
+    return u;
+  }
+}
+
 /// All repositories over one document store.
 ComposerRepositories createRepositories(IDocumentStore store) {
   ComposerRepositories r;
@@ -128,6 +143,7 @@ ComposerRepositories createRepositories(IDocumentStore store) {
   r.roles = new RoleRepository(store);
   r.users = new UserAccountRepository(store);
   r.logs = new LogEntryRepository(store);
+  r.files = new StoredFileRepository(store);
   return r;
 }
 

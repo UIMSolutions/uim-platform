@@ -1,0 +1,38 @@
+//- Sign-in page of the built-in login (no sidebars).
+doctype html
+html(lang=p.lang)
+  head
+    include _head
+  body.d-flex.flex-column
+    .page.page-center
+      .container.container-tight.py-4
+        .text-center.mb-4
+          .d-inline-flex.align-items-center.gap-2.fs-2.fw-bold
+            i.ti.ti-hexagons.text-primary(aria-hidden="true")
+            | #{p.t("app.title")}
+          .text-secondary #{p.t("app.subtitle")}
+        - foreach (f; p.flashes)
+          .alert(class="alert-" ~ f.level, role="status") #{f.text}
+        .card.card-md
+          .card-body
+            h2.h2.text-center.mb-4 #{p.t("login.title")}
+            - if (error.length)
+              .alert.alert-danger(role="alert") #{error}
+            form(method="post", action=p.root ~ "/login", autocomplete="on")
+              input(type="hidden", name="next", value=next)
+              .mb-3
+                label.form-label(for="dc-l-user") #{p.t("login.user")}
+                input#dc-l-user.form-control(type="text", name="username", value=username, required, autofocus, autocomplete="username")
+              .mb-3
+                label.form-label(for="dc-l-pw") #{p.t("login.password")}
+                input#dc-l-pw.form-control(type="password", name="password", required, autocomplete="current-password")
+              .mb-3
+                label.form-label(for="dc-l-tenant") #{p.t("login.tenant")}
+                input#dc-l-tenant.form-control(type="text", name="tenant", value=tenant, placeholder=p.t("login.tenantHint"))
+              button.btn.btn-primary.w-100(type="submit")
+                i.ti.ti-login.me-1(aria-hidden="true")
+                | #{p.t("action.login")}
+        .text-center.mt-3
+          .btn-group.btn-group-sm(role="group", aria-label=p.t("lang.label"))
+            - foreach (code; ["en", "de"])
+              a.btn(href=p.langUrl(code), class=code == p.lang ? "btn-primary" : "btn-outline-secondary", lang=code) #{p.t("lang." ~ code)}

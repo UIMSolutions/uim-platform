@@ -10,4 +10,5 @@ public {
   import uim.platform.datasphere_composer.persistence.storages.sqlite;
   import uim.platform.datasphere_composer.persistence.storages.mongo;
   import uim.platform.datasphere_composer.persistence.storages.factory;
+  import uim.platform.datasphere_composer.persistence.storages.files;
 }

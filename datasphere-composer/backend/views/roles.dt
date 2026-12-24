@@ -1,0 +1,66 @@
+extends layout
+
+block content
+  .page-header.mb-3
+    .text-secondary #{p.t("roles.subtitle")}
+  .row.row-cards
+    .col-xxl-8
+      .card
+        .card-header
+          h3.card-title
+            i.ti.ti-shield-check.me-2(aria-hidden="true")
+            | #{p.t("roles.rights")}
+        .card-body.border-bottom.py-2
+          p.text-secondary.small.mb-0 #{p.t("roles.matrixHint")}
+        .table-responsive
+          table.table.table-vcenter.card-table.dc-matrix
+            thead
+              tr
+                th #{p.t("roles.name")}
+                - foreach (d; rights)
+                  th.dc-cell(title=p.rightText(d.scope_))
+                    i.ti.d-block.mb-1(class="ti-" ~ d.icon, aria-hidden="true")
+                    | #{p.rightLabel(d.scope_)}
+                th.text-center #{p.t("roles.users")}
+                th.w-1
+                  span.visually-hidden #{p.t("action.delete")}
+            tbody
+              - foreach (role; roles)
+                - auto userCount = usersPerRole.get(role.id.value, 0);
+                include _role_row
+    .col-xxl-4
+      .card.mb-3
+        .card-header
+          h3.card-title
+            i.ti.ti-plus.me-2(aria-hidden="true")
+            | #{p.t("roles.create")}
+        .card-body
+          form(method="post", action=p.root ~ "/roles")
+            .mb-3
+              label.form-label.required(for="dc-r-id") #{p.t("roles.id")}
+              input#dc-r-id.form-control(type="text", name="id", required, maxlength="64", pattern="[A-Za-z0-9][A-Za-z0-9._\\-]*")
+            .mb-3
+              label.form-label(for="dc-r-name") #{p.t("roles.name")}
+              input#dc-r-name.form-control(type="text", name="name", maxlength="100")
+            .mb-3
+              label.form-label(for="dc-r-desc") #{p.t("roles.description")}
+              textarea#dc-r-desc.form-control(name="description", rows="2", maxlength="1000")
+            fieldset.mb-3
+              legend.form-label.required #{p.t("roles.rights")}
+              - foreach (d; rights)
+                label.form-check
+                  input.form-check-input(type="checkbox", name="scopes", value=d.scope_, checked=d.scope_ == "Read")
+                  span.form-check-label #{p.rightLabel(d.scope_)}
+                  span.form-check-description #{p.rightText(d.scope_)}
+            button.btn.btn-primary.w-100(type="submit") #{p.t("action.create")}
+      .card
+        .card-header
+          h3.card-title #{p.t("roles.legend")}
+        .list-group.list-group-flush
+          - foreach (d; rights)
+            .list-group-item
+              .d-flex.gap-2
+                i.ti.text-primary(class="ti-" ~ d.icon, aria-hidden="true")
+                div
+                  .fw-medium #{p.rightLabel(d.scope_)}
+                  .text-secondary.small #{p.rightText(d.scope_)}

@@ -20,4 +20,5 @@ public {
   import uim.platform.datasphere_composer.domain.entities.user_account;
   import uim.platform.datasphere_composer.domain.entities.role;
   import uim.platform.datasphere_composer.domain.entities.log_entry;
+  import uim.platform.datasphere_composer.domain.entities.stored_file;
 }

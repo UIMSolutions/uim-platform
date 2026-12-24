@@ -41,6 +41,16 @@ class SecuritySetup {
     return ctx;
   }
 
+  /// Resolve the caller of a token kept outside the Authorization header
+  /// (the session cookie of the web UI). Without a token: like resolve().
+  RequestContext resolveToken(HTTPServerRequest req, string token, string channel) {
+    auto authorization = token.length ? "Bearer " ~ token : req.headers.get("Authorization", "");
+    auto ctx = resolveRequestContext(authorization, req.headers.get("X-Tenant-Id", ""), req.headers.get("X-User-Id", ""),
+      defaultTenant, verifier);
+    ctx.channel = channel;
+    return ctx;
+  }
+
   /// True if the caller may perform an operation needing the scope.
   bool permits(const RequestContext ctx, string scope_) const {
     return !requireAuthentication || ctx.hasScope(scope_);

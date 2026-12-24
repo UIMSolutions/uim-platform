@@ -10,4 +10,5 @@ public {
   import uim.platform.datasphere_composer.ports.usecases.composer;
   import uim.platform.datasphere_composer.ports.usecases.logging;
   import uim.platform.datasphere_composer.ports.usecases.resources;
+  import uim.platform.datasphere_composer.ports.usecases.files;
 }

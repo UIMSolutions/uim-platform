@@ -17,8 +17,9 @@ mixin(ShowModule!());
 interface IManageFiles {
   StoredFile upload(UploadFileCommand c);
   StoredFile get(TenantId t, StoredFileId id, const Caller caller);
-  /// The files of the tenant (optionally of one folder), newest first.
-  StoredFile[] list(TenantId t, const Caller caller, string folder = null);
+  /// The files of the tenant (optionally of one folder and matching a search
+  /// term, see StoredFile.matches), newest first.
+  StoredFile[] list(TenantId t, const Caller caller, string folder = null, string search = null);
   /// The bytes (audited).
   immutable(ubyte)[] content(TenantId t, StoredFileId id, const Caller caller);
   void remove(TenantId t, StoredFileId id, const Caller caller);

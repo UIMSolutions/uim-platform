@@ -85,10 +85,10 @@ class ManageFilesUseCase : IManageFiles {
     return f;
   }
 
-  StoredFile[] list(TenantId t, const Caller caller, string folder = null) @trusted {
+  StoredFile[] list(TenantId t, const Caller caller, string folder = null, string search = null) @trusted {
     caller.require(readScope);
     auto wanted = normalizeFolder(folder);
-    auto files = storage.list(t).filter!(f => folder is null || f.folder == wanted).array;
+    auto files = storage.list(t).filter!(f => (folder is null || f.folder == wanted) && f.matches(search)).array;
     files.sort!((a, b) => a.uploadedAt > b.uploadedAt);
     return files;
   }

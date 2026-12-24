@@ -77,6 +77,8 @@ unittest {
     assert(failsWith(DmsErrorKind.invalid, () { upload(c, dana, "a\xff.txt", "x"); }), "broken UTF-8");
 
     assert(files.list(t, vic).length == 2 && files.list(t, vic, "docs/fi").length == 1);
+    assert(files.list(t, vic, null, "spec").length == 1 && files.list(t, vic, null, "ORDER").length == 1);
+    assert(files.list(t, vic, "docs/fi", "orders").length == 0, "folder and search term together");
     assert(files.folders(t, vic) == ["docs/fi"]);
     assert(files.usage(t, vic) == [2L, 21L]);
     assert(cast(string) files.content(t, src.id, vic) == "message Order");
