@@ -1,0 +1,115 @@
+<mvc:View controllerName="uim.htmlrepository.controller.Overview" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button id="overviewCreate" text="{i18n>newApp}" icon="sap-icon://add" type="Emphasized" press=".onNewApp"
+          visible="{session>/canDeploy}"/>
+        <Button id="overviewHost" text="{i18n>newHost}" icon="sap-icon://it-host" press=".onOpenDialog" visible="{session>/canManage}">
+          <customData><core:CustomData key="dialog" value="host"/></customData>
+        </Button>
+        <Button id="overviewRoute" text="{i18n>newRoute}" icon="sap-icon://journey-arrive" press=".onNewRoute"
+          visible="{session>/canManage}"/>
+        <Button id="seedButton" text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canManage}"/>
+        <Button text="{i18n>housekeeping}" icon="sap-icon://wrench" press=".onHousekeeping" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <l:HorizontalLayout id="kpis" allowWrapping="true" class="sapUiSmallMargin"
+        content="{path: 'view>/kpis', templateShareable: false}">
+        <GenericTile class="plKpiTile" header="{view>header}" frameType="OneByOne" press=".onKpiPress">
+          <TileContent>
+            <NumericContent value="{view>value}" icon="{view>icon}" valueColor="{view>color}" withMargin="false"/>
+          </TileContent>
+        </GenericTile>
+      </l:HorizontalLayout>
+      <Panel headerText="{i18n>quotaTitle}" class="sapUiSmallMarginBeginEnd" expandable="true" expanded="true">
+        <HBox wrap="Wrap">
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_appHosts}"/>
+            <ProgressIndicator showValue="true"
+              percentValue="{parts: ['view>/stats/appHosts', 'view>/stats/hostQuota'], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: ['view>/stats/appHosts', 'view>/stats/hostQuota'], formatter: '.formatter.quota'}"
+              state="{parts: ['view>/stats/appHosts', 'view>/stats/hostQuota'], formatter: '.formatter.quotaState'}"/>
+          </VBox>
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_apps}"/>
+            <ProgressIndicator showValue="true"
+              percentValue="{parts: ['view>/stats/apps', 'view>/stats/appQuota'], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: ['view>/stats/apps', 'view>/stats/appQuota'], formatter: '.formatter.quota'}"
+              state="{parts: ['view>/stats/apps', 'view>/stats/appQuota'], formatter: '.formatter.quotaState'}"/>
+          </VBox>
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>storedContent}"/>
+            <Text text="{parts: ['i18n>storedText', {path: 'view>/stats/storedBytes', formatter: '.formatter.bytes'}, {path: 'view>/stats/servedBytes', formatter: '.formatter.bytes'}], formatter: '.formatText'}"/>
+          </VBox>
+        </HBox>
+        <Text text="{i18n>quotaHint}" class="sapUiTinyMarginTop"/>
+      </Panel>
+      <Table id="recentDeployments" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="8"
+        itemPress=".onOpenDeployment" noDataText="{i18n>noDeployments}"
+        items="{path: '/Deployments', parameters: {$orderby: 'createdAt desc'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>recentDeployments}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allDeployments}" icon="sap-icon://shipping-status" press=".onAllDeployments"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colApp}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colOperation}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colVersion}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="13rem"><Text text="{i18n>colWhen}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{appName}" text="{message}"/>
+            <ObjectStatus text="{path: 'operation', formatter: '.enumText'}" state="{path: 'operation', formatter: '.formatter.state'}"
+              icon="{path: 'operation', formatter: '.formatter.icon'}"/>
+            <Text text="{parts: ['previousVersionCode', 'versionCode'], formatter: '.formatter.versionChange'}" class="plMono"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+            <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table id="draftVersions" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="8"
+        itemPress=".onOpenVersion" noDataText="{i18n>noDraftVersions}"
+        items="{path: '/AppVersions', parameters: {$orderby: 'updatedAt desc', $filter: &quot;status eq 'draft'&quot;}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>draftVersions}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allApps}" icon="sap-icon://product" press=".onAllApps"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colApp}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colVersion}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colFiles}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="13rem"><Text text="{i18n>colChanged}"/></Column>
+          <Column hAlign="End" width="9rem" visible="{session>/canDeploy}"><Text text=""/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{appName}" text="{description}"/>
+            <Text text="{versionCode}" class="plMono"/>
+            <Text text="{path: 'fileCount', formatter: '.formatter.count'}"/>
+            <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+            <Button text="{i18n>deploy}" icon="sap-icon://shipping-status" type="Emphasized" press=".onDeployRow"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

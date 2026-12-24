@@ -1,0 +1,52 @@
+<mvc:View controllerName="uim.htmlrepository.controller.Deployments" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="deploymentsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>deploymentsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <ComboBox selectedKey="{view>/depOperation}" selectionChange=".onFilter" change=".onFilter"
+          placeholder="{i18n>allOperations}" width="11rem" items="{path: 'view>/lists/deploymentOperations', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/depStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="11rem" items="{path: 'view>/lists/deploymentStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="deploymentsTable" fixedLayout="false" growing="true" growingThreshold="50" itemPress=".onOpenApp"
+        sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noDeployments}"
+        items="{path: '/Deployments', parameters: {$orderby: 'createdAt desc'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navDeployments}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="13rem"><Text text="{i18n>colWhen}"/></Column>
+          <Column width="12rem"><Text text="{i18n>colApp}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colOperation}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colVersion}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colSize}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colMessage}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+            <Text text="{appName}"/>
+            <ObjectStatus text="{path: 'operation', formatter: '.enumText'}" state="{path: 'operation', formatter: '.formatter.state'}"
+              icon="{path: 'operation', formatter: '.formatter.icon'}"/>
+            <Text text="{parts: ['previousVersionCode', 'versionCode'], formatter: '.formatter.versionChange'}" class="plMono"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{path: 'totalBytes', targetType: 'any', formatter: '.formatter.bytes'}"/>
+            <Text text="{message}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

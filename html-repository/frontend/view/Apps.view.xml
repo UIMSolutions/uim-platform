@@ -1,0 +1,72 @@
+<mvc:View controllerName="uim.htmlrepository.controller.Apps" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="appsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>appsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="appsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/appStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="11rem" items="{path: 'view>/lists/appStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/appVisibility}" selectionChange=".onFilter" change=".onFilter"
+          placeholder="{i18n>allVisibilities}" width="11rem" items="{path: 'view>/lists/visibilities', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/appHost}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allHosts}"
+          width="12rem" items="{path: 'view>/hostChoices', templateShareable: false}">
+          <core:Item key="{view>id}" text="{view>name}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="appsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        itemPress=".onOpenApp" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noApps}"
+        items="{path: '/Apps', parameters: {$orderby: 'name'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navApps}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createApp" text="{i18n>newApp}" icon="sap-icon://add" type="Emphasized" press=".onNewApp"
+              visible="{session>/canDeploy}"/>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canDeploy}">
+              <customData><core:CustomData key="table" value="appsTable"/><core:CustomData key="dialog" value="app"/></customData>
+            </Button>
+            <Button text="{i18n>deploy}" icon="sap-icon://shipping-status" press=".onDeploySelected" visible="{session>/canDeploy}">
+              <customData><core:CustomData key="table" value="appsTable"/></customData>
+            </Button>
+            <Button text="{i18n>undeploy}" icon="sap-icon://cancel" press=".onUndeploySelected" visible="{session>/canDeploy}">
+              <customData><core:CustomData key="table" value="appsTable"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDeploy}">
+              <customData><core:CustomData key="table" value="appsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="18rem"><Text text="{i18n>colApp}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colHost}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colActiveVersion}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="7rem"><Text text="{i18n>colVisibility}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colVersions}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colDeployedAt}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{= %{title} || %{name} }" text="{name}"/>
+            <Text text="{appHostName}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{= %{activeVersionCode} || '—' }" class="plMono"/>
+            <ObjectStatus text="{path: 'visibility', formatter: '.enumText'}" icon="{path: 'visibility', formatter: '.formatter.icon'}"/>
+            <Text text="{path: 'versions', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'deployedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

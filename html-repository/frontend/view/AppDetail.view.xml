@@ -1,0 +1,190 @@
+<mvc:View controllerName="uim.htmlrepository.controller.AppDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="appPage" title="{= %{title} || %{name} }" showNavButton="true" navButtonPress=".onNavBack"
+    class="sapUiResponsiveContentPadding">
+    <headerContent>
+      <Button text="{i18n>open}" icon="sap-icon://action" press=".onOpenContent" visible="{= %{status} === 'deployed' }"/>
+      <Button text="{i18n>deploy}" icon="sap-icon://shipping-status" type="Emphasized" press=".onDeploy"
+        visible="{session>/canDeploy}"/>
+      <Button text="{i18n>undeploy}" icon="sap-icon://cancel" press=".onUndeploy"
+        visible="{= ${session>/canDeploy} &amp;&amp; %{status} === 'deployed' }"/>
+      <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditApp" visible="{session>/canDeploy}"/>
+      <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteApp" visible="{session>/canDeploy}"/>
+      <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+    </headerContent>
+    <content>
+      <ObjectHeader title="{= %{title} || %{name} }" icon="sap-icon://product" responsive="true" backgroundDesign="Transparent"
+        number="{= %{activeVersionCode} || '—' }" numberUnit="{i18n>colActiveVersion}">
+        <attributes>
+          <ObjectAttribute title="{i18n>colName}" text="{name}"/>
+          <ObjectAttribute title="{i18n>colHost}" text="{appHostName}"/>
+          <ObjectAttribute title="{i18n>colContentPath}" text="{contentPath}" active="{= %{status} === 'deployed' }"
+            press=".onOpenContent"/>
+          <ObjectAttribute title="{i18n>colDescription}" text="{description}"/>
+        </attributes>
+        <statuses>
+          <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+            icon="{path: 'status', formatter: '.formatter.icon'}"/>
+          <ObjectStatus text="{path: 'visibility', formatter: '.enumText'}" icon="{path: 'visibility', formatter: '.formatter.icon'}"/>
+        </statuses>
+      </ObjectHeader>
+      <MessageStrip text="{i18n>publicHint}" type="Information" showIcon="true" class="sapUiSmallMarginBeginEnd"
+        visible="{= %{visibility} === 'public' }"/>
+      <IconTabBar id="appTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="versions" text="{i18n>tabVersions}" icon="sap-icon://tag"
+            count="{path: 'versions', formatter: '.formatter.count'}">
+            <Table id="appVersions" mode="SingleSelectLeft" fixedLayout="false" noDataText="{i18n>noVersions}"
+              itemPress=".onShowFiles" items="{path: '/AppVersions', parameters: {$orderby: 'createdAt desc'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Text text="{i18n>versionsHint}"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>newVersion}" icon="sap-icon://add" type="Emphasized" press=".onNewVersion"
+                    visible="{session>/canDeploy}"/>
+                  <Button text="{i18n>upload}" icon="sap-icon://upload" press=".onUploadSelected" visible="{session>/canDeploy}"/>
+                  <Button text="{i18n>deploy}" icon="sap-icon://shipping-status" press=".onDeployVersion" visible="{session>/canDeploy}"/>
+                  <Button text="{i18n>copy}" icon="sap-icon://copy" press=".onCopySelected" visible="{session>/canDeploy}"/>
+                  <Button text="{i18n>archive}" icon="sap-icon://inbox" press=".onArchiveSelected" visible="{session>/canDeploy}"/>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditVersion" visible="{session>/canDeploy}"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canDeploy}">
+                    <customData><core:CustomData key="table" value="appVersions"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="10rem"><Text text="{i18n>colVersion}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colFiles}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colSize}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colEntryPoint}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colDescription}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Navigation">
+                  <ObjectIdentifier title="{versionCode}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{path: 'fileCount', formatter: '.formatter.count'}"/>
+                  <Text text="{path: 'totalBytes', targetType: 'any', formatter: '.formatter.bytes'}"/>
+                  <Text text="{entryPoint}" class="plMono"/>
+                  <Text text="{description}"/>
+                  <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="files" text="{i18n>tabFiles}" icon="sap-icon://documents">
+            <Table id="appFiles" fixedLayout="false" growing="true" growingThreshold="100" noDataText="{i18n>noFiles}"
+              itemPress=".onDownloadFile" items="{path: '/AppFiles', parameters: {$orderby: 'path'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Title text="{parts: ['i18n>filesOf', 'view>/app/versionCode'], formatter: '.formatText'}" level="H4"/>
+                  <ToolbarSpacer/>
+                  <Select selectedKey="{view>/app/versionId}" change=".onFilesVersion" width="14rem"
+                    items="{path: 'view>/app/versions', templateShareable: false}">
+                    <core:Item key="{view>id}" text="{view>text}"/>
+                  </Select>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colPath}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="14rem"><Text text="{i18n>colContentType}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colSize}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colChecksum}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem type="Active">
+                  <Text text="{path}" class="plMono"/>
+                  <Text text="{contentType}"/>
+                  <Text text="{path: 'size', targetType: 'any', formatter: '.formatter.bytes'}"/>
+                  <Text text="{path: 'sha256', formatter: '.shortHash'}" class="plMono" tooltip="{sha256}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="deployments" text="{i18n>tabDeployments}" icon="sap-icon://shipping-status">
+            <Table id="appDeployments" fixedLayout="false" growing="true" growingThreshold="50" noDataText="{i18n>noDeployments}"
+              items="{path: '/Deployments', parameters: {$orderby: 'createdAt desc'}, suspended: true}">
+              <columns>
+                <Column width="12rem"><Text text="{i18n>colWhen}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colOperation}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colVersion}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colMessage}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+                  <ObjectStatus text="{path: 'operation', formatter: '.enumText'}" state="{path: 'operation', formatter: '.formatter.state'}"
+                    icon="{path: 'operation', formatter: '.formatter.icon'}"/>
+                  <Text text="{parts: ['previousVersionCode', 'versionCode'], formatter: '.formatter.versionChange'}" class="plMono"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+                  <Text text="{message}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="routes" text="{i18n>tabRoutes}" icon="sap-icon://journey-arrive"
+            count="{path: 'routes', formatter: '.formatter.count'}">
+            <Table id="appRoutes" mode="SingleSelectLeft" fixedLayout="false" noDataText="{i18n>noRoutes}"
+              items="{path: '/AppRoutes', parameters: {$orderby: 'source'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Text text="{i18n>appRoutesHint}"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>newRoute}" icon="sap-icon://add" type="Emphasized" press=".onNewAppRoute"
+                    visible="{session>/canManage}"/>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditRoute" visible="{session>/canManage}"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="appRoutes"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="12rem"><Text text="{i18n>colSource}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colName}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colTarget}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colAuthentication}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="7rem"><Text text="{i18n>colStatus}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <Text text="{source}" class="plMono"/>
+                  <Text text="{name}"/>
+                  <Text text="{target}" class="plMono"/>
+                  <ObjectStatus text="{path: 'authenticationType', formatter: '.enumText'}"
+                    state="{path: 'authenticationType', formatter: '.formatter.state'}"/>
+                  <ObjectStatus text="{= %{live} ? ${i18n>routeLive} : ${i18n>routeBroken} }" state="{= %{live} ? 'Success' : 'Error' }"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="info" text="{i18n>tabInfo}" icon="sap-icon://hint">
+            <form:SimpleForm layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3" columnsL="2" columnsXL="2">
+              <core:Title text="{i18n>sectionApp}"/>
+              <Label text="{i18n>colId}"/>
+              <Text text="{id}"/>
+              <Label text="{i18n>colCloudService}"/>
+              <Text text="{cloudService}" class="plMono"/>
+              <Label text="{i18n>colLabels}"/>
+              <Text text="{labelsText}"/>
+              <Label text="{i18n>colLatestVersion}"/>
+              <Text text="{latestVersionCode}" class="plMono"/>
+              <core:Title text="{i18n>sectionStorage}"/>
+              <Label text="{i18n>colStored}"/>
+              <Text text="{path: 'storedBytes', targetType: 'any', formatter: '.formatter.bytes'}"/>
+              <Label text="{i18n>colDeployedAt}"/>
+              <Text text="{path: 'deployedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+              <Label text="{i18n>colCreated}"/>
+              <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+              <Label text="{i18n>colChanged}"/>
+              <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+            </form:SimpleForm>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

@@ -1,0 +1,71 @@
+<mvc:View controllerName="uim.htmlrepository.controller.Hosts" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="hostsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>hostsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="hostsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/hostStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="11rem" items="{path: 'view>/lists/hostStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/hostPlan}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allPlans}"
+          width="11rem" items="{path: 'view>/lists/hostPlans', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="hostsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        itemPress=".onOpenHost" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noHosts}"
+        items="{path: '/AppHosts', parameters: {$orderby: 'name'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navHosts}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createHost" text="{i18n>newHost}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="host"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="hostsTable"/><core:CustomData key="dialog" value="host"/></customData>
+            </Button>
+            <Button text="{i18n>suspend}" icon="sap-icon://locked" press=".onSuspendSelected" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="hostsTable"/></customData>
+            </Button>
+            <Button text="{i18n>resume}" icon="sap-icon://unlocked" press=".onResumeSelected" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="hostsTable"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="hostsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="18rem"><Text text="{i18n>colHost}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colPlan}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colApps}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="16rem"><Text text="{i18n>colUsage}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <ObjectStatus text="{path: 'plan', formatter: '.enumText'}" state="{path: 'plan', formatter: '.formatter.state'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}" tooltip="{statusMessage}"/>
+            <Text text="{path: 'apps', formatter: '.formatter.count'}"/>
+            <ProgressIndicator showValue="true" visible="{= %{plan} === 'app-host' }"
+              percentValue="{path: 'usagePercent', targetType: 'any'}"
+              displayValue="{parts: [{path: 'usedBytes', targetType: 'any'}, {path: 'sizeLimitMb', targetType: 'any'}], formatter: '.usageText'}"
+              state="{path: 'usagePercent', targetType: 'any', formatter: '.usageState'}"/>
+            <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

@@ -1,0 +1,35 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="appDialog" title="{= %{view>/form/app/edit} ? ${i18n>editApp} : ${i18n>newApp} }"
+    contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colHost}" required="true"/>
+      <Select id="appHost" selectedKey="{view>/form/app/appHostId}" enabled="{= !%{view>/form/app/edit} }" forceSelection="false"
+        items="{path: 'view>/hostChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}"/>
+      </Select>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="appName" value="{view>/form/app/name}" placeholder="orders" enabled="{= !%{view>/form/app/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>appNameHint}"/>
+      <Label text="{i18n>colTitle}"/>
+      <Input value="{view>/form/app/title}" placeholder="Manage Orders"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/app/description}" rows="2"/>
+      <Label text="{i18n>colCloudService}"/>
+      <Input value="{view>/form/app/cloudService}" placeholder="com.acme.orders"/>
+      <Label text="{i18n>colVisibility}"/>
+      <SegmentedButton selectedKey="{view>/form/app/visibility}">
+        <items>
+          <SegmentedButtonItem key="private" text="{i18n>enum_private}"/>
+          <SegmentedButtonItem key="public" text="{i18n>enum_public}"/>
+        </items>
+      </SegmentedButton>
+      <Label text=""/>
+      <Text text="{i18n>visibilityHint}"/>
+      <Label text="{i18n>colLabels}"/>
+      <Input value="{view>/form/app/labels}" placeholder="sales, fiori"/>
+    </form:SimpleForm>
+    <beginButton><Button id="appSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

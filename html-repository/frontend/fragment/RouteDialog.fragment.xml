@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="routeDialog" title="{= %{view>/form/route/edit} ? ${i18n>editRoute} : ${i18n>newRoute} }"
+    contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="routeName" value="{view>/form/route/name}" placeholder="Orders"/>
+      <Label text="{i18n>colDescription}"/>
+      <Input value="{view>/form/route/description}"/>
+      <Label text="{i18n>colSource}" required="true"/>
+      <Input id="routeSource" value="{view>/form/route/source}" placeholder="/orders" class="plMono"/>
+      <Label text="{i18n>colApp}" required="true"/>
+      <Select id="routeApp" selectedKey="{view>/form/route/appId}" forceSelection="false"
+        items="{path: 'view>/appChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{parts: ['view>name', 'view>activeVersionCode'], formatter: '.appVersionText'}"/>
+      </Select>
+      <Label text="{i18n>colTarget}"/>
+      <Input value="{view>/form/route/target}" placeholder="/" class="plMono"/>
+      <Label text=""/>
+      <Text text="{i18n>routeHint}"/>
+      <Label text="{i18n>colAuthentication}"/>
+      <SegmentedButton selectedKey="{view>/form/route/authenticationType}">
+        <items>
+          <SegmentedButtonItem key="xsuaa" text="{i18n>enum_xsuaa}"/>
+          <SegmentedButtonItem key="none" text="{i18n>enum_none}"/>
+          <SegmentedButtonItem key="basic" text="{i18n>enum_basic}"/>
+        </items>
+      </SegmentedButton>
+      <Label text="{i18n>colCacheControl}"/>
+      <Input value="{view>/form/route/cacheControl}" placeholder="public, max-age=3600" class="plMono"/>
+      <Label text="{i18n>colPriority}"/>
+      <StepInput value="{path: 'view>/form/route/priority', type: 'sap.ui.model.type.Integer'}" min="-1000" max="1000"/>
+      <Label text="{i18n>colOptions}"/>
+      <HBox>
+        <CheckBox text="{i18n>csrfProtection}" selected="{view>/form/route/csrfProtection}" class="sapUiSmallMarginEnd"/>
+        <CheckBox text="{i18n>enabled}" selected="{view>/form/route/enabled}"/>
+      </HBox>
+    </form:SimpleForm>
+    <beginButton><Button id="routeSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

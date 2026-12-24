@@ -1,0 +1,14 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="copyVersionDialog" title="{i18n>copyVersion}" contentWidth="32rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>copyFrom}"/>
+      <Text text="{view>/form/copyVersion/number}"/>
+      <Label text="{i18n>newVersionCode}" required="true"/>
+      <Input id="copyVersionCode" value="{view>/form/copyVersion/versionCode}" placeholder="1.1.0"/>
+      <Label text=""/>
+      <Text text="{i18n>copyVersionHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="copyVersionSave" text="{i18n>copy}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

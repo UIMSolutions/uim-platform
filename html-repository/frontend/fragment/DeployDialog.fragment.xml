@@ -1,0 +1,19 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="deployDialog" title="{i18n>deployApp}" contentWidth="34rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colApp}"/>
+      <Text text="{view>/form/deploy/number}"/>
+      <Label text="{i18n>colVersion}" required="true"/>
+      <Select id="deployVersion" selectedKey="{view>/form/deploy/versionId}"
+        items="{path: 'view>/form/deploy/choices', templateShareable: false}">
+        <core:Item key="{view>key}" text="{view>text}"/>
+      </Select>
+      <Label text="{i18n>colMessage}"/>
+      <TextArea value="{view>/form/deploy/message}" rows="2"/>
+      <Label text=""/>
+      <Text text="{i18n>deployHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="deploySave" text="{i18n>deploy}" type="Emphasized" icon="sap-icon://shipping-status" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

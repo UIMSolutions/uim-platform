@@ -1,0 +1,15 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="undeployDialog" title="{i18n>undeployApp}" contentWidth="32rem" draggable="true" resizable="true" type="Message"
+    state="Warning">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colApp}"/>
+      <Text text="{view>/form/undeploy/number}"/>
+      <Label text="{i18n>colMessage}"/>
+      <TextArea id="undeployMessage" value="{view>/form/undeploy/message}" rows="2"/>
+      <Label text=""/>
+      <Text text="{i18n>undeployHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="undeploySave" text="{i18n>undeploy}" type="Reject" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,19 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="versionDialog" title="{= %{view>/form/version/edit} ? ${i18n>editVersion} : ${i18n>newVersion} }"
+    contentWidth="34rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colApp}"/>
+      <Text text="{view>/form/version/appName}"/>
+      <Label text="{i18n>colVersion}" required="true"/>
+      <Input id="versionCode" value="{view>/form/version/versionCode}" placeholder="1.0.0" enabled="{= !%{view>/form/version/edit} }"/>
+      <Label text=""/>
+      <Text text="{i18n>versionCodeHint}"/>
+      <Label text="{i18n>colEntryPoint}" required="true"/>
+      <Input value="{view>/form/version/entryPoint}" placeholder="index.html"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/version/description}" rows="2"/>
+    </form:SimpleForm>
+    <beginButton><Button id="versionSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

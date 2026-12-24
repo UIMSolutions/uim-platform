@@ -1,0 +1,171 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "uim.htmlrepository",
+    "type": "application",
+    "i18n": {
+      "bundleName": "uim.htmlrepository.i18n.i18n",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": ""
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "3.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/html-repository/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0",
+          "localUri": "localService/metadata.xml"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://product"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "uim.htmlrepository.view.App",
+      "type": "XML",
+      "id": "root"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {},
+        "sap.ui.unified": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "uim.htmlrepository.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": ""
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "uim.htmlrepository.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true,
+        "bypassed": {
+          "target": "overview"
+        }
+      },
+      "routes": [
+        {
+          "name": "overview",
+          "pattern": "",
+          "target": "overview"
+        },
+        {
+          "name": "hosts",
+          "pattern": "hosts",
+          "target": "hosts"
+        },
+        {
+          "name": "apps",
+          "pattern": "apps",
+          "target": "apps"
+        },
+        {
+          "name": "app",
+          "pattern": "apps/{id}/:tab:",
+          "target": "app"
+        },
+        {
+          "name": "routes",
+          "pattern": "routes",
+          "target": "routes"
+        },
+        {
+          "name": "deployments",
+          "pattern": "deployments",
+          "target": "deployments"
+        },
+        {
+          "name": "admin",
+          "pattern": "admin/:tab:",
+          "target": "admin"
+        }
+      ],
+      "targets": {
+        "overview": {
+          "id": "overview",
+          "name": "Overview",
+          "level": 1
+        },
+        "hosts": {
+          "id": "hosts",
+          "name": "Hosts",
+          "level": 2
+        },
+        "apps": {
+          "id": "apps",
+          "name": "Apps",
+          "level": 2
+        },
+        "app": {
+          "id": "app",
+          "name": "AppDetail",
+          "level": 3
+        },
+        "routes": {
+          "id": "routes",
+          "name": "Routes",
+          "level": 2
+        },
+        "deployments": {
+          "id": "deployments",
+          "name": "Deployments",
+          "level": 2
+        },
+        "admin": {
+          "id": "admin",
+          "name": "Admin",
+          "level": 2
+        }
+      }
+    }
+  }
+}

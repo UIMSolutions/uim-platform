@@ -1,0 +1,82 @@
+<mvc:View controllerName="uim.htmlrepository.controller.Routes" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="routesPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>routesHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <Panel headerText="{i18n>routeTester}" expandable="true" expanded="true" class="sapUiSmallMarginBottom">
+        <HBox alignItems="Center" wrap="Wrap">
+          <Input id="resolvePath" value="{view>/resolve/path}" placeholder="/orders/index.html" width="24rem" submit=".onResolve"
+            class="plMono sapUiSmallMarginEnd"/>
+          <Button id="resolveButton" text="{i18n>resolve}" icon="sap-icon://locate-me" type="Emphasized" press=".onResolve"/>
+        </HBox>
+        <form:SimpleForm layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="2" visible="{= !!${view>/resolve/result} }">
+          <Label text="{i18n>colResult}"/>
+          <ObjectStatus text="{= ${view>/resolve/result/found} ? ${i18n>resolveFound} : ${view>/resolve/result/reasonText} }"
+            state="{= ${view>/resolve/result/found} ? 'Success' : 'Warning' }"
+            icon="{= ${view>/resolve/result/found} ? 'sap-icon://accept' : 'sap-icon://message-warning' }"/>
+          <Label text="{i18n>colRoute}"/>
+          <Text text="{= ${view>/resolve/result/routeName} || '—' }"/>
+          <Label text="{i18n>colApp}"/>
+          <Link text="{parts: ['view>/resolve/result/appName', 'view>/resolve/result/versionCode'], formatter: '.appVersionText'}"
+            press=".onResolvedApp" enabled="{= !!${view>/resolve/result/appId} }"/>
+          <Label text="{i18n>colFile}"/>
+          <Text text="{= ${view>/resolve/result/filePath} || '—' }" class="plMono"/>
+          <Label text="{i18n>colAuthentication}"/>
+          <Text text="{path: 'view>/resolve/result/authenticationType', formatter: '.enumText'}"/>
+        </form:SimpleForm>
+      </Panel>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="routesTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/routeApp}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allApps}"
+          width="12rem" items="{path: 'view>/appChoices', templateShareable: false}">
+          <core:Item key="{view>id}" text="{view>name}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+        <ToolbarSpacer/>
+        <Text text="{parts: ['i18n>cacheText', 'view>/cache/entries', 'view>/cache/bytesText', 'view>/cache/hitPercent'], formatter: '.formatText'}"/>
+        <Button text="{i18n>purgeCache}" icon="sap-icon://eraser" press=".onPurgeCache" visible="{session>/canManage}"/>
+      </OverflowToolbar>
+      <Table id="routesTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noRoutes}" itemPress=".onRouteApp"
+        items="{path: '/AppRoutes', parameters: {$orderby: 'source'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navRoutes}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createRoute" text="{i18n>newRoute}" icon="sap-icon://add" type="Emphasized" press=".onNewRoute"
+              visible="{session>/canManage}"/>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditRoute" visible="{session>/canManage}"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="routesTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="12rem"><Text text="{i18n>colSource}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colName}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colApp}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="7rem"><Text text="{i18n>colTarget}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colAuthentication}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colPriority}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <Text text="{source}" class="plMono"/>
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <Text text="{appName}"/>
+            <Text text="{target}" class="plMono"/>
+            <ObjectStatus text="{path: 'authenticationType', formatter: '.enumText'}"
+              state="{path: 'authenticationType', formatter: '.formatter.state'}"/>
+            <Text text="{priority}"/>
+            <ObjectStatus text="{= !%{enabled} ? ${i18n>routeDisabled} : %{live} ? ${i18n>routeLive} : ${i18n>routeBroken} }"
+              state="{= !%{enabled} ? 'None' : %{live} ? 'Success' : 'Error' }"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>
