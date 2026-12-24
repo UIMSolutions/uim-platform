@@ -1,0 +1,45 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      h3.card-title #{page.t("nav.templates")}
+      .card-actions.d-flex.gap-2.align-items-center
+        span.text-secondary.small #{page.tf("count", page.num(items.length))}
+        - if (page.can("Manage"))
+          button.btn.btn-sm.btn-primary(type="button", hx-get=page.url("/new/template"), hx-target="#aside-detail", hx-swap="innerHTML")
+            i.ti.ti-plus.me-1
+            | #{page.t("action.new")}
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th #{page.t("col.name")}
+            th #{page.t("col.category")}
+            th #{page.t("col.severity")}
+            th #{page.t("col.resolutionHours")}
+            th #{page.t("col.status")}
+            th #{page.t("col.open")}
+            th #{page.t("col.labels")}
+        tbody
+          - if (items.length == 0)
+            tr
+              td.text-secondary(colspan="7") #{page.t("empty")}
+          - foreach (e; items)
+            tr
+              td
+                - if (page.can("Manage"))
+                  a.fw-bold(href="#", hx-get=page.url("/templates/" ~ e.id.value), hx-target="#aside-detail", hx-swap="innerHTML") #{e.name}
+                - else
+                  .fw-bold #{e.name}
+                .small.text-secondary #{e.description}
+              td #{page.term("category." ~ cast(string) e.category)}
+              td
+                span(class=page.situationSeverityClass(cast(string) e.severity)) #{page.term("severity." ~ cast(string) e.severity)}
+              td #{e.resolutionHours > 0 ? page.num(e.resolutionHours) ~ " h" : "–"}
+              td
+                span(class=page.statusClass(cast(string) e.status)) #{page.statusText(cast(string) e.status)}
+              td #{page.num(open.get(e.id.value, 0))}
+              td
+                - foreach (l; e.labels)
+                  span.badge.bg-secondary-lt.me-1 #{l}

@@ -42,7 +42,8 @@ dub test  --compiler=dmd                    # unit tests and end-to-end flows
 
 DATASPHERE_COMPOSER_JWT_SECRET=$(openssl rand -base64 48) DATASPHERE_COMPOSER_ADMIN_PASSWORD='change me now' \
   ./build/uim-datasphere-composer-platform-service
-# http://localhost:8099/app/index.html  (user admin)
+# http://localhost:8099/ui              (web UI, user admin)
+# http://localhost:8099/app/index.html  (Fiori app)
 ```
 
 Run the dub commands one after the other, because parallel builds share the dub cache and interfere with each other. To try the service, use "Create demo content" on the overview. It adds three providers, three data products, three rules, nine records and a first run that composes five profiles.
@@ -68,18 +69,29 @@ With `DATASPHERE_COMPOSER_AUTH_MODE=open` the service runs without a login (deve
 - **Runs** replace the profiles of the tenant. Each run records its figures (records, profiles, matches, prevented merges, merge rate), its findings and its log.
 - **Profiles**: the golden record and the source records it was composed from.
 - **Header**: central search, notifications and help for the current page. Notifications report failed runs, profiles that are outdated by later changes, missing runs, quotas, changes of others, locked users and failed logins.
+- **Web UI** (`/ui`, tabler.io + htmx, server-rendered Diet templates from `backend/views/`):
+  - a **left sidebar** with the navigation. It collapses to icons on the desktop and slides in on small screens.
+  - a **right sidebar** with details: who is signed in, the tenant, rights and notifications, plus details of the selected file or user. It collapses on the desktop and slides in on small screens.
+  - The collapsed state is remembered in the browser. The keys `[` and `]` toggle the sidebars; Escape closes the slide-ins.
+  - **English and German**. The language comes from the EN/DE switch (stored in a cookie and in the user's profile), the user's profile or `Accept-Language`.
+  - pages: overview, file storage, users, and roles & rights. Light and dark theme.
+- **File storage**: upload, download, rename, move between folders, describe and delete files. Files can be searched and filtered by folder.
+  - The metadata is kept in the document store, the content in memory or the file system (`fileDir`).
+  - A SHA-256 checksum is checked on every download.
+  - Limits: a maximum size per file and an optional quota per tenant. Offboarding a tenant removes its files.
+- **Role and right management**: a matrix of roles × rights. Switching a right adds the rights it includes and removes those that depend on it. The Administrator role keeps every right. In the web UI, changed rights apply at once; the APIs pick them up with the next token.
 - **User menu**: profile, password change, language (English / German), settings (theme, density, start page, notification polling) and sign-out.
 
 ## Permissions
 
 | Scope | Allows | Built-in role |
 |---|---|---|
-| Read | read providers, data products, rules, runs, profiles and key figures | Viewer |
+| Read | read providers, data products, rules, runs, profiles, files and key figures | Viewer |
 | Compose | check the composition and start runs (includes Read) | Operator |
-| Configure | maintain providers, data products, configurations, mappings, rules and records, demo content, housekeeping (includes Compose) | Modeler |
+| Configure | maintain providers, data products, configurations, mappings, rules and records; upload, change and delete files; demo content, housekeeping (includes Compose) | Modeler |
 | Admin | users, roles, audit log and tenants | Administrator |
 
-Administrators can define their own roles from these scopes.
+Administrators can define their own roles from these scopes, as rights, in the web UI under *Roles & rights* or via REST `/roles`. `GET /rights` lists the rights with their labels and descriptions in the caller's language.
 
 ## Multi tenancy
 
@@ -112,6 +124,9 @@ REST under `/api/v1/datasphere-composer`. Every call goes through the OData engi
 | POST | `/composition-runs` (start a run: `name`, `description`, `dataProductIds`), `/data-products/{id}/ingest` (`records` as a JSON list, `externalIdAttribute`) |
 | GET | `/notifications`, `/search?q=…`, `/statistics`, `/capabilities`, `/meta`, `/logs` |
 | POST | `/users/{id}/unlock`, `/housekeeping`, `/logs/purge`, `/demo-data` |
+| GET | `/rights` (the rights with label, description and what they include) |
+| GET/POST | `/files[?folder=…&q=…]` (list with usage; upload as `multipart/form-data` with a `file` part, or as the raw body with `?name=…&folder=…`), `/files/folders` |
+| GET/PATCH/DELETE | `/files/{id}` (metadata: `name`, `folder`, `description`), GET `/files/{id}/content[?inline=true]` |
 
 OData v4 under `/odata/v4/datasphere-composer` offers:
 
@@ -141,6 +156,9 @@ Later sources win:
 | runRetentionDays, logRetentionDays | 90, 30 | housekeeping; the latest successful run is kept |
 | maxFailedLogins, lockSeconds, minPasswordLength | 5, 900, 10 | login policy |
 | frontendDir | ../frontend | serves the Fiori app under `/app` (empty behind the approuter) |
+| webEnabled | true | the web UI under `/ui` (`/` redirects to it) |
+| fileStorage, fileDir | auto, data/files | content of the files: memory, filesystem, or auto (memory with storage `memory`, otherwise filesystem) |
+| maxFileBytes, fileQuotaBytes | 26214400, 0 | largest file; total size of all files per tenant (0 = unlimited) |
 
 ## Tests
 

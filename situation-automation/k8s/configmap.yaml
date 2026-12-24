@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: situation-automation-config
+  namespace: uim-platform
+  labels:
+    app: uim-situation-automation-platform-service
+    component: situation-automation
+data:
+  SITUATION_AUTOMATION_HOST: "0.0.0.0"
+  SITUATION_AUTOMATION_PORT: "8100"
+  # sqlite on the volume /data (one replica) | mongodb (several replicas, SITUATION_AUTOMATION_MONGO_URI in the secret)
+  SITUATION_AUTOMATION_STORAGE: "sqlite"
+  SITUATION_AUTOMATION_DATABASE_FILE: "/data/situation-automation.db"
+  SITUATION_AUTOMATION_FRONTEND_DIR: "/app/frontend"
+  # built-in login (users, roles, tenants); an XSUAA binding switches to XSUAA
+  SITUATION_AUTOMATION_AUTH_MODE: "jwt"
+  SITUATION_AUTOMATION_DEFAULT_LANGUAGE: "en"
+  SITUATION_AUTOMATION_SITUATION_RETENTION_DAYS: "90"
+  SITUATION_AUTOMATION_LOG_RETENTION_DAYS: "30"

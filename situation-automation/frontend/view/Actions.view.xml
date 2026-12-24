@@ -1,0 +1,64 @@
+<mvc:View controllerName="uim.situationautomation.controller.Actions" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="actionsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>actionsPageHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="actionsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/actType}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTypes}"
+          width="12rem" items="{path: 'view>/lists/actionTypes', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/actStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="10rem" items="{path: 'view>/lists/activeStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="actionsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        itemPress=".onOpenAction" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noActions}"
+        items="{path: '/SituationActions', parameters: {$orderby: 'name'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navActions}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createAction" text="{i18n>newAction}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="action"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="actionsTable"/><core:CustomData key="dialog" value="action"/></customData>
+            </Button>
+            <Button text="{i18n>parameters}" icon="sap-icon://detail-view" press=".onParameters"/>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="actionsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="18rem"><Text text="{i18n>colAction}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colType}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colTarget}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colConfirmation}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colRules}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colExecutions}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <ObjectStatus text="{path: 'actionType', formatter: '.enumText'}" icon="{path: 'actionType', formatter: '.formatter.icon'}"/>
+            <Text text="{target}" class="plMono"/>
+            <Text text="{path: 'requiresConfirmation', targetType: 'any', formatter: '.yesNo'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+            <Text text="{path: 'rules', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'executions', formatter: '.formatter.count'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

@@ -9,6 +9,7 @@
 ///   filesystem   <root>/<tenant>/<key>, written atomically (temporary file
 ///                + rename); tenant and key must be valid ids, so no path
 ///                ever leaves the root
+///   mongodb      see mongo_files (shared by all instances)
 module uim.platform.html_repository.persistence.storages.files;
 
 import uim.platform.html_repository;
@@ -141,20 +142,26 @@ class FilesystemFileContentStore : IFileContentStore {
   }
 }
 
-/// The content store of the configuration: "memory", "filesystem" or "auto"
-/// (memory for storage "memory", else the file system).
-IFileContentStore createFileContentStore(string kind, string storageKind, string directory) {
+enum string[] fileStoreKinds = ["auto", "memory", "filesystem", "mongodb"];
+
+/// The content store of the configuration: "memory", "filesystem", "mongodb"
+/// or "auto" (next to the metadata: memory for storage "memory", mongodb for
+/// storage "mongodb", else the file system).
+IFileContentStore createFileContentStore(string kind, string storageKind, string directory,
+  StorageOptions options = StorageOptions.init) {
   auto k = kind.strip.toLower;
   if (k == "auto" || k.length == 0)
-    k = storageKind == "memory" ? "memory" : "filesystem";
+    k = storageKind == "memory" || storageKind == "mongodb" ? storageKind : "filesystem";
   switch (k) {
   case "memory":
     return new MemoryFileContentStore;
   case "filesystem":
   case "file":
     return new FilesystemFileContentStore(directory);
+  case "mongodb":
+    return new MongoFileContentStore(options.mongoUri, options.mongoDatabase);
   default:
-    throw new Exception("Unknown fileStore '" ~ kind ~ "' (allowed: auto, memory, filesystem)");
+    throw new Exception("Unknown fileStore '" ~ kind ~ "' (allowed: " ~ fileStoreKinds.join(", ") ~ ")");
   }
 }
 
@@ -167,7 +174,7 @@ unittest {
   auto data = cast(const(ubyte)[]) "hello";
   foreach (store; [
       cast(IFileContentStore) new MemoryFileContentStore,
-      new FilesystemFileContentStore(buildPath(tempDir, "pl-files-" ~ newResourceId()))
+      new FilesystemFileContentStore(buildPath(tempDir, "hr-files-" ~ newResourceId()))
     ]) {
     store.write(t, "k1", data);
     store.write(t, "k2", data);

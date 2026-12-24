@@ -1,0 +1,14 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="dismissDialog" title="{i18n>dismissSituation}" contentWidth="34rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colSituation}"/>
+      <Text text="{view>/form/dismiss/number}"/>
+      <Label text="{i18n>colReason}"/>
+      <TextArea id="dismissMessage" value="{view>/form/dismiss/message}" rows="3"/>
+      <Label text=""/>
+      <Text text="{i18n>dismissHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="dismissSave" text="{i18n>dismiss}" type="Reject" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

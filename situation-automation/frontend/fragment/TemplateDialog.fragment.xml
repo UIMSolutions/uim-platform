@@ -1,0 +1,33 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="templateDialog" title="{= %{view>/form/template/edit} ? ${i18n>editTemplate} : ${i18n>newTemplate} }"
+    contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="templateName" value="{view>/form/template/name}" placeholder="{i18n>templateNameHint}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/template/description}" rows="2"/>
+      <Label text="{i18n>colCategory}" required="true"/>
+      <Select selectedKey="{view>/form/template/category}" items="{path: 'view>/lists/categories', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colDefaultSeverity}"/>
+      <SegmentedButton selectedKey="{view>/form/template/severity}" items="{path: 'view>/lists/situationSeverities', templateShareable: false}">
+        <items><SegmentedButtonItem key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/></items>
+      </SegmentedButton>
+      <Label text="{i18n>colEntityType}"/>
+      <Input value="{view>/form/template/entityType}" placeholder="PurchaseOrder"/>
+      <Label text="{i18n>colSourceSystem}"/>
+      <Input value="{view>/form/template/sourceSystem}" placeholder="S4H-100"/>
+      <Label text="{i18n>colResolutionHours}"/>
+      <Input value="{view>/form/template/resolutionHours}" type="Number" placeholder="24"/>
+      <Label text=""/>
+      <Text text="{i18n>resolutionHoursHint}"/>
+      <Label text="{i18n>colLabels}"/>
+      <Input value="{view>/form/template/labels}" placeholder="procurement, supplier"/>
+      <Label text=""/>
+      <Text text="{i18n>templateDraftHint}" visible="{= !%{view>/form/template/edit} }"/>
+    </form:SimpleForm>
+    <beginButton><Button id="templateSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

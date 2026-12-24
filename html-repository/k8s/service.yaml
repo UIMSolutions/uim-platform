@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: uim-html-repository-platform-service
+  namespace: uim-platform
+  labels:
+    app: uim-html-repository-platform-service
+    component: html-repository
+spec:
+  type: ClusterIP
+  selector:
+    app: uim-html-repository-platform-service
+  ports:
+  - name: http
+    port: 8097
+    targetPort: 8097
+    protocol: TCP

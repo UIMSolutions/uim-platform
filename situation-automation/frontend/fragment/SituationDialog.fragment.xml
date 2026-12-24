@@ -1,0 +1,36 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="situationDialog" title="{= %{view>/form/situation/edit} ? ${i18n>editSituation} : ${i18n>newSituation} }"
+    contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colTemplate}" required="true"/>
+      <Select id="situationTemplate" selectedKey="{view>/form/situation/situationTemplateId}" forceSelection="false"
+        visible="{= !%{view>/form/situation/edit} }" items="{path: 'view>/templateChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}"/>
+      </Select>
+      <Text text="{view>/form/situation/situationTemplateName}" visible="{= !!%{view>/form/situation/edit} }"/>
+      <Label text="{i18n>colTitle}" required="true"/>
+      <Input id="situationName" value="{view>/form/situation/name}" placeholder="{i18n>situationNameHint}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/situation/description}" rows="2"/>
+      <Label text="{i18n>colBusinessObject}"/>
+      <Input value="{view>/form/situation/entityId}" placeholder="4500001234"/>
+      <Label text="{i18n>colSeverity}"/>
+      <Select selectedKey="{view>/form/situation/severity}" forceSelection="false">
+        <core:Item key="" text="{i18n>templateDefault}"/>
+        <core:Item key="low" text="{i18n>enum_low}"/>
+        <core:Item key="medium" text="{i18n>enum_medium}"/>
+        <core:Item key="high" text="{i18n>enum_high}"/>
+        <core:Item key="critical" text="{i18n>enum_critical}"/>
+      </Select>
+      <Label text="{i18n>colProcessor}"/>
+      <Input value="{view>/form/situation/assignedTo}" placeholder="paula.processor"/>
+      <Label text="{i18n>colContextData}"/>
+      <TextArea value="{view>/form/situation/contextData}" rows="4" class="plMono"
+        placeholder='{"supplier": "ACME", "delayDays": 2}'/>
+      <Label text=""/>
+      <Text text="{i18n>contextDataHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="situationSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

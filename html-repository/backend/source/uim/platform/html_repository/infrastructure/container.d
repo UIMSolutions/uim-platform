@@ -43,7 +43,7 @@ class HtmlRepositoryContainer {
     // driven adapters
     repositories = createRepositories(store);
     this.fileContents = fileContents !is null ? fileContents
-      : createFileContentStore(config.fileStore, storage.kind, config.fileDirectory);
+      : createFileContentStore(config.fileStore, storage.kind, config.fileDirectory, config.storage);
     contentCache = config.contentCacheBytes > 0 ? cast(IContentCache) new MemoryContentCache(config.contentCacheBytes,
       config.contentCacheEntryBytes) : cast(IContentCache) new NullContentCache;
     audit = new LoggingAuditTrail(config.persistAuditLog ? repositories.logs : null, this.clock);

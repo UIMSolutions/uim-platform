@@ -9,27 +9,31 @@ flowchart LR
     REST[ComposerApiController<br/>/api/v1/datasphere-composer]
     Auth[AuthController /auth]
     Web[FrontendController /app]
+    UI[WebController /ui<br/>Diet views, tabler.io, htmx]
     CLI[CLI commands]
   end
   subgraph Application
     CAT[ManageProviders, Products, Rules,<br/>Configs, Mappings, Records]
     CMP[ComposeUseCase, ProfilesUseCase]
     ACC[AccessUseCase, ManageRoles,<br/>ManageTenants, AuditLog, Housekeeping]
+    FIL[ManageFilesUseCase]
     SVC[NotificationService, SearchService,<br/>ComposerStatisticsService]
   end
   subgraph Domain
     CHK[Composition checker]
     UNI[Unifier: map, match, merge, survive]
-    ENT[Entities, quotas, roles,<br/>messages en/de]
+    ENT[Entities, quotas, roles, rights,<br/>StoredFile, messages en/de]
   end
   subgraph Driven[Driven ports]
     REPO[Repositories, unit of work]
     SEC[IPasswordHasher, ITokenIssuer, IClock]
+    FCS[IFileContentStorage]
   end
   subgraph Adapters
     DOC[DocumentRepository + mappers]
     STORE[(memory / JSON / SQLite / MongoDB)]
     CRY[Pbkdf2PasswordHasher, Hs256TokenIssuer]
+    BLOB[(MemoryFileStorage /<br/>FilesystemFileStorage)]
   end
   WRK[HousekeepingWorker]
   REST --> OData
@@ -42,6 +46,11 @@ flowchart LR
   ACC --> SEC
   REPO --> DOC --> STORE
   SEC --> CRY
+  REST & UI --> FIL
+  UI --> ACC & SVC
+  FIL --> ENT
+  FIL --> REPO
+  FIL --> FCS --> BLOB
 ```
 
 ## Class diagram — domain
@@ -236,4 +245,39 @@ sequenceDiagram
     U->>R: read and write in the tenant
     U-->>UI: result in the caller's language
   end
+```
+
+## Sequence — upload in the web UI
+
+```mermaid
+sequenceDiagram
+  actor U as User (Configure)
+  participant W as WebController /ui/files
+  participant F as ManageFilesUseCase
+  participant C as IFileContentStorage
+  participant R as IStoredFileRepository
+  U->>W: POST multipart (file, folder, description) + session cookie
+  W->>W: same origin? session from the cookie, rights from the roles
+  W->>F: upload(UploadFileRequest)
+  F->>F: Configure, name, folder, size, quota, SHA-256
+  F->>C: put(tenant, key, content)
+  F->>R: save(StoredFile)
+  F-->>W: StoredFile (audit: file.created)
+  W-->>U: 302 /ui/files?folder=… + flash "File uploaded"
+```
+
+## Sequence — switching a right
+
+```mermaid
+sequenceDiagram
+  actor A as Administrator
+  participant W as WebController /ui/roles
+  participant D as rights (domain)
+  participant M as ManageRolesUseCase
+  A->>W: htmx POST /ui/roles/{id}/rights/{scope} (on/off)
+  W->>D: toggleRight(scopes, scope, on)
+  D-->>W: normalized scopes (included rights follow)
+  W->>M: update(scopes)
+  M->>M: Admin; Administrator keeps every right; an administrator remains
+  W-->>A: the role row (HX-Trigger toast: saved or refused)
 ```

@@ -1,0 +1,45 @@
+- import uim.platform.situation_automation;
+- auto path = page.url("/actions") ~ (item.isNull ? "" : "/" ~ item.id.value);
+.card.mb-3.border-primary
+  .card-header
+    h3.card-title.text-truncate
+      i.ti.ti-bolt.me-2
+      | #{item.isNull ? page.t("actions.new") : item.name}
+    .card-actions
+      a.btn-close(href="#", data-pl-clear, aria-label=page.t("action.close"))
+  .card-body
+    form(method="post", action=path)
+      input(type="hidden", name="_csrf", value=page.csrf)
+      .mb-2
+        label.form-label.required(for="f-name") #{page.term("field.name")}
+        input#f-name.form-control.form-control-sm(type="text", name="name", value=item.name, required)
+      .mb-2
+        label.form-label(for="f-description") #{page.term("field.description")}
+        textarea#f-description.form-control.form-control-sm(name="description", rows="2") #{item.description}
+      .mb-2
+        label.form-label(for="f-actionType") #{page.term("field.actionType")}
+        select#f-actionType.form-select.form-select-sm(name="actionType")
+          - foreach (v; domainEnumValues!ActionType)
+            option(value=v, selected=(v == cast(string) item.actionType)) #{page.term("actionType." ~ v)}
+      .mb-2
+        label.form-label(for="f-target") #{page.term("field.target")}
+        input#f-target.form-control.form-control-sm(type="text", name="target", value=item.target)
+      .mb-2
+        label.form-label(for="f-parameters") #{page.term("field.parameters")}
+        textarea#f-parameters.form-control.form-control-sm.pl-mono(name="parameters", rows="3") #{item.parameters}
+        .form-hint #{page.t("json.hint")}
+      .mb-2
+        label.form-check
+          input.form-check-input(type="checkbox", name="requiresConfirmation", value="1", checked=item.requiresConfirmation)
+          span.form-check-label #{page.t("actions.confirm")}
+      .mb-2
+        label.form-label(for="f-status") #{page.term("field.status")}
+        select#f-status.form-select.form-select-sm(name="status")
+          - foreach (v; domainEnumValues!ActionStatus)
+            option(value=v, selected=(v == cast(string) item.status)) #{page.statusText(v)}
+      button.btn.btn-primary.btn-sm(type="submit") #{page.t(item.isNull ? "action.create" : "action.save")}
+    - if (!item.isNull)
+      .d-flex.gap-2.mt-3
+        form(method="post", action=path ~ "/delete", data-pl-confirm=page.tf("action.confirmDelete", item.name))
+          input(type="hidden", name="_csrf", value=page.csrf)
+          button.btn.btn-sm.btn-ghost-danger(type="submit") #{page.t("action.delete")}

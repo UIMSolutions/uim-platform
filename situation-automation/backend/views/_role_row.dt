@@ -1,0 +1,21 @@
+- import uim.platform.situation_automation;
+tr(id="role-#{role.id.value}")
+  td
+    a(href="#", hx-get=page.url("/roles/" ~ role.id.value), hx-target="#aside-detail", hx-swap="innerHTML") #{role.name}
+    .small.text-secondary
+      span.pl-mono #{role.id.value}
+      - if (role.builtIn)
+        span.badge.bg-azure-lt.ms-2 #{page.t("roles.builtIn")}
+      - else
+        span.badge.bg-purple-lt.ms-2 #{page.t("roles.custom")}
+  td.d-none.d-lg-table-cell.small.text-secondary #{role.description}
+  - foreach (s; allScopes)
+    td.pl-right-col
+      input.form-check-input(type="checkbox", name="grant", value="1", checked=role.grants(s), disabled=page.rightsLocked(role), hx-post=page.url("/roles/" ~ role.id.value ~ "/rights/" ~ s), hx-trigger="change", hx-target="closest tr", hx-swap="outerHTML", aria-label=page.t("right." ~ s) ~ " · " ~ role.name)
+  td.text-nowrap.small #{page.tf("roles.users", page.num(usersPerRole.get(role.id.value, 0)))}
+  td.text-nowrap
+    - if (!role.builtIn)
+      form.d-inline(method="post", action=page.url("/roles/" ~ role.id.value ~ "/delete"), data-pl-confirm=page.tf("action.confirmDelete", role.name))
+        input(type="hidden", name="_csrf", value=page.csrf)
+        button.btn.btn-sm.btn-ghost-danger(type="submit", title=page.t("action.delete"), aria-label=page.t("action.delete"))
+          i.ti.ti-trash

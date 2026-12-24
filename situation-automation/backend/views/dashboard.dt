@@ -1,0 +1,73 @@
+extends layout
+
+block content
+  .row.row-deck.row-cards.mb-3
+    .col-sm-6.col-xl-3
+      .card
+        .card-body
+          .subheader #{page.t("dashboard.open")}
+          .h1.mb-1
+            a(href=page.url("/situations") ~ "?status=open") #{stats.openSituations}
+          .text-secondary #{page.tf("dashboard.escalated", page.num(stats.escalatedSituations), page.num(stats.overdueSituations))}
+    .col-sm-6.col-xl-3
+      .card
+        .card-body
+          .subheader #{page.t("dashboard.critical")}
+          .h1.mb-1(class=stats.criticalSituations > 0 ? "text-danger" : "") #{stats.criticalSituations}
+          .text-secondary #{page.tf("dashboard.unassigned", page.num(stats.unassignedSituations))}
+    .col-sm-6.col-xl-3
+      .card
+        .card-body
+          .subheader #{page.t("dashboard.templates")}
+          .h1.mb-1 #{stats.activeTemplates}
+          .text-secondary #{page.tf("dashboard.rules", page.num(stats.activeRules), page.num(stats.ruleExecutions))}
+    .col-sm-6.col-xl-3
+      .card
+        .card-body
+          .subheader #{page.t("dashboard.files")}
+          .h1.mb-1 #{usage.files}
+          .text-secondary #{page.size(usage.bytes)}
+  .row.row-cards
+    .col-lg-6
+      .card.mb-3
+        .card-body
+          .subheader.mb-2 #{page.t("dashboard.automation")}
+          .h2.mb-2 #{stats.automationPercent} %
+          .progress.progress-sm.mb-2
+            .progress-bar.bg-green(style="width: #{stats.automationPercent}%", role="progressbar")
+          .text-secondary.small #{page.tf("dashboard.automationText", page.num(stats.autoResolvedSituations), page.num(stats.resolvedSituations), page.num(stats.avgResolutionHours))}
+          .text-secondary.small #{page.tf("dashboard.resolved24h", page.num(stats.resolvedLast24h))}
+      .card.mb-3
+        .card-body
+          .subheader.mb-2 #{page.t("dashboard.storage")}
+          - if (usage.maxTenantBytes > 0)
+            .mb-2 #{page.tf("files.usage", page.size(usage.bytes), page.size(usage.maxTenantBytes))}
+            .progress.progress-sm
+              .progress-bar(style="width: #{usage.percent}%", role="progressbar")
+          - else
+            .mb-2 #{page.tf("files.usageUnlimited", page.size(usage.bytes))}
+          - if (page.can("Admin"))
+            .mt-3.d-flex.gap-4.text-secondary
+              span
+                i.ti.ti-users.me-1
+                | #{page.t("dashboard.users")}: #{stats.users}
+              span
+                i.ti.ti-shield-lock.me-1
+                | #{page.t("dashboard.roles")}: #{stats.roles}
+    .col-lg-6
+      - if (page.can("Admin"))
+        .card
+          .card-header
+            h3.card-title #{page.t("dashboard.recent")}
+            .card-actions.text-secondary.small #{page.tf("dashboard.changes24h", page.num(stats.changesLast24h))}
+          .list-group.list-group-flush
+            - if (recent.length == 0)
+              .list-group-item.text-secondary #{page.t("empty")}
+            - foreach (e; recent)
+              .list-group-item
+                .d-flex.justify-content-between.gap-2
+                  span
+                    span(class=page.severityClass(cast(string) e.severity)) #{e.eventType}
+                    span.ms-2 #{e.subject}
+                  span.text-secondary.small.text-nowrap #{page.date(e.createdAt)}
+                .small.text-secondary #{e.createdBy.value}

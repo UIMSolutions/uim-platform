@@ -1,0 +1,164 @@
+<mvc:View controllerName="uim.situationautomation.controller.TemplateDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="templatePage" title="{name}" showNavButton="true" navButtonPress=".onNavBack" class="sapUiResponsiveContentPadding">
+    <headerContent>
+      <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditTemplate" visible="{session>/canManage}"/>
+      <Button text="{i18n>activate}" icon="sap-icon://activate" press=".onActivate"
+        visible="{parts: ['session>/canManage', {path: 'status', targetType: 'any'}], formatter: '.canActivate'}"/>
+      <Button text="{i18n>deactivate}" icon="sap-icon://status-inactive" press=".onDeactivate"
+        visible="{parts: ['session>/canManage', {path: 'status', targetType: 'any'}], formatter: '.canDeactivate'}"/>
+      <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteTemplate" visible="{session>/canManage}"/>
+      <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+    </headerContent>
+    <content>
+      <ObjectHeader title="{name}" icon="sap-icon://document-text" responsive="true" backgroundDesign="Transparent"
+        number="{path: 'automationPercent', formatter: '.formatter.percentText'}" numberUnit="{i18n>colAutomation}">
+        <attributes>
+          <ObjectAttribute title="{i18n>colCategory}" text="{path: 'category', formatter: '.enumText'}"/>
+          <ObjectAttribute title="{i18n>colBusinessObject}" text="{parts: ['entityType', 'sourceSystem'], formatter: '.joinDot'}"/>
+          <ObjectAttribute title="{i18n>colDescription}" text="{description}"/>
+        </attributes>
+        <statuses>
+          <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+            icon="{path: 'status', formatter: '.formatter.icon'}"/>
+          <ObjectStatus title="{i18n>colSeverity}" text="{path: 'severity', formatter: '.enumText'}"
+            state="{path: 'severity', formatter: '.formatter.state'}"/>
+        </statuses>
+      </ObjectHeader>
+      <MessageStrip text="{i18n>templateDraftHint}" type="Information" showIcon="true" class="sapUiSmallMarginBeginEnd"
+        visible="{path: 'status', targetType: 'any', formatter: '.isDraft'}"/>
+      <MessageStrip text="{i18n>templateInactiveHint}" type="Warning" showIcon="true" class="sapUiSmallMarginBeginEnd"
+        visible="{path: 'status', targetType: 'any', formatter: '.isInactive'}"/>
+      <IconTabBar id="templateTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="info" text="{i18n>tabInfo}" icon="sap-icon://hint">
+            <form:SimpleForm layout="ResponsiveGridLayout" labelSpanM="3" labelSpanL="3" columnsL="2" columnsXL="2">
+              <core:Title text="{i18n>sectionTemplate}"/>
+              <Label text="{i18n>colId}"/>
+              <Text text="{id}" class="plMono"/>
+              <Label text="{i18n>colEntityType}"/>
+              <Text text="{entityType}"/>
+              <Label text="{i18n>colSourceSystem}"/>
+              <Text text="{sourceSystem}"/>
+              <Label text="{i18n>colResolutionHours}"/>
+              <Text text="{path: 'resolutionHours', formatter: '.formatter.hours'}"/>
+              <Label text="{i18n>colLabels}"/>
+              <Text text="{labelsText}"/>
+              <core:Title text="{i18n>sectionFigures}"/>
+              <Label text="{i18n>colSituations}"/>
+              <Text text="{path: 'situations', formatter: '.formatter.count'}"/>
+              <Label text="{i18n>colOpen}"/>
+              <Text text="{path: 'openSituations', formatter: '.formatter.count'}"/>
+              <Label text="{i18n>colRules}"/>
+              <Text text="{path: 'rules', formatter: '.formatter.count'}"/>
+              <Label text="{i18n>colCreated}"/>
+              <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+              <Label text="{i18n>colChanged}"/>
+              <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+            </form:SimpleForm>
+          </IconTabFilter>
+          <IconTabFilter key="situations" text="{i18n>tabSituations}" icon="sap-icon://alert"
+            count="{path: 'openSituations', formatter: '.formatter.count'}">
+            <Table id="templateSituations" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+              noDataText="{i18n>noSituations}"
+              items="{path: '/Situations', parameters: {$orderby: 'detectedAt desc'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Text text="{i18n>templateSituationsHint}"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>newSituation}" icon="sap-icon://add" type="Emphasized" press=".onNewTemplateSituation"
+                    visible="{session>/canProcess}"/>
+                  <Button text="{i18n>assign}" icon="sap-icon://employee" press=".onAssignSelected" visible="{session>/canProcess}">
+                    <customData><core:CustomData key="table" value="templateSituations"/></customData>
+                  </Button>
+                  <Button text="{i18n>resolve}" icon="sap-icon://accept" press=".onResolveSelected" visible="{session>/canProcess}">
+                    <customData><core:CustomData key="table" value="templateSituations"/></customData>
+                  </Button>
+                  <Button text="{i18n>escalate}" icon="sap-icon://high-priority" press=".onEscalateSelected" visible="{session>/canProcess}">
+                    <customData><core:CustomData key="table" value="templateSituations"/></customData>
+                  </Button>
+                  <Button text="{i18n>dismiss}" icon="sap-icon://decline" press=".onDismissSelected" visible="{session>/canProcess}">
+                    <customData><core:CustomData key="table" value="templateSituations"/></customData>
+                  </Button>
+                  <Button text="{i18n>changeState}" icon="sap-icon://process" press=".onSituationStatusSelected"
+                    visible="{session>/canProcess}">
+                    <customData><core:CustomData key="table" value="templateSituations"/></customData>
+                  </Button>
+                  <Button text="{i18n>applyRules}" icon="sap-icon://media-play" press=".onApplyRulesSelected"
+                    visible="{session>/canProcess}">
+                    <customData><core:CustomData key="table" value="templateSituations"/></customData>
+                  </Button>
+                  <Button text="{i18n>contextData}" icon="sap-icon://detail-view" press=".onContextSelected">
+                    <customData><core:CustomData key="table" value="templateSituations"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column width="16rem"><Text text="{i18n>colSituation}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colSeverity}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colProcessor}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colDue}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colAction}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colDetected}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <ObjectIdentifier title="{name}" text="{statusMessage}"/>
+                  <ObjectStatus text="{path: 'severity', formatter: '.enumText'}" state="{path: 'severity', formatter: '.formatter.state'}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                    icon="{path: 'status', formatter: '.formatter.icon'}"/>
+                  <Text text="{path: 'assignedTo', formatter: '.processorText'}"/>
+                  <ObjectStatus text="{parts: [{path: 'dueAt', targetType: 'any'}, 'status'], formatter: '.formatter.dueText'}"
+                    state="{path: 'overdue', targetType: 'any', formatter: '.formatter.dueState'}"/>
+                  <Text text="{parts: ['ruleName', 'actionName'], formatter: '.joinArrow'}"/>
+                  <Text text="{path: 'detectedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="rules" text="{i18n>tabRules}" icon="sap-icon://decision"
+            count="{path: 'rules', formatter: '.formatter.count'}">
+            <Table id="templateRules" mode="SingleSelectLeft" fixedLayout="false" noDataText="{i18n>noRules}"
+              items="{path: '/AutomationRules', parameters: {$orderby: 'priority'}, suspended: true}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <Text text="{i18n>templateRulesHint}"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>newRule}" icon="sap-icon://add" type="Emphasized" press=".onNewTemplateRule"
+                    visible="{session>/canManage}"/>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditRule" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="templateRules"/></customData>
+                  </Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+                    <customData><core:CustomData key="table" value="templateRules"/></customData>
+                  </Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="5rem"><Text text="{i18n>colPriority}"/></Column>
+                <Column><Text text="{i18n>colRule}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colCondition}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAction}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colAutoResolve}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colExecutions}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <Text text="{path: 'priority', formatter: '.formatter.count'}"/>
+                  <ObjectIdentifier title="{name}" text="{description}"/>
+                  <Text text="{condition}" class="plMono"/>
+                  <Text text="{actionName}"/>
+                  <ObjectStatus text="{path: 'autoResolve', targetType: 'any', formatter: '.yesNo'}" state="{path: 'autoResolve', targetType: 'any', formatter: '.yesNoState'}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+                  <Text text="{path: 'executions', formatter: '.formatter.count'}"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

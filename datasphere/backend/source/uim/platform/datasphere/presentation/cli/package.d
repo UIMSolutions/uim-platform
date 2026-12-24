@@ -5,7 +5,6 @@
 *****************************************************************************************************************/
 module uim.platform.datasphere.presentation.cli;
 
-public {
+public:
   import uim.platform.service.presentation.cli;
   import uim.platform.datasphere.presentation.cli.commands;
-}

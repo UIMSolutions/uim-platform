@@ -1,0 +1,170 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "uim.situationautomation",
+    "type": "application",
+    "i18n": {
+      "bundleName": "uim.situationautomation.i18n.i18n",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": ""
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "3.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/situation-automation/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0",
+          "localUri": "localService/metadata.xml"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://chain-link"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "uim.situationautomation.view.App",
+      "type": "XML",
+      "id": "root"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "uim.situationautomation.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": ""
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "uim.situationautomation.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true,
+        "bypassed": {
+          "target": "overview"
+        }
+      },
+      "routes": [
+        {
+          "name": "overview",
+          "pattern": "",
+          "target": "overview"
+        },
+        {
+          "name": "situations",
+          "pattern": "situations",
+          "target": "situations"
+        },
+        {
+          "name": "templates",
+          "pattern": "templates",
+          "target": "templates"
+        },
+        {
+          "name": "template",
+          "pattern": "templates/{id}/:tab:",
+          "target": "template"
+        },
+        {
+          "name": "rules",
+          "pattern": "rules",
+          "target": "rules"
+        },
+        {
+          "name": "actions",
+          "pattern": "actions",
+          "target": "actions"
+        },
+        {
+          "name": "admin",
+          "pattern": "admin/:tab:",
+          "target": "admin"
+        }
+      ],
+      "targets": {
+        "overview": {
+          "id": "overview",
+          "name": "Overview",
+          "level": 1
+        },
+        "situations": {
+          "id": "situations",
+          "name": "Situations",
+          "level": 2
+        },
+        "templates": {
+          "id": "templates",
+          "name": "Templates",
+          "level": 2
+        },
+        "template": {
+          "id": "template",
+          "name": "TemplateDetail",
+          "level": 3
+        },
+        "rules": {
+          "id": "rules",
+          "name": "Rules",
+          "level": 2
+        },
+        "actions": {
+          "id": "actions",
+          "name": "Actions",
+          "level": 2
+        },
+        "admin": {
+          "id": "admin",
+          "name": "Admin",
+          "level": 2
+        }
+      }
+    }
+  }
+}

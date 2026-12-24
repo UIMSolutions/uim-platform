@@ -1,0 +1,44 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      h3.card-title #{page.t("nav.rules")}
+      .card-actions.d-flex.gap-2.align-items-center
+        span.text-secondary.small #{page.tf("count", page.num(items.length))}
+        - if (page.can("Manage"))
+          button.btn.btn-sm.btn-primary(type="button", hx-get=page.url("/new/rule"), hx-target="#aside-detail", hx-swap="innerHTML")
+            i.ti.ti-plus.me-1
+            | #{page.t("action.new")}
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th #{page.t("col.name")}
+            th #{page.t("col.template")}
+            th #{page.t("col.condition")}
+            th #{page.t("col.action")}
+            th #{page.t("col.priority")}
+            th #{page.t("col.auto")}
+            th #{page.t("col.status")}
+            th #{page.t("col.executions")}
+        tbody
+          - if (items.length == 0)
+            tr
+              td.text-secondary(colspan="8") #{page.t("empty")}
+          - foreach (r; items)
+            tr
+              td
+                - if (page.can("Manage"))
+                  a.fw-bold(href="#", hx-get=page.url("/rules/" ~ r.id.value), hx-target="#aside-detail", hx-swap="innerHTML") #{r.name}
+                - else
+                  .fw-bold #{r.name}
+                .small.text-secondary #{r.description}
+              td #{names.get(r.situationTemplateId.value, r.situationTemplateId.value)}
+              td.pl-mono.small #{conditionText(r)}
+              td #{actionNames.get(r.actionId.value, r.actionId.value)}
+              td #{page.num(r.priority)}
+              td #{page.t(r.autoResolve ? "yes" : "no")}
+              td
+                span(class=page.statusClass(cast(string) r.status)) #{page.statusText(cast(string) r.status)}
+              td #{page.num(r.executions)}

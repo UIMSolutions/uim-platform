@@ -1,0 +1,62 @@
+- import uim.platform.situation_automation;
+- auto path = page.url("/rules") ~ (item.isNull ? "" : "/" ~ item.id.value);
+.card.mb-3.border-primary
+  .card-header
+    h3.card-title.text-truncate
+      i.ti.ti-robot.me-2
+      | #{item.isNull ? page.t("rules.new") : item.name}
+    .card-actions
+      a.btn-close(href="#", data-pl-clear, aria-label=page.t("action.close"))
+  .card-body
+    form(method="post", action=path)
+      input(type="hidden", name="_csrf", value=page.csrf)
+      .mb-2
+        label.form-label.required(for="f-name") #{page.term("field.name")}
+        input#f-name.form-control.form-control-sm(type="text", name="name", value=item.name, required)
+      .mb-2
+        label.form-label(for="f-description") #{page.term("field.description")}
+        textarea#f-description.form-control.form-control-sm(name="description", rows="2") #{item.description}
+      .mb-2
+        label.form-label.required(for="f-situationTemplateId") #{page.term("field.situationTemplateId")}
+        select#f-situationTemplateId.form-select.form-select-sm(name="situationTemplateId", required, disabled=!item.isNull)
+          - foreach (e; templates)
+            option(value=e.id.value, selected=(e.id == item.situationTemplateId)) #{e.name}
+      .mb-2
+        label.form-label(for="f-conditionField") #{page.term("field.conditionField")}
+        input#f-conditionField.form-control.form-control-sm(type="text", name="conditionField", value=item.conditionField, list="rule-fields")
+        datalist#rule-fields
+          - foreach (v; ["severity", "entityId", "entityType", "name", "assignedTo"])
+            option(value=v)
+        .form-hint #{page.t("rules.fieldHint")}
+      .mb-2
+        label.form-label(for="f-conditionOperator") #{page.term("field.conditionOperator")}
+        select#f-conditionOperator.form-select.form-select-sm(name="conditionOperator")
+          - foreach (v; domainEnumValues!ConditionOperator)
+            option(value=v, selected=(v == cast(string) item.conditionOperator)) #{page.t("op." ~ v)}
+      .mb-2
+        label.form-label(for="f-conditionValue") #{page.term("field.conditionValue")}
+        input#f-conditionValue.form-control.form-control-sm(type="text", name="conditionValue", value=item.conditionValue)
+      .mb-2
+        label.form-label.required(for="f-actionId") #{page.term("field.actionId")}
+        select#f-actionId.form-select.form-select-sm(name="actionId", required)
+          - foreach (e; actions)
+            option(value=e.id.value, selected=(e.id == item.actionId)) #{e.name}
+      .mb-2
+        label.form-label(for="f-priority") #{page.term("field.priority")}
+        input#f-priority.form-control.form-control-sm(type="number", name="priority", value=page.num(item.priority))
+        .form-hint #{page.t("rules.priorityHint")}
+      .mb-2
+        label.form-check
+          input.form-check-input(type="checkbox", name="autoResolve", value="1", checked=item.autoResolve)
+          span.form-check-label #{page.t("col.auto")}
+      .mb-2
+        label.form-label(for="f-status") #{page.term("field.status")}
+        select#f-status.form-select.form-select-sm(name="status")
+          - foreach (v; domainEnumValues!RuleStatus)
+            option(value=v, selected=(v == cast(string) item.status)) #{page.statusText(v)}
+      button.btn.btn-primary.btn-sm(type="submit") #{page.t(item.isNull ? "action.create" : "action.save")}
+    - if (!item.isNull)
+      .d-flex.gap-2.mt-3
+        form(method="post", action=path ~ "/delete", data-pl-confirm=page.tf("action.confirmDelete", item.name))
+          input(type="hidden", name="_csrf", value=page.csrf)
+          button.btn.btn-sm.btn-ghost-danger(type="submit") #{page.t("action.delete")}

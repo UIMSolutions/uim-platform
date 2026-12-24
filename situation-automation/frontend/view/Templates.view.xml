@@ -1,0 +1,78 @@
+<mvc:View controllerName="uim.situationautomation.controller.Templates" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="templatesPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>templatesHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="templatesTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/tplCategory}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allCategories}"
+          width="12rem" items="{path: 'view>/lists/categories', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/tplSeverity}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allSeverities}"
+          width="10rem" items="{path: 'view>/lists/situationSeverities', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/tplStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="10rem" items="{path: 'view>/lists/templateStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="templatesTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        itemPress=".onOpenTemplate" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noTemplates}"
+        items="{path: '/SituationTemplates', parameters: {$orderby: 'name'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navTemplates}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createTemplate" text="{i18n>newTemplate}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog"
+              visible="{session>/canManage}">
+              <customData><core:CustomData key="dialog" value="template"/></customData>
+            </Button>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="templatesTable"/><core:CustomData key="dialog" value="template"/></customData>
+            </Button>
+            <Button text="{i18n>activate}" icon="sap-icon://activate" press=".onActivateSelected" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="templatesTable"/></customData>
+            </Button>
+            <Button text="{i18n>deactivate}" icon="sap-icon://status-inactive" press=".onDeactivateSelected" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="templatesTable"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteTemplate" visible="{session>/canManage}"/>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="20rem"><Text text="{i18n>colTemplate}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colCategory}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colSeverity}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colBusinessObject}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colOpen}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colRules}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colAutomation}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <Text text="{path: 'category', formatter: '.enumText'}"/>
+            <ObjectStatus text="{path: 'severity', formatter: '.enumText'}" state="{path: 'severity', formatter: '.formatter.state'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{parts: ['entityType', 'sourceSystem'], formatter: '.joinDot'}"/>
+            <ObjectNumber number="{path: 'openSituations', formatter: '.formatter.count'}"
+              state="{path: 'openSituations', targetType: 'any', formatter: '.openState'}"/>
+            <Text text="{path: 'rules', formatter: '.formatter.count'}"/>
+            <ProgressIndicator percentValue="{path: 'automationPercent', targetType: 'any'}" showValue="true"
+              displayValue="{path: 'automationPercent', formatter: '.formatter.percentText'}" state="Success"/>
+            <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

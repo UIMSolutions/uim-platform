@@ -1,0 +1,76 @@
+<mvc:View controllerName="uim.situationautomation.controller.Rules" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="rulesPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>rulesPageHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="rulesTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/ruleStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="10rem" items="{path: 'view>/lists/activeStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/ruleTemplate}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTemplates}"
+          width="15rem" items="{path: '/SituationTemplates', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/ruleAction}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allActions}"
+          width="15rem" items="{path: '/SituationActions', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="rulesTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        itemPress=".onOpenRule" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noRules}"
+        items="{path: '/AutomationRules', parameters: {$orderby: 'priority'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navRules}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createRule" text="{i18n>newRule}" icon="sap-icon://add" type="Emphasized" press=".onNewRule"
+              visible="{session>/canManage}"/>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditRule" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="rulesTable"/></customData>
+            </Button>
+            <Button text="{i18n>activate}" icon="sap-icon://activate" press=".onRuleActive" visible="{session>/canManage}">
+              <customData><core:CustomData key="status" value="active"/></customData>
+            </Button>
+            <Button text="{i18n>deactivate}" icon="sap-icon://status-inactive" press=".onRuleActive" visible="{session>/canManage}">
+              <customData><core:CustomData key="status" value="inactive"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="rulesTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column hAlign="End" width="6rem"><Text text="{i18n>colPriority}"/></Column>
+          <Column width="16rem"><Text text="{i18n>colRule}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colTemplate}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colCondition}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAction}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colAutoResolve}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colExecutions}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colLastExecution}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <Text text="{path: 'priority', formatter: '.formatter.count'}"/>
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <Text text="{situationTemplateName}"/>
+            <Text text="{condition}" class="plMono"/>
+            <Text text="{actionName}"/>
+            <ObjectStatus text="{path: 'autoResolve', targetType: 'any', formatter: '.yesNo'}" state="{path: 'autoResolve', targetType: 'any', formatter: '.yesNoState'}"
+              icon="{path: 'autoResolve', targetType: 'any', formatter: '.autoIcon'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"/>
+            <Text text="{path: 'executions', formatter: '.formatter.count'}"/>
+            <Text text="{path: 'lastExecutedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

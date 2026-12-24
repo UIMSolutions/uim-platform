@@ -1,0 +1,90 @@
+- import uim.platform.situation_automation;
+- auto path = page.url("/situations/" ~ item.id.value);
+.card.mb-3.border-primary
+  .card-header
+    h3.card-title.text-truncate
+      i.ti.ti-alert-triangle.me-2
+      | #{item.name}
+    .card-actions
+      a.btn-close(href="#", data-pl-clear, aria-label=page.t("action.close"))
+  .card-body
+    .mb-3
+      span.me-1(class=page.statusClass(cast(string) item.status)) #{page.statusText(cast(string) item.status)}
+      span.me-1(class=page.situationSeverityClass(cast(string) item.severity)) #{page.term("severity." ~ cast(string) item.severity)}
+      - if (item.isOverdue(now))
+        span.badge.bg-red-lt #{page.t("overdue")}
+    dl.row.small.mb-3
+      dt.col-5 #{page.t("col.template")}
+      dd.col-7 #{templateName}
+      dt.col-5 #{page.t("col.entity")}
+      dd.col-7.pl-mono #{item.entityId.length ? (item.entityType ~ " " ~ item.entityId) : "–"}
+      dt.col-5 #{page.t("col.assignee")}
+      dd.col-7 #{item.assignedTo.length ? item.assignedTo : "–"}
+      dt.col-5 #{page.t("col.detected")}
+      dd.col-7 #{page.date(item.detectedAt.toSysTime)}
+      - if (item.dueAt > 0)
+        dt.col-5 #{page.t("col.due")}
+        dd.col-7 #{page.date(item.dueAt.toSysTime)}
+      - if (ruleName.length)
+        dt.col-5 #{page.t("situations.rule")}
+        dd.col-7 #{ruleName}
+      - if (item.isClosed)
+        dt.col-5 #{page.t("situations.resolvedBy")}
+        dd.col-7 #{item.resolvedBy} · #{page.date(item.resolvedAt.toSysTime)}
+      - if (item.statusMessage.length)
+        dt.col-5 #{page.term("field.statusMessage")}
+        dd.col-7 #{item.statusMessage}
+    - if (item.description.length)
+      p.small.text-secondary #{item.description}
+    - if (item.contextData.length)
+      .subheader.mb-1 #{page.term("field.contextData")}
+      pre.small.mb-3 #{item.context.toPrettyString}
+    - if (page.can("Process"))
+      - if (!item.isClosed)
+        form.mb-3(method="post", action=path ~ "/assign")
+          input(type="hidden", name="_csrf", value=page.csrf)
+          label.form-label(for="sd-assigned") #{page.term("field.assignedTo")}
+          .input-group.input-group-sm
+            input#sd-assigned.form-control(type="text", name="assignedTo", value=item.assignedTo)
+            button.btn(type="submit") #{page.t("action.assign")}
+        - if (item.assignedTo != page.user)
+          form.mb-3(method="post", action=path ~ "/assign")
+            input(type="hidden", name="_csrf", value=page.csrf)
+            input(type="hidden", name="assignedTo", value=page.user)
+            button.btn.btn-sm.w-100(type="submit") #{page.t("action.assignMe")}
+      form.mb-3(method="post", action=path ~ "/status")
+        input(type="hidden", name="_csrf", value=page.csrf)
+        .mb-2
+          label.form-label(for="sd-message") #{page.term("field.message")}
+          textarea#sd-message.form-control.form-control-sm(name="message", rows="2", maxlength="1000")
+        .d-flex.flex-wrap.gap-2
+          - foreach (b; page.transitions(item.status))
+            button(type="submit", name="status", value=b.status, class="btn btn-sm " ~ b.style) #{page.t(b.textKey)}
+      - if (canTransition(item.status, SituationStatus.resolved))
+        form.mb-3(method="post", action=path ~ "/status")
+          input(type="hidden", name="_csrf", value=page.csrf)
+          input(type="hidden", name="status", value="resolved")
+          .mb-2
+            label.form-label(for="sd-action") #{page.t("col.action")}
+            select#sd-action.form-select.form-select-sm(name="actionId")
+              option(value="") #{page.t("situations.noAction")}
+              - foreach (a; actions)
+                - if (a.isActive && a.requiresConfirmation)
+                  option(value=a.id.value, data-pl-confirm=page.tf("situations.confirmAction", a.name)) #{a.name}
+                - else if (a.isActive)
+                  option(value=a.id.value) #{a.name}
+          .mb-2
+            label.form-label(for="sd-resolution") #{page.term("field.message")}
+            textarea#sd-resolution.form-control.form-control-sm(name="message", rows="2", maxlength="1000")
+          button.btn.btn-sm.btn-success(type="submit") #{page.t("action.resolve")}
+      .d-flex.gap-2
+        - if (!item.isClosed)
+          form(method="post", action=path ~ "/rules")
+            input(type="hidden", name="_csrf", value=page.csrf)
+            button.btn.btn-sm(type="submit")
+              i.ti.ti-robot.me-1
+              | #{page.t("action.applyRules")}
+        - if (page.can("Manage"))
+          form(method="post", action=path ~ "/delete", data-pl-confirm=page.tf("action.confirmDelete", item.name))
+            input(type="hidden", name="_csrf", value=page.csrf)
+            button.btn.btn-sm.btn-ghost-danger(type="submit") #{page.t("action.delete")}

@@ -12,7 +12,7 @@
 ///   // import uim.platform.service.presentation.gui;    // GtkD desktop GUI
 module uim.platform.service;
 
-public {
+public:
   import uim.framework;
   import uim.service;
 
@@ -29,4 +29,3 @@ public {
   // import uim.platform.service.presentation;
   // import uim.platform.service.tests;
   // import uim.platform.service.udas;
-}

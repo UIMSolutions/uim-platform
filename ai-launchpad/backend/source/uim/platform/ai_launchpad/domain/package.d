@@ -8,7 +8,7 @@
 /// No framework or infrastructure dependencies.
 module uim.platform.ai_launchpad.domain;
 
-public {
+public:
   import uim.platform.ai_launchpad.domain.exceptions;
   import uim.platform.ai_launchpad.domain.types;
   import uim.platform.ai_launchpad.domain.enumerations;

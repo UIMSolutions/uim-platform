@@ -11,5 +11,6 @@ public {
   import uim.platform.html_repository.persistence.storages.mongo;
   import uim.platform.html_repository.persistence.storages.factory;
   import uim.platform.html_repository.persistence.storages.files;
+  import uim.platform.html_repository.persistence.storages.mongo_files;
   import uim.platform.html_repository.persistence.storages.content_cache;
 }

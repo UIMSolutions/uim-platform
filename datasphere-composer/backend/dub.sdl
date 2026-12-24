@@ -8,6 +8,8 @@ license "Apache-2.0"
 targetPath "build"
 sourcePaths "source"
 importPaths "source"
+// Diet templates of the web UI (tabler.io + htmx), compiled into the binary
+stringImportPaths "views"
 
 // uim-framework brings uim.service: generic OData v4 engine, document stores,
 // HS256/RS256 token verification, configuration loader and the CLI framework.

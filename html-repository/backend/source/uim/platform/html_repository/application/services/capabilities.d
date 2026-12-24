@@ -25,6 +25,7 @@ Json capabilitiesJson(string storage, string securityMode, const HtmlRepositoryP
   j["storage"] = storage;
   j["security"] = securityMode;
   j["storages"] = texts(["memory", "file", "sqlite", "mongodb"]);
+  j["fileStores"] = texts(["memory", "filesystem", "mongodb"]);
   j["languages"] = texts(supportedLanguages);
   j["maxJsonBytes"] = maxJsonBytes;
   j["values"] = valueListsJson();

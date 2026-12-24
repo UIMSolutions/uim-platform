@@ -1,0 +1,36 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      h3.card-title #{page.t("nav.actions")}
+      .card-actions.d-flex.gap-2.align-items-center
+        span.text-secondary.small #{page.tf("count", page.num(items.length))}
+        - if (page.can("Manage"))
+          button.btn.btn-sm.btn-primary(type="button", hx-get=page.url("/new/action"), hx-target="#aside-detail", hx-swap="innerHTML")
+            i.ti.ti-plus.me-1
+            | #{page.t("action.new")}
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th #{page.t("col.name")}
+            th #{page.t("col.type")}
+            th #{page.t("col.target")}
+            th #{page.t("col.status")}
+        tbody
+          - if (items.length == 0)
+            tr
+              td.text-secondary(colspan="4") #{page.t("empty")}
+          - foreach (a; items)
+            tr
+              td
+                - if (page.can("Manage"))
+                  a.fw-bold(href="#", hx-get=page.url("/actions/" ~ a.id.value), hx-target="#aside-detail", hx-swap="innerHTML") #{a.name}
+                - else
+                  .fw-bold #{a.name}
+                .small.text-secondary #{a.description}
+              td #{page.term("actionType." ~ cast(string) a.actionType)}
+              td.pl-mono.small #{a.target}
+              td
+                span(class=page.statusClass(cast(string) a.status)) #{page.statusText(cast(string) a.status)}

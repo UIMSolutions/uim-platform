@@ -1,0 +1,101 @@
+<mvc:View controllerName="uim.situationautomation.controller.Situations" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="situationsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>situationsPageHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="situationsTable"/></customData>
+        </SearchField>
+        <ComboBox selectedKey="{view>/sitStatus}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="11rem" items="{path: 'view>/lists/situationStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/sitSeverity}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allSeverities}"
+          width="10rem" items="{path: 'view>/lists/situationSeverities', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/sitTemplate}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTemplates}"
+          width="15rem" items="{path: '/SituationTemplates', parameters: {$orderby: 'name', $select: 'id,name'}, templateShareable: false}">
+          <core:Item key="{id}" text="{name}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/sitResolution}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allResolutions}"
+          width="11rem" items="{path: 'view>/lists/resolutions', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.resolutionText'}"/>
+        </ComboBox>
+        <ToggleButton text="{i18n>onlyOverdue}" icon="sap-icon://past" pressed="{= ${view>/sitOverdue} === 'true' }"
+          press=".onOverdueToggle"/>
+        <ToggleButton text="{i18n>onlyMine}" icon="sap-icon://employee" pressed="{= ${view>/sitAssigned} === 'me' }"
+          press=".onMineToggle"/>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <Table id="situationsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+        itemPress=".onOpenSituation" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noSituations}"
+        items="{path: '/Situations', parameters: {$orderby: 'detectedAt desc'}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>navSituations}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button id="createSituation" text="{i18n>newSituation}" icon="sap-icon://add" type="Emphasized" press=".onNewSituation"
+              visible="{session>/canProcess}"/>
+            <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditSituation" visible="{session>/canProcess}">
+              <customData><core:CustomData key="table" value="situationsTable"/></customData>
+            </Button>
+            <Button text="{i18n>assign}" icon="sap-icon://employee" press=".onAssignSelected" visible="{session>/canProcess}">
+              <customData><core:CustomData key="table" value="situationsTable"/></customData>
+            </Button>
+            <Button text="{i18n>resolve}" icon="sap-icon://accept" press=".onResolveSelected" visible="{session>/canProcess}">
+              <customData><core:CustomData key="table" value="situationsTable"/></customData>
+            </Button>
+            <Button text="{i18n>escalate}" icon="sap-icon://high-priority" press=".onEscalateSelected" visible="{session>/canProcess}">
+              <customData><core:CustomData key="table" value="situationsTable"/></customData>
+            </Button>
+            <Button text="{i18n>dismiss}" icon="sap-icon://decline" press=".onDismissSelected" visible="{session>/canProcess}">
+              <customData><core:CustomData key="table" value="situationsTable"/></customData>
+            </Button>
+            <Button text="{i18n>changeState}" icon="sap-icon://process" press=".onSituationStatusSelected" visible="{session>/canProcess}">
+              <customData><core:CustomData key="table" value="situationsTable"/></customData>
+            </Button>
+            <Button text="{i18n>applyRules}" icon="sap-icon://media-play" press=".onApplyRulesSelected" visible="{session>/canProcess}">
+              <customData><core:CustomData key="table" value="situationsTable"/></customData>
+            </Button>
+            <Button text="{i18n>contextData}" icon="sap-icon://detail-view" press=".onContextSelected">
+              <customData><core:CustomData key="table" value="situationsTable"/></customData>
+            </Button>
+            <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canManage}">
+              <customData><core:CustomData key="table" value="situationsTable"/></customData>
+            </Button>
+            <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="20rem"><Text text="{i18n>colSituation}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colTemplate}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colSeverity}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colProcessor}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colDue}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colResolution}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colDetected}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{parts: ['entityType', 'entityId'], formatter: '.joinSpace'}"/>
+            <Text text="{situationTemplateName}"/>
+            <ObjectStatus text="{path: 'severity', formatter: '.enumText'}" state="{path: 'severity', formatter: '.formatter.state'}"
+              icon="{path: 'severity', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}" tooltip="{statusMessage}"/>
+            <Text text="{path: 'assignedTo', formatter: '.processorText'}"/>
+            <ObjectStatus text="{parts: [{path: 'dueAt', targetType: 'any'}, 'status'], formatter: '.formatter.dueText'}"
+              state="{path: 'overdue', targetType: 'any', formatter: '.formatter.dueState'}"
+              tooltip="{path: 'dueAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <Text text="{parts: ['resolution', 'actionName', 'ruleName', 'resolvedBy'], formatter: '.resolutionDetails'}"/>
+            <Text text="{path: 'detectedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"
+              tooltip="{path: 'detectedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

@@ -11,7 +11,8 @@
 ///   Content /api/v1/html-repository/content/{app}/… and /serve/… (ETag, Cache-Control, cache)
 ///   OData   /odata/v4/html-repository            ($metadata, $batch — SAP Fiori)
 ///   Web     /ui                                  (tabler.io + htmx: dashboard, hosts, applications,
-///                                                routes, users, roles & rights; English and German)
+///                                                file storage, routes, users, roles & rights;
+///                                                English and German)
 ///   Fiori   /app/index.html                      (local development; approuter on BTP)
 ///   Auth    /auth/config, /auth/login, /auth/me, /auth/password, /auth/logout (built-in JWT login)
 ///   Health  /health, /api/v1/health
@@ -75,6 +76,14 @@ version (unittest) {
     auto settings = new HTTPServerSettings;
     settings.port = config.port;
     settings.bindAddresses = [config.host];
+    if (config.tlsEnabled) {
+      import vibe.stream.tls : createTLSContext, TLSContextKind;
+
+      auto tls = createTLSContext(TLSContextKind.server);
+      tls.useCertificateChainFile(config.tlsCertificateFile);
+      tls.usePrivateKeyFile(config.tlsKeyFile);
+      settings.tlsContext = tls;
+    }
     // uploads may be larger than JSON requests (multipart overhead included)
     settings.maxRequestSize = max(config.maxRequestBytes, cast(size_t) max(config.policy.maxFileBytes,
       config.policy.maxArchiveBytes) + 64 * 1024);
@@ -88,7 +97,7 @@ version (unittest) {
     container.audit.record("service.started", TenantId(config.defaultTenant), UserId(systemActor), config.serviceName,
       Json(["version": Json(config.serviceVersion), "security": Json(security.mode), "storage": Json(config.storage.kind)]));
     logServiceEvent("info", "listening", Json([
-        "host": Json(config.host), "port": Json(config.port), "storage": Json(config.storage.kind),
+        "host": Json(config.host), "port": Json(config.port), "https": Json(config.tlsEnabled), "storage": Json(config.storage.kind),
         "location": Json(maskUriCredentials(container.storage.location)), "security": Json(security.mode),
         "api": Json(config.apiPath ~ "/html-repository"), "odata": Json(config.odataPath),
         "fiori": Json(frontend.available ? "/app/index.html" : ""),

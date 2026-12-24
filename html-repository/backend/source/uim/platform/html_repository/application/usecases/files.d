@@ -97,11 +97,28 @@ class ManageAppFilesUseCase : HtmlRepositoryInteractor, IManageAppFiles {
       contents ~= (() @trusted => cast(ubyte[]) zip.expand(zip.directory[n]))();
     }
 
+    // check paths and limits once for the whole archive: nothing is stored if
+    // it does not fit, and the tenant's files are not read again per entry
+    AppFile[string] existing;
+    foreach (f; repos.files.findByReference(r.tenantId, "versionId", ver.id.value))
+      existing[f.path] = f;
+    long[string] sizes;
+    foreach (i, path; paths) {
+      requireFilePath(path);
+      requireFileSize(contents[i].length);
+      sizes[path] = contents[i].length;
+    }
+    long growth;
+    foreach (path, size; sizes)
+      growth += size - (path in existing ? existing[path].size : 0);
+    requireRoom(r.tenantId, ver, growth);
+
     batch(() {
       foreach (i, path; paths) {
         auto data = contents[i];
-        bool replaced;
-        store(r.tenantId, r.caller.user, ver, path, "", data, replaced);
+        auto known = path in existing;
+        auto replaced = known !is null;
+        existing[path] = write(r.tenantId, r.caller.user, ver, path, "", data, replaced ? *known : AppFile.init);
         result.files++;
         result.bytes += data.length;
         if (replaced)
@@ -214,8 +231,14 @@ class ManageAppFilesUseCase : HtmlRepositoryInteractor, IManageAppFiles {
     requireFilePath(path);
     auto existing = repos.files.findByPath(t, ver.id, path);
     replaced = !existing.isNull;
-    auto size = cast(long) content.length;
-    requireSize(t, ver, size - (replaced ? existing.size : 0), size);
+    requireSize(t, ver, cast(long) content.length - (replaced ? existing.size : 0), content.length);
+    return write(t, actor, ver, path, contentType, content, existing);
+  }
+
+  /// Write a checked file; existing = the file at the path (AppFile.init: a new one).
+  protected AppFile write(TenantId t, UserId actor, const AppVersion ver, string path, string contentType,
+    const(ubyte)[] content, AppFile existing) {
+    auto replaced = !existing.isNull;
     AppFile f;
     if (replaced) {
       f = existing;
@@ -229,7 +252,7 @@ class ManageAppFilesUseCase : HtmlRepositoryInteractor, IManageAppFiles {
     }
     auto type = contentType.strip;
     f.contentType = type.length && type != "application/octet-stream" ? type : contentTypeOf(path);
-    f.size = size;
+    f.size = content.length;
     f.sha256 = sha256Hex(content);
     f.validate();
     contents.write(t, f.id.value, content);
@@ -245,8 +268,16 @@ class ManageAppFilesUseCase : HtmlRepositoryInteractor, IManageAppFiles {
 
   /// The limits: the file itself, the host's size limit and the tenant's content.
   protected void requireSize(TenantId t, const AppVersion ver, long growth, size_t size) {
+    requireFileSize(size);
+    requireRoom(t, ver, growth);
+  }
+
+  protected void requireFileSize(size_t size) {
     if (policy.maxFileBytes > 0 && cast(long) size > policy.maxFileBytes)
       throw HtmlRepositoryException.ruleViolation("rule.fileTooLarge", size.to!string, policy.maxFileBytes.to!string);
+  }
+
+  protected void requireRoom(TenantId t, const AppVersion ver, long growth) {
     if (growth <= 0)
       return;
     auto host = repos.hosts.findById(t, ver.appHostId);

@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: html-repository-config
+  namespace: uim-platform
+  labels:
+    app: uim-html-repository-platform-service
+    component: html-repository
+data:
+  HTML_REPOSITORY_HOST: "0.0.0.0"
+  HTML_REPOSITORY_PORT: "8097"
+  # sqlite on the volume /data (one replica) | mongodb (several replicas, HTML_REPOSITORY_MONGO_URI in the secret)
+  HTML_REPOSITORY_STORAGE: "sqlite"
+  HTML_REPOSITORY_DATABASE_FILE: "/data/html-repository.db"
+  HTML_REPOSITORY_FRONTEND_DIR: "/app/frontend"
+  # built-in login (users, roles, tenants); an XSUAA binding switches to XSUAA
+  HTML_REPOSITORY_AUTH_MODE: "jwt"
+  HTML_REPOSITORY_DEFAULT_LANGUAGE: "en"
+  HTML_REPOSITORY_FILE_DIRECTORY: "/data/files"
+  HTML_REPOSITORY_VERSION_RETENTION_DAYS: "30"
+  HTML_REPOSITORY_DEPLOYMENT_RETENTION_DAYS: "365"
+  # in-memory cache of served files (bytes); 0 switches it off
+  HTML_REPOSITORY_CONTENT_CACHE_BYTES: "67108864"
+  HTML_REPOSITORY_LOG_RETENTION_DAYS: "30"

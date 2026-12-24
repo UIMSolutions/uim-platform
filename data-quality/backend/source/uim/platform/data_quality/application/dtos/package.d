@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.platform.data_quality.application.dtos;
 
-public {
+public:
   import uim.platform.data_quality.application.dtos.changes;
   import uim.platform.data_quality.application.dtos.patch;
   import uim.platform.data_quality.application.dtos.catalog;
@@ -13,4 +13,3 @@ public {
   import uim.platform.data_quality.application.dtos.quality;
   import uim.platform.data_quality.application.dtos.cleansing;
   import uim.platform.data_quality.application.dtos.access;
-}

@@ -1,0 +1,32 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="actionDialog" title="{= %{view>/form/action/edit} ? ${i18n>editAction} : ${i18n>newAction} }"
+    contentWidth="40rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="actionName" value="{view>/form/action/name}" placeholder="{i18n>actionNameHint}"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/action/description}" rows="2"/>
+      <Label text="{i18n>colType}" required="true"/>
+      <Select selectedKey="{view>/form/action/actionType}" items="{path: 'view>/lists/actionTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}" icon="{path: 'view>key', formatter: '.formatter.icon'}"/>
+      </Select>
+      <Label text="{i18n>colTarget}"/>
+      <Input value="{view>/form/action/target}" placeholder="{path: 'view>/form/action/actionType', formatter: '.targetHint'}"/>
+      <Label text=""/>
+      <Text text="{i18n>targetHint}"/>
+      <Label text="{i18n>colParameters}"/>
+      <TextArea value="{view>/form/action/parameters}" rows="3" class="plMono" placeholder='{"template": "late-delivery"}'/>
+      <Label text="{i18n>colConfirmation}"/>
+      <Switch state="{view>/form/action/requiresConfirmation}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>colStatus}"/>
+      <SegmentedButton selectedKey="{view>/form/action/status}">
+        <items>
+          <SegmentedButtonItem key="active" text="{i18n>enum_active}"/>
+          <SegmentedButtonItem key="inactive" text="{i18n>enum_inactive}"/>
+        </items>
+      </SegmentedButton>
+    </form:SimpleForm>
+    <beginButton><Button id="actionSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

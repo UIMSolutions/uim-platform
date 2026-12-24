@@ -1,0 +1,49 @@
+- import uim.platform.situation_automation;
+- auto path = page.url("/templates") ~ (item.isNull ? "" : "/" ~ item.id.value);
+.card.mb-3.border-primary
+  .card-header
+    h3.card-title.text-truncate
+      i.ti.ti-template.me-2
+      | #{item.isNull ? page.t("templates.new") : item.name}
+    .card-actions
+      a.btn-close(href="#", data-pl-clear, aria-label=page.t("action.close"))
+  .card-body
+    form(method="post", action=path)
+      input(type="hidden", name="_csrf", value=page.csrf)
+      .mb-2
+        label.form-label.required(for="f-name") #{page.term("field.name")}
+        input#f-name.form-control.form-control-sm(type="text", name="name", value=item.name, required)
+      .mb-2
+        label.form-label(for="f-description") #{page.term("field.description")}
+        textarea#f-description.form-control.form-control-sm(name="description", rows="2") #{item.description}
+      .mb-2
+        label.form-label(for="f-category") #{page.term("field.category")}
+        select#f-category.form-select.form-select-sm(name="category")
+          - foreach (v; domainEnumValues!SituationCategory)
+            option(value=v, selected=(v == cast(string) item.category)) #{page.term("category." ~ v)}
+      .mb-2
+        label.form-label(for="f-severity") #{page.term("field.severity")}
+        select#f-severity.form-select.form-select-sm(name="severity")
+          - foreach (v; domainEnumValues!SituationSeverity)
+            option(value=v, selected=(v == cast(string) item.severity)) #{page.term("severity." ~ v)}
+      .mb-2
+        label.form-label(for="f-entityType") #{page.term("field.entityType")}
+        input#f-entityType.form-control.form-control-sm(type="text", name="entityType", value=item.entityType)
+      .mb-2
+        label.form-label(for="f-sourceSystem") #{page.term("field.sourceSystem")}
+        input#f-sourceSystem.form-control.form-control-sm(type="text", name="sourceSystem", value=item.sourceSystem)
+      .mb-2
+        label.form-label(for="f-resolutionHours") #{page.term("field.resolutionHours")}
+        input#f-resolutionHours.form-control.form-control-sm(type="number", name="resolutionHours", value=page.num(item.resolutionHours), min="0", max="8760")
+      .mb-2
+        label.form-label(for="f-labels") #{page.term("field.labels")}
+        input#f-labels.form-control.form-control-sm(type="text", name="labels", value=item.labels.join(", "))
+      button.btn.btn-primary.btn-sm(type="submit") #{page.t(item.isNull ? "action.create" : "action.save")}
+    - if (!item.isNull)
+      .d-flex.gap-2.mt-3
+        form(method="post", action=path ~ (item.isActive ? "/deactivate" : "/activate"))
+          input(type="hidden", name="_csrf", value=page.csrf)
+          button.btn.btn-sm(type="submit") #{page.t(item.isActive ? "action.deactivate" : "action.activate")}
+        form(method="post", action=path ~ "/delete", data-pl-confirm=page.tf("action.confirmDelete", item.name))
+          input(type="hidden", name="_csrf", value=page.csrf)
+          button.btn.btn-sm.btn-ghost-danger(type="submit") #{page.t("action.delete")}

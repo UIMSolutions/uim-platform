@@ -1,0 +1,95 @@
+extends layout
+
+block content
+  .row.row-cards
+    .col-lg-4
+      - if (page.can("Process"))
+        .card.mb-3
+          .card-header
+            h3.card-title
+              i.ti.ti-upload.me-2
+              | #{page.t("files.upload")}
+          .card-body
+            form(method="post", action=page.url("/files"), enctype="multipart/form-data")
+              input(type="hidden", name="_csrf", value=page.csrf)
+              .mb-3
+                label.form-label.required(for="file") #{page.t("files.choose")}
+                input#file.form-control(type="file", name="file", required)
+                .form-hint #{page.tf("files.maxFile", page.size(usage.maxFileBytes))}
+              .mb-3
+                label.form-label(for="folder") #{page.term("field.folder")}
+                input#folder.form-control(type="text", name="folder", value=folder, placeholder=page.t("files.folderHint"), list="folders")
+                datalist#folders
+                  - foreach (f; usage.folders)
+                    option(value=f)
+              .mb-3
+                label.form-label(for="description") #{page.term("field.description")}
+                textarea#description.form-control(name="description", rows="2")
+              .mb-3
+                label.form-label(for="labels") #{page.term("field.labels")}
+                input#labels.form-control(type="text", name="labels", placeholder=page.t("files.labelsHint"))
+              button.btn.btn-primary.w-100(type="submit")
+                i.ti.ti-upload.me-1
+                | #{page.t("action.upload")}
+      - else
+        .alert.alert-info #{page.t("files.readOnly")}
+      .card.mb-3
+        .card-body
+          .subheader.mb-2 #{page.t("dashboard.storage")}
+          - if (usage.maxTenantBytes > 0)
+            .mb-2 #{page.tf("files.usage", page.size(usage.bytes), page.size(usage.maxTenantBytes))}
+            .progress.progress-sm
+              .progress-bar(style="width: #{usage.percent}%", role="progressbar")
+          - else
+            div #{page.tf("files.usageUnlimited", page.size(usage.bytes))}
+      .card
+        .list-group.list-group-flush
+          a(href=page.url("/files"), class=folder.length == 0 ? "list-group-item list-group-item-action active" : "list-group-item list-group-item-action")
+            i.ti.ti-folders.me-2
+            | #{page.t("files.allFolders")}
+          - foreach (f; usage.folders)
+            a(href=page.url("/files?folder=" ~ page.enc(f)), class=folder == f ? "list-group-item list-group-item-action active" : "list-group-item list-group-item-action")
+              i.ti.ti-folder.me-2
+              | #{f}
+    .col-lg-8
+      .card
+        .card-header
+          h3.card-title #{folder.length ? folder : page.t("files.allFolders")}
+          .card-actions.text-secondary.small #{page.tf("count", page.num(items.length))}
+        .table-responsive
+          table.table.table-vcenter.card-table
+            thead
+              tr
+                th #{page.t("col.name")}
+                th #{page.t("col.size")}
+                th.d-none.d-md-table-cell #{page.t("col.createdBy")}
+                th.d-none.d-md-table-cell #{page.t("col.created")}
+                th.w-1 #{page.t("col.actions")}
+            tbody
+              - if (items.length == 0)
+                tr
+                  td.text-secondary(colspan="5") #{page.t("empty")}
+              - foreach (f; items)
+                tr
+                  td
+                    a(href="#", hx-get=page.url("/files/" ~ f.id.value), hx-target="#aside-detail", hx-swap="innerHTML")
+                      i.ti.ti-file.me-1
+                      | #{f.name}
+                    .small.text-secondary
+                      - if (f.folder.length)
+                        span.me-2
+                          i.ti.ti-folder.me-1
+                          | #{f.folder}
+                      - foreach (l; f.labels)
+                        span.badge.bg-secondary-lt.me-1 #{l}
+                  td.text-nowrap #{page.size(f.size)}
+                  td.d-none.d-md-table-cell #{f.createdBy.value}
+                  td.d-none.d-md-table-cell.text-secondary.small.text-nowrap #{page.date(f.createdAt)}
+                  td.text-nowrap
+                    a.btn.btn-sm.btn-ghost-primary(href=page.url("/files/" ~ f.id.value ~ "/download"), title=page.t("action.download"), aria-label=page.t("action.download"))
+                      i.ti.ti-download
+                    - if (page.mayChange(f))
+                      form.d-inline(method="post", action=page.url("/files/" ~ f.id.value ~ "/delete"), data-pl-confirm=page.tf("action.confirmDelete", f.name))
+                        input(type="hidden", name="_csrf", value=page.csrf)
+                        button.btn.btn-sm.btn-ghost-danger(type="submit", title=page.t("action.delete"), aria-label=page.t("action.delete"))
+                          i.ti.ti-trash

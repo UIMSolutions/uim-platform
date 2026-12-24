@@ -1,0 +1,96 @@
+{
+  "xsappname": "uim-html-repository",
+  "tenant-mode": "dedicated",
+  "description": "UIM HTML5 Application Repository \u2014 stores, versions and serves the static content of HTML5 applications: app hosts, applications, versions, routes and deployments",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Read",
+      "description": "Read app hosts, applications, versions, routes, deployments and the key figures; download files and private content"
+    },
+    {
+      "name": "$XSAPPNAME.Deploy",
+      "description": "Create applications and draft versions, upload content, deploy, roll back and undeploy (includes Read)"
+    },
+    {
+      "name": "$XSAPPNAME.Manage",
+      "description": "Maintain app hosts and routes, suspend hosts, archive versions, purge the content cache, demo content and housekeeping (includes Deploy)"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Users and roles of the built-in login, the tenant registry and the audit log"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "Read only",
+      "scope-references": [
+        "$XSAPPNAME.Read"
+      ]
+    },
+    {
+      "name": "Developer",
+      "description": "Upload and deploy applications",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Deploy"
+      ]
+    },
+    {
+      "name": "ContentAdministrator",
+      "description": "App hosts, routes and the content cache",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Deploy",
+        "$XSAPPNAME.Manage"
+      ]
+    },
+    {
+      "name": "Administrator",
+      "description": "Everything",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Deploy",
+        "$XSAPPNAME.Manage",
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "HtmlRepositoryViewer",
+      "role-template-references": [
+        "$XSAPPNAME.Viewer"
+      ]
+    },
+    {
+      "name": "HtmlRepositoryDeveloper",
+      "role-template-references": [
+        "$XSAPPNAME.Developer"
+      ]
+    },
+    {
+      "name": "HtmlRepositoryContentAdministrator",
+      "role-template-references": [
+        "$XSAPPNAME.ContentAdministrator"
+      ]
+    },
+    {
+      "name": "HtmlRepositoryAdministrator",
+      "role-template-references": [
+        "$XSAPPNAME.Administrator"
+      ]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.hana.ondemand.com/**",
+      "https://*.cfapps.*.hana.ondemand.com/**",
+      "http://localhost:5000/**"
+    ]
+  },
+  "authorities": [
+    "$XSAPPNAME.Read",
+    "$XSAPPNAME.Deploy"
+  ]
+}

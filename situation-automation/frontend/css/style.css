@@ -1,0 +1,12 @@
+/* Situation Automation — small additions to SAP Fiori 3 */
+.plKpiTile { margin: 0 1rem 1rem 0; }
+.plLoginLogo { margin-bottom: 0.25rem; }
+.plMono, .plMono .sapMText, .plMono .sapMObjStatusText, .plMono textarea {
+  font-family: "72Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+.plNotifications .sapMNLI { border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); }
+.plMono .sapMObjStatusText, .plMono.sapMText { white-space: normal; overflow-wrap: anywhere; }
+.plPre { white-space: pre-wrap; }
+/* credentials and log details */
+.plCode { display: block; padding: 0.75rem; background: var(--sapField_Background, #fff);
+  border: 1px solid var(--sapField_BorderColor, #ccc); border-radius: 0.25rem; max-height: 60vh; overflow: auto; }

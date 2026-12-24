@@ -29,6 +29,11 @@
   "runRetentionDays": 90,
   "persistAuditLog": true,
   "frontendDir": "../frontend",
+  "webEnabled": true,
+  "fileStorage": "auto",
+  "fileDir": "data/files",
+  "maxFileBytes": 26214400,
+  "fileQuotaBytes": 0,
   "housekeepingIntervalSeconds": 300,
   "workerTenants": [
     "default"

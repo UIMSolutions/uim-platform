@@ -1,0 +1,42 @@
+- import uim.platform.situation_automation;
+.card.mb-3.border-primary
+  .card-header
+    h3.card-title.text-truncate
+      i.ti.ti-alert-triangle.me-2
+      | #{page.t("situations.new")}
+    .card-actions
+      a.btn-close(href="#", data-pl-clear, aria-label=page.t("action.close"))
+  .card-body
+    - if (templates.length == 0)
+      .alert.alert-info.mb-0 #{page.t("situations.noTemplate")}
+    - else
+      form(method="post", action=page.url("/situations"))
+        input(type="hidden", name="_csrf", value=page.csrf)
+        .mb-2
+          label.form-label.required(for="sn-template") #{page.term("field.situationTemplateId")}
+          select#sn-template.form-select.form-select-sm(name="situationTemplateId", required)
+            - foreach (e; templates)
+              option(value=e.id.value) #{e.name}
+        .mb-2
+          label.form-label.required(for="sn-name") #{page.term("field.name")}
+          input#sn-name.form-control.form-control-sm(type="text", name="name", required)
+        .mb-2
+          label.form-label(for="sn-entity") #{page.term("field.entityId")}
+          input#sn-entity.form-control.form-control-sm(type="text", name="entityId", maxlength="100")
+        .mb-2
+          label.form-label(for="sn-severity") #{page.term("field.severity")}
+          select#sn-severity.form-select.form-select-sm(name="severity")
+            option(value="") #{page.t("situations.templateSeverity")}
+            - foreach (v; domainEnumValues!SituationSeverity)
+              option(value=v) #{page.term("severity." ~ v)}
+        .mb-2
+          label.form-label(for="sn-assigned") #{page.term("field.assignedTo")}
+          input#sn-assigned.form-control.form-control-sm(type="text", name="assignedTo")
+        .mb-2
+          label.form-label(for="sn-context") #{page.term("field.contextData")}
+          textarea#sn-context.form-control.form-control-sm.pl-mono(name="contextData", rows="4")
+          .form-hint #{page.t("json.hint")}
+        .mb-3
+          label.form-label(for="sn-description") #{page.term("field.description")}
+          textarea#sn-description.form-control.form-control-sm(name="description", rows="2")
+        button.btn.btn-primary.btn-sm(type="submit") #{page.t("action.create")}

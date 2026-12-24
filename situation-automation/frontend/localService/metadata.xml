@@ -1,0 +1,603 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.situationautomation" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="SituationTemplate">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="entityType" Type="Edm.String"/>
+        <Property Name="sourceSystem" Type="Edm.String"/>
+        <Property Name="resolutionHours" Type="Edm.Int32"/>
+        <Property Name="labels" Type="Collection(Edm.String)"/>
+        <Property Name="labelsText" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="situations" Type="Edm.Int32"/>
+        <Property Name="openSituations" Type="Edm.Int32"/>
+        <Property Name="rules" Type="Edm.Int32"/>
+        <Property Name="automationPercent" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Situation">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="situationTemplateId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="entityId" Type="Edm.String"/>
+        <Property Name="contextData" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="assignedTo" Type="Edm.String"/>
+        <Property Name="entityType" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="statusMessage" Type="Edm.String"/>
+        <Property Name="resolution" Type="Edm.String"/>
+        <Property Name="actionId" Type="Edm.String"/>
+        <Property Name="ruleId" Type="Edm.String"/>
+        <Property Name="resolvedBy" Type="Edm.String"/>
+        <Property Name="detectedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="dueAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="resolvedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="statusChangedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="overdue" Type="Edm.Boolean"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="situationTemplateName" Type="Edm.String"/>
+        <Property Name="actionName" Type="Edm.String"/>
+        <Property Name="ruleName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="SituationAction">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="actionType" Type="Edm.String"/>
+        <Property Name="target" Type="Edm.String"/>
+        <Property Name="parameters" Type="Edm.String"/>
+        <Property Name="requiresConfirmation" Type="Edm.Boolean"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="rules" Type="Edm.Int32"/>
+        <Property Name="executions" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="AutomationRule">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="situationTemplateId" Type="Edm.String"/>
+        <Property Name="actionId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="conditionField" Type="Edm.String"/>
+        <Property Name="conditionOperator" Type="Edm.String"/>
+        <Property Name="conditionValue" Type="Edm.String"/>
+        <Property Name="priority" Type="Edm.Int32"/>
+        <Property Name="autoResolve" Type="Edm.Boolean"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="executions" Type="Edm.Int32"/>
+        <Property Name="lastExecutedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="condition" Type="Edm.String"/>
+        <Property Name="situationTemplateName" Type="Edm.String"/>
+        <Property Name="actionName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxTemplates" Type="Edm.Int32"/>
+        <Property Name="maxRules" Type="Edm.Int32"/>
+        <Property Name="maxUsers" Type="Edm.Int32"/>
+        <Property Name="templateQuota" Type="Edm.Int32"/>
+        <Property Name="ruleQuota" Type="Edm.Int32"/>
+        <Property Name="userQuota" Type="Edm.Int32"/>
+        <Property Name="templates" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="templates" Type="Edm.Int32"/>
+        <Property Name="activeTemplates" Type="Edm.Int32"/>
+        <Property Name="draftTemplates" Type="Edm.Int32"/>
+        <Property Name="inactiveTemplates" Type="Edm.Int32"/>
+        <Property Name="situations" Type="Edm.Int32"/>
+        <Property Name="openSituations" Type="Edm.Int32"/>
+        <Property Name="inProgressSituations" Type="Edm.Int32"/>
+        <Property Name="escalatedSituations" Type="Edm.Int32"/>
+        <Property Name="overdueSituations" Type="Edm.Int32"/>
+        <Property Name="criticalSituations" Type="Edm.Int32"/>
+        <Property Name="unassignedSituations" Type="Edm.Int32"/>
+        <Property Name="resolvedSituations" Type="Edm.Int32"/>
+        <Property Name="dismissedSituations" Type="Edm.Int32"/>
+        <Property Name="autoResolvedSituations" Type="Edm.Int32"/>
+        <Property Name="automationPercent" Type="Edm.Int32"/>
+        <Property Name="situationsLast24h" Type="Edm.Int32"/>
+        <Property Name="resolvedLast24h" Type="Edm.Int32"/>
+        <Property Name="avgResolutionHours" Type="Edm.Int32"/>
+        <Property Name="actions" Type="Edm.Int32"/>
+        <Property Name="activeActions" Type="Edm.Int32"/>
+        <Property Name="rules" Type="Edm.Int32"/>
+        <Property Name="activeRules" Type="Edm.Int32"/>
+        <Property Name="ruleExecutions" Type="Edm.Int32"/>
+        <Property Name="templateQuota" Type="Edm.Int32"/>
+        <Property Name="ruleQuota" Type="Edm.Int32"/>
+        <Property Name="tenants" Type="Edm.Int32"/>
+        <Property Name="suspendedTenants" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="changesLast24h" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="logWarningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+        <Property Name="situations" Type="Edm.Int32"/>
+        <Property Name="escalated" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="templates" Type="Edm.Int32"/>
+        <Property Name="situations" Type="Edm.Int32"/>
+        <Property Name="actions" Type="Edm.Int32"/>
+        <Property Name="rules" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="ActivateTemplate" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.situationautomation.SituationTemplate"/>
+      </Action>
+      <Action Name="DeactivateTemplate" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.situationautomation.SituationTemplate"/>
+      </Action>
+      <Action Name="AssignSituation" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="user" Type="Edm.String"/>
+        <ReturnType Type="uim.situationautomation.Situation"/>
+      </Action>
+      <Action Name="ResolveSituation" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="actionId" Type="Edm.String"/>
+        <Parameter Name="message" Type="Edm.String"/>
+        <ReturnType Type="uim.situationautomation.Situation"/>
+      </Action>
+      <Action Name="DismissSituation" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="message" Type="Edm.String"/>
+        <ReturnType Type="uim.situationautomation.Situation"/>
+      </Action>
+      <Action Name="EscalateSituation" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="message" Type="Edm.String"/>
+        <ReturnType Type="uim.situationautomation.Situation"/>
+      </Action>
+      <Action Name="SetSituationStatus" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="status" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="message" Type="Edm.String"/>
+        <ReturnType Type="uim.situationautomation.Situation"/>
+      </Action>
+      <Action Name="ApplyRules" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.situationautomation.Situation"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.situationautomation.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.situationautomation.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.situationautomation.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.situationautomation.SeedResult"/>
+      </Action>
+      <EntityContainer Name="SituationAutomationService">
+        <EntitySet Name="SituationTemplates" EntityType="uim.situationautomation.SituationTemplate"/>
+        <EntitySet Name="Situations" EntityType="uim.situationautomation.Situation"/>
+        <EntitySet Name="SituationActions" EntityType="uim.situationautomation.SituationAction"/>
+        <EntitySet Name="AutomationRules" EntityType="uim.situationautomation.AutomationRule"/>
+        <EntitySet Name="Tenants" EntityType="uim.situationautomation.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.situationautomation.User"/>
+        <EntitySet Name="Roles" EntityType="uim.situationautomation.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.situationautomation.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.situationautomation.Statistic"/>
+        <ActionImport Name="ActivateTemplate" Action="uim.situationautomation.ActivateTemplate"/>
+        <ActionImport Name="DeactivateTemplate" Action="uim.situationautomation.DeactivateTemplate"/>
+        <ActionImport Name="AssignSituation" Action="uim.situationautomation.AssignSituation"/>
+        <ActionImport Name="ResolveSituation" Action="uim.situationautomation.ResolveSituation"/>
+        <ActionImport Name="DismissSituation" Action="uim.situationautomation.DismissSituation"/>
+        <ActionImport Name="EscalateSituation" Action="uim.situationautomation.EscalateSituation"/>
+        <ActionImport Name="SetSituationStatus" Action="uim.situationautomation.SetSituationStatus"/>
+        <ActionImport Name="ApplyRules" Action="uim.situationautomation.ApplyRules"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.situationautomation.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.situationautomation.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.situationautomation.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.situationautomation.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.situationautomation.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/severity"><Annotation Term="Common.Label" String="Default Severity"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/entityType"><Annotation Term="Common.Label" String="Business Object Type"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/sourceSystem"><Annotation Term="Common.Label" String="Source System"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/resolutionHours"><Annotation Term="Common.Label" String="Target Time (h)"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/labels"><Annotation Term="Common.Label" String="Labels"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/labelsText"><Annotation Term="Common.Label" String="Labels"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/situations"><Annotation Term="Common.Label" String="Situations"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/openSituations"><Annotation Term="Common.Label" String="Open Situations"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/rules"><Annotation Term="Common.Label" String="Rules"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/automationPercent"><Annotation Term="Common.Label" String="Automation (%)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationTemplate">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Situation Template"/><PropertyValue Property="TypeNamePlural" String="Situation Templates"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="openSituations"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rules"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="automationPercent"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="updatedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.SituationAutomationService/SituationTemplates">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.Situation/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/situationTemplateId"><Annotation Term="Common.Label" String="Situation Template"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/name"><Annotation Term="Common.Label" String="Title"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/entityId"><Annotation Term="Common.Label" String="Business Object"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/contextData"><Annotation Term="Common.Label" String="Context Data (JSON)"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/assignedTo"><Annotation Term="Common.Label" String="Processor"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/entityType"><Annotation Term="Common.Label" String="Business Object Type"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/statusMessage"><Annotation Term="Common.Label" String="Status Message"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/resolution"><Annotation Term="Common.Label" String="Resolution"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/actionId"><Annotation Term="Common.Label" String="Action"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/ruleId"><Annotation Term="Common.Label" String="Rule"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/resolvedBy"><Annotation Term="Common.Label" String="Resolved By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/detectedAt"><Annotation Term="Common.Label" String="Detected"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/dueAt"><Annotation Term="Common.Label" String="Due"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/resolvedAt"><Annotation Term="Common.Label" String="Resolved"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/statusChangedAt"><Annotation Term="Common.Label" String="Status Changed"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/overdue"><Annotation Term="Common.Label" String="Overdue"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/situationTemplateName"><Annotation Term="Common.Label" String="Template Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/actionName"><Annotation Term="Common.Label" String="Action Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/ruleName"><Annotation Term="Common.Label" String="Rule Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Situation">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Situation"/><PropertyValue Property="TypeNamePlural" String="Situations"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="entityId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="situationTemplateName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="assignedTo"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dueAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="detectedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>situationTemplateId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>assignedTo</PropertyPath><PropertyPath>resolution</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.SituationAutomationService/Situations">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/actionType"><Annotation Term="Common.Label" String="Type"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/target"><Annotation Term="Common.Label" String="Target"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/parameters"><Annotation Term="Common.Label" String="Parameters (JSON)"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/requiresConfirmation"><Annotation Term="Common.Label" String="Requires Confirmation"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/rules"><Annotation Term="Common.Label" String="Rules"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/executions"><Annotation Term="Common.Label" String="Executions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.SituationAction">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Action"/><PropertyValue Property="TypeNamePlural" String="Actions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="target"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actionType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="target"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rules"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="executions"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>actionType</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.SituationAutomationService/SituationActions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/situationTemplateId"><Annotation Term="Common.Label" String="Situation Template"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/actionId"><Annotation Term="Common.Label" String="Action"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/conditionField"><Annotation Term="Common.Label" String="Condition Field"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/conditionOperator"><Annotation Term="Common.Label" String="Operator"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/conditionValue"><Annotation Term="Common.Label" String="Condition Value"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/priority"><Annotation Term="Common.Label" String="Priority"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/autoResolve"><Annotation Term="Common.Label" String="Resolve Automatically"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/executions"><Annotation Term="Common.Label" String="Executions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/lastExecutedAt"><Annotation Term="Common.Label" String="Last Execution"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/condition"><Annotation Term="Common.Label" String="Condition"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/situationTemplateName"><Annotation Term="Common.Label" String="Template Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/actionName"><Annotation Term="Common.Label" String="Action Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.AutomationRule">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Automation Rule"/><PropertyValue Property="TypeNamePlural" String="Automation Rules"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="condition"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="situationTemplateName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="condition"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actionName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="priority"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="autoResolve"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="executions"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>situationTemplateId</PropertyPath><PropertyPath>actionId</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>autoResolve</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.SituationAutomationService/AutomationRules">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/maxTemplates"><Annotation Term="Common.Label" String="Max. Situation Templates"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/maxRules"><Annotation Term="Common.Label" String="Max. Active Rules"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/maxUsers"><Annotation Term="Common.Label" String="Max. Users"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/templateQuota"><Annotation Term="Common.Label" String="Template Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/ruleQuota"><Annotation Term="Common.Label" String="Rule Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/userQuota"><Annotation Term="Common.Label" String="User Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/templates"><Annotation Term="Common.Label" String="Situation Templates"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="templates"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.SituationAutomationService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.SituationAutomationService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.situationautomation.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.situationautomation.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.situationautomation.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.situationautomation.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.SituationAutomationService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.situationautomation.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.SituationAutomationService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/templates"><Annotation Term="Common.Label" String="Templates"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/activeTemplates"><Annotation Term="Common.Label" String="Active Templates"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/draftTemplates"><Annotation Term="Common.Label" String="Draft Templates"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/inactiveTemplates"><Annotation Term="Common.Label" String="Inactive Templates"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/situations"><Annotation Term="Common.Label" String="Situations"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/openSituations"><Annotation Term="Common.Label" String="Open Situations"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/inProgressSituations"><Annotation Term="Common.Label" String="In Progress Situations"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/escalatedSituations"><Annotation Term="Common.Label" String="Escalated Situations"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/overdueSituations"><Annotation Term="Common.Label" String="Overdue Situations"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/criticalSituations"><Annotation Term="Common.Label" String="Critical Situations"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/unassignedSituations"><Annotation Term="Common.Label" String="Unassigned Situations"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/resolvedSituations"><Annotation Term="Common.Label" String="Resolved Situations"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/dismissedSituations"><Annotation Term="Common.Label" String="Dismissed Situations"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/autoResolvedSituations"><Annotation Term="Common.Label" String="Auto Resolved Situations"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/automationPercent"><Annotation Term="Common.Label" String="Automation (%)"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/situationsLast24h"><Annotation Term="Common.Label" String="Situations (24 h)"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/resolvedLast24h"><Annotation Term="Common.Label" String="Resolved (24 h)"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/avgResolutionHours"><Annotation Term="Common.Label" String="Avg Resolution Hours"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/actions"><Annotation Term="Common.Label" String="Actions"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/activeActions"><Annotation Term="Common.Label" String="Active Actions"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/rules"><Annotation Term="Common.Label" String="Rules"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/activeRules"><Annotation Term="Common.Label" String="Active Rules"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/ruleExecutions"><Annotation Term="Common.Label" String="Rule Executions"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/templateQuota"><Annotation Term="Common.Label" String="Template Quota"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/ruleQuota"><Annotation Term="Common.Label" String="Rule Quota"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/changesLast24h"><Annotation Term="Common.Label" String="Changes (24 h)"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic/logWarningsLast24h"><Annotation Term="Common.Label" String="Log Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.situationautomation.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="templates"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeTemplates"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="draftTemplates"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="inactiveTemplates"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="situations"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="openSituations"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="inProgressSituations"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="escalatedSituations"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.situationautomation.SituationAutomationService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Situation Automation"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

@@ -5,11 +5,10 @@
 *****************************************************************************************************************/
 module uim.platform.datasphere.ports.usecases;
 
-public {
+public:
   import uim.platform.datasphere.ports.usecases.access;
   import uim.platform.datasphere.ports.usecases.integration;
   import uim.platform.datasphere.ports.usecases.modeling;
   import uim.platform.datasphere.ports.usecases.resources;
   import uim.platform.datasphere.ports.usecases.scheduling;
   import uim.platform.datasphere.ports.usecases.spaces;
-}

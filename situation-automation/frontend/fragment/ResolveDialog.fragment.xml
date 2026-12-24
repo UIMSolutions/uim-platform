@@ -1,0 +1,19 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="resolveDialog" title="{i18n>resolveSituation}" contentWidth="34rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colSituation}"/>
+      <Text text="{view>/form/resolve/number}"/>
+      <Label text="{i18n>colAction}"/>
+      <Select id="resolveAction" selectedKey="{view>/form/resolve/actionId}"
+        items="{path: 'view>/actionChoices', templateShareable: false}">
+        <items><core:Item key="{view>id}" text="{view>name}"/></items>
+      </Select>
+      <Label text="{i18n>colMessage}"/>
+      <TextArea value="{view>/form/resolve/message}" rows="3"/>
+      <Label text=""/>
+      <Text text="{i18n>resolveHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="resolveSave" text="{i18n>resolve}" type="Accept" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -5,7 +5,7 @@
 *****************************************************************************************************************/
 module uim.platform.data_quality.domain.enumerations;
 
-public {
+public:
   import uim.platform.data_quality.domain.enumerations.quality;
   import uim.platform.data_quality.domain.enumerations.parse;
-}
+

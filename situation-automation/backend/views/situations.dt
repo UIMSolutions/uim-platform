@@ -1,0 +1,55 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      h3.card-title #{page.t("nav.situations")}
+      .card-actions.d-flex.gap-2.align-items-center
+        .btn-group
+          - foreach (f; ["", "open", "inProgress", "escalated", "resolved", "dismissed"])
+            a(href=page.url("/situations") ~ (f.length ? "?status=" ~ f : ""), class=filter == f ? "btn btn-sm btn-primary" : "btn btn-sm btn-outline-secondary")
+              - if (f.length == 0)
+                | #{page.t("filter.all")}
+              - else if (f == "open")
+                | #{page.t("filter.open")}
+              - else
+                | #{page.statusText(f)}
+        span.text-secondary.small #{page.tf("count", page.num(items.length))}
+        - if (page.can("Process"))
+          button.btn.btn-sm.btn-primary(type="button", hx-get=page.url("/new/situation"), hx-target="#aside-detail", hx-swap="innerHTML")
+            i.ti.ti-plus.me-1
+            | #{page.t("action.new")}
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th #{page.t("col.name")}
+            th #{page.t("col.template")}
+            th #{page.t("col.severity")}
+            th #{page.t("col.status")}
+            th #{page.t("col.assignee")}
+            th #{page.t("col.due")}
+            th #{page.t("col.detected")}
+        tbody
+          - if (items.length == 0)
+            tr
+              td.text-secondary(colspan="7") #{page.t("empty")}
+          - foreach (s; items)
+            tr
+              td
+                a.fw-bold(href="#", hx-get=page.url("/situations/" ~ s.id.value), hx-target="#aside-detail", hx-swap="innerHTML") #{s.name}
+                .small.text-secondary.pl-mono #{s.entityId}
+              td #{names.get(s.situationTemplateId.value, s.situationTemplateId.value)}
+              td
+                span(class=page.situationSeverityClass(cast(string) s.severity)) #{page.term("severity." ~ cast(string) s.severity)}
+              td
+                span(class=page.statusClass(cast(string) s.status)) #{page.statusText(cast(string) s.status)}
+                - if (s.statusMessage.length)
+                  .small.text-secondary #{s.statusMessage}
+              td #{s.assignedTo}
+              td.small
+                - if (s.dueAt > 0)
+                  span(class=s.isOverdue(now) ? "text-danger fw-bold" : "text-secondary") #{page.date(s.dueAt.toSysTime)}
+                  - if (s.isOverdue(now))
+                    .badge.bg-red-lt.ms-1 #{page.t("overdue")}
+              td.text-secondary.small #{page.date(s.detectedAt.toSysTime)}

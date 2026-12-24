@@ -12,7 +12,7 @@
 ///   domain → ports → application → persistence / infrastructure → presentation
 module uim.platform.data_quality;
 
-public {
+public:
   import uim.platform.service;
   import uim.platform.data_quality.domain;
   import uim.platform.data_quality.ports;
@@ -20,4 +20,4 @@ public {
   import uim.platform.data_quality.persistence;
   import uim.platform.data_quality.infrastructure;
   import uim.platform.data_quality.presentation;
-}
+

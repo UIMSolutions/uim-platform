@@ -9,6 +9,7 @@ backend/.dub/
 backend/data/*.json
 backend/data/*.db
 backend/data/*.key
+backend/data/files/
 backend/*.lst
 frontend/node_modules/
 frontend/dist/

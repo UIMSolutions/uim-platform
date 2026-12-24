@@ -48,7 +48,9 @@ struct HtmlRepositoryConfig {
   string frontendDir = "../frontend"; /// SAP Fiori app under /app ("" = off)
   string webPath = "/ui"; /// tabler.io web interface ("" = off)
   bool secureCookies = false; /// mark the session cookie of the web interface Secure (HTTPS)
-  string fileStore = "auto"; /// auto | memory | filesystem (content of the stored files)
+  string tlsCertificateFile; /// PEM certificate chain; with tlsKeyFile the server speaks HTTPS
+  string tlsKeyFile; /// PEM private key
+  string fileStore = "auto"; /// auto | memory | filesystem | mongodb (content of the stored files)
   string fileDirectory = "data/files"; /// root of the filesystem file store
   uint housekeepingIntervalSeconds = 300; /// version, deployment and log retention; 0 = only on demand
   long contentCacheBytes = 64L * 1024 * 1024; /// in-memory cache of served files (0 = off)
@@ -57,6 +59,10 @@ struct HtmlRepositoryConfig {
   HtmlRepositoryPolicy policy;
   Json raw; /// the merged document (incl. "services" from VCAP_SERVICES)
   string[] sources; /// where values came from (for diagnostics)
+
+  bool tlsEnabled() const {
+    return tlsCertificateFile.length > 0 && tlsKeyFile.length > 0;
+  }
 
   /// Effective configuration with secrets masked.
   Json toMaskedJson() @trusted {
@@ -120,6 +126,8 @@ Json defaultConfigJson() {
   j["frontendDir"] = d.frontendDir;
   j["webPath"] = d.webPath;
   j["secureCookies"] = d.secureCookies;
+  j["tlsCertificateFile"] = "";
+  j["tlsKeyFile"] = "";
   j["fileStore"] = d.fileStore;
   j["fileDirectory"] = d.fileDirectory;
   j["maxFileBytes"] = d.policy.maxFileBytes;
@@ -201,7 +209,9 @@ HtmlRepositoryConfig loadHtmlRepositoryConfig(Json[string] overrides = null, str
   c.frontendDir = text(j, "frontendDir", c.frontendDir);
   auto web = text(j, "webPath", c.webPath).strip("/");
   c.webPath = web.length ? "/" ~ web : "";
-  c.secureCookies = flag(j, "secureCookies", c.secureCookies);
+  c.tlsCertificateFile = text(j, "tlsCertificateFile", "").strip;
+  c.tlsKeyFile = text(j, "tlsKeyFile", "").strip;
+  c.secureCookies = flag(j, "secureCookies", c.secureCookies) || c.tlsEnabled;
   c.fileStore = text(j, "fileStore", c.fileStore).strip.toLower;
   c.fileDirectory = text(j, "fileDirectory", c.fileDirectory);
   c.policy.maxFileBytes = number(j, "maxFileBytes", c.policy.maxFileBytes);
@@ -239,8 +249,10 @@ void validateConfig(const HtmlRepositoryConfig c) {
   enforce(c.policy.versionRetentionDays >= 1 && c.policy.versionRetentionDays <= 3650, "versionRetentionDays must be between 1 and 3650");
   enforce(c.policy.deploymentRetentionDays >= 1 && c.policy.deploymentRetentionDays <= 36500, "deploymentRetentionDays must be between 1 and 36500");
   enforce(c.policy.maxArchiveBytes >= 0 && c.contentCacheBytes >= 0 && c.contentCacheEntryBytes >= 0, "maxArchiveBytes and the content cache sizes must be >= 0");
-  enforce(["auto", "memory", "filesystem"].canFind(c.fileStore),
-    "fileStore must be 'auto', 'memory' or 'filesystem', not '" ~ c.fileStore ~ "'");
+  enforce((c.tlsCertificateFile.length > 0) == (c.tlsKeyFile.length > 0),
+    "HTTPS needs both tlsCertificateFile and tlsKeyFile");
+  enforce(fileStoreKinds.canFind(c.fileStore),
+    "fileStore must be one of " ~ fileStoreKinds.join(", ") ~ ", not '" ~ c.fileStore ~ "'");
   enforce(c.policy.maxFileBytes >= 0 && c.policy.maxTenantFileBytes >= 0, "maxFileBytes and maxTenantFileBytes must be >= 0");
   enforce(c.webPath.length == 0 || ![c.apiPath, c.odataPath, "/app", "/auth"].canFind(c.webPath),
     "webPath must differ from apiPath, odataPath, /app and /auth");
@@ -282,6 +294,17 @@ unittest {
   o.remove("requireAuthentication");
   o["mongoUri"] = "mongodb://pl:secret@db:27017";
   assert(loadHtmlRepositoryConfig(o, "/nonexistent").toMaskedJson()["mongoUri"].get!string == "mongodb://***@db:27017");
+  assert(!loadHtmlRepositoryConfig(o, "/nonexistent").tlsEnabled);
+  o["tlsCertificateFile"] = "server.crt";
+  bool incomplete;
+  try
+    loadHtmlRepositoryConfig(o, "/nonexistent");
+  catch (Exception)
+    incomplete = true;
+  assert(incomplete, "a certificate without a key must not start an HTTP server silently");
+  o["tlsKeyFile"] = "server.key";
+  auto https = loadHtmlRepositoryConfig(o, "/nonexistent");
+  assert(https.tlsEnabled && https.secureCookies);
   o["storage"] = "cassandra";
   bool failed;
   try

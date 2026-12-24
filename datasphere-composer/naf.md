@@ -42,14 +42,19 @@ Datasphere Composer
 ├── C1.5 Identity and Access
 │   ├── built-in login (JWT, PBKDF2, lockout) or SAP BTP XSUAA
 │   ├── users, roles, scopes, profile, password change
+│   ├── role and right management (rights matrix, included rights)
 │   └── audit log
 ├── C1.6 Multi Tenancy
 │   ├── tenant registry (onboard, suspend, offboard)
 │   └── plans and quotas (data products, runs per day, users)
-└── C1.7 User Assistance
-    ├── central search, notifications, key figures
-    ├── help per page
-    └── language (en/de), theme, density, start page
+├── C1.7 User Assistance
+│   ├── central search, notifications, key figures
+│   ├── help per page
+│   ├── web UI with collapsible left (navigation) and right (details) sidebars
+│   └── language (en/de), theme, density, start page
+└── C1.8 File Storage
+    ├── upload, download, folders, search, rename, delete
+    └── checksums, size limit, tenant quota, removal on offboarding
 ```
 
 ### C2 – Enterprise Vision
@@ -77,6 +82,8 @@ Datasphere Composer
 | S5 Identity | `/auth/*`, OData `Users`, `Roles`, `LogEntries` | Fiori UI, administrators |
 | S6 Tenancy | OData `Tenants` (provider tenant) | provider administrators |
 | S7 Assistance | REST `/notifications`, `/search`, `/statistics`, `/capabilities` | shell header |
+| S9 File storage | REST `/files`, `/files/{id}`, `/files/{id}/content`, `/files/folders`; web UI `/ui/files` | web UI, integration jobs |
+| S10 Web UI | `/ui` (tabler.io + htmx): overview, files, users, roles & rights | users, administrators |
 | S8 Operations | `/health`, `RunHousekeeping`, `PurgeLogs`, housekeeping worker | platform, operators |
 
 ### Service Definitions
@@ -92,6 +99,9 @@ Datasphere Composer
 | Start run | name, data products (optional) | run with figures, findings and log | Compose; daily run quota; replaces the profiles of the tenant |
 | Login | user, password, tenant | token with scopes | lockout after `maxFailedLogins`; suspended tenants refused |
 | Onboard tenant | id, name, plan, administrator | tenant with quotas | provider tenant, Admin |
+| Upload file | content, name, folder, description | file with size, type and SHA-256 | Configure; `maxFileBytes`; tenant quota `fileQuotaBytes`; valid names and folders |
+| Download file | file id | content | Read; the checksum must match |
+| Switch right | role, right, on/off | role with normalized scopes | Admin; included rights follow; the Administrator role keeps every right; an administrator must remain |
 
 ## 4. Operational View
 
@@ -124,12 +134,12 @@ Without the approuter the service serves the Fiori app under `/app` and issues i
 
 | Layer | Content |
 |---|---|
-| Domain | DataProvider, DataProduct, UnificationRule, DataSourceConfig, AttributeMapping, SourceRecord, CustomerProfile, CompositionRun, TenantEntry, UserAccount, Role, LogEntry; composition checker, unifier, quotas, roles; message catalog (en/de) |
-| Ports | driving: IManageProviders, IManageProducts, IManageRules, IManageConfigs, IManageMappings, IManageRecords, ICompose, IProfiles, IManageTenants, IAuthenticate, IManageUsers, IManageRoles, IHousekeeping, IAuditLog, INotifications, ISearch; driven: repositories, unit of work, IPasswordHasher, ITokenIssuer, IAuditTrail, IClock |
-| Application | ResourceInteractor (generic create, change, delete) and the catalog use cases, ManageRecordsUseCase, ComposeUseCase, ProfilesUseCase, AccessUseCase, notifications, search, statistics, demo data |
-| Persistence | document repositories and compile-time mappers over memory, JSON file, SQLite and MongoDB |
+| Domain | DataProvider, DataProduct, UnificationRule, DataSourceConfig, AttributeMapping, SourceRecord, CustomerProfile, CompositionRun, TenantEntry, UserAccount, Role, LogEntry, StoredFile; composition checker, unifier, quotas, roles, rights; message catalog (en/de) |
+| Ports | driving: IManageProviders, IManageProducts, IManageRules, IManageConfigs, IManageMappings, IManageRecords, ICompose, IProfiles, IManageTenants, IAuthenticate, IManageUsers, IManageRoles, IManageFiles, IHousekeeping, IAuditLog, INotifications, ISearch; driven: repositories, unit of work, IFileContentStorage, IPasswordHasher, ITokenIssuer, IAuditTrail, IClock |
+| Application | ResourceInteractor (generic create, change, delete) and the catalog use cases, ManageRecordsUseCase, ComposeUseCase, ProfilesUseCase, AccessUseCase, ManageFilesUseCase, notifications, search, statistics, demo data |
+| Persistence | document repositories and compile-time mappers over memory, JSON file, SQLite and MongoDB; file content storages (memory, file system) |
 | Infrastructure | configuration, security, tenant guard, language, logging, metrics, housekeeping worker, container |
-| Presentation | OData v4 engine with EDM model, REST, auth, health, Fiori file server, CLI |
+| Presentation | OData v4 engine with EDM model, REST, auth, health, web UI (Diet templates, tabler.io, htmx; texts en/de), Fiori file server, CLI |
 
 ## 6. Physical View
 
@@ -154,6 +164,7 @@ Without the approuter the service serves the Fiori app under `/app` and issues i
 | CustomerProfile | the 13 profile attributes, source products and records, mergedRecords | n : 1 CompositionRun |
 | UserAccount / Role | roles, language, lock state / scopes | n : m |
 | LogEntry | category, severity, event, subject, actor | |
+| StoredFile | name, folder, description, contentType, size, checksum, storageKey | content in the file content storage |
 
 ## 8. Architecture Decisions
 
@@ -168,3 +179,6 @@ Without the approuter the service serves the Fiori app under `/app` and issues i
 | AD-7 | Registry of tenants in the provider tenant | multi tenancy without a separate admin service |
 | AD-8 | Built-in JWT login and XSUAA | runs on its own and behind the SAP BTP approuter |
 | AD-9 | dmd as the compiler | uim-framework `~main` fails with ldc2 |
+| AD-10 | Server-rendered web UI (Diet, tabler.io, htmx) beside the Fiori app | no build step; the templates are compiled into the binary; works without an approuter |
+| AD-11 | Web session in an HttpOnly, SameSite=Strict cookie; rights read from the roles on every request; Origin check on writes | no token in JavaScript; changed rights apply at once; protection against cross-site request forgery |
+| AD-12 | File metadata in the document store, content behind IFileContentStorage | one query model for every storage; content can move to object storage without touching the use cases |

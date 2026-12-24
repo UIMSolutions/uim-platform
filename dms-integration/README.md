@@ -118,6 +118,7 @@ A server-rendered console that runs next to the Fiori app and needs no Node buil
   - With any other storage they are on disk under `fileStorageDir/<tenant>/`.
 - The general file storage (`/files`) keeps other files per tenant, optionally in a folder and linked to a document.
   - Read may list and download files. Write may upload files and delete their own. Admin may delete any file.
+  - The console (`/ui/files`) searches while you type and takes several files at once, by drag and drop or the file picker.
   - Files that are document content can only be changed through their document.
 - Uploads, downloads and deletions go to the audit log.
 
@@ -179,7 +180,7 @@ REST under `/api/v1/dms-integration`. Every call goes through the OData engine, 
 | PUT, GET | `/documents/{id}/content` | upload (the body is the file, `?fileName=`) and download |
 | GET | `/documents/{id}/versions`, `…/permissions`, `/versions/{id}/content` | |
 | POST | `/housekeeping`, `/demo-data`, `/users/{id}/unlock`, `/logs/purge` | |
-| GET, POST | `/files` | list (`?folder=`); upload: the body is the file, `?fileName=&folder=&documentId=&description=` |
+| GET, POST | `/files` | list (`?folder=&q=`, `q` searches name, folder, description and MIME type); upload: the body is the file, `?fileName=&folder=&documentId=&description=` |
 | GET, DELETE | `/files/{id}`, GET `/files/{id}/content` | metadata, delete, download |
 | GET | `/notifications`, `/search?q=…`, `/statistics`, `/capabilities`, `/meta` | |
 
