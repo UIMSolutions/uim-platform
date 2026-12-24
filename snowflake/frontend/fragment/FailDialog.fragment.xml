@@ -1,0 +1,14 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="failDialog" title="{i18n>rejectRequest}" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colAccountName}"/>
+      <Text text="{view>/form/fail/number}"/>
+      <Label text="{i18n>colReason}" required="true"/>
+      <TextArea id="failReason" value="{view>/form/fail/errorMessage}" rows="3"/>
+      <Label text=""/>
+      <Text text="{i18n>rejectHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="failSave" text="{i18n>reject}" type="Reject" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Table id="requestsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+    sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noRequests}"
+    items="{path: '/ProvisioningRequests', parameters: {$orderby: 'createdAt desc'}, suspended: true}">
+    <headerToolbar>
+      <OverflowToolbar>
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="requestsTable"/></customData>
+        </SearchField>
+        <ToolbarSpacer/>
+        <Button id="createRequest" text="{i18n>newRequest}" icon="sap-icon://add" type="Emphasized" press=".onCreate"
+          visible="{session>/canOperate}"><customData><core:CustomData key="dialog" value="request"/></customData></Button>
+        <Button text="{i18n>process}" icon="sap-icon://process" press=".onOperation" visible="{session>/canManage}"><customData><core:CustomData key="table" value="requestsTable"/><core:CustomData key="action" value="ProcessRequest"/></customData></Button>
+        <Button text="{i18n>complete}" icon="sap-icon://accept" press=".onOperationDialog" visible="{session>/canManage}"><customData><core:CustomData key="table" value="requestsTable"/><core:CustomData key="dialog" value="complete"/></customData></Button>
+        <Button text="{i18n>reject}" icon="sap-icon://decline" press=".onOperationDialog" visible="{session>/canManage}"><customData><core:CustomData key="table" value="requestsTable"/><core:CustomData key="dialog" value="fail"/></customData></Button>
+        <Button text="{i18n>cancelRequest}" icon="sap-icon://cancel" press=".onOperation" visible="{session>/canOperate}"><customData><core:CustomData key="table" value="requestsTable"/><core:CustomData key="action" value="CancelRequest"/></customData></Button>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="requestsTable"/><core:CustomData key="resource" value="requests"/></customData></Button>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+    </headerToolbar>
+    <columns>
+      <Column width="18rem"><Text text="{i18n>colAccountName}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colRegion}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colStatus}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colRequestedBy}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colResult}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colCompleted}"/></Column>
+    </columns>
+    <items>
+      <ColumnListItem>
+        <ObjectIdentifier title="{accountName}" text="{adminEmail}"/>
+        <Text text="{region}"/>
+        <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+          icon="{path: 'status', formatter: '.formatter.icon'}"/>
+        <Text text="{parts: ['requestedBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+        <Text text="{parts: ['resultAccountName', 'errorMessage'], formatter: '.joinDot'}"/>
+        <Text text="{path: 'completedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+      </ColumnListItem>
+    </items>
+  </Table>
+</core:FragmentDefinition>

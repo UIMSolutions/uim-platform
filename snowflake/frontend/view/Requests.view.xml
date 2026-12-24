@@ -1,0 +1,18 @@
+<mvc:View controllerName="uim.snowflake.controller.Requests" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="requestsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>requestsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <Title text="{i18n>navRequests}" level="H3"/>
+        <ToolbarSpacer/>
+        <ComboBox selectedKey="{view>/filters/requests/status}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="11rem" items="{path: 'view>/lists/requestStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <core:Fragment fragmentName="uim.snowflake.fragment.RequestsTable" type="XML"/>
+    </content>
+  </Page>
+</mvc:View>

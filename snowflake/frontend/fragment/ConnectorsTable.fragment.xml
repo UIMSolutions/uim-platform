@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Table id="connectorsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+    sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noConnectors}"
+    items="{path: '/Connectors', parameters: {$orderby: 'name'}, suspended: true}">
+    <headerToolbar>
+      <OverflowToolbar>
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="connectorsTable"/></customData>
+        </SearchField>
+        <ToolbarSpacer/>
+        <Button id="createConnector" text="{i18n>newConnector}" icon="sap-icon://add" type="Emphasized" press=".onCreate"
+          visible="{session>/canManage}"><customData><core:CustomData key="dialog" value="connector"/></customData></Button>
+        <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="connectorsTable"/><core:CustomData key="dialog" value="connector"/></customData></Button>
+        <Button text="{i18n>enroll}" icon="sap-icon://connected" press=".onOperationDialog" visible="{session>/canManage}"><customData><core:CustomData key="table" value="connectorsTable"/><core:CustomData key="dialog" value="enroll"/></customData></Button>
+        <Button text="{i18n>revoke}" icon="sap-icon://disconnected" press=".onOperation" visible="{session>/canManage}"><customData><core:CustomData key="table" value="connectorsTable"/><core:CustomData key="action" value="RevokeConnector"/></customData></Button>
+        <Button text="{i18n>changeState}" icon="sap-icon://switch-views" press=".onChangeState" visible="{session>/canManage}"><customData><core:CustomData key="table" value="connectorsTable"/><core:CustomData key="resource" value="connectors"/></customData></Button>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="connectorsTable"/><core:CustomData key="resource" value="connectors"/></customData></Button>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+    </headerToolbar>
+    <columns>
+      <Column width="18rem"><Text text="{i18n>colConnector}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" visible="{= ${view>/accountId} === '' }"><Text text="{i18n>colAccount}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colBdcTenant}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="7rem"><Text text="{i18n>colShares}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="10rem"><Text text="{i18n>colEnrolled}"/></Column>
+    </columns>
+    <items>
+      <ColumnListItem>
+        <ObjectIdentifier title="{name}" text="{description}"/>
+        <Text text="{accountName}"/>
+        <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+          icon="{path: 'status', formatter: '.formatter.icon'}"/>
+        <Text text="{bdcTenantId}"/>
+        <Text text="{path: 'shares', formatter: '.formatter.count'}"/>
+        <Text text="{path: 'enrolledAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+      </ColumnListItem>
+    </items>
+  </Table>
+</core:FragmentDefinition>

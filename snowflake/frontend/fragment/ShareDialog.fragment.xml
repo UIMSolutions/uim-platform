@@ -1,0 +1,29 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="shareDialog" title="{= %{view>/form/share/edit} ? ${i18n>editShare} : ${i18n>newShare} }" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colAccount}" required="true"/>
+      <Select id="shareAccount" selectedKey="{view>/form/share/accountId}" forceSelection="false" change=".onShareAccount"
+        visible="{= !%{view>/form/share/edit} }" items="{path: 'view>/accountChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}"/>
+      </Select>
+      <Text text="{view>/form/share/accountName}" visible="{= !!%{view>/form/share/edit} }"/>
+      <Label text="{i18n>colConnector}"/>
+      <Select id="shareConnector" selectedKey="{view>/form/share/connectorId}" forceSelection="false"
+        items="{path: 'view>/connectorChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}"/>
+      </Select>
+      <Label text="{i18n>colDataProduct}" required="true"/>
+      <Input id="shareDataProductId" value="{view>/form/share/dataProductId}" placeholder="sap.s4com:SalesOrder:v1"/>
+      <Label text="{i18n>colShareName}" required="true"/>
+      <Input id="shareShareName" value="{view>/form/share/shareName}" placeholder="SALES_ORDERS"/>
+      <Label text="{i18n>colTables}"/>
+      <Input id="shareTableCount" value="{view>/form/share/tableCount}" placeholder="0" type="Number"/>
+      <Label text="{i18n>colComment}"/>
+      <TextArea value="{view>/form/share/comment}" rows="2"/>
+      <Label text="{i18n>colMetadata}"/>
+      <TextArea value="{view>/form/share/metadata}" rows="3" placeholder="\{&quot;costCenter&quot;: &quot;4711&quot;\}" class="plMono"/>
+    </form:SimpleForm>
+    <beginButton><Button id="shareSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,200 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "uim.snowflake",
+    "type": "application",
+    "i18n": {
+      "bundleName": "uim.snowflake.i18n.i18n",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": ""
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "3.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/snowflake/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0",
+          "localUri": "localService/metadata.xml"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://cloud"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "uim.snowflake.view.App",
+      "type": "XML",
+      "id": "root"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "uim.snowflake.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": ""
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "uim.snowflake.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true,
+        "bypassed": {
+          "target": "overview"
+        }
+      },
+      "routes": [
+        {
+          "name": "overview",
+          "pattern": "",
+          "target": "overview"
+        },
+        {
+          "name": "accounts",
+          "pattern": "accounts",
+          "target": "accounts"
+        },
+        {
+          "name": "account",
+          "pattern": "accounts/{id}/:tab:",
+          "target": "account"
+        },
+        {
+          "name": "connectors",
+          "pattern": "connectors",
+          "target": "connectors"
+        },
+        {
+          "name": "warehouses",
+          "pattern": "warehouses",
+          "target": "warehouses"
+        },
+        {
+          "name": "databases",
+          "pattern": "databases",
+          "target": "databases"
+        },
+        {
+          "name": "shares",
+          "pattern": "shares",
+          "target": "shares"
+        },
+        {
+          "name": "snowflakeRoles",
+          "pattern": "roles",
+          "target": "snowflakeRoles"
+        },
+        {
+          "name": "requests",
+          "pattern": "requests",
+          "target": "requests"
+        },
+        {
+          "name": "admin",
+          "pattern": "admin/:tab:",
+          "target": "admin"
+        }
+      ],
+      "targets": {
+        "overview": {
+          "id": "overview",
+          "name": "Overview",
+          "level": 1
+        },
+        "accounts": {
+          "id": "accounts",
+          "name": "Accounts",
+          "level": 2
+        },
+        "connectors": {
+          "id": "connectors",
+          "name": "Connectors",
+          "level": 2
+        },
+        "warehouses": {
+          "id": "warehouses",
+          "name": "Warehouses",
+          "level": 2
+        },
+        "databases": {
+          "id": "databases",
+          "name": "Databases",
+          "level": 2
+        },
+        "shares": {
+          "id": "shares",
+          "name": "Shares",
+          "level": 2
+        },
+        "snowflakeRoles": {
+          "id": "snowflakeRoles",
+          "name": "SnowflakeRoles",
+          "level": 2
+        },
+        "requests": {
+          "id": "requests",
+          "name": "Requests",
+          "level": 2
+        },
+        "account": {
+          "id": "account",
+          "name": "AccountDetail",
+          "level": 3
+        },
+        "admin": {
+          "id": "admin",
+          "name": "Admin",
+          "level": 2
+        }
+      }
+    }
+  }
+}

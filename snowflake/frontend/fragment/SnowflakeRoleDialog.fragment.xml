@@ -1,0 +1,25 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="snowflakeRoleDialog" title="{= %{view>/form/snowflakeRole/edit} ? ${i18n>editSnowflakeRole} : ${i18n>newSnowflakeRole} }" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colAccount}" required="true"/>
+      <Select id="snowflakeRoleAccount" selectedKey="{view>/form/snowflakeRole/accountId}" forceSelection="false"
+        visible="{= !%{view>/form/snowflakeRole/edit} }" items="{path: 'view>/accountChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}"/>
+      </Select>
+      <Text text="{view>/form/snowflakeRole/accountName}" visible="{= !!%{view>/form/snowflakeRole/edit} }"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="snowflakeRoleName" value="{view>/form/snowflakeRole/name}" placeholder="ANALYST"/>
+      <Label text="{i18n>colPrivileges}" required="true"/>
+      <MultiComboBox selectedKeys="{path: 'view>/form/snowflakeRole/privileges', formatter: '.formatter.splitList'}"
+        selectionFinish=".onPrivileges" items="{path: 'view>/lists/privileges', templateShareable: false}">
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </MultiComboBox>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea value="{view>/form/snowflakeRole/description}" rows="2"/>
+      <Label text="{i18n>colActive}"/>
+      <Switch state="{view>/form/snowflakeRole/active}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="snowflakeRoleSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

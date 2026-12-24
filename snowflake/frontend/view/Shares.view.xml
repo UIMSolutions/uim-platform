@@ -1,0 +1,24 @@
+<mvc:View controllerName="uim.snowflake.controller.Shares" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="sharesPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>sharesHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <Title text="{i18n>navShares}" level="H3"/>
+        <ToolbarSpacer/>
+        <ComboBox selectedKey="{view>/filters/shares/accountId}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allAccounts}"
+          width="16rem" items="{path: 'view>/accountChoices', templateShareable: false}">
+          <core:Item key="{view>id}" text="{view>name}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/shares/status}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="11rem" items="{path: 'view>/lists/shareStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ToggleButton text="{i18n>onlyStale}" icon="sap-icon://history" press=".onToggleFilter"
+          pressed="{= ${view>/filters/shares/stale} === 'true' }"><customData><core:CustomData key="filter" value="stale"/><core:CustomData key="value" value="true"/></customData></ToggleButton>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <core:Fragment fragmentName="uim.snowflake.fragment.SharesTable" type="XML"/>
+    </content>
+  </Page>
+</mvc:View>

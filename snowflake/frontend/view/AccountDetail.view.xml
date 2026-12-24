@@ -1,0 +1,79 @@
+<mvc:View controllerName="uim.snowflake.controller.AccountDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="accountPage" title="{name}" showNavButton="true" navButtonPress=".onNavBack" class="sapUiResponsiveContentPadding">
+    <headerContent>
+      <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditAccount" visible="{session>/canManage}"/>
+      <Button text="{i18n>activate}" icon="sap-icon://activate" press=".onActivate"
+        visible="{parts: ['session>/canManage', {path: 'status', targetType: 'any'}], formatter: '.canActivate'}"/>
+      <Button text="{i18n>pause}" icon="sap-icon://media-pause" press=".onSuspend"
+        visible="{parts: ['session>/canManage', {path: 'status', targetType: 'any'}], formatter: '.canSuspend'}"/>
+      <Button text="{i18n>changeState}" icon="sap-icon://switch-views" press=".onAccountState" visible="{session>/canManage}"/>
+      <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteAccount" visible="{session>/canManage}"/>
+      <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+    </headerContent>
+    <content>
+      <ObjectHeader title="{name}" icon="sap-icon://cloud" responsive="true" backgroundDesign="Transparent"
+        number="{path: 'creditsPerHour', formatter: '.formatter.count'}" numberUnit="{i18n>creditsUnit}">
+        <attributes>
+          <ObjectAttribute title="{i18n>colRegion}" text="{region}"/>
+          <ObjectAttribute title="{i18n>colWarehouses}" text="{parts: [{path: 'runningWarehouses', targetType: 'any'}, {path: 'warehouses', targetType: 'any'}], formatter: '.formatter.ratio'}"/>
+        </attributes>
+        <statuses>
+          <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+            icon="{path: 'status', formatter: '.formatter.icon'}"/>
+        </statuses>
+      </ObjectHeader>
+      <MessageStrip text="{i18n>accountPendingHint}" type="Information" showIcon="true" class="sapUiSmallMarginBeginEnd"
+        visible="{path: 'status', targetType: 'any', formatter: '.isPending'}"/>
+      <MessageStrip text="{i18n>accountSuspendedHint}" type="Warning" showIcon="true" class="sapUiSmallMarginBeginEnd"
+        visible="{path: 'status', targetType: 'any', formatter: '.isSuspended'}"/>
+      <IconTabBar id="accountTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="info" text="{i18n>tabInfo}" icon="sap-icon://hint">
+            <form:SimpleForm layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4" columnsL="2" columnsXL="2">
+              <core:Title text="{i18n>sectionAccount}"/>
+              <Label text="{i18n>colId}"/>
+              <Text text="{id}" class="plMono"/>
+              <Label text="{i18n>colRegion}"/>
+              <Text text="{region}"/>
+              <Label text="{i18n>colEntitlement}"/>
+              <Text text="{entitlementSystemId}"/>
+              <Label text="{i18n>colOrganizationUrl}"/>
+              <Link text="{organizationUrl}" href="{organizationUrl}" target="_blank" rel="noopener noreferrer"/>
+              <Label text="{i18n>colActivationUrl}"/>
+              <Link text="{activationUrl}" href="{activationUrl}" target="_blank" rel="noopener noreferrer"/>
+              <Label text="{i18n>colActivated}"/>
+              <Text text="{path: 'activatedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+              <Label text="{i18n>colMetadata}"/>
+              <Text text="{path: 'metadata', formatter: '.formatter.prettyJson'}" class="plMono plPre"/>
+              <core:Title text="{i18n>sectionAdministrator}"/>
+              <Label text="{i18n>colName}"/>
+              <Text text="{adminFirstName} {adminLastName}"/>
+              <Label text="{i18n>colEmail}"/>
+              <Text text="{adminEmail}"/>
+              <Label text="{i18n>colCreated}"/>
+              <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+              <Label text="{i18n>colChanged}"/>
+              <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+            </form:SimpleForm>
+          </IconTabFilter>
+          <IconTabFilter key="connectors" text="{i18n>navConnectors}" icon="sap-icon://connected" count="{path: 'connectors', formatter: '.formatter.count'}">
+            <core:Fragment fragmentName="uim.snowflake.fragment.ConnectorsTable" type="XML"/>
+          </IconTabFilter>
+          <IconTabFilter key="warehouses" text="{i18n>navWarehouses}" icon="sap-icon://factory" count="{path: 'warehouses', formatter: '.formatter.count'}">
+            <core:Fragment fragmentName="uim.snowflake.fragment.WarehousesTable" type="XML"/>
+          </IconTabFilter>
+          <IconTabFilter key="databases" text="{i18n>navDatabases}" icon="sap-icon://database" count="{path: 'databases', formatter: '.formatter.count'}">
+            <core:Fragment fragmentName="uim.snowflake.fragment.DatabasesTable" type="XML"/>
+          </IconTabFilter>
+          <IconTabFilter key="shares" text="{i18n>colShares}" icon="sap-icon://share-2" count="{path: 'shares', formatter: '.formatter.count'}">
+            <core:Fragment fragmentName="uim.snowflake.fragment.SharesTable" type="XML"/>
+          </IconTabFilter>
+          <IconTabFilter key="snowflakeRoles" text="{i18n>tabRoles}" icon="sap-icon://permission" count="{path: 'snowflakeRoles', formatter: '.formatter.count'}">
+            <core:Fragment fragmentName="uim.snowflake.fragment.SnowflakeRolesTable" type="XML"/>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

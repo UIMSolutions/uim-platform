@@ -1,0 +1,27 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="requestDialog" title="{i18n>newRequest}" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <core:Title text="{i18n>sectionAccount}"/>
+      <Label text="{i18n>colAccountName}" required="true"/>
+      <Input id="requestAccountName" value="{view>/form/request/accountName}" placeholder="Marketing Insights"/>
+      <Label text="{i18n>colRegion}" required="true"/>
+      <Input id="requestRegion" value="{view>/form/request/region}" placeholder="aws-eu-central-1" showSuggestion="true"
+        startSuggestion="0" suggestionItems="{path: 'view>/lists/regions', templateShareable: false}">
+        <suggestionItems><core:Item key="{view>key}" text="{view>key}"/></suggestionItems>
+      </Input>
+      <core:Title text="{i18n>sectionAdministrator}"/>
+      <Label text="{i18n>colFirstName}" required="true"/>
+      <Input id="requestAdminFirstName" value="{view>/form/request/adminFirstName}"/>
+      <Label text="{i18n>colLastName}" required="true"/>
+      <Input id="requestAdminLastName" value="{view>/form/request/adminLastName}"/>
+      <Label text="{i18n>colEmail}" required="true"/>
+      <Input id="requestAdminEmail" value="{view>/form/request/adminEmail}" placeholder="ada@example.com" type="Email"/>
+      <Label text="{i18n>colMetadata}"/>
+      <TextArea value="{view>/form/request/metadata}" rows="3" placeholder="\{&quot;costCenter&quot;: &quot;4711&quot;\}" class="plMono"/>
+      <Label text=""/>
+      <Text text="{i18n>requestHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="requestSave" text="{i18n>request}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

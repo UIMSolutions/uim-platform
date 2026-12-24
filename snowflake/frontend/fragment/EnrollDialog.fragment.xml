@@ -1,0 +1,14 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="enrollDialog" title="{i18n>enrollConnector}" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colConnector}"/>
+      <Text text="{view>/form/enroll/number}"/>
+      <Label text="{i18n>colBdcTenant}"/>
+      <Input id="enrollBdcTenantId" value="{view>/form/enroll/bdcTenantId}"/>
+      <Label text=""/>
+      <Text text="{i18n>enrollHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="enrollSave" text="{i18n>enroll}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

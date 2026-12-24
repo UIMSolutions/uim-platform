@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Table id="databasesTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+    sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noDatabases}"
+    items="{path: '/Databases', parameters: {$orderby: 'name'}, suspended: true}">
+    <headerToolbar>
+      <OverflowToolbar>
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="databasesTable"/></customData>
+        </SearchField>
+        <ToolbarSpacer/>
+        <Button id="createDatabase" text="{i18n>newDatabase}" icon="sap-icon://add" type="Emphasized" press=".onCreate"
+          visible="{session>/canManage}"><customData><core:CustomData key="dialog" value="database"/></customData></Button>
+        <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="databasesTable"/><core:CustomData key="dialog" value="database"/></customData></Button>
+        <Button text="{i18n>restore}" icon="sap-icon://undo" press=".onOperation" visible="{session>/canManage}"><customData><core:CustomData key="table" value="databasesTable"/><core:CustomData key="action" value="RestoreDatabase"/></customData></Button>
+        <Button text="{i18n>drop}" icon="sap-icon://delete" press=".onOperation" visible="{session>/canManage}"><customData><core:CustomData key="table" value="databasesTable"/><core:CustomData key="action" value="DropDatabase"/></customData></Button>
+        <Button text="{i18n>changeState}" icon="sap-icon://switch-views" press=".onChangeState" visible="{session>/canManage}"><customData><core:CustomData key="table" value="databasesTable"/><core:CustomData key="resource" value="databases"/></customData></Button>
+        <Button text="{i18n>removeEntry}" icon="sap-icon://eraser" press=".onDeleteRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="databasesTable"/><core:CustomData key="resource" value="databases"/></customData></Button>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+    </headerToolbar>
+    <columns>
+      <Column width="18rem"><Text text="{i18n>colDatabase}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" visible="{= ${view>/accountId} === '' }"><Text text="{i18n>colAccount}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colStatus}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="9rem"><Text text="{i18n>colRetention}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colRestorable}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+    </columns>
+    <items>
+      <ColumnListItem>
+        <ObjectIdentifier title="{name}" text="{comment}"/>
+        <Text text="{accountName}"/>
+        <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+          icon="{path: 'status', formatter: '.formatter.icon'}"/>
+        <Text text="{path: 'retentionDays', formatter: '.formatter.count'}"/>
+        <Text text="{path: 'restorableUntil', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+        <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+      </ColumnListItem>
+    </items>
+  </Table>
+</core:FragmentDefinition>

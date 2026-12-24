@@ -1,0 +1,18 @@
+<mvc:View controllerName="uim.snowflake.controller.SnowflakeRoles" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="snowflakeRolesPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>snowflakeRolesHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <Title text="{i18n>navSnowflakeRoles}" level="H3"/>
+        <ToolbarSpacer/>
+        <ComboBox selectedKey="{view>/filters/snowflakeRoles/accountId}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allAccounts}"
+          width="16rem" items="{path: 'view>/accountChoices', templateShareable: false}">
+          <core:Item key="{view>id}" text="{view>name}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <core:Fragment fragmentName="uim.snowflake.fragment.SnowflakeRolesTable" type="XML"/>
+    </content>
+  </Page>
+</mvc:View>

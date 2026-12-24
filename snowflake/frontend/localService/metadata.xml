@@ -1,0 +1,775 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.snowflake" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Account">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="region" Type="Edm.String"/>
+        <Property Name="adminEmail" Type="Edm.String"/>
+        <Property Name="adminFirstName" Type="Edm.String"/>
+        <Property Name="adminLastName" Type="Edm.String"/>
+        <Property Name="organizationUrl" Type="Edm.String"/>
+        <Property Name="activationUrl" Type="Edm.String"/>
+        <Property Name="entitlementSystemId" Type="Edm.String"/>
+        <Property Name="metadata" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="activatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="connectors" Type="Edm.Int32"/>
+        <Property Name="warehouses" Type="Edm.Int32"/>
+        <Property Name="runningWarehouses" Type="Edm.Int32"/>
+        <Property Name="creditsPerHour" Type="Edm.Int32"/>
+        <Property Name="databases" Type="Edm.Int32"/>
+        <Property Name="shares" Type="Edm.Int32"/>
+        <Property Name="snowflakeRoles" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Connector">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="accountId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="invitationLink" Type="Edm.String"/>
+        <Property Name="bdcTenantId" Type="Edm.String"/>
+        <Property Name="metadata" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="enrolledAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="accountName" Type="Edm.String"/>
+        <Property Name="shares" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Warehouse">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="accountId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="comment" Type="Edm.String"/>
+        <Property Name="size" Type="Edm.String"/>
+        <Property Name="autoSuspend" Type="Edm.Int32"/>
+        <Property Name="autoResume" Type="Edm.Boolean"/>
+        <Property Name="metadata" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="accountName" Type="Edm.String"/>
+        <Property Name="creditsPerHour" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Database">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="accountId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="comment" Type="Edm.String"/>
+        <Property Name="retentionDays" Type="Edm.Int32"/>
+        <Property Name="metadata" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="droppedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="accountName" Type="Edm.String"/>
+        <Property Name="restorableUntil" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Share">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="accountId" Type="Edm.String"/>
+        <Property Name="connectorId" Type="Edm.String"/>
+        <Property Name="dataProductId" Type="Edm.String"/>
+        <Property Name="shareName" Type="Edm.String"/>
+        <Property Name="comment" Type="Edm.String"/>
+        <Property Name="tableCount" Type="Edm.Int32"/>
+        <Property Name="metadata" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="sharedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="lastSyncAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="accountName" Type="Edm.String"/>
+        <Property Name="connectorName" Type="Edm.String"/>
+        <Property Name="stale" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="SnowflakeRole">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="accountId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="privileges" Type="Collection(Edm.String)"/>
+        <Property Name="privilegesText" Type="Edm.String"/>
+        <Property Name="active" Type="Edm.Boolean"/>
+        <Property Name="metadata" Type="Edm.String"/>
+        <Property Name="accountName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="ProvisioningRequest">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="accountName" Type="Edm.String"/>
+        <Property Name="region" Type="Edm.String"/>
+        <Property Name="adminEmail" Type="Edm.String"/>
+        <Property Name="adminFirstName" Type="Edm.String"/>
+        <Property Name="adminLastName" Type="Edm.String"/>
+        <Property Name="metadata" Type="Edm.String"/>
+        <Property Name="requestedBy" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="resultAccountId" Type="Edm.String"/>
+        <Property Name="errorMessage" Type="Edm.String"/>
+        <Property Name="completedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="resultAccountName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxAccounts" Type="Edm.Int32"/>
+        <Property Name="maxWarehouses" Type="Edm.Int32"/>
+        <Property Name="maxUsers" Type="Edm.Int32"/>
+        <Property Name="accountQuota" Type="Edm.Int32"/>
+        <Property Name="warehouseQuota" Type="Edm.Int32"/>
+        <Property Name="userQuota" Type="Edm.Int32"/>
+        <Property Name="accounts" Type="Edm.Int32"/>
+        <Property Name="warehouses" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="accounts" Type="Edm.Int32"/>
+        <Property Name="activeAccounts" Type="Edm.Int32"/>
+        <Property Name="pendingAccounts" Type="Edm.Int32"/>
+        <Property Name="suspendedAccounts" Type="Edm.Int32"/>
+        <Property Name="failedAccounts" Type="Edm.Int32"/>
+        <Property Name="connectors" Type="Edm.Int32"/>
+        <Property Name="activeConnectors" Type="Edm.Int32"/>
+        <Property Name="connectorErrors" Type="Edm.Int32"/>
+        <Property Name="warehouses" Type="Edm.Int32"/>
+        <Property Name="runningWarehouses" Type="Edm.Int32"/>
+        <Property Name="creditsPerHour" Type="Edm.Int32"/>
+        <Property Name="alwaysOnWarehouses" Type="Edm.Int32"/>
+        <Property Name="databases" Type="Edm.Int32"/>
+        <Property Name="droppedDatabases" Type="Edm.Int32"/>
+        <Property Name="shares" Type="Edm.Int32"/>
+        <Property Name="activeShares" Type="Edm.Int32"/>
+        <Property Name="shareErrors" Type="Edm.Int32"/>
+        <Property Name="staleShares" Type="Edm.Int32"/>
+        <Property Name="sharedTables" Type="Edm.Int32"/>
+        <Property Name="snowflakeRoles" Type="Edm.Int32"/>
+        <Property Name="requests" Type="Edm.Int32"/>
+        <Property Name="openRequests" Type="Edm.Int32"/>
+        <Property Name="failedRequests" Type="Edm.Int32"/>
+        <Property Name="completedLast24h" Type="Edm.Int32"/>
+        <Property Name="accountQuota" Type="Edm.Int32"/>
+        <Property Name="warehouseQuota" Type="Edm.Int32"/>
+        <Property Name="tenants" Type="Edm.Int32"/>
+        <Property Name="suspendedTenants" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="changesLast24h" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="logWarningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+        <Property Name="databases" Type="Edm.Int32"/>
+        <Property Name="requests" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="accounts" Type="Edm.Int32"/>
+        <Property Name="connectors" Type="Edm.Int32"/>
+        <Property Name="warehouses" Type="Edm.Int32"/>
+        <Property Name="databases" Type="Edm.Int32"/>
+        <Property Name="shares" Type="Edm.Int32"/>
+        <Property Name="snowflakeRoles" Type="Edm.Int32"/>
+        <Property Name="requests" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="ActivateAccount" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="organizationUrl" Type="Edm.String"/>
+        <Parameter Name="activationUrl" Type="Edm.String"/>
+        <ReturnType Type="uim.snowflake.Account"/>
+      </Action>
+      <Action Name="SuspendAccount" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.snowflake.Account"/>
+      </Action>
+      <Action Name="EnrollConnector" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="bdcTenantId" Type="Edm.String"/>
+        <ReturnType Type="uim.snowflake.Connector"/>
+      </Action>
+      <Action Name="RevokeConnector" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.snowflake.Connector"/>
+      </Action>
+      <Action Name="StartWarehouse" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.snowflake.Warehouse"/>
+      </Action>
+      <Action Name="SuspendWarehouse" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.snowflake.Warehouse"/>
+      </Action>
+      <Action Name="DropDatabase" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.snowflake.Database"/>
+      </Action>
+      <Action Name="RestoreDatabase" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.snowflake.Database"/>
+      </Action>
+      <Action Name="SyncShare" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.snowflake.Share"/>
+      </Action>
+      <Action Name="RevokeShare" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.snowflake.Share"/>
+      </Action>
+      <Action Name="ProcessRequest" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.snowflake.ProvisioningRequest"/>
+      </Action>
+      <Action Name="CompleteRequest" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="resultAccountId" Type="Edm.String"/>
+        <ReturnType Type="uim.snowflake.ProvisioningRequest"/>
+      </Action>
+      <Action Name="FailRequest" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="errorMessage" Type="Edm.String"/>
+        <ReturnType Type="uim.snowflake.ProvisioningRequest"/>
+      </Action>
+      <Action Name="CancelRequest" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.snowflake.ProvisioningRequest"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.snowflake.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.snowflake.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.snowflake.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.snowflake.SeedResult"/>
+      </Action>
+      <EntityContainer Name="SnowflakeService">
+        <EntitySet Name="Accounts" EntityType="uim.snowflake.Account"/>
+        <EntitySet Name="Connectors" EntityType="uim.snowflake.Connector"/>
+        <EntitySet Name="Warehouses" EntityType="uim.snowflake.Warehouse"/>
+        <EntitySet Name="Databases" EntityType="uim.snowflake.Database"/>
+        <EntitySet Name="Shares" EntityType="uim.snowflake.Share"/>
+        <EntitySet Name="SnowflakeRoles" EntityType="uim.snowflake.SnowflakeRole"/>
+        <EntitySet Name="ProvisioningRequests" EntityType="uim.snowflake.ProvisioningRequest"/>
+        <EntitySet Name="Tenants" EntityType="uim.snowflake.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.snowflake.User"/>
+        <EntitySet Name="Roles" EntityType="uim.snowflake.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.snowflake.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.snowflake.Statistic"/>
+        <ActionImport Name="ActivateAccount" Action="uim.snowflake.ActivateAccount"/>
+        <ActionImport Name="SuspendAccount" Action="uim.snowflake.SuspendAccount"/>
+        <ActionImport Name="EnrollConnector" Action="uim.snowflake.EnrollConnector"/>
+        <ActionImport Name="RevokeConnector" Action="uim.snowflake.RevokeConnector"/>
+        <ActionImport Name="StartWarehouse" Action="uim.snowflake.StartWarehouse"/>
+        <ActionImport Name="SuspendWarehouse" Action="uim.snowflake.SuspendWarehouse"/>
+        <ActionImport Name="DropDatabase" Action="uim.snowflake.DropDatabase"/>
+        <ActionImport Name="RestoreDatabase" Action="uim.snowflake.RestoreDatabase"/>
+        <ActionImport Name="SyncShare" Action="uim.snowflake.SyncShare"/>
+        <ActionImport Name="RevokeShare" Action="uim.snowflake.RevokeShare"/>
+        <ActionImport Name="ProcessRequest" Action="uim.snowflake.ProcessRequest"/>
+        <ActionImport Name="CompleteRequest" Action="uim.snowflake.CompleteRequest"/>
+        <ActionImport Name="FailRequest" Action="uim.snowflake.FailRequest"/>
+        <ActionImport Name="CancelRequest" Action="uim.snowflake.CancelRequest"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.snowflake.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.snowflake.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.snowflake.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.snowflake.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.snowflake.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/region"><Annotation Term="Common.Label" String="Region"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/adminEmail"><Annotation Term="Common.Label" String="Administrator E-Mail"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/adminFirstName"><Annotation Term="Common.Label" String="Administrator First Name"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/adminLastName"><Annotation Term="Common.Label" String="Administrator Last Name"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/organizationUrl"><Annotation Term="Common.Label" String="Organization URL"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/activationUrl"><Annotation Term="Common.Label" String="Activation URL"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/entitlementSystemId"><Annotation Term="Common.Label" String="Entitlement System"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/metadata"><Annotation Term="Common.Label" String="Metadata (JSON)"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/activatedAt"><Annotation Term="Common.Label" String="Activated At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/connectors"><Annotation Term="Common.Label" String="Connectors"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/warehouses"><Annotation Term="Common.Label" String="Warehouses"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/runningWarehouses"><Annotation Term="Common.Label" String="Running Warehouses"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/creditsPerHour"><Annotation Term="Common.Label" String="Credits per Hour"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/databases"><Annotation Term="Common.Label" String="Databases"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/shares"><Annotation Term="Common.Label" String="Shares"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/snowflakeRoles"><Annotation Term="Common.Label" String="Snowflake Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Account">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Account"/><PropertyValue Property="TypeNamePlural" String="Accounts"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="warehouses"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="creditsPerHour"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="databases"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="shares"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activatedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>region</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeService/Accounts">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.Connector/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/accountId"><Annotation Term="Common.Label" String="Account"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/invitationLink"><Annotation Term="Common.Label" String="Invitation Link"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/bdcTenantId"><Annotation Term="Common.Label" String="BDC Tenant"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/metadata"><Annotation Term="Common.Label" String="Metadata (JSON)"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/enrolledAt"><Annotation Term="Common.Label" String="Enrolled At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/accountName"><Annotation Term="Common.Label" String="Account Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/shares"><Annotation Term="Common.Label" String="Shares"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Connector">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Zero-Copy Connector"/><PropertyValue Property="TypeNamePlural" String="Zero-Copy Connectors"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="bdcTenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="accountName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="bdcTenantId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="shares"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="enrolledAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>accountId</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeService/Connectors">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/accountId"><Annotation Term="Common.Label" String="Account"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/comment"><Annotation Term="Common.Label" String="Comment"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/size"><Annotation Term="Common.Label" String="Size"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/autoSuspend"><Annotation Term="Common.Label" String="Auto Suspend (s)"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/autoResume"><Annotation Term="Common.Label" String="Auto Resume"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/metadata"><Annotation Term="Common.Label" String="Metadata (JSON)"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/accountName"><Annotation Term="Common.Label" String="Account Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/creditsPerHour"><Annotation Term="Common.Label" String="Credits per Hour"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Warehouse">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Warehouse"/><PropertyValue Property="TypeNamePlural" String="Warehouses"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="size"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="accountName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="size"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="creditsPerHour"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="autoSuspend"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="autoResume"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>accountId</PropertyPath><PropertyPath>size</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeService/Warehouses">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.Database/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/accountId"><Annotation Term="Common.Label" String="Account"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/comment"><Annotation Term="Common.Label" String="Comment"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/retentionDays"><Annotation Term="Common.Label" String="Retention (Days)"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/metadata"><Annotation Term="Common.Label" String="Metadata (JSON)"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/droppedAt"><Annotation Term="Common.Label" String="Dropped At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/accountName"><Annotation Term="Common.Label" String="Account Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/restorableUntil"><Annotation Term="Common.Label" String="Restorable Until"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Database/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Database">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Database"/><PropertyValue Property="TypeNamePlural" String="Databases"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="comment"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="accountName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="retentionDays"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="restorableUntil"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>accountId</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeService/Databases">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.Share/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/accountId"><Annotation Term="Common.Label" String="Account"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/connectorId"><Annotation Term="Common.Label" String="Connector"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/dataProductId"><Annotation Term="Common.Label" String="Data Product"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/shareName"><Annotation Term="Common.Label" String="Share"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/comment"><Annotation Term="Common.Label" String="Comment"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/tableCount"><Annotation Term="Common.Label" String="Tables"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/metadata"><Annotation Term="Common.Label" String="Metadata (JSON)"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/sharedAt"><Annotation Term="Common.Label" String="Shared At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/lastSyncAt"><Annotation Term="Common.Label" String="Last Synchronization"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/accountName"><Annotation Term="Common.Label" String="Account Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/connectorName"><Annotation Term="Common.Label" String="Connector Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/stale"><Annotation Term="Common.Label" String="Not Synchronized"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Share/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Share">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Data Product Share"/><PropertyValue Property="TypeNamePlural" String="Data Product Shares"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="shareName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dataProductId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="shareName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dataProductId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="accountName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="connectorName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tableCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastSyncAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>accountId</PropertyPath><PropertyPath>connectorId</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeService/Shares">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/accountId"><Annotation Term="Common.Label" String="Account"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/privileges"><Annotation Term="Common.Label" String="Privileges"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/privilegesText"><Annotation Term="Common.Label" String="Privileges"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/active"><Annotation Term="Common.Label" String="Active"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/metadata"><Annotation Term="Common.Label" String="Metadata (JSON)"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/accountName"><Annotation Term="Common.Label" String="Account Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeRole">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Snowflake Role"/><PropertyValue Property="TypeNamePlural" String="Snowflake Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="privilegesText"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="accountName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="privilegesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="active"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>accountId</PropertyPath><PropertyPath>active</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeService/SnowflakeRoles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/accountName"><Annotation Term="Common.Label" String="Account Name"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/region"><Annotation Term="Common.Label" String="Region"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/adminEmail"><Annotation Term="Common.Label" String="Administrator E-Mail"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/adminFirstName"><Annotation Term="Common.Label" String="Administrator First Name"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/adminLastName"><Annotation Term="Common.Label" String="Administrator Last Name"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/metadata"><Annotation Term="Common.Label" String="Metadata (JSON)"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/requestedBy"><Annotation Term="Common.Label" String="Requested By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/status"><Annotation Term="Common.Label" String="Status"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/resultAccountId"><Annotation Term="Common.Label" String="Account"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/errorMessage"><Annotation Term="Common.Label" String="Error"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/completedAt"><Annotation Term="Common.Label" String="Completed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/resultAccountName"><Annotation Term="Common.Label" String="Resulting Account"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.ProvisioningRequest">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Provisioning Request"/><PropertyValue Property="TypeNamePlural" String="Provisioning Requests"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="accountName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="accountName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="requestedBy"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="completedAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>region</PropertyPath><PropertyPath>status</PropertyPath><PropertyPath>requestedBy</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeService/ProvisioningRequests">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/maxAccounts"><Annotation Term="Common.Label" String="Max. Accounts"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/maxWarehouses"><Annotation Term="Common.Label" String="Max. Warehouses"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/maxUsers"><Annotation Term="Common.Label" String="Max. Users"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/accountQuota"><Annotation Term="Common.Label" String="Account Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/warehouseQuota"><Annotation Term="Common.Label" String="Warehouse Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/userQuota"><Annotation Term="Common.Label" String="User Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/accounts"><Annotation Term="Common.Label" String="Accounts"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/warehouses"><Annotation Term="Common.Label" String="Warehouses"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="accounts"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="warehouses"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.snowflake.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.snowflake.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.snowflake.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.snowflake.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.snowflake.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.snowflake.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.snowflake.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.snowflake.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.snowflake.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.snowflake.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.snowflake.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.snowflake.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/accounts"><Annotation Term="Common.Label" String="Accounts"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/activeAccounts"><Annotation Term="Common.Label" String="Active Accounts"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/pendingAccounts"><Annotation Term="Common.Label" String="Pending Accounts"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/suspendedAccounts"><Annotation Term="Common.Label" String="Suspended Accounts"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/failedAccounts"><Annotation Term="Common.Label" String="Failed Accounts"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/connectors"><Annotation Term="Common.Label" String="Connectors"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/activeConnectors"><Annotation Term="Common.Label" String="Active Connectors"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/connectorErrors"><Annotation Term="Common.Label" String="Connector Errors"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/warehouses"><Annotation Term="Common.Label" String="Warehouses"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/runningWarehouses"><Annotation Term="Common.Label" String="Running Warehouses"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/creditsPerHour"><Annotation Term="Common.Label" String="Credits Per Hour"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/alwaysOnWarehouses"><Annotation Term="Common.Label" String="Always On Warehouses"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/databases"><Annotation Term="Common.Label" String="Databases"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/droppedDatabases"><Annotation Term="Common.Label" String="Dropped Databases"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/shares"><Annotation Term="Common.Label" String="Shares"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/activeShares"><Annotation Term="Common.Label" String="Active Shares"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/shareErrors"><Annotation Term="Common.Label" String="Share Errors"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/staleShares"><Annotation Term="Common.Label" String="Stale Shares"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/sharedTables"><Annotation Term="Common.Label" String="Shared Tables"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/snowflakeRoles"><Annotation Term="Common.Label" String="Snowflake Roles"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/requests"><Annotation Term="Common.Label" String="Requests"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/openRequests"><Annotation Term="Common.Label" String="Open Requests"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/failedRequests"><Annotation Term="Common.Label" String="Failed Requests"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/completedLast24h"><Annotation Term="Common.Label" String="Completed (24 h)"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/accountQuota"><Annotation Term="Common.Label" String="Account Quota"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/warehouseQuota"><Annotation Term="Common.Label" String="Warehouse Quota"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/changesLast24h"><Annotation Term="Common.Label" String="Changes (24 h)"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic/logWarningsLast24h"><Annotation Term="Common.Label" String="Log Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.snowflake.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="accounts"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeAccounts"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="pendingAccounts"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="suspendedAccounts"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedAccounts"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="connectors"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeConnectors"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="connectorErrors"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.snowflake.SnowflakeService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Snowflake Connect"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>
