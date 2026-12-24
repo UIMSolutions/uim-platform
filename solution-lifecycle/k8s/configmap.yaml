@@ -2,6 +2,19 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: solution-lifecycle-config
+  namespace: uim-platform
+  labels:
+    app: uim-solution-lifecycle-platform-service
+    component: solution-lifecycle
 data:
   SOLUTION_LIFECYCLE_HOST: "0.0.0.0"
   SOLUTION_LIFECYCLE_PORT: "8097"
+  # sqlite on the volume /data (one replica) | mongodb (several replicas, SOLUTION_LIFECYCLE_MONGO_URI in the secret)
+  SOLUTION_LIFECYCLE_STORAGE: "sqlite"
+  SOLUTION_LIFECYCLE_DATABASE_FILE: "/data/solution-lifecycle.db"
+  SOLUTION_LIFECYCLE_FRONTEND_DIR: "/app/frontend"
+  # built-in login (users, roles, tenants); an XSUAA binding switches to XSUAA
+  SOLUTION_LIFECYCLE_AUTH_MODE: "jwt"
+  SOLUTION_LIFECYCLE_DEFAULT_LANGUAGE: "en"
+  SOLUTION_LIFECYCLE_OPERATION_RETENTION_DAYS: "90"
+  SOLUTION_LIFECYCLE_LOG_RETENTION_DAYS: "30"

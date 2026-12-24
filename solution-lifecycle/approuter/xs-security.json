@@ -1,0 +1,96 @@
+{
+  "xsappname": "uim-solution-lifecycle",
+  "tenant-mode": "dedicated",
+  "description": "UIM Solution Lifecycle — business situations detected from source systems, resolved by automation rules and actions or by processors",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Read",
+      "description": "Read situations, situation templates, automation rules, actions and the key figures"
+    },
+    {
+      "name": "$XSAPPNAME.Deploy",
+      "description": "Raise, assign, resolve, escalate and dismiss situations and apply the rules (includes Read)"
+    },
+    {
+      "name": "$XSAPPNAME.Manage",
+      "description": "Create, change and delete situation templates, automation rules and actions, delete situations, demo content and housekeeping (includes Process)"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Users and roles of the built-in login, the tenant registry and the audit log"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "Read only",
+      "scope-references": [
+        "$XSAPPNAME.Read"
+      ]
+    },
+    {
+      "name": "Deployer",
+      "description": "Process situations",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Deploy"
+      ]
+    },
+    {
+      "name": "SolutionManager",
+      "description": "Situation templates, automation rules and actions",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Deploy",
+        "$XSAPPNAME.Manage"
+      ]
+    },
+    {
+      "name": "Administrator",
+      "description": "Everything",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Deploy",
+        "$XSAPPNAME.Manage",
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "SolutionLifecycleViewer",
+      "role-template-references": [
+        "$XSAPPNAME.Viewer"
+      ]
+    },
+    {
+      "name": "SolutionLifecycleDeployer",
+      "role-template-references": [
+        "$XSAPPNAME.Deployer"
+      ]
+    },
+    {
+      "name": "SolutionLifecycleSolutionManager",
+      "role-template-references": [
+        "$XSAPPNAME.SolutionManager"
+      ]
+    },
+    {
+      "name": "SolutionLifecycleAdministrator",
+      "role-template-references": [
+        "$XSAPPNAME.Administrator"
+      ]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.hana.ondemand.com/**",
+      "https://*.cfapps.*.hana.ondemand.com/**",
+      "http://localhost:5000/**"
+    ]
+  },
+  "authorities": [
+    "$XSAPPNAME.Read",
+    "$XSAPPNAME.Deploy"
+  ]
+}

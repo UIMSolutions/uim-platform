@@ -1,43 +1,42 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: cloud-solution-lifecycle
+  name: uim-solution-lifecycle-platform-service
+  namespace: uim-platform
   labels:
-    app: cloud-solution-lifecycle
-    tier: platform-service
+    app: uim-solution-lifecycle-platform-service
+    component: solution-lifecycle
+    version: "1.0.0"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: cloud-solution-lifecycle
+      app: uim-solution-lifecycle-platform-service
   template:
     metadata:
       labels:
-        app: cloud-solution-lifecycle
-        tier: platform-service
+        app: uim-solution-lifecycle-platform-service
+        component: solution-lifecycle
     spec:
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        fsGroup: 1000
+        runAsUser: 999
+        fsGroup: 999
       containers:
-      - name: cloud-solution-lifecycle
+      - name: solution-lifecycle
         image: uim-solution-lifecycle-platform-service:latest
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8097
           name: http
-        env:
-        - name: SOLUTION_LIFECYCLE_HOST
-          valueFrom:
-            configMapKeyRef:
-              name: solution-lifecycle-config
-              key: SOLUTION_LIFECYCLE_HOST
-        - name: SOLUTION_LIFECYCLE_PORT
-          valueFrom:
-            configMapKeyRef:
-              name: solution-lifecycle-config
-              key: SOLUTION_LIFECYCLE_PORT
+        envFrom:
+        - configMapRef:
+            name: solution-lifecycle-config
+        - secretRef:
+            name: solution-lifecycle-secret
+        volumeMounts:
+        - name: data
+          mountPath: /data
         livenessProbe:
           httpGet:
             path: /api/v1/health
@@ -45,7 +44,6 @@ spec:
           initialDelaySeconds: 10
           periodSeconds: 30
           timeoutSeconds: 5
-          failureThreshold: 3
         readinessProbe:
           httpGet:
             path: /api/v1/health
@@ -53,11 +51,10 @@ spec:
           initialDelaySeconds: 5
           periodSeconds: 10
           timeoutSeconds: 3
-          failureThreshold: 3
         resources:
           requests:
             memory: "64Mi"
-            cpu: "100m"
+            cpu: "50m"
           limits:
             memory: "256Mi"
             cpu: "500m"
@@ -67,3 +64,22 @@ spec:
           capabilities:
             drop:
             - ALL
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: solution-lifecycle-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: solution-lifecycle-data
+  namespace: uim-platform
+  labels:
+    app: uim-solution-lifecycle-platform-service
+    component: solution-lifecycle
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
