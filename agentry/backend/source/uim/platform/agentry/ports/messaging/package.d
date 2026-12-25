@@ -7,4 +7,5 @@ module uim.platform.agentry.ports.messaging;
 
 public {
   import uim.platform.agentry.ports.messaging.publisher;
+  import uim.platform.agentry.ports.messaging.audit;
 }

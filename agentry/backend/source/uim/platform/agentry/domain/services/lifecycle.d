@@ -94,6 +94,28 @@ DeploymentStatus[] nextStatuses(DeploymentStatus from) pure nothrow {
   }
 }
 
+TransactionStatus[] nextStatuses(TransactionStatus from) pure nothrow {
+  final switch (from) with (TransactionStatus) {
+  case queued:
+    return [applied, failed, discarded];
+  case failed:
+    return [queued, discarded]; // retry
+  case applied, discarded:
+    return [];
+  }
+}
+
+PushStatus[] nextStatuses(PushStatus from) pure nothrow {
+  final switch (from) with (PushStatus) {
+  case draft:
+    return [sent, failed];
+  case failed:
+    return [sent];
+  case sent:
+    return [];
+  }
+}
+
 /// Backend connections may switch freely (the status reflects test results).
 ConnectionStatus[] nextStatuses(ConnectionStatus from) pure nothrow {
   return [ConnectionStatus.active, ConnectionStatus.inactive, ConnectionStatus.error, ConnectionStatus.testing];

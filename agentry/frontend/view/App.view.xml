@@ -1,7 +1,48 @@
 <mvc:View
   controllerName="uim.agentry.controller.App"
   xmlns:mvc="sap.ui.core.mvc"
+  xmlns:f="sap.f"
+  xmlns:tnt="sap.tnt"
   xmlns="sap.m"
-  displayBlock="true">
-  <App id="app" busy="{ui>/busy}"/>
+  displayBlock="true" height="100%">
+  <tnt:ToolPage id="toolPage" sideExpanded="false">
+    <tnt:header>
+      <f:ShellBar id="shellBar" title="{i18n>appTitle}" secondTitle="{session>/tenant}"
+        homeIconTooltip="{i18n>nav_overview}" homeIconPressed=".onHome"
+        showMenuButton="{session>/active}" menuButtonPressed=".onMenuPressed"
+        showNotifications="{session>/active}" notificationsPressed=".onNotificationsPressed"
+        notificationsNumber="{path: 'ui>/notifications/unread', formatter: '.formatter.badge'}"
+        avatarPressed=".onAvatarPressed">
+        <f:searchManager>
+          <f:SearchManager id="searchManager" placeholder="{i18n>searchPlaceholder}" enableSuggestions="true"
+            suggest=".onSearchSuggest" search=".onSearch" suggestionItems="{path: 'ui>/search', templateShareable: false}">
+            <f:suggestionItems>
+              <SuggestionItem key="{ui>key}" text="{ui>title}" description="{ui>type}" icon="{ui>icon}"/>
+            </f:suggestionItems>
+          </f:SearchManager>
+        </f:searchManager>
+        <f:additionalContent>
+          <OverflowToolbarButton id="helpButton" icon="sap-icon://sys-help" text="{i18n>help}" tooltip="{i18n>help}"
+            type="Transparent" press=".onHelp"/>
+        </f:additionalContent>
+        <f:profile>
+          <Avatar id="avatar" initials="{session>/initials}" displaySize="XS" tooltip="{session>/displayName}"
+            visible="{session>/active}"/>
+        </f:profile>
+      </f:ShellBar>
+    </tnt:header>
+    <tnt:sideContent>
+      <tnt:SideNavigation id="sideNavigation" itemSelect=".onNavItemSelect" selectedKey="{ui>/navKey}" visible="{session>/active}">
+        <tnt:NavigationList items="{ui>/navigation}">
+          <tnt:NavigationListItem key="{ui>key}" text="{ui>text}" icon="{ui>icon}" expanded="true"
+            selectable="{= !!${ui>key} }" items="{path: 'ui>items', templateShareable: false}">
+            <tnt:NavigationListItem key="{ui>key}" text="{ui>text}"/>
+          </tnt:NavigationListItem>
+        </tnt:NavigationList>
+      </tnt:SideNavigation>
+    </tnt:sideContent>
+    <tnt:mainContents>
+      <App id="pages" busy="{ui>/busy}" busyIndicatorDelay="300" visible="{session>/active}"/>
+    </tnt:mainContents>
+  </tnt:ToolPage>
 </mvc:View>

@@ -55,7 +55,7 @@ class MobileApplicationController : ManageHttpController {
     catch (PayloadException e)
       return errorResponse(e.msg, 400);
     dto.tenantId = precheck.tenantId;
-    dto.createdBy = UserId(req.headers.get("X-User-Id", ""));
+    dto.createdBy = userIdOf(req.headers.get("X-User-Id", ""));
 
     auto result = usecase.createMobileApplication(dto);
     if (!result.isSuccess)
@@ -95,7 +95,7 @@ class MobileApplicationController : ManageHttpController {
       return errorResponse(e.msg, 400);
     dto.applicationId = id;
     dto.tenantId = precheck.tenantId;
-    dto.updatedBy = UserId(req.headers.get("X-User-Id", ""));
+    dto.updatedBy = userIdOf(req.headers.get("X-User-Id", ""));
 
     auto result = usecase.updateMobileApplication(dto);
     if (!result.isSuccess)

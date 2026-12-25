@@ -103,7 +103,7 @@ class ManageBackendConnectionsUseCase : IManageBackendConnectionsUseCase {
       .set("statusCode", probeResult.statusCode)
       .set("latencyMs", probeResult.latencyMs)
       .set("message", probeResult.message);
-    events.publish(AgentryTopics.connectionTested, data.clone.set("tenantId", tenantId.value).set("id", id.value));
+    events.publish(AgentryTopics.connectionTested, data.clone.set("tenantId", tenantId.idText).set("id", id.value));
     return succeeded(conn.id.value, probeResult.reachable
         ? "Backend reachable (%d ms)".format(probeResult.latencyMs)
         : "Backend not reachable: " ~ probeResult.message, 200, data);

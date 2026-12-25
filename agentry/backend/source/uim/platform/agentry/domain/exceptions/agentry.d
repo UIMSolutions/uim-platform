@@ -40,3 +40,10 @@ class BusinessRuleException : AgentryException {
     super(msg, file, line);
   }
 }
+
+/// The caller may not do this (missing scope, foreign tenant). Mapped to HTTP 403.
+class AccessDeniedException : AgentryException {
+  this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow {
+    super(msg, file, line);
+  }
+}

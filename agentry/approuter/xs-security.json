@@ -1,28 +1,78 @@
 {
   "xsappname": "uim-agentry",
-  "tenant-mode": "dedicated",
+  "tenant-mode": "shared",
   "description": "UIM Agentry mobile platform",
   "scopes": [
-    { "name": "$XSAPPNAME.AgentryViewer", "description": "Read applications, devices, sync sessions and deployments" },
-    { "name": "$XSAPPNAME.AgentryAdmin", "description": "Manage applications, definitions, versions, devices, connections and deployments" }
+    {
+      "name": "$XSAPPNAME.AgentryViewer",
+      "description": "Read everything except the administration"
+    },
+    {
+      "name": "$XSAPPNAME.AgentryOperator",
+      "description": "Run syncs, process client transactions and send push messages"
+    },
+    {
+      "name": "$XSAPPNAME.AgentryAdmin",
+      "description": "Maintain everything including tenants and the audit log"
+    },
+    {
+      "name": "$XSAPPNAME.Callback",
+      "description": "Subscription callbacks of the SaaS registry",
+      "grant-as-authority-to-apps": [
+        "$XSAPPNAME(application,sap-provisioning,tenant-onboarding)"
+      ]
+    }
   ],
   "role-templates": [
     {
       "name": "AgentryViewer",
       "description": "Agentry viewer",
-      "scope-references": ["$XSAPPNAME.AgentryViewer"]
+      "scope-references": [
+        "$XSAPPNAME.AgentryViewer"
+      ]
+    },
+    {
+      "name": "AgentryOperator",
+      "description": "Agentry operator",
+      "scope-references": [
+        "$XSAPPNAME.AgentryOperator",
+        "$XSAPPNAME.AgentryViewer"
+      ]
     },
     {
       "name": "AgentryAdmin",
       "description": "Agentry administrator",
-      "scope-references": ["$XSAPPNAME.AgentryAdmin", "$XSAPPNAME.AgentryViewer"]
+      "scope-references": [
+        "$XSAPPNAME.AgentryAdmin",
+        "$XSAPPNAME.AgentryOperator",
+        "$XSAPPNAME.AgentryViewer"
+      ]
     }
   ],
   "role-collections": [
-    { "name": "UIM Agentry Viewer", "role-template-references": ["$XSAPPNAME.AgentryViewer"] },
-    { "name": "UIM Agentry Administrator", "role-template-references": ["$XSAPPNAME.AgentryAdmin"] }
+    {
+      "name": "UIM Agentry Viewer",
+      "role-template-references": [
+        "$XSAPPNAME.AgentryViewer"
+      ]
+    },
+    {
+      "name": "UIM Agentry Operator",
+      "role-template-references": [
+        "$XSAPPNAME.AgentryOperator"
+      ]
+    },
+    {
+      "name": "UIM Agentry Administrator",
+      "role-template-references": [
+        "$XSAPPNAME.AgentryAdmin"
+      ]
+    }
   ],
   "oauth2-configuration": {
-    "redirect-uris": ["https://*.hana.ondemand.com/**", "http://localhost:5000/**"]
+    "redirect-uris": [
+      "https://*.hana.ondemand.com/**",
+      "http://localhost:5000/**"
+    ]
   }
 }

@@ -1,17 +1,17 @@
 # Agentry Service
 
-A metadata-driven mobile application platform in the style of **SAP BTP Agentry**: author app definitions, release versions, enroll devices, track data synchronisation with SAP backends and roll out deployments.
+A metadata-driven mobile application platform in the style of **SAP BTP Agentry**: author app definitions, release versions, enroll devices, track data synchronisation with SAP backends and roll out deployments. Multi-tenant, with its own login, users and roles or with XSUAA on SAP BTP.
 
 - **Backend:** D + vibe.d 0.10.x, hexagonal / clean architecture
 - **Interfaces:** REST (`/api/v1`), vibe.d REST interface (`/rest/v1`), **OData v4** (`/odata/v4/agentry`), **command line** (`uim-agentry-cli`), **GtkD desktop GUI** (`uim-agentry-gui`)
-- **Frontend:** SAP Fiori 3 / UI5 app on the OData v4 service
-- **Deployment:** SAP BTP Cloud Foundry (`mta.yaml`, approuter + XSUAA), Docker/Podman, Kubernetes
+- **Frontend:** SAP Fiori 3 / OpenUI5 app in English and German: login, central search, notifications, help, user menu (profile, settings, language, password)
+- **Deployment:** SAP BTP Cloud Foundry (`mta.yaml`, approuter, XSUAA, SaaS registry), Docker/Podman, Kubernetes
 
 ## Project layout
 
 ```
 agentry/
-├── mta.yaml                    MTA descriptor: backend + approuter + XSUAA
+├── mta.yaml                    MTA descriptor: backend + approuter + XSUAA + SaaS registry
 ├── backend/                    D / vibe.d service
 │   ├── dub.sdl                 configurations: defaultRun (server), cli, gui, defaultTest …
 │   ├── config/default.json     default configuration
@@ -23,9 +23,10 @@ agentry/
 │       ├── ports/              driving (usecases, services, AgentryPorts) + driven (repositories, storages, messaging, gateways)
 │       ├── application/        use cases, statistics service, DTOs
 │       ├── persistence/        repositories, JSON snapshot storage, mappers, records
-│       ├── infrastructure/     configuration, logging, security (XSUAA/JWT), clients (backend probe), workers, DI container
+│       ├── infrastructure/     configuration, logging, security (gate, passwords, tokens), clients (backend probe), workers, DI container
 │       └── presentation/       http, rest, odata, web, cli, gui (+ shared payloads / tabular)
-├── frontend/                   SAP Fiori 3 / UI5 app (view, controller, model, i18n, localService, test)
+│   └── tests/api_test.py       end-to-end test of the HTTP APIs
+├── frontend/                   SAP Fiori 3 / OpenUI5 app; model/resources.js describes all lists, forms and actions
 ├── approuter/                  @sap/approuter: xs-app.json, xs-security.json, default-env.json (local only)
 └── k8s/                        Kubernetes manifests
 ```
@@ -56,9 +57,44 @@ Dependencies point inwards only. Every presentation adapter (REST, REST interfac
 | Device | enrolled → active ⇄ suspended → removed | inherits the application platform; a completed sync activates it and records the installed version |
 | Sync session | pending → inProgress → completed / failed / cancelled (failed → pending = retry) | suspended/removed devices may not sync; watchdog fails sessions running longer than `syncTimeoutMinutes` |
 | Backend connection | inactive / active / error / testing | `TestBackendConnection` probes the URL; changing the URL resets the status |
+| Metadata object | – | module, object, transaction, fetch, action, screen set, rule, report, step, tables, style, global; belongs to a draft definition; `GenerateAppDefinition` checks all references and compiles the document |
+| Data table | – | JSON records with unique keys; the revision increases when the records change |
+| Transmit configuration | – | connection behaviour of the client per network; the lowest priority number wins |
+| Client transaction | queued → applied / failed / discarded (failed → queued = retry) | captured on a device; suspended/removed devices are rejected |
+| Push message | draft → sent / failed | needs a push gateway, an application with push enabled and devices with a push token |
 | Deployment | pending → deploying → deployed / failed → rolledBack | only published versions; start resolves target devices by scope (device / group / tenant); rollback records the previously deployed version |
 
 Use case results map to HTTP status codes uniformly: `400` invalid input, `404` not found, `409` duplicate, `422` business rule / lifecycle violation.
+
+## Login, roles and tenants
+
+`authMode` selects who authenticates the callers. Every API request passes the `SecurityGate`; only the health check, `/auth/config`, `/auth/login` and the static files of the app are public.
+
+| Mode | Use | Identity |
+|---|---|---|
+| `jwt` (default) | standalone | built-in login: `POST /auth/login` returns a session token (HS256) |
+| `xsuaa` | SAP BTP, selected automatically by an XSUAA binding | RS256 token forwarded by the approuter; signature, expiry and audience are verified |
+| `open` | local development only | none: `X-Tenant-Id` / `X-User-Id` are trusted and everybody may do everything |
+
+**First start.** In the mode `jwt` the service creates the user `admin` in the provider tenant. Set `AGENTRY_ADMIN_PASSWORD`, or take the generated password from the log (it must be changed at the first login). Forgotten: `uim-agentry-cli users reset-password admin`.
+
+**Roles** bundle scopes; own roles can be added to the built-in ones.
+
+| Scope | Allows | viewer | operator | developer | administrator |
+|---|---|---|---|---|---|
+| `Read` | see everything except the administration | ✓ | ✓ | ✓ | ✓ |
+| `Operate` | sync sessions, client transactions, push messages, connection tests | | ✓ | ✓ | ✓ |
+| `Manage` | applications, metadata, versions, devices, connections, deployments | | | ✓ | ✓ |
+| `Admin` | users, roles, audit log; in the provider tenant also tenants | | | | ✓ |
+
+On SAP BTP the scopes come from the role collections: `AgentryViewer` → `Read`, `AgentryOperator` → `Read`, `Operate`, `AgentryAdmin` → all. Users and roles are then maintained in the cockpit and hidden in the app.
+
+- Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes. `maxFailedLogins` failures lock a user for `lockMinutes`.
+- Role changes and locks apply to open sessions at once; a new password ends all other sessions.
+- The last active administrator cannot be deleted, locked or demoted.
+- Every change and every login attempt is written to the audit log.
+
+**Tenants** are completely separated; the tenant always comes from the verified session, never from the request. Administrators of the provider tenant create tenants with a first administrator, plan (`free`, `standard`, `enterprise`) and limits, suspend them, or delete them **with all data**. On SAP BTP the SaaS registry does this through `/callback/v1.0/tenants/{id}` when a subaccount subscribes or unsubscribes.
 
 ## Building and running
 
@@ -68,6 +104,7 @@ dub build                      # server  → build/uim-agentry-platform-service
 dub build --config=cli         # CLI     → build/uim-agentry-cli
 dub build --config=gui         # GtkD    → build/uim-agentry-gui   (needs GTK 3.24)
 dub test                       # unit tests
+python3 tests/api_test.py      # end-to-end test of the APIs (starts its own server on temporary data)
 ```
 
 Server, CLI and GUI share the same data when `storage` is `file` (one JSON snapshot per collection in `dataDir`, written atomically and reloaded when another process changes it).
@@ -91,7 +128,12 @@ uim-agentry-cli deployments create --version=<verId> --scope=group --group=north
 uim-agentry-cli deployments start <depId>
 uim-agentry-cli connections test <conId>
 uim-agentry-cli stats --json
+uim-agentry-cli metadata create --body='{"definitionId":"<defId>","type":"module","name":"Work"}'
+uim-agentry-cli tenants list
+uim-agentry-cli users reset-password admin
 ```
+
+CLI and GUI work directly on the data directory and do not ask for a login: protect it with file permissions.
 
 Exit codes: `0` success, `1` rejected by the service, `2` usage error.
 
@@ -111,24 +153,46 @@ Precedence (lowest → highest): compiled defaults → `config/default.json` (or
 | `probeTimeoutSeconds` | `AGENTRY_PROBE_TIMEOUT` | `5` (`0` disables connectivity tests) |
 | `watchdogIntervalMinutes` | `AGENTRY_WATCHDOG_INTERVAL` | `0` (off) |
 | `syncTimeoutMinutes` | `AGENTRY_SYNC_TIMEOUT` | `60` |
-| `watchdogTenants` | `AGENTRY_WATCHDOG_TENANTS` | `default` |
+| `watchdogTenants` | `AGENTRY_WATCHDOG_TENANTS` | `default` (in addition to all active tenants) |
+| `authMode` | `AGENTRY_AUTH_MODE` | `jwt` |
+| `jwtSecret` | `AGENTRY_JWT_SECRET` | random per start; at least 32 characters. Set it to keep sessions over restarts |
+| `tokenTtlMinutes` | `AGENTRY_TOKEN_TTL` | `480` |
+| `adminUser` / `adminPassword` | `AGENTRY_ADMIN_USER` / `AGENTRY_ADMIN_PASSWORD` | `admin` / generated |
+| `passwordIterations` | `AGENTRY_PASSWORD_ITERATIONS` | `600000` |
+| `minPasswordLength` | `AGENTRY_MIN_PASSWORD_LENGTH` | `10` (at least 8) |
+| `maxFailedLogins` / `lockMinutes` | `AGENTRY_MAX_FAILED_LOGINS` / `AGENTRY_LOCK_MINUTES` | `5` / `15` |
+| `providerTenant` | `AGENTRY_PROVIDER_TENANT` | `defaultTenant`; on BTP the subaccount of the XSUAA instance |
+| `pushGatewayUrl` / `pushGatewayToken` | `AGENTRY_PUSH_GATEWAY_URL` / `AGENTRY_PUSH_GATEWAY_TOKEN` | – (push disabled) |
+| `tenantUrlSuffix` | `AGENTRY_TENANT_URL_SUFFIX` | – (host suffix of subscriber URLs) |
 
-The tenant is taken from the XSUAA JWT (`zid`) when present, otherwise from `X-Tenant-Id`; the acting user from the token or `X-User-Id`. **JWT signatures are not verified by the backend** — it relies on the approuter; do not expose it directly.
+Keep secrets out of `config/default.json`; pass them by environment. Serve the app over HTTPS only: passwords and tokens are sent as they are.
+
+The push gateway is a service of your own that forwards to APNs, FCM or WNS. It receives `POST {deviceToken, platform, title, body, messageId}` and answers 2xx if it accepts the message.
 
 ## APIs
 
 ### OData v4 — `/odata/v4/agentry/`
 
-Entity sets (full CRUD, `$filter $orderby $select $top $skip $count $search`): `MobileApplications`, `AppDefinitions`, `AppVersions`, `Devices`, `SyncSessions`, `BackendConnections`, `Deployments`; singleton `Statistics`.
+Entity sets (full CRUD, `$filter $orderby $select $top $skip $count $search`): `MobileApplications`, `AppDefinitions`, `AppVersions`, `Devices`, `SyncSessions`, `BackendConnections`, `Deployments`, `MetadataObjects`, `DataTables`, `TransmitConfigurations`, `ClientTransactions`, `PushMessages`, `Users`, `Roles`, `Tenants`, `AuditLog` (read only); singleton `Statistics`.
 
 Unbound actions (`POST`, JSON body with `id` plus parameters, returns the entity):
-`SetMobileApplicationStatus(status)`, `ValidateAppDefinition`, `PublishAppDefinition`, `ArchiveAppDefinition`, `PublishAppVersion`, `WithdrawAppVersion`, `SetDeviceStatus(status)`, `StartSyncSession`, `CompleteSyncSession(bytesSent, bytesReceived, recordsSent, recordsReceived)`, `FailSyncSession(errorMessage)`, `CancelSyncSession`, `TestBackendConnection`, `StartDeployment`, `CompleteDeployment(devicesSucceeded, devicesFailed)`, `RollbackDeployment`.
+`SetMobileApplicationStatus(status)`, `ValidateAppDefinition`, `PublishAppDefinition`, `ArchiveAppDefinition`, `PublishAppVersion`, `WithdrawAppVersion`, `SetDeviceStatus(status)`, `StartSyncSession`, `CompleteSyncSession(bytesSent, bytesReceived, recordsSent, recordsReceived)`, `FailSyncSession(errorMessage)`, `CancelSyncSession`, `TestBackendConnection`, `StartDeployment`, `CompleteDeployment(devicesSucceeded, devicesFailed)`, `RollbackDeployment`, `GenerateAppDefinition`, `ApplyTransaction`, `FailTransaction(errorMessage)`, `RetryTransaction`, `DiscardTransaction`, `SendPushMessage`.
 
 `$batch` is not supported — the UI5 model uses `groupId: "$direct"`. `Edm.Int64` values are sent as strings when the client requests `IEEE754Compatible=true`.
 
 ### REST — `/api/v1/agentry/<resource>`
 
-`GET/POST /<resource>`, `GET/PUT/DELETE /<resource>/:id` for `mobile-applications`, `app-definitions`, `app-versions`, `devices`, `sync-sessions`, `backend-connections`, `deployments`. `PUT` merges the supplied fields into the stored entity. Health: `GET /api/v1/health`.
+`GET/POST /<resource>`, `GET/PUT/DELETE /<resource>/:id` for `mobile-applications`, `app-definitions`, `app-versions`, `devices`, `sync-sessions`, `backend-connections`, `deployments`, `metadata-objects`, `data-tables`, `transmit-configurations`, `client-transactions`, `push-messages`, `users`, `roles`, `tenants`, `audit-log`. `PUT` merges the supplied fields into the stored entity. Health: `GET /api/v1/health`.
+
+| Request | Purpose |
+|---|---|
+| `POST /auth/login` `{username, password, tenant}` | `{access_token, expires_in, user}`; send it as `Authorization: Bearer …` |
+| `GET /auth/me`, `PATCH /auth/me` | own profile |
+| `POST /auth/password` `{currentPassword, newPassword}` | new password and new token |
+| `POST /auth/logout` | end the session |
+| `GET /api/v1/agentry/search?q=&top=` | central search over all objects the caller may see |
+| `GET /api/v1/agentry/notifications`, `POST …/notifications/read`, `DELETE …/notifications/:id` | notifications of the caller |
+| `GET /api/v1/agentry/client/:deviceId` | configuration of a client: update, transmit configurations, data table revisions |
 
 ### vibe.d REST interface — `/rest/v1/agentry/app-definitions`
 
@@ -137,14 +201,26 @@ Unbound actions (`POST`, JSON body with `id` plus parameters, returns the entity
 ## Deployment
 
 ```bash
-mbt build && cf deploy mta_archives/uim-agentry_1.0.0.mtar          # SAP BTP Cloud Foundry
+mbt build && cf deploy mta_archives/uim-agentry_2.0.0.mtar          # SAP BTP Cloud Foundry
 docker build -f agentry/backend/Dockerfile -t uim-platform/agentry .  # from the uim-platform root
 kubectl apply -f k8s/
 ```
 
-For a local approuter see [approuter/README.md](approuter/README.md). The Fiori app can also run standalone with `cd frontend && npm start` (UI5 tooling); tests are under `frontend/test/testsuite.qunit.html`.
+**SAP BTP.** Set `provider-subdomain` in `mta.yaml` (or an `.mtaext`) before the deployment. Each subscriber needs a route `https://<subdomain>-uim-agentry.<domain>` to the approuter: map one per subscriber or use a wildcard route on a custom domain.
 
-See [UML.md](UML.md) for diagrams and [NAFv4.md](NAFv4.md) for the architecture framework views.
+**Kubernetes.** Create the secret first, otherwise sessions end with every restart and the administrator password is only in the log:
+
+```bash
+kubectl -n uim-platform create secret generic agentry-secret \
+  --from-literal=AGENTRY_JWT_SECRET="$(openssl rand -base64 48)" \
+  --from-literal=AGENTRY_ADMIN_PASSWORD='<password>'
+```
+
+`k8s/deployment.yaml` uses an `emptyDir`: replace it by a persistent volume claim, or all data **including users** is lost with the pod. Run a single replica; the snapshot files and logouts are not shared between instances.
+
+For a local approuter see [approuter/README.md](approuter/README.md). The Fiori app can also run standalone with `cd frontend && npm start` (UI5 tooling); tests are under `/test/testsuite.qunit.html` of the running server.
+
+See [uml.md](uml.md) for diagrams and [nafv4.md](nafv4.md) for the architecture framework views.
 
 ## License
 

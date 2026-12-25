@@ -6,5 +6,7 @@
 module uim.platform.agentry.domain.types;
 
 public {
+  import uim.platform.agentry.domain.types.attributes;
+  import uim.platform.agentry.domain.types.fields;
   import uim.platform.agentry.domain.types.ids;
 }

@@ -44,6 +44,6 @@ struct SyncSession {
             .set("recordsReceived", recordsReceived)
             .set("errorMessage", errorMessage)
             .set("clientAppVersion", clientAppVersion)
-            .set("triggeredBy", triggeredBy.value);
+            .set("triggeredBy", triggeredBy.idText);
     }
 }

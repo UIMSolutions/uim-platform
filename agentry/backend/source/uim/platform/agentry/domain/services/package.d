@@ -8,4 +8,7 @@ module uim.platform.agentry.domain.services;
 public {
   import uim.platform.agentry.domain.services.agentry_validator;
   import uim.platform.agentry.domain.services.lifecycle;
+  import uim.platform.agentry.domain.services.authorization;
+  import uim.platform.agentry.domain.services.credentials;
+  import uim.platform.agentry.domain.services.metadata_model;
 }

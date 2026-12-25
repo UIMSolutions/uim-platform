@@ -8,11 +8,5 @@ module uim.platform.agentry.persistence.mappers;
 
 public {
   import uim.platform.agentry.persistence.mappers.json_fields;
-  import uim.platform.agentry.persistence.mappers.mobile_application;
-  import uim.platform.agentry.persistence.mappers.app_definition;
-  import uim.platform.agentry.persistence.mappers.app_version;
-  import uim.platform.agentry.persistence.mappers.device;
-  import uim.platform.agentry.persistence.mappers.sync_session;
-  import uim.platform.agentry.persistence.mappers.backend_connection;
-  import uim.platform.agentry.persistence.mappers.deployment;
+  import uim.platform.agentry.persistence.mappers.entity;
 }

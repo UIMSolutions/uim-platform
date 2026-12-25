@@ -85,6 +85,19 @@ void readTime(Json body, string key, ref long target) {
     readLong(body, key, target);
 }
 
+/// A list of texts: JSON array or comma separated text.
+void readTexts(Json body, string key, ref string[] target) {
+  if (!has(body, key))
+    return;
+  auto v = body[key];
+  if (v.type == Json.Type.array)
+    target = body.fieldStrings(key);
+  else if (v.type == Json.Type.string)
+    target = v.get!string.split(",").map!(s => s.strip).filter!(s => s.length > 0).array;
+  else
+    throw new PayloadException(key ~ " must be a list");
+}
+
 void readId(TId)(Json body, string key, ref TId target) {
   string value;
   readString(body, key, value);
@@ -227,7 +240,7 @@ void readPayload(ref DeploymentDTO d, Json body) {
 /// HTTP status for a use case result (400/404/409/422, default 400).
 int httpStatusOf(const UsecaseResult result) {
   switch (result.code) {
-  case 404, 409, 422:
+  case 401, 403, 404, 409, 422:
     return cast(int) result.code;
   default:
     return 400;

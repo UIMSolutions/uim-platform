@@ -4,10 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Agentry Mobile Platform</title>
+  <script>
+    // Language and theme before UI5 starts: the choice of the user, else the language of the browser (see model/settings.js)
+    (function () {
+      var language, settings;
+      try {
+        language = window.localStorage.getItem("uim.agentry.language");
+        settings = JSON.parse(window.localStorage.getItem("uim.agentry.settings") || "null");
+      } catch (e) { /* private mode */ }
+      if (language !== "en" && language !== "de") {
+        language = /^de/i.test(navigator.language) ? "de" : "en";
+      }
+      document.documentElement.lang = language;
+      window["sap-ui-config"] = {
+        language: language,
+        theme: settings && /^sap_(fiori_3|horizon)(_dark|_hcb)?$/.test(settings.theme) ? settings.theme : "sap_fiori_3"
+      };
+    }());
+  </script>
   <script
     id="sap-ui-bootstrap"
-    src="https://ui5.sap.com/1.120.21/resources/sap-ui-core.js"
-    data-sap-ui-theme="sap_fiori_3"
+    src="https://sdk.openui5.org/1.120.21/resources/sap-ui-core.js"
     data-sap-ui-resource-roots='{"uim.agentry": "./"}'
     data-sap-ui-compat-version="edge"
     data-sap-ui-async="true"
@@ -21,7 +38,8 @@
     data-name="uim.agentry"
     data-id="container"
     data-settings='{"id": "agentry"}'
-    data-height="100%">
+    data-height="100%"
+    style="height: 100%">
   </div>
 </body>
 </html>

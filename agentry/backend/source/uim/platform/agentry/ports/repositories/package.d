@@ -13,4 +13,4 @@ public:
   import uim.platform.agentry.ports.repositories.sync_sessions;
   import uim.platform.agentry.ports.repositories.backend_connections;
   import uim.platform.agentry.ports.repositories.deployments;
-
+  import uim.platform.agentry.ports.repositories.entities;

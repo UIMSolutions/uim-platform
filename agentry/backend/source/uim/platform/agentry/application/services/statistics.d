@@ -20,10 +20,13 @@ class AgentryStatisticsService : IAgentryStatisticsService {
   protected ISyncSessionRepository syncSessions;
   protected IBackendConnectionRepository connections;
   protected IDeploymentRepository deployments;
+  protected IEntityRepository!ClientTransaction transactions;
 
   this(IMobileApplicationRepository applications, IAppDefinitionRepository definitions,
       IAppVersionRepository versions, IDeviceRepository devices, ISyncSessionRepository syncSessions,
-      IBackendConnectionRepository connections, IDeploymentRepository deployments) {
+      IBackendConnectionRepository connections, IDeploymentRepository deployments,
+      IEntityRepository!ClientTransaction transactions = null) {
+    this.transactions = transactions;
     this.applications = applications;
     this.definitions = definitions;
     this.versions = versions;
@@ -87,6 +90,13 @@ class AgentryStatisticsService : IAgentryStatisticsService {
       else if (d.status == DeploymentStatus.failed)
         s.failedDeployments++;
     }
+    if (transactions !is null)
+      foreach (x; transactions.findByTenant(tenantId)) {
+        if (x.status == TransactionStatus.queued)
+          s.queuedTransactions++;
+        else if (x.status == TransactionStatus.failed)
+          s.failedTransactions++;
+      }
     return s;
   }
 }

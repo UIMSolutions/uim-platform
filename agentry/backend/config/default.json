@@ -13,5 +13,16 @@
   "probeTimeoutSeconds": 5,
   "watchdogIntervalMinutes": 0,
   "syncTimeoutMinutes": 60,
-  "watchdogTenants": ["default"]
+  "watchdogTenants": [
+    "default"
+  ],
+  "authMode": "jwt",
+  "tokenTtlMinutes": 480,
+  "adminUser": "admin",
+  "passwordIterations": 600000,
+  "minPasswordLength": 10,
+  "maxFailedLogins": 5,
+  "lockMinutes": 15,
+  "providerTenant": "",
+  "pushGatewayUrl": ""
 }

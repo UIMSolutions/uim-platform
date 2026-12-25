@@ -1,0 +1,33 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <ResponsivePopover id="userMenu" title="{i18n>userMenu}" showHeader="{device>/system/phone}" placement="Bottom" contentWidth="20rem">
+    <HBox class="sapUiSmallMargin" alignItems="Center">
+      <Avatar initials="{session>/initials}" displaySize="M" class="sapUiSmallMarginEnd"/>
+      <VBox>
+        <Title text="{session>/displayName}" level="H3" wrapping="true"/>
+        <Text text="{session>/user} · {session>/tenant}"/>
+        <Text text="{path: 'session>/roles', formatter: '.formatter.join'}" visible="{= ${session>/roles}.length > 0 }"/>
+      </VBox>
+    </HBox>
+    <List showSeparators="None">
+      <StandardListItem id="menuProfile" title="{i18n>profile}" icon="sap-icon://person-placeholder" type="Active"
+        press=".onEditProfile" visible="{session>/localLogin}"/>
+      <StandardListItem id="menuSettings" title="{i18n>settings}" icon="sap-icon://action-settings" type="Active" press=".onOpenSettings"/>
+      <CustomListItem>
+        <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiSmallMarginBeginEnd sapUiTinyMarginTopBottom">
+          <Label text="{i18n>colLanguage}" labelFor="languageSwitch"/>
+          <SegmentedButton id="languageSwitch" width="7rem" selectedKey="{i18n>languageKey}" selectionChange=".onLanguageSelect">
+            <items>
+              <SegmentedButtonItem key="en" text="EN" tooltip="English"/>
+              <SegmentedButtonItem key="de" text="DE" tooltip="Deutsch"/>
+            </items>
+          </SegmentedButton>
+        </HBox>
+      </CustomListItem>
+      <StandardListItem id="menuPassword" title="{i18n>changePassword}" icon="sap-icon://key" type="Active"
+        press=".onChangePassword" visible="{session>/localLogin}"/>
+      <StandardListItem id="menuHelp" title="{i18n>help}" icon="sap-icon://sys-help" type="Active" press=".onHelp"/>
+      <StandardListItem id="menuLogout" title="{i18n>logout}" icon="sap-icon://log" type="Active" press=".onLogout"
+        visible="{= ${session>/mode} !== 'open' }"/>
+    </List>
+  </ResponsivePopover>
+</core:FragmentDefinition>

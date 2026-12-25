@@ -44,10 +44,16 @@ UsecaseResult rejected(string message, string id = "") {
   return UsecaseResult(false, id, message, 422);
 }
 
+UsecaseResult denied(string message) {
+  return UsecaseResult(false, "", message, 403);
+}
+
 /// Run a use case body and translate business exceptions into results.
 UsecaseResult guarded(scope UsecaseResult delegate() @safe body) {
   try
     return body();
+  catch (AccessDeniedException e)
+    return denied(e.msg);
   catch (AgentryException e)
     return rejected(e.msg);
 }
@@ -92,4 +98,17 @@ void assignIf(ref string target, string value) {
 
 long nowStdTime() @trusted {
   return Clock.currStdTime();
+}
+
+/// Reject one more object ("applications" or "devices") if the plan of the tenant does not allow it.
+void ensureQuota(ITenantDirectory tenants, IAgentryEventPublisher events, TenantId tenantId, string what, size_t used) {
+  if (tenants is null)
+    return;
+  auto quota = tenants.quotaOf(tenantId);
+  auto limit = what == "devices" ? quota.devices : quota.applications;
+  if (!TenantQuota.exhausted(limit, used))
+    return;
+  events.publish(AgentryTopics.quotaReached, Json.emptyObject.set("tenantId", tenantId.idText)
+      .set("subject", what).set("detail", limit.to!string));
+  throw new BusinessRuleException("The plan of the tenant allows %d %s".format(limit, what));
 }

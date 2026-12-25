@@ -1,0 +1,9 @@
+<mvc:View
+  controllerName="uim.agentry.controller.Resource"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m">
+  <!-- the tables are created by the controller from model/resources.js -->
+  <Page showHeader="false">
+    <VBox id="content" fitContainer="false" class="sapUiSmallMarginBeginEnd"/>
+  </Page>
+</mvc:View>

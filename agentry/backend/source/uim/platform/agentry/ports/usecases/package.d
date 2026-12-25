@@ -14,4 +14,6 @@ public {
   import uim.platform.agentry.ports.usecases.sync_sessions;
   import uim.platform.agentry.ports.usecases.backend_connections;
   import uim.platform.agentry.ports.usecases.deployments;
+  import uim.platform.agentry.ports.usecases.resources;
+  import uim.platform.agentry.ports.usecases.access;
 }

@@ -7,4 +7,8 @@ module uim.platform.agentry.application.services;
 
 public {
   import uim.platform.agentry.application.services.statistics;
+  import uim.platform.agentry.application.services.search;
+  import uim.platform.agentry.application.services.notifications;
+  import uim.platform.agentry.application.services.client_configuration;
+  import uim.platform.agentry.application.services.audit;
 }

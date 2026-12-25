@@ -24,7 +24,7 @@ struct MobileDevice {
     DeviceStatus status = DeviceStatus.enrolled;
     long enrolledAt;
     long lastSeenAt;
-    string pushToken;
+    @hidden string pushToken;
     UserId userId;
     string userEmail;
     string groupName;

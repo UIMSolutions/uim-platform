@@ -43,6 +43,31 @@ struct AgentryConfig {
   int syncTimeoutMinutes = 60;
   string[] watchdogTenants = ["default"];
 
+  /// "jwt" built-in login, "xsuaa" SAP BTP (selected by an XSUAA binding),
+  /// "open" no authentication — local development only.
+  string authMode = "jwt";
+  /// Signs the session tokens (at least 32 characters). Empty: random per
+  /// process, so sessions end with a restart and cannot be shared by instances.
+  string jwtSecret;
+  int tokenTtlMinutes = 480;
+  /// First administrator of the provider tenant. Empty password: a random one is logged once.
+  string adminUser = "admin";
+  string adminPassword;
+  int passwordIterations = 600_000;
+  int minPasswordLength = 10;
+  int maxFailedLogins = 5;
+  int lockMinutes = 15;
+  /// Tenant that manages all others ("" = defaultTenant, on BTP the subaccount of the XSUAA instance).
+  string providerTenant;
+  /// Service that delivers push messages ("" = push disabled).
+  string pushGatewayUrl;
+  string pushGatewayToken;
+  /// Host suffix of subscriber URLs (SaaS registry), e.g. "-agentry.cfapps.eu10.hana.ondemand.com".
+  string tenantUrlSuffix;
+  /// From the XSUAA binding.
+  string xsuaaVerificationKey;
+  string xsuaaAppName;
+
   /// Where the values came from (for diagnostics).
   string[] sources = ["defaults"];
 
@@ -69,6 +94,19 @@ struct AgentryConfig {
     if (auto v = "probeTimeoutSeconds" in values) probeTimeoutSeconds = asInt(*v);
     if (auto v = "watchdogIntervalMinutes" in values) watchdogIntervalMinutes = asInt(*v);
     if (auto v = "syncTimeoutMinutes" in values) syncTimeoutMinutes = asInt(*v);
+    if (auto v = "authMode" in values) authMode = v.get!string;
+    if (auto v = "jwtSecret" in values) jwtSecret = v.get!string;
+    if (auto v = "adminUser" in values) adminUser = v.get!string;
+    if (auto v = "adminPassword" in values) adminPassword = v.get!string;
+    if (auto v = "providerTenant" in values) providerTenant = v.get!string;
+    if (auto v = "pushGatewayUrl" in values) pushGatewayUrl = v.get!string;
+    if (auto v = "pushGatewayToken" in values) pushGatewayToken = v.get!string;
+    if (auto v = "tenantUrlSuffix" in values) tenantUrlSuffix = v.get!string;
+    if (auto v = "tokenTtlMinutes" in values) tokenTtlMinutes = asInt(*v);
+    if (auto v = "passwordIterations" in values) passwordIterations = asInt(*v);
+    if (auto v = "minPasswordLength" in values) minPasswordLength = asInt(*v);
+    if (auto v = "maxFailedLogins" in values) maxFailedLogins = asInt(*v);
+    if (auto v = "lockMinutes" in values) lockMinutes = asInt(*v);
     if (auto v = "watchdogTenants" in values) {
       if (v.type == Json.Type.array) {
         watchdogTenants = null;
@@ -79,6 +117,15 @@ struct AgentryConfig {
       }
     }
     sources ~= source;
+  }
+
+  /// The tenant that manages the tenant registry.
+  string provider() const {
+    return providerTenant.length ? providerTenant : defaultTenant;
+  }
+
+  private static string masked(string secret) {
+    return secret.length ? "***" : "";
   }
 
   bool usesFileStorage() const {
@@ -108,6 +155,19 @@ struct AgentryConfig {
       .set("watchdogIntervalMinutes", watchdogIntervalMinutes)
       .set("syncTimeoutMinutes", syncTimeoutMinutes)
       .set("watchdogTenants", tenants)
+      .set("authMode", authMode)
+      .set("jwtSecret", masked(jwtSecret))
+      .set("tokenTtlMinutes", tokenTtlMinutes)
+      .set("adminUser", adminUser)
+      .set("adminPassword", masked(adminPassword))
+      .set("passwordIterations", passwordIterations)
+      .set("minPasswordLength", minPasswordLength)
+      .set("maxFailedLogins", maxFailedLogins)
+      .set("lockMinutes", lockMinutes)
+      .set("providerTenant", provider)
+      .set("pushGatewayUrl", pushGatewayUrl)
+      .set("pushGatewayToken", masked(pushGatewayToken))
+      .set("tenantUrlSuffix", tenantUrlSuffix)
       .set("sources", origins);
   }
 }
@@ -151,6 +211,19 @@ AgentryConfig loadConfig() {
   fromEnv("AGENTRY_WATCHDOG_INTERVAL", "watchdogIntervalMinutes");
   fromEnv("AGENTRY_SYNC_TIMEOUT", "syncTimeoutMinutes");
   fromEnv("AGENTRY_WATCHDOG_TENANTS", "watchdogTenants");
+  fromEnv("AGENTRY_AUTH_MODE", "authMode");
+  fromEnv("AGENTRY_JWT_SECRET", "jwtSecret");
+  fromEnv("AGENTRY_TOKEN_TTL", "tokenTtlMinutes");
+  fromEnv("AGENTRY_ADMIN_USER", "adminUser");
+  fromEnv("AGENTRY_ADMIN_PASSWORD", "adminPassword");
+  fromEnv("AGENTRY_PASSWORD_ITERATIONS", "passwordIterations");
+  fromEnv("AGENTRY_MIN_PASSWORD_LENGTH", "minPasswordLength");
+  fromEnv("AGENTRY_MAX_FAILED_LOGINS", "maxFailedLogins");
+  fromEnv("AGENTRY_LOCK_MINUTES", "lockMinutes");
+  fromEnv("AGENTRY_PROVIDER_TENANT", "providerTenant");
+  fromEnv("AGENTRY_PUSH_GATEWAY_URL", "pushGatewayUrl");
+  fromEnv("AGENTRY_PUSH_GATEWAY_TOKEN", "pushGatewayToken");
+  fromEnv("AGENTRY_TENANT_URL_SUFFIX", "tenantUrlSuffix");
   try {
     if (env.length > 0)
       config.apply(env, "environment");
@@ -165,12 +238,35 @@ AgentryConfig loadConfig() {
       auto credentials = findServiceCredentials(parseJsonString(vcap), "agentry-config");
       if (credentials.type == Json.Type.object)
         config.apply(credentials, "VCAP_SERVICES");
+      applyXsuaa(config, findServiceCredentials(parseJsonString(vcap), "xsuaa"));
     } catch (Exception e) {
       logWarn("agentry: cannot parse VCAP_SERVICES: %s", e.msg);
     }
   }
 
   return config;
+}
+
+/// An XSUAA binding always selects its tokens: a service on BTP must not
+/// silently fall back to another login.
+void applyXsuaa(ref AgentryConfig config, Json uaa) {
+  if (uaa.type != Json.Type.object)
+    return;
+  config.authMode = "xsuaa";
+  config.xsuaaVerificationKey = uaa.fieldString("verificationkey");
+  config.xsuaaAppName = uaa.fieldString("xsappname");
+  if (config.providerTenant.length == 0)
+    config.providerTenant = uaa.fieldString("tenantid", uaa.fieldString("identityzoneid"));
+}
+
+/// Reject contradictory or unsafe settings before the server starts.
+void validateConfig(const AgentryConfig c) {
+  enforce(["jwt", "xsuaa", "open"].canFind(c.authMode), "authMode must be jwt, xsuaa or open");
+  enforce(c.authMode != "xsuaa" || (c.xsuaaVerificationKey.length && c.xsuaaAppName.length),
+    "authMode xsuaa needs an XSUAA binding with verificationkey and xsappname");
+  enforce(c.jwtSecret.length == 0 || c.jwtSecret.length >= 32, "jwtSecret needs at least 32 characters");
+  enforce(c.minPasswordLength >= 8, "minPasswordLength must be at least 8");
+  enforce(c.maxFailedLogins >= 1 && c.lockMinutes >= 1, "maxFailedLogins and lockMinutes must be positive");
 }
 
 /// Find the credentials of a bound service by instance name, binding name or tag.
@@ -181,7 +277,7 @@ Json findServiceCredentials(Json vcapServices, string nameOrTag) {
     if (instances.type != Json.Type.array)
       continue;
     foreach (instance; instances.get!(Json[])) {
-      bool match = instance.fieldString("name") == nameOrTag
+      bool match = label == nameOrTag || instance.fieldString("name") == nameOrTag
         || instance.fieldString("binding_name") == nameOrTag
         || instance.fieldStrings("tags").canFind(nameOrTag);
       if (match && "credentials" in instance)
@@ -222,4 +318,21 @@ unittest {
   cfg.apply(findServiceCredentials(vcap, "agentry-config"), "vcap");
   assert(cfg.port == 9100);
   assert(cfg.sources == ["defaults", "test", "vcap"]);
+
+  AgentryConfig bound;
+  applyXsuaa(bound, parseJsonString(`{"verificationkey": "k", "xsappname": "app!t1", "tenantid": "prov"}`));
+  assert(bound.authMode == "xsuaa" && bound.provider == "prov");
+  // found by the label of the service, whatever the instance is called
+  assert(findServiceCredentials(parseJsonString(`{"xsuaa": [{"name": "x", "credentials": {"a": 1}}]}`), "xsuaa").type
+      == Json.Type.object);
+  validateConfig(bound);
+  bound.jwtSecret = "top secret";
+  assert(bound.toJson["jwtSecret"].get!string == "***");
+  bound.authMode = "none";
+  bool refused;
+  try
+    validateConfig(bound);
+  catch (Exception)
+    refused = true;
+  assert(refused);
 }

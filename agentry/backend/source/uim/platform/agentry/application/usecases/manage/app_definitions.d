@@ -153,7 +153,7 @@ class ManageAppDefinitionsUseCase : IManageAppDefinitionsUseCase {
     touch(def, by);
     repo.update(def);
     events.publish(AgentryTopics.definitionPublished, Json.emptyObject
-        .set("tenantId", def.tenantId.value).set("id", def.id.value)
+        .set("tenantId", def.tenantId.idText).set("id", def.id.value)
         .set("applicationId", def.applicationId.value).set("schemaVersion", def.schemaVersion));
     return succeeded(def.id.value, "App definition published");
   }

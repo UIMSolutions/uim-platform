@@ -133,7 +133,7 @@ class ManageDeploymentsUseCase : IManageDeploymentsUseCase {
       touch(dep, by);
       repo.update(dep);
       events.publish(AgentryTopics.deploymentStarted, Json.emptyObject
-          .set("tenantId", tenantId.value).set("id", id.value)
+          .set("tenantId", tenantId.idText).set("id", id.value)
           .set("appVersionId", dep.appVersionId.value).set("devices", dep.devicesTotal));
       return succeeded(dep.id.value, "Deployment started for %d device(s)".format(dep.devicesTotal));
     });
@@ -159,7 +159,7 @@ class ManageDeploymentsUseCase : IManageDeploymentsUseCase {
       dep.update();
       repo.update(dep);
       events.publish(AgentryTopics.deploymentFinished, Json.emptyObject
-          .set("tenantId", tenantId.value).set("id", id.value).set("status", enumValue(target))
+          .set("tenantId", tenantId.idText).set("id", id.value).set("status", enumValue(target))
           .set("succeeded", devicesSucceeded).set("failed", devicesFailed));
       return succeeded(dep.id.value, "Deployment " ~ enumValue(target));
     });
@@ -185,7 +185,7 @@ class ManageDeploymentsUseCase : IManageDeploymentsUseCase {
       touch(dep, by);
       repo.update(dep);
       events.publish(AgentryTopics.deploymentRolledBack, Json.emptyObject
-          .set("tenantId", tenantId.value).set("id", id.value).set("rollbackVersionId", dep.rollbackVersionId));
+          .set("tenantId", tenantId.idText).set("id", id.value).set("rollbackVersionId", dep.rollbackVersionId));
       return succeeded(dep.id.value, dep.rollbackVersionId.length
           ? "Deployment rolled back to version " ~ dep.rollbackVersionId
           : "Deployment rolled back (no previous version)");

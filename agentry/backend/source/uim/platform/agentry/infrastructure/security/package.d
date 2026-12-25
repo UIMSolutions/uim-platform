@@ -8,4 +8,7 @@ module uim.platform.agentry.infrastructure.security;
 
 public {
   import uim.platform.agentry.infrastructure.security.identity;
+  import uim.platform.agentry.infrastructure.security.passwords;
+  import uim.platform.agentry.infrastructure.security.tokens;
+  import uim.platform.agentry.infrastructure.security.gate;
 }

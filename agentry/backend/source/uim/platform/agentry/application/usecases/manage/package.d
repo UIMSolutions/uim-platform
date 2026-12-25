@@ -13,4 +13,13 @@ public:
     import uim.platform.agentry.application.usecases.manage.sync_sessions;
     import uim.platform.agentry.application.usecases.manage.backend_connections;
     import uim.platform.agentry.application.usecases.manage.deployments;
-
+    import uim.platform.agentry.application.usecases.manage.resource;
+    import uim.platform.agentry.application.usecases.manage.metadata_objects;
+    import uim.platform.agentry.application.usecases.manage.data_tables;
+    import uim.platform.agentry.application.usecases.manage.transmit_configurations;
+    import uim.platform.agentry.application.usecases.manage.client_transactions;
+    import uim.platform.agentry.application.usecases.manage.push_messages;
+    import uim.platform.agentry.application.usecases.manage.users;
+    import uim.platform.agentry.application.usecases.manage.roles;
+    import uim.platform.agentry.application.usecases.manage.tenants;
+    import uim.platform.agentry.application.usecases.manage.audit_log;

@@ -7,4 +7,7 @@ module uim.platform.agentry.ports.services;
 
 public {
   import uim.platform.agentry.ports.services.statistics;
+  import uim.platform.agentry.ports.services.search;
+  import uim.platform.agentry.ports.services.notifications;
+  import uim.platform.agentry.ports.services.client_configuration;
 }

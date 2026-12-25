@@ -28,6 +28,10 @@ spec:
         envFrom:
         - configMapRef:
             name: agentry-config
+        # AGENTRY_JWT_SECRET, AGENTRY_ADMIN_PASSWORD (see README, "Kubernetes")
+        - secretRef:
+            name: agentry-secret
+            optional: true
         livenessProbe:
           httpGet:
             path: /api/v1/health

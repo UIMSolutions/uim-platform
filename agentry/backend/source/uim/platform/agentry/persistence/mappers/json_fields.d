@@ -6,6 +6,8 @@
 /// Defensive accessors for record fields (missing or mistyped fields fall back to defaults).
 module uim.platform.agentry.persistence.mappers.json_fields;
 
+import std.datetime.systime : SysTime;
+import std.datetime.timezone : UTC;
 import uim.platform.agentry;
 
 mixin(ShowModule!());
@@ -59,15 +61,20 @@ E fieldEnum(E)(Json record, string key, E defaultValue) {
   return parseEnum!E(fieldString(record, key), defaultValue);
 }
 
+/// Read a timestamp stored as stdTime (hnsecs, UTC).
+SysTime fieldTime(Json record, string key) {
+  return SysTime(fieldLong(record, key), UTC());
+}
+
 /// Write the TenantEntity base fields.
 Json baseRecord(T)(const ref T entity) {
   auto r = Json.emptyObject;
   r["id"] = entity.id.value;
-  r["tenantId"] = entity.tenantId.value;
-  r["createdBy"] = entity.createdBy.value;
-  r["createdAt"] = entity.createdAt;
-  r["updatedBy"] = entity.updatedBy.value;
-  r["updatedAt"] = entity.updatedAt;
+  r["tenantId"] = entity.tenantId.idText;
+  r["createdBy"] = entity.createdBy.idText;
+  r["createdAt"] = entity.createdAt.stdTime;
+  r["updatedBy"] = entity.updatedBy.idText;
+  r["updatedAt"] = entity.updatedAt.stdTime;
   return r;
 }
 
@@ -75,9 +82,9 @@ Json baseRecord(T)(const ref T entity) {
 void readBase(T)(ref T entity, Json r) {
   alias TId = typeof(entity.id);
   entity.id = TId(fieldString(r, "id"));
-  entity.tenantId = TenantId(fieldString(r, "tenantId"));
-  entity.createdBy = UserId(fieldString(r, "createdBy"));
-  entity.createdAt = fieldLong(r, "createdAt");
-  entity.updatedBy = UserId(fieldString(r, "updatedBy"));
-  entity.updatedAt = fieldLong(r, "updatedAt");
+  entity.tenantId = tenantIdOf(fieldString(r, "tenantId"));
+  entity.createdBy = userIdOf(fieldString(r, "createdBy"));
+  entity.createdAt = fieldTime(r, "createdAt");
+  entity.updatedBy = userIdOf(fieldString(r, "updatedBy"));
+  entity.updatedAt = fieldTime(r, "updatedAt");
 }

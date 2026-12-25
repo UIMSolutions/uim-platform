@@ -42,7 +42,7 @@ struct Deployment {
             .set("startedAt", startedAt)
             .set("completedAt", completedAt)
             .set("rollbackVersionId", rollbackVersionId)
-            .set("deployedBy", deployedBy.value)
+            .set("deployedBy", deployedBy.idText)
             .set("notes", notes)
             .set("devicesTotal", devicesTotal)
             .set("devicesSucceeded", devicesSucceeded)

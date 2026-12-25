@@ -7,4 +7,6 @@ module uim.platform.agentry.ports.gateways;
 
 public {
   import uim.platform.agentry.ports.gateways.backend_probe;
+  import uim.platform.agentry.ports.gateways.credentials;
+  import uim.platform.agentry.ports.gateways.push;
 }

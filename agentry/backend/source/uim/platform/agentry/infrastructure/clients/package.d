@@ -8,4 +8,5 @@ module uim.platform.agentry.infrastructure.clients;
 
 public {
   import uim.platform.agentry.infrastructure.clients.backend_probe;
+  import uim.platform.agentry.infrastructure.clients.push_gateway;
 }

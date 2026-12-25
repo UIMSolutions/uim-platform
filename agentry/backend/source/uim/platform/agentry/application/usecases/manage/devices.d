@@ -15,9 +15,12 @@ class ManageDevicesUseCase : IManageDevicesUseCase {
   protected IDeviceRepository repo;
   protected IMobileApplicationRepository applications;
   protected IAgentryEventPublisher events;
+  protected ITenantDirectory tenants; /// null = no quotas
 
   /// applications may be null (no referential check).
-  this(IDeviceRepository repo, IMobileApplicationRepository applications = null, IAgentryEventPublisher events = null) {
+  this(IDeviceRepository repo, IMobileApplicationRepository applications = null, IAgentryEventPublisher events = null,
+      ITenantDirectory tenants = null) {
+    this.tenants = tenants;
     this.repo = repo;
     this.applications = applications;
     this.events = events is null ? new NullEventPublisher : events;
@@ -67,6 +70,7 @@ class ManageDevicesUseCase : IManageDevicesUseCase {
       errors ~= AgentryValidator.validate(device);
       if (errors.length)
         return invalid(errors);
+      ensureQuota(tenants, events, dto.tenantId, "devices", repo.countByTenant(dto.tenantId));
       if (!app.isNull && app.status == AppStatus.archived)
         return rejected("Devices cannot be enrolled for an archived application");
 
@@ -108,7 +112,7 @@ class ManageDevicesUseCase : IManageDevicesUseCase {
       touch(device, by);
       repo.update(device);
       events.publish(AgentryTopics.deviceStatusChanged, Json.emptyObject
-          .set("tenantId", tenantId.value).set("id", id.value)
+          .set("tenantId", tenantId.idText).set("id", id.value)
           .set("from", enumValue(previous)).set("to", enumValue(status)));
       return succeeded(device.id.value, "Device is now " ~ enumValue(status));
     });

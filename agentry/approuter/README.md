@@ -4,9 +4,12 @@ Single entry point on SAP BTP / Cloud Foundry: XSUAA login, CSRF protection and 
 
 | Route | Target | Scope |
 |---|---|---|
-| `/odata/v4/agentry/*` | `agentry-srv` destination (backend OData v4) | GET: `AgentryViewer`; writes: `AgentryAdmin` |
-| `/api/v1/*`, `/rest/v1/*` | `agentry-srv` destination (backend REST) | GET: `AgentryViewer`; writes: `AgentryAdmin` |
-| `/*` | `resources/` (copy of `../frontend`) | `AgentryViewer` or `AgentryAdmin` |
+| `/odata/v4/agentry/*` | `agentry-srv` destination (backend OData v4) | GET: every role; writes: `AgentryOperator`, `AgentryAdmin` (the backend checks the exact scope) |
+| `/api/v1/*`, `/rest/v1/*` | `agentry-srv` destination (backend REST) | as above; reading notifications: every role |
+| `/auth/*` | `agentry-srv` destination (current user) | every role |
+| `/*` | `resources/` (copy of `../frontend`) | every role |
+
+The tenant is resolved from the host name (`TENANT_HOST_PATTERN`). `/callback/*` is not routed: the SaaS registry calls the backend directly with its own token.
 
 ## Local run
 

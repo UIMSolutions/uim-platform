@@ -1,10 +1,12 @@
 _schema-version: "3.3"
 ID: uim-agentry
-version: 1.0.0
+version: 2.0.0
 description: UIM Agentry — D/vibe.d backend (REST + OData v4), SAP Fiori 3 UI and approuter
 
 parameters:
   enable-parallel-deployments: true
+  # Subdomain of the subaccount this MTA is deployed to — set it in an .mtaext file
+  provider-subdomain: my-provider
 
 modules:
   # ── D / vibe.d backend ────────────────────────────────────────────────────
@@ -36,12 +38,15 @@ modules:
       AGENTRY_FRONTEND_DIR: ""
       AGENTRY_WATCHDOG_INTERVAL: "15"
       AGENTRY_SYNC_TIMEOUT: "60"
+      # Subscribers reach the app at https://<subdomain>-uim-agentry.<domain>
+      AGENTRY_TENANT_URL_SUFFIX: "-uim-agentry.${default-domain}"
     provides:
       - name: agentry-srv-api
         properties:
           srv-url: ${default-url}
     requires:
-      - name: agentry-xsuaa
+      - name: agentry-registry
+      - name: agentry-xsuaa # selects authMode xsuaa
       - name: agentry-config
 
   # ── Approuter (serves the Fiori app from resources/) ──────────────────────
@@ -59,6 +64,13 @@ modules:
       memory: 256M
       disk-quota: 512M
       keep-existing-routes: true
+      # Provider: https://<provider subdomain>-uim-agentry.<domain>. A wildcard
+      # route on a custom domain covers all subscribers; on the shared domain
+      # map one route per subscriber (cf map-route).
+      routes:
+        - route: ${provider-subdomain}-uim-agentry.${default-domain}
+    properties:
+      TENANT_HOST_PATTERN: "^(.*)-uim-agentry.${default-domain}"
     requires:
       - name: agentry-xsuaa
       - name: agentry-srv-api
@@ -78,6 +90,26 @@ resources:
       path: approuter/xs-security.json
       config:
         xsappname: uim-agentry-${space}
+        tenant-mode: shared
+
+  # Multi tenancy: subaccounts subscribe in the BTP cockpit; the registry calls
+  # /callback/v1.0/... of the backend with the Callback scope.
+  - name: agentry-registry
+    type: org.cloudfoundry.managed-service
+    requires:
+      - name: agentry-srv-api
+    parameters:
+      service: saas-registry
+      service-plan: application
+      config:
+        xsappname: uim-agentry-${space}
+        appName: uim-agentry-${space}
+        displayName: UIM Agentry Mobile Platform
+        description: Develop, deploy and operate metadata driven mobile applications
+        category: Mobile
+        appUrls:
+          getDependencies: ~{agentry-srv-api/srv-url}/callback/v1.0/dependencies
+          onSubscription: ~{agentry-srv-api/srv-url}/callback/v1.0/tenants/{tenantId}
 
   # Optional runtime overrides read from VCAP_SERVICES (credentials of the
   # service named / tagged "agentry-config"), e.g. {"watchdogTenants": "t1,t2"}

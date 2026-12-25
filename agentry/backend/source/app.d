@@ -16,34 +16,64 @@ version (unittest) {
   void main() {
     auto config = loadConfig();
     configureLogging(config.logLevel);
+    validateConfig(config);
     auto container = buildContainer(config);
     auto ports = container.ports;
 
+    if (config.authMode == "open")
+      logWarn("agentry: authMode is 'open' — every caller has all authorizations. Use this for local development only.");
+    if (config.authMode == "jwt" && config.jwtSecret.length == 0)
+      logWarn("agentry: no jwtSecret configured — all sessions end when the server stops");
+    auto initialPassword = container.bootstrap();
+    if (initialPassword.length)
+      logWarn("agentry: created administrator '%s' in tenant '%s' with the initial password %s (to be changed at the first login)",
+        config.adminUser, config.provider, initialPassword);
+
+    // Everything registered on `api` is only reachable through the security gate.
+    auto api = new URLRouter();
     auto router = new URLRouter();
+    auto gate = container.gate;
 
     // ── REST driving adapters (/api/v1/agentry) ───────────────────────────
-    new MobileApplicationController(ports.mobileApplications, config.apiPath).registerRoutes(router);
-    new AppDefinitionController(ports.appDefinitions, config.apiPath).registerRoutes(router);
-    new AppVersionController(ports.appVersions, config.apiPath).registerRoutes(router);
-    new DeviceController(ports.devices, config.apiPath).registerRoutes(router);
-    new SyncSessionController(ports.syncSessions, config.apiPath).registerRoutes(router);
-    new BackendConnectionController(ports.backendConnections, config.apiPath).registerRoutes(router);
-    new DeploymentController(ports.deployments, config.apiPath).registerRoutes(router);
-    new HealthController(config.serviceName).registerRoutes(router);
+    new MobileApplicationController(ports.mobileApplications, config.apiPath).registerRoutes(api);
+    new AppDefinitionController(ports.appDefinitions, config.apiPath).registerRoutes(api);
+    new AppVersionController(ports.appVersions, config.apiPath).registerRoutes(api);
+    new DeviceController(ports.devices, config.apiPath).registerRoutes(api);
+    new SyncSessionController(ports.syncSessions, config.apiPath).registerRoutes(api);
+    new BackendConnectionController(ports.backendConnections, config.apiPath).registerRoutes(api);
+    new DeploymentController(ports.deployments, config.apiPath).registerRoutes(api);
+    foreach (name, adapter; resourceAdapters(ports))
+      new ResourceController(adapter, config.apiPath, restSegment(name)).registerRoutes(api);
+    new ShellController(ports, config.apiPath).registerRoutes(api);
 
     // ── vibe.d REST interface (/rest/v1/agentry/app-definitions) ──────────
-    router.registerRestInterface(new AppDefinitionService(ports.appDefinitions),
+    api.registerRestInterface(new AppDefinitionService(ports.appDefinitions),
       config.restPath.stripRight("/") ~ "/app-definitions");
 
     // ── OData v4 driving adapter (SAP Fiori) ──────────────────────────────
-    new AgentryODataController(ports, config.odataPath, config.defaultTenant).registerRoutes(router);
+    new AgentryODataController(ports, config.odataPath).registerRoutes(api);
+
+    // ── Public: health, login; the rest behind the gate ───────────────────
+    new HealthController(config.serviceName).registerRoutes(router);
+    auto session = new SessionController(ports, config);
+    session.registerPublicRoutes(router);
+    session.registerRoutes(api);
+    string[] roots = [config.apiPath, config.restPath, config.odataPath, "/auth"];
+    if (config.authMode == "xsuaa") {
+      new SaasCallbackController(ports.tenants, config.provider, config.tenantUrlSuffix).registerRoutes(api);
+      roots ~= "/callback";
+    }
+    foreach (root; roots) {
+      router.any(root.stripRight("/"), gate.protect(api));
+      router.any(root.stripRight("/") ~ "/*", gate.protect(api));
+    }
 
     // ── Fiori app for local development (approuter serves it on CF) ───────
     auto frontend = new FrontendController(config.frontendDir);
     frontend.registerRoutes(router);
 
     // ── Background worker ─────────────────────────────────────────────────
-    auto watchdog = new SyncWatchdogWorker(ports.syncSessions, config.watchdogTenants, config.syncTimeoutMinutes);
+    auto watchdog = new SyncWatchdogWorker(ports.syncSessions, () => (ports.tenants.activeTenants ~ config.watchdogTenants).sort.uniq.array, config.syncTimeoutMinutes);
     watchdog.start(config.watchdogIntervalMinutes);
 
     auto settings = new HTTPServerSettings();
@@ -55,7 +85,8 @@ version (unittest) {
 
     logInfo("%s listening on %s:%d (storage=%s, config from %s)", config.serviceName,
       config.host, config.port, config.storage, config.sources.join(" → "));
-    logInfo("  REST   %s/{mobile-applications,app-definitions,app-versions,devices,sync-sessions,backend-connections,deployments}",
+    logInfo("  Login  %s", config.authMode);
+    logInfo("  REST   %s/{mobile-applications,app-definitions,app-versions,devices,sync-sessions,backend-connections,deployments,…}",
       config.apiPath);
     logInfo("  REST   %s/app-definitions  (vibe.d REST interface)", config.restPath);
     logInfo("  OData  %s  ($metadata)", config.odataPath);

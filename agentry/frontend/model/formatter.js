@@ -5,8 +5,8 @@ sap.ui.define([
 
   var ValueState = coreLibrary.ValueState;
 
-  var SUCCESS = ["active", "published", "completed", "deployed"];
-  var WARNING = ["draft", "pending", "inProgress", "deploying", "enrolled", "testing", "deprecated", "inactive", "suspended"];
+  var SUCCESS = ["active", "published", "completed", "deployed", "applied", "sent"];
+  var WARNING = ["draft", "pending", "inProgress", "deploying", "enrolled", "testing", "deprecated", "inactive", "suspended", "queued"];
   var ERROR = ["failed", "error", "withdrawn", "removed", "rolledBack"];
 
   /** Edm.Int64 arrives as number or (IEEE754Compatible) string — possibly grouped. */
@@ -85,29 +85,29 @@ sap.ui.define([
       return formatter.bytes(formatter.sum(a, b));
     },
 
-    /** "succeeded / total" progress of a deployment in percent. */
-    deploymentPercent: function (iSucceeded, iFailed, iTotal) {
-      var total = Number(iTotal) || 0;
-      if (!total) {
-        return 0;
+    /** "2026-12-25T10:00:00Z" → "5 minutes ago" in the language of the page. */
+    relativeTime: function (sIso) {
+      if (!sIso) {
+        return "";
       }
-      return Math.round(((Number(iSucceeded) || 0) + (Number(iFailed) || 0)) * 100 / total);
+      var iSeconds = Math.round((new Date(sIso).getTime() - Date.now()) / 1000);
+      var aUnits = [["day", 86400], ["hour", 3600], ["minute", 60]];
+      var oFormat = new Intl.RelativeTimeFormat(document.documentElement.lang || "en", { numeric: "auto" });
+      for (var i = 0; i < aUnits.length; i++) {
+        if (Math.abs(iSeconds) >= aUnits[i][1]) {
+          return oFormat.format(Math.trunc(iSeconds / aUnits[i][1]), aUnits[i][0]);
+        }
+      }
+      return oFormat.format(0, "minute");
     },
 
-    /** Deployment target: device id or group name depending on scope. */
-    deploymentTarget: function (sScope, sDevice, sGroup) {
-      if (sScope === "device") {
-        return sDevice || "";
-      }
-      if (sScope === "group") {
-        return sGroup || "";
-      }
-      return "—";
+    /** Badge of the bell: nothing instead of "0". */
+    badge: function (iUnread) {
+      return iUnread > 0 ? (iUnread > 99 ? "99+" : String(iUnread)) : "";
     },
 
-    /** Validation flag → icon. */
-    validIcon: function (bValid) {
-      return bValid ? "sap-icon://accept" : "sap-icon://alert";
+    join: function (aValues) {
+      return (aValues || []).join(", ");
     }
   };
 

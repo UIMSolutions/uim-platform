@@ -24,11 +24,34 @@ enum AgentryTopics : string {
   deploymentStarted = "agentry.deployment.started",
   deploymentFinished = "agentry.deployment.finished",
   deploymentRolledBack = "agentry.deployment.rolled-back",
+  transactionFailed = "agentry.transaction.failed",
+  pushFailed = "agentry.push.failed",
+  userLocked = "agentry.user.locked",
+  tenantSuspended = "agentry.tenant.suspended",
+  quotaReached = "agentry.tenant.quota-reached",
 }
 
 /// Driven port: publish domain events to a message broker (Event Mesh, Kafka …).
 interface IAgentryEventPublisher {
   void publish(string topic, Json payload);
+}
+
+/// Hands every event to several publishers (technical log, notifications …).
+class CompositeEventPublisher : IAgentryEventPublisher {
+  protected IAgentryEventPublisher[] targets;
+
+  this(IAgentryEventPublisher[] targets...) {
+    this.targets = targets.dup;
+  }
+
+  void add(IAgentryEventPublisher target) {
+    targets ~= target;
+  }
+
+  void publish(string topic, Json payload) {
+    foreach (t; targets)
+      t.publish(topic, payload);
+  }
 }
 
 /// Publisher that drops all events (default when none is wired).

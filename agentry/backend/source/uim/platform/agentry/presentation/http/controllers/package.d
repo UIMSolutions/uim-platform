@@ -13,4 +13,8 @@ public {
     import uim.platform.agentry.presentation.http.controllers.sync_session;
     import uim.platform.agentry.presentation.http.controllers.backend_connection;
     import uim.platform.agentry.presentation.http.controllers.deployment;
+    import uim.platform.agentry.presentation.http.controllers.resource;
+    import uim.platform.agentry.presentation.http.controllers.session;
+    import uim.platform.agentry.presentation.http.controllers.shell;
+    import uim.platform.agentry.presentation.http.controllers.saas_callback;
 }

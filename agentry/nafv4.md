@@ -36,7 +36,8 @@ Agentry
 │
 ├── C1.2  Metadata-driven App Authoring
 │   ├── C1.2.1  Create and validate app definitions (XML/JSON metadata)
-│   └── C1.2.2  Schema versioning and business object model binding
+│   ├── C1.2.2  Generate definitions from modules, objects, transactions, fetches, actions, rules
+│   └── C1.2.3  Schema versioning and business object model binding
 │
 ├── C1.3  App Version Management
 │   ├── C1.3.1  Build and publish versioned app packages
@@ -59,9 +60,16 @@ Agentry
 │   ├── C1.7.1  Targeted app version rollouts (device, group, tenant)
 │   └── C1.7.2  Rollback and status tracking
 │
-└── C1.8  Cross-Cutting
-    ├── C1.8.1  Tenant isolation
-    └── C1.8.2  Health monitoring
+├── C1.8  Client Runtime
+│   ├── C1.8.1  Transmit configurations and data tables per application
+│   ├── C1.8.2  Offline transactions: apply, reject, retry, discard
+│   └── C1.8.3  Push messages
+│
+└── C1.9  Cross-Cutting
+    ├── C1.9.1  Tenant isolation, onboarding, plans and offboarding
+    ├── C1.9.2  Login, users, roles and audit log
+    ├── C1.9.3  Notifications and central search
+    └── C1.9.4  Health monitoring
 ```
 
 ### C2 – Enterprise Vision
@@ -86,6 +94,18 @@ Agentry
 | SVC-SYNC-CRUD | Sync Session | `/api/v1/agentry/sync-sessions` | GET, POST, PUT, DELETE |
 | SVC-CONN-CRUD | Backend Connection | `/api/v1/agentry/backend-connections` | GET, POST, PUT, DELETE |
 | SVC-DEPLOY-CRUD | Deployment | `/api/v1/agentry/deployments` | GET, POST, PUT, DELETE |
+| SVC-META-CRUD | Metadata Object | `/api/v1/agentry/metadata-objects` | GET, POST, PUT, DELETE |
+| SVC-TABLE-CRUD | Data Table | `/api/v1/agentry/data-tables` | GET, POST, PUT, DELETE |
+| SVC-TRANSMIT-CRUD | Transmit Configuration | `/api/v1/agentry/transmit-configurations` | GET, POST, PUT, DELETE |
+| SVC-TX-CRUD | Client Transaction | `/api/v1/agentry/client-transactions` | GET, POST, PUT, DELETE |
+| SVC-PUSH-CRUD | Push Message | `/api/v1/agentry/push-messages` | GET, POST, PUT, DELETE |
+| SVC-CLIENT | Client Configuration | `/api/v1/agentry/client/{deviceId}` | GET |
+| SVC-USER / SVC-ROLE | Users, Roles | `/api/v1/agentry/users`, `/roles` | GET, POST, PUT, DELETE |
+| SVC-TENANT | Tenants (provider tenant only) | `/api/v1/agentry/tenants` | GET, POST, PUT, DELETE |
+| SVC-AUDIT | Audit Log | `/api/v1/agentry/audit-log` | GET |
+| SVC-NOTIFY / SVC-SEARCH | Notifications, Central Search | `/api/v1/agentry/notifications`, `/search` | GET, POST, DELETE |
+| SVC-SESSION | Login, profile, password | `/auth/*` | GET, POST, PATCH |
+| SVC-SAAS | SaaS registry callbacks (SAP BTP) | `/callback/v1.0/*` | GET, PUT, DELETE |
 | SVC-HLTH | Health Check | `/api/v1/health` | GET |
 
 ---
@@ -161,6 +181,19 @@ Deployment
       scheduledAt, startedAt, completedAt, deployedBy,
       notes, devicesTotal, devicesSucceeded, devicesFailed,
       rollbackVersionId
+
+MetadataObject         definitionId, type, moduleName, name, configuration, position
+DataTable              applicationId, name, kind, connectionId, keyField, records, revision
+TransmitConfiguration  applicationId, name, connectType, priority, pollingIntervalSeconds,
+                       timeoutSeconds, retryCount, stayLoggedIn, pushEnabled, backgroundSync
+ClientTransaction      deviceId, applicationId, transactionName, operation, objectType,
+                       objectKey, payload, status, attempts, errorMessage
+PushMessage            applicationId, title, body, scope, target…, status, recipients, delivered
+UserAccount            displayName, email, language, roles, locked, mustChangePassword
+Role                   name, scopes, builtIn
+Tenant                 name, plan, status, maxApplications, maxDevices, maxUsers
+Notification           kind, priority, subject, detail, targetType, targetId, audience
+AuditEntry             actor, event, subject, detail, success
 ```
 
 ### Key Relationships
@@ -202,6 +235,10 @@ Deployment
 │  │  ConfigMap: agentry-config                │                  │
 │  │    AGENTRY_HOST=0.0.0.0                   │                  │
 │  │    AGENTRY_PORT=8117                      │                  │
+│  └───────────────────────────────────────────┘                  │
+│  ┌───────────────────────────────────────────┐                  │
+│  │  Secret: agentry-secret                   │                  │
+│  │    AGENTRY_JWT_SECRET, _ADMIN_PASSWORD    │                  │
 │  └───────────────────────────────────────────┘                  │
 └──────────────────────────────────────────────────────────────────┘
 
@@ -303,3 +340,9 @@ Container Runtime Compatibility:
 | `ConnectionStatus` | `active`, `inactive`, `error`, `testing` |
 | `DeploymentStatus` | `pending`, `deploying`, `deployed`, `failed`, `rolledBack` |
 | `DeploymentScope` | `device`, `group`, `tenant` |
+| `MetadataType` | `module`, `object`, `transaction`, `fetch`, `action`, `screenSet`, `rule`, `report`, `step`, `dataTable`, `complexTable`, `style`, `globalSetting` |
+| `ConnectType` | `any`, `wifi`, `cellular`, `ethernet`, `vpn` |
+| `TransactionStatus` | `queued`, `applied`, `failed`, `discarded` |
+| `PushStatus` | `draft`, `sent`, `failed` |
+| `TenantPlan` / `TenantStatus` | `free`, `standard`, `enterprise` / `active`, `suspended` |
+| Scopes | `Read`, `Operate`, `Manage`, `Admin` |

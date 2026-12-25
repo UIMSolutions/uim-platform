@@ -156,13 +156,13 @@ unittest {
   auto storage = new MemorySnapshotStorage();
   auto tenant = TenantId("t1");
 
-  auto a = new SnapshotTenantStore!(MobileDevice, DeviceId, DeviceMapper)(storage, AgentryCollections.devices);
+  auto a = new SnapshotTenantStore!(MobileDevice, DeviceId, EntityMapper!MobileDevice)(storage, AgentryCollections.devices);
   auto e = MobileDevice(tenant);
   e.deviceName = "persisted";
   a.save(e);
 
   // a second store on the same storage (= another process) sees the entry
-  auto b = new SnapshotTenantStore!(MobileDevice, DeviceId, DeviceMapper)(storage, AgentryCollections.devices);
+  auto b = new SnapshotTenantStore!(MobileDevice, DeviceId, EntityMapper!MobileDevice)(storage, AgentryCollections.devices);
   assert(b.count(tenant) == 1);
   assert(b.find(tenant, e.id).deviceName == "persisted");
 

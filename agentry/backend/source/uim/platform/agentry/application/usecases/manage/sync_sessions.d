@@ -113,7 +113,7 @@ class ManageSyncSessionsUseCase : IManageSyncSessionsUseCase {
       auto session = repo.findById(tenantId, id);
       markDeviceSeen(session);
       events.publish(AgentryTopics.syncCompleted, Json.emptyObject
-          .set("tenantId", tenantId.value).set("id", id.value).set("deviceId", session.deviceId.value)
+          .set("tenantId", tenantId.idText).set("id", id.value).set("deviceId", session.deviceId.value)
           .set("bytes", session.bytesSent + session.bytesReceived)
           .set("records", session.recordsSent + session.recordsReceived));
     }
@@ -127,7 +127,7 @@ class ManageSyncSessionsUseCase : IManageSyncSessionsUseCase {
     }, "Sync session failed");
     if (result.isSuccess)
       events.publish(AgentryTopics.syncFailed, Json.emptyObject
-          .set("tenantId", tenantId.value).set("id", id.value).set("error", errorMessage));
+          .set("tenantId", tenantId.idText).set("id", id.value).set("error", errorMessage));
     return result;
   }
 
@@ -148,6 +148,8 @@ class ManageSyncSessionsUseCase : IManageSyncSessionsUseCase {
       s.errorMessage = "Timed out after " ~ timeoutMinutes.to!string ~ " minutes";
       s.update();
       repo.update(s);
+      events.publish(AgentryTopics.syncFailed, Json.emptyObject
+          .set("tenantId", tenantId.idText).set("id", s.id.value).set("error", s.errorMessage));
       expired++;
     }
     return succeeded("", "%d stale sync session(s) expired".format(expired), 200,

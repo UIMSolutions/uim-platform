@@ -11,11 +11,9 @@ mixin(ShowModule!());
 
 @safe:
 
-/// Resolve the caller (XSUAA bearer token or X-Tenant-Id / X-User-Id headers).
-/// Authentication itself is enforced by the approuter (xs-app.json).
+/// The caller, as authenticated by the SecurityGate.
 RequestIdentity identifyCaller(HTTPServerRequest req, HTTPServerResponse res) {
-  return resolveIdentity(req.headers.get("Authorization", ""), req.headers.get("X-Tenant-Id", ""),
-    req.headers.get("X-User-Id", ""), "default");
+  return identityOf(req);
 }
 
 /// vibe.d REST interface for app definitions (registered under <restPath>/app-definitions).

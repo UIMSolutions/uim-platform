@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
-  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
-  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+<edmx:Edmx xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx" Version="4.0">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml">
+    <edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
   <edmx:DataServices>
-    <Schema Namespace="uim.agentry" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+    <Schema xmlns="http://docs.oasis-open.org/odata/ns/edm" Namespace="uim.agentry">
       <EntityType Name="MobileApplication">
-        <Key><PropertyRef Name="id"/></Key>
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdBy" Type="Edm.String"/>
@@ -27,7 +33,9 @@
         <Property Name="packageName" Type="Edm.String"/>
       </EntityType>
       <EntityType Name="AppDefinition">
-        <Key><PropertyRef Name="id"/></Key>
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdBy" Type="Edm.String"/>
@@ -49,7 +57,9 @@
         <Property Name="publishedAt" Type="Edm.DateTimeOffset"/>
       </EntityType>
       <EntityType Name="AppVersion">
-        <Key><PropertyRef Name="id"/></Key>
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdBy" Type="Edm.String"/>
@@ -70,7 +80,9 @@
         <Property Name="isMandatoryUpdate" Type="Edm.Boolean"/>
       </EntityType>
       <EntityType Name="Device">
-        <Key><PropertyRef Name="id"/></Key>
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdBy" Type="Edm.String"/>
@@ -94,7 +106,9 @@
         <Property Name="mdmDeviceId" Type="Edm.String"/>
       </EntityType>
       <EntityType Name="SyncSession">
-        <Key><PropertyRef Name="id"/></Key>
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdBy" Type="Edm.String"/>
@@ -117,7 +131,9 @@
         <Property Name="triggeredBy" Type="Edm.String"/>
       </EntityType>
       <EntityType Name="BackendConnection">
-        <Key><PropertyRef Name="id"/></Key>
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdBy" Type="Edm.String"/>
@@ -142,7 +158,9 @@
         <Property Name="certificateFingerprint" Type="Edm.String"/>
       </EntityType>
       <EntityType Name="Deployment">
-        <Key><PropertyRef Name="id"/></Key>
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
         <Property Name="id" Type="Edm.String" Nullable="false"/>
         <Property Name="tenantId" Type="Edm.String"/>
         <Property Name="createdBy" Type="Edm.String"/>
@@ -166,7 +184,9 @@
         <Property Name="devicesFailed" Type="Edm.Int32"/>
       </EntityType>
       <EntityType Name="Statistic">
-        <Key><PropertyRef Name="tenantId"/></Key>
+        <Key>
+          <PropertyRef Name="tenantId"/>
+        </Key>
         <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
         <Property Name="mobileApplications" Type="Edm.Int32"/>
         <Property Name="activeApplications" Type="Edm.Int32"/>
@@ -185,6 +205,8 @@
         <Property Name="deployments" Type="Edm.Int32"/>
         <Property Name="runningDeployments" Type="Edm.Int32"/>
         <Property Name="failedDeployments" Type="Edm.Int32"/>
+        <Property Name="queuedTransactions" Type="Edm.Int32"/>
+        <Property Name="failedTransactions" Type="Edm.Int32"/>
         <Property Name="bytesTransferred" Type="Edm.Int64"/>
         <Property Name="recordsTransferred" Type="Edm.Int64"/>
         <Property Name="lastSyncAt" Type="Edm.DateTimeOffset"/>
@@ -193,6 +215,184 @@
         <Property Name="devicesWindows" Type="Edm.Int32"/>
         <Property Name="devicesWeb" Type="Edm.Int32"/>
         <Property Name="devicesCross" Type="Edm.Int32"/>
+      </EntityType>
+      <EntityType Name="MetadataObject">
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="definitionId" Type="Edm.String"/>
+        <Property Name="type" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="moduleName" Type="Edm.String"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="configuration" Type="Edm.String"/>
+        <Property Name="position" Type="Edm.Int32"/>
+      </EntityType>
+      <EntityType Name="DataTable">
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="kind" Type="Edm.String"/>
+        <Property Name="connectionId" Type="Edm.String"/>
+        <Property Name="keyField" Type="Edm.String"/>
+        <Property Name="records" Type="Edm.String"/>
+        <Property Name="recordCount" Type="Edm.Int32"/>
+        <Property Name="revision" Type="Edm.Int32"/>
+        <Property Name="refreshedAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="isActive" Type="Edm.Boolean"/>
+      </EntityType>
+      <EntityType Name="TransmitConfiguration">
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="connectType" Type="Edm.String"/>
+        <Property Name="priority" Type="Edm.Int32"/>
+        <Property Name="stayLoggedIn" Type="Edm.Boolean"/>
+        <Property Name="pushEnabled" Type="Edm.Boolean"/>
+        <Property Name="backgroundSync" Type="Edm.Boolean"/>
+        <Property Name="compression" Type="Edm.Boolean"/>
+        <Property Name="pollingIntervalSeconds" Type="Edm.Int32"/>
+        <Property Name="timeoutSeconds" Type="Edm.Int32"/>
+        <Property Name="retryCount" Type="Edm.Int32"/>
+        <Property Name="isActive" Type="Edm.Boolean"/>
+      </EntityType>
+      <EntityType Name="ClientTransaction">
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="deviceId" Type="Edm.String"/>
+        <Property Name="sessionId" Type="Edm.String"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="transactionName" Type="Edm.String"/>
+        <Property Name="operation" Type="Edm.String"/>
+        <Property Name="objectType" Type="Edm.String"/>
+        <Property Name="objectKey" Type="Edm.String"/>
+        <Property Name="payload" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="attempts" Type="Edm.Int32"/>
+        <Property Name="errorMessage" Type="Edm.String"/>
+        <Property Name="processedAt" Type="Edm.DateTimeOffset"/>
+      </EntityType>
+      <EntityType Name="PushMessage">
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="applicationId" Type="Edm.String"/>
+        <Property Name="title" Type="Edm.String"/>
+        <Property Name="body" Type="Edm.String"/>
+        <Property Name="scope" Type="Edm.String"/>
+        <Property Name="targetDeviceId" Type="Edm.String"/>
+        <Property Name="targetGroupName" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="recipients" Type="Edm.Int32"/>
+        <Property Name="delivered" Type="Edm.Int32"/>
+        <Property Name="errorMessage" Type="Edm.String"/>
+        <Property Name="sentAt" Type="Edm.DateTimeOffset"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)" Nullable="false"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="mustChangePassword" Type="Edm.Boolean"/>
+        <Property Name="lockedUntil" Type="Edm.DateTimeOffset"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)" Nullable="false"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="maxApplications" Type="Edm.Int32"/>
+        <Property Name="maxDevices" Type="Edm.Int32"/>
+        <Property Name="maxUsers" Type="Edm.Int32"/>
+      </EntityType>
+      <EntityType Name="AuditEntry">
+        <Key>
+          <PropertyRef Name="id"/>
+        </Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="event" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="detail" Type="Edm.String"/>
+        <Property Name="success" Type="Edm.Boolean"/>
       </EntityType>
       <Action Name="SetMobileApplicationStatus" IsBound="false">
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
@@ -263,6 +463,31 @@
         <Parameter Name="id" Type="Edm.String" Nullable="false"/>
         <ReturnType Type="uim.agentry.Deployment"/>
       </Action>
+      <Action Name="GenerateAppDefinition" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.agentry.AppDefinition"/>
+      </Action>
+      <Action Name="ApplyTransaction" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.agentry.ClientTransaction"/>
+      </Action>
+      <Action Name="FailTransaction" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="errorMessage" Type="Edm.String"/>
+        <ReturnType Type="uim.agentry.ClientTransaction"/>
+      </Action>
+      <Action Name="RetryTransaction" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.agentry.ClientTransaction"/>
+      </Action>
+      <Action Name="DiscardTransaction" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.agentry.ClientTransaction"/>
+      </Action>
+      <Action Name="SendPushMessage" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.agentry.PushMessage"/>
+      </Action>
       <EntityContainer Name="AgentryService">
         <EntitySet Name="MobileApplications" EntityType="uim.agentry.MobileApplication"/>
         <EntitySet Name="AppDefinitions" EntityType="uim.agentry.AppDefinition"/>
@@ -272,6 +497,15 @@
         <EntitySet Name="BackendConnections" EntityType="uim.agentry.BackendConnection"/>
         <EntitySet Name="Deployments" EntityType="uim.agentry.Deployment"/>
         <Singleton Name="Statistics" Type="uim.agentry.Statistic"/>
+        <EntitySet Name="MetadataObjects" EntityType="uim.agentry.MetadataObject"/>
+        <EntitySet Name="DataTables" EntityType="uim.agentry.DataTable"/>
+        <EntitySet Name="TransmitConfigurations" EntityType="uim.agentry.TransmitConfiguration"/>
+        <EntitySet Name="ClientTransactions" EntityType="uim.agentry.ClientTransaction"/>
+        <EntitySet Name="PushMessages" EntityType="uim.agentry.PushMessage"/>
+        <EntitySet Name="Users" EntityType="uim.agentry.User"/>
+        <EntitySet Name="Roles" EntityType="uim.agentry.Role"/>
+        <EntitySet Name="Tenants" EntityType="uim.agentry.Tenant"/>
+        <EntitySet Name="AuditLog" EntityType="uim.agentry.AuditEntry"/>
         <ActionImport Name="SetMobileApplicationStatus" Action="uim.agentry.SetMobileApplicationStatus" EntitySet="MobileApplications"/>
         <ActionImport Name="ValidateAppDefinition" Action="uim.agentry.ValidateAppDefinition" EntitySet="AppDefinitions"/>
         <ActionImport Name="PublishAppDefinition" Action="uim.agentry.PublishAppDefinition" EntitySet="AppDefinitions"/>
@@ -287,208 +521,1188 @@
         <ActionImport Name="StartDeployment" Action="uim.agentry.StartDeployment" EntitySet="Deployments"/>
         <ActionImport Name="CompleteDeployment" Action="uim.agentry.CompleteDeployment" EntitySet="Deployments"/>
         <ActionImport Name="RollbackDeployment" Action="uim.agentry.RollbackDeployment" EntitySet="Deployments"/>
+        <ActionImport Name="GenerateAppDefinition" Action="uim.agentry.GenerateAppDefinition" EntitySet="AppDefinitions"/>
+        <ActionImport Name="ApplyTransaction" Action="uim.agentry.ApplyTransaction" EntitySet="ClientTransactions"/>
+        <ActionImport Name="FailTransaction" Action="uim.agentry.FailTransaction" EntitySet="ClientTransactions"/>
+        <ActionImport Name="RetryTransaction" Action="uim.agentry.RetryTransaction" EntitySet="ClientTransactions"/>
+        <ActionImport Name="DiscardTransaction" Action="uim.agentry.DiscardTransaction" EntitySet="ClientTransactions"/>
+        <ActionImport Name="SendPushMessage" Action="uim.agentry.SendPushMessage" EntitySet="PushMessages"/>
       </EntityContainer>
-      <Annotations Target="uim.agentry.MobileApplication/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/createdBy"><Annotation Term="Common.Label" String="Created By"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/createdAt"><Annotation Term="Common.Label" String="Created At"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/updatedBy"><Annotation Term="Common.Label" String="Changed By"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/updatedAt"><Annotation Term="Common.Label" String="Changed At"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/platform"><Annotation Term="Common.Label" String="Platform"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/iconUrl"><Annotation Term="Common.Label" String="Icon URL"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/vendor"><Annotation Term="Common.Label" String="Vendor"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/contactEmail"><Annotation Term="Common.Label" String="Contact Email"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/backendSystemId"><Annotation Term="Common.Label" String="Backend System Id"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/offlineCapable"><Annotation Term="Common.Label" String="Offline Capable"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/pushNotificationsEnabled"><Annotation Term="Common.Label" String="Push Notifications Enabled"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/minOsVersion"><Annotation Term="Common.Label" String="Min. OS Version"/></Annotations>
-      <Annotations Target="uim.agentry.MobileApplication/packageName"><Annotation Term="Common.Label" String="Package Name"/></Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/name">
+        <Annotation Term="Common.Label" String="Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/description">
+        <Annotation Term="Common.Label" String="Description"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/platform">
+        <Annotation Term="Common.Label" String="Platform"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/status">
+        <Annotation Term="Common.Label" String="Status"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/iconUrl">
+        <Annotation Term="Common.Label" String="Icon URL"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/category">
+        <Annotation Term="Common.Label" String="Category"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/vendor">
+        <Annotation Term="Common.Label" String="Vendor"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/contactEmail">
+        <Annotation Term="Common.Label" String="Contact Email"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/backendSystemId">
+        <Annotation Term="Common.Label" String="Backend System Id"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/offlineCapable">
+        <Annotation Term="Common.Label" String="Offline Capable"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/pushNotificationsEnabled">
+        <Annotation Term="Common.Label" String="Push Notifications Enabled"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/minOsVersion">
+        <Annotation Term="Common.Label" String="Min. OS Version"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MobileApplication/packageName">
+        <Annotation Term="Common.Label" String="Package Name"/>
+      </Annotations>
       <Annotations Target="uim.agentry.AgentryService/MobileApplications">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
       </Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/createdBy"><Annotation Term="Common.Label" String="Created By"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/createdAt"><Annotation Term="Common.Label" String="Created At"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/updatedBy"><Annotation Term="Common.Label" String="Changed By"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/updatedAt"><Annotation Term="Common.Label" String="Changed At"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/definitionContent"><Annotation Term="Common.Label" String="Definition Content"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/definitionFormat"><Annotation Term="Common.Label" String="Definition Format"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/schemaVersion"><Annotation Term="Common.Label" String="Schema Version"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/authoredBy"><Annotation Term="Common.Label" String="Authored By"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/targetPlatform"><Annotation Term="Common.Label" String="Target Platform"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/businessObjectModel"><Annotation Term="Common.Label" String="Business Object Model"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/validationPassed"><Annotation Term="Common.Label" String="Validation Passed"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/validationErrors"><Annotation Term="Common.Label" String="Validation Errors"/></Annotations>
-      <Annotations Target="uim.agentry.AppDefinition/publishedAt"><Annotation Term="Common.Label" String="Published At"/></Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/applicationId">
+        <Annotation Term="Common.Label" String="Application"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/name">
+        <Annotation Term="Common.Label" String="Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/description">
+        <Annotation Term="Common.Label" String="Description"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/status">
+        <Annotation Term="Common.Label" String="Status"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/definitionContent">
+        <Annotation Term="Common.Label" String="Definition Content"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/definitionFormat">
+        <Annotation Term="Common.Label" String="Definition Format"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/schemaVersion">
+        <Annotation Term="Common.Label" String="Schema Version"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/authoredBy">
+        <Annotation Term="Common.Label" String="Authored By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/targetPlatform">
+        <Annotation Term="Common.Label" String="Target Platform"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/businessObjectModel">
+        <Annotation Term="Common.Label" String="Business Object Model"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/validationPassed">
+        <Annotation Term="Common.Label" String="Validation Passed"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/validationErrors">
+        <Annotation Term="Common.Label" String="Validation Errors"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppDefinition/publishedAt">
+        <Annotation Term="Common.Label" String="Published At"/>
+      </Annotations>
       <Annotations Target="uim.agentry.AgentryService/AppDefinitions">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
       </Annotations>
-      <Annotations Target="uim.agentry.AppVersion/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/createdBy"><Annotation Term="Common.Label" String="Created By"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/createdAt"><Annotation Term="Common.Label" String="Created At"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/updatedBy"><Annotation Term="Common.Label" String="Changed By"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/updatedAt"><Annotation Term="Common.Label" String="Changed At"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/mobileApplicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/definitionId"><Annotation Term="Common.Label" String="Definition"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/versionNumber"><Annotation Term="Common.Label" String="Version Number"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/releaseNotes"><Annotation Term="Common.Label" String="Release Notes"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/builtAt"><Annotation Term="Common.Label" String="Built At"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/publishedAt"><Annotation Term="Common.Label" String="Published At"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/artifactUrl"><Annotation Term="Common.Label" String="Artifact URL"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/checksum"><Annotation Term="Common.Label" String="Checksum"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/minOsVersion"><Annotation Term="Common.Label" String="Min. OS Version"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/changeLog"><Annotation Term="Common.Label" String="Change Log"/></Annotations>
-      <Annotations Target="uim.agentry.AppVersion/isMandatoryUpdate"><Annotation Term="Common.Label" String="Mandatory Update"/></Annotations>
+      <Annotations Target="uim.agentry.AppVersion/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/mobileApplicationId">
+        <Annotation Term="Common.Label" String="Application"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/definitionId">
+        <Annotation Term="Common.Label" String="Definition"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/versionNumber">
+        <Annotation Term="Common.Label" String="Version Number"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/releaseNotes">
+        <Annotation Term="Common.Label" String="Release Notes"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/status">
+        <Annotation Term="Common.Label" String="Status"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/builtAt">
+        <Annotation Term="Common.Label" String="Built At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/publishedAt">
+        <Annotation Term="Common.Label" String="Published At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/artifactUrl">
+        <Annotation Term="Common.Label" String="Artifact URL"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/checksum">
+        <Annotation Term="Common.Label" String="Checksum"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/minOsVersion">
+        <Annotation Term="Common.Label" String="Min. OS Version"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/changeLog">
+        <Annotation Term="Common.Label" String="Change Log"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AppVersion/isMandatoryUpdate">
+        <Annotation Term="Common.Label" String="Mandatory Update"/>
+      </Annotations>
       <Annotations Target="uim.agentry.AgentryService/AppVersions">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
       </Annotations>
-      <Annotations Target="uim.agentry.Device/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
-      <Annotations Target="uim.agentry.Device/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
-      <Annotations Target="uim.agentry.Device/createdBy"><Annotation Term="Common.Label" String="Created By"/></Annotations>
-      <Annotations Target="uim.agentry.Device/createdAt"><Annotation Term="Common.Label" String="Created At"/></Annotations>
-      <Annotations Target="uim.agentry.Device/updatedBy"><Annotation Term="Common.Label" String="Changed By"/></Annotations>
-      <Annotations Target="uim.agentry.Device/updatedAt"><Annotation Term="Common.Label" String="Changed At"/></Annotations>
-      <Annotations Target="uim.agentry.Device/mobileApplicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
-      <Annotations Target="uim.agentry.Device/deviceName"><Annotation Term="Common.Label" String="Device Name"/></Annotations>
-      <Annotations Target="uim.agentry.Device/deviceModel"><Annotation Term="Common.Label" String="Device Model"/></Annotations>
-      <Annotations Target="uim.agentry.Device/manufacturer"><Annotation Term="Common.Label" String="Manufacturer"/></Annotations>
-      <Annotations Target="uim.agentry.Device/platform"><Annotation Term="Common.Label" String="Platform"/></Annotations>
-      <Annotations Target="uim.agentry.Device/osVersion"><Annotation Term="Common.Label" String="OS Version"/></Annotations>
-      <Annotations Target="uim.agentry.Device/appVersionInstalled"><Annotation Term="Common.Label" String="App Version Installed"/></Annotations>
-      <Annotations Target="uim.agentry.Device/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
-      <Annotations Target="uim.agentry.Device/enrolledAt"><Annotation Term="Common.Label" String="Enrolled At"/></Annotations>
-      <Annotations Target="uim.agentry.Device/lastSeenAt"><Annotation Term="Common.Label" String="Last Seen At"/></Annotations>
-      <Annotations Target="uim.agentry.Device/userId"><Annotation Term="Common.Label" String="User ID"/></Annotations>
-      <Annotations Target="uim.agentry.Device/userEmail"><Annotation Term="Common.Label" String="User Email"/></Annotations>
-      <Annotations Target="uim.agentry.Device/groupName"><Annotation Term="Common.Label" String="Group Name"/></Annotations>
-      <Annotations Target="uim.agentry.Device/isManaged"><Annotation Term="Common.Label" String="Managed"/></Annotations>
-      <Annotations Target="uim.agentry.Device/mdmDeviceId"><Annotation Term="Common.Label" String="MDM Device ID"/></Annotations>
+      <Annotations Target="uim.agentry.Device/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/mobileApplicationId">
+        <Annotation Term="Common.Label" String="Application"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/deviceName">
+        <Annotation Term="Common.Label" String="Device Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/deviceModel">
+        <Annotation Term="Common.Label" String="Device Model"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/manufacturer">
+        <Annotation Term="Common.Label" String="Manufacturer"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/platform">
+        <Annotation Term="Common.Label" String="Platform"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/osVersion">
+        <Annotation Term="Common.Label" String="OS Version"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/appVersionInstalled">
+        <Annotation Term="Common.Label" String="App Version Installed"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/status">
+        <Annotation Term="Common.Label" String="Status"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/enrolledAt">
+        <Annotation Term="Common.Label" String="Enrolled At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/lastSeenAt">
+        <Annotation Term="Common.Label" String="Last Seen At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/userId">
+        <Annotation Term="Common.Label" String="User ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/userEmail">
+        <Annotation Term="Common.Label" String="User Email"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/groupName">
+        <Annotation Term="Common.Label" String="Group Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/isManaged">
+        <Annotation Term="Common.Label" String="Managed"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Device/mdmDeviceId">
+        <Annotation Term="Common.Label" String="MDM Device ID"/>
+      </Annotations>
       <Annotations Target="uim.agentry.AgentryService/Devices">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
       </Annotations>
-      <Annotations Target="uim.agentry.SyncSession/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/createdBy"><Annotation Term="Common.Label" String="Created By"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/createdAt"><Annotation Term="Common.Label" String="Created At"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/updatedBy"><Annotation Term="Common.Label" String="Changed By"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/updatedAt"><Annotation Term="Common.Label" String="Changed At"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/deviceId"><Annotation Term="Common.Label" String="Device"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/applicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/connectionId"><Annotation Term="Common.Label" String="Backend Connection"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/direction"><Annotation Term="Common.Label" String="Direction"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/startedAt"><Annotation Term="Common.Label" String="Started At"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/completedAt"><Annotation Term="Common.Label" String="Completed At"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/bytesSent"><Annotation Term="Common.Label" String="Bytes Sent"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/bytesReceived"><Annotation Term="Common.Label" String="Bytes Received"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/recordsSent"><Annotation Term="Common.Label" String="Records Sent"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/recordsReceived"><Annotation Term="Common.Label" String="Records Received"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/errorMessage"><Annotation Term="Common.Label" String="Error Message"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/clientAppVersion"><Annotation Term="Common.Label" String="Client App Version"/></Annotations>
-      <Annotations Target="uim.agentry.SyncSession/triggeredBy"><Annotation Term="Common.Label" String="Triggered By"/></Annotations>
+      <Annotations Target="uim.agentry.SyncSession/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/deviceId">
+        <Annotation Term="Common.Label" String="Device"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/applicationId">
+        <Annotation Term="Common.Label" String="Application"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/connectionId">
+        <Annotation Term="Common.Label" String="Backend Connection"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/status">
+        <Annotation Term="Common.Label" String="Status"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/direction">
+        <Annotation Term="Common.Label" String="Direction"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/startedAt">
+        <Annotation Term="Common.Label" String="Started At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/completedAt">
+        <Annotation Term="Common.Label" String="Completed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/bytesSent">
+        <Annotation Term="Common.Label" String="Bytes Sent"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/bytesReceived">
+        <Annotation Term="Common.Label" String="Bytes Received"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/recordsSent">
+        <Annotation Term="Common.Label" String="Records Sent"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/recordsReceived">
+        <Annotation Term="Common.Label" String="Records Received"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/errorMessage">
+        <Annotation Term="Common.Label" String="Error Message"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/clientAppVersion">
+        <Annotation Term="Common.Label" String="Client App Version"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.SyncSession/triggeredBy">
+        <Annotation Term="Common.Label" String="Triggered By"/>
+      </Annotations>
       <Annotations Target="uim.agentry.AgentryService/SyncSessions">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
       </Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/createdBy"><Annotation Term="Common.Label" String="Created By"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/createdAt"><Annotation Term="Common.Label" String="Created At"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/updatedBy"><Annotation Term="Common.Label" String="Changed By"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/updatedAt"><Annotation Term="Common.Label" String="Changed At"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/backendType"><Annotation Term="Common.Label" String="Backend Type"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/backendUrl"><Annotation Term="Common.Label" String="Backend URL"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/clientId"><Annotation Term="Common.Label" String="Client ID"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/authMethod"><Annotation Term="Common.Label" String="Auth Method"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/sysId"><Annotation Term="Common.Label" String="System ID"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/sysNumber"><Annotation Term="Common.Label" String="System Number"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/client"><Annotation Term="Common.Label" String="Client"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/destinationName"><Annotation Term="Common.Label" String="Destination Name"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/lastTestedAt"><Annotation Term="Common.Label" String="Last Tested At"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/lastTestedBy"><Annotation Term="Common.Label" String="Last Tested By"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/sslEnabled"><Annotation Term="Common.Label" String="SSL"/></Annotations>
-      <Annotations Target="uim.agentry.BackendConnection/certificateFingerprint"><Annotation Term="Common.Label" String="Certificate Fingerprint"/></Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/name">
+        <Annotation Term="Common.Label" String="Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/description">
+        <Annotation Term="Common.Label" String="Description"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/backendType">
+        <Annotation Term="Common.Label" String="Backend Type"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/status">
+        <Annotation Term="Common.Label" String="Status"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/backendUrl">
+        <Annotation Term="Common.Label" String="Backend URL"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/clientId">
+        <Annotation Term="Common.Label" String="Client ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/authMethod">
+        <Annotation Term="Common.Label" String="Auth Method"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/sysId">
+        <Annotation Term="Common.Label" String="System ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/sysNumber">
+        <Annotation Term="Common.Label" String="System Number"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/client">
+        <Annotation Term="Common.Label" String="Client"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/language">
+        <Annotation Term="Common.Label" String="Language"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/destinationName">
+        <Annotation Term="Common.Label" String="Destination Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/lastTestedAt">
+        <Annotation Term="Common.Label" String="Last Tested At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/lastTestedBy">
+        <Annotation Term="Common.Label" String="Last Tested By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/sslEnabled">
+        <Annotation Term="Common.Label" String="SSL"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.BackendConnection/certificateFingerprint">
+        <Annotation Term="Common.Label" String="Certificate Fingerprint"/>
+      </Annotations>
       <Annotations Target="uim.agentry.AgentryService/BackendConnections">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
       </Annotations>
-      <Annotations Target="uim.agentry.Deployment/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/createdBy"><Annotation Term="Common.Label" String="Created By"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/createdAt"><Annotation Term="Common.Label" String="Created At"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/updatedBy"><Annotation Term="Common.Label" String="Changed By"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/updatedAt"><Annotation Term="Common.Label" String="Changed At"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/mobileApplicationId"><Annotation Term="Common.Label" String="Application"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/appVersionId"><Annotation Term="Common.Label" String="App Version"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/scope"><Annotation Term="Common.Label" String="Scope"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/targetDeviceId"><Annotation Term="Common.Label" String="Target Device Id"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/targetGroupName"><Annotation Term="Common.Label" String="Target Group Name"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/scheduledAt"><Annotation Term="Common.Label" String="Scheduled At"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/startedAt"><Annotation Term="Common.Label" String="Started At"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/completedAt"><Annotation Term="Common.Label" String="Completed At"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/rollbackVersionId"><Annotation Term="Common.Label" String="Rollback Version Id"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/deployedBy"><Annotation Term="Common.Label" String="Deployed By"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/notes"><Annotation Term="Common.Label" String="Notes"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/devicesTotal"><Annotation Term="Common.Label" String="Devices Total"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/devicesSucceeded"><Annotation Term="Common.Label" String="Devices Succeeded"/></Annotations>
-      <Annotations Target="uim.agentry.Deployment/devicesFailed"><Annotation Term="Common.Label" String="Devices Failed"/></Annotations>
+      <Annotations Target="uim.agentry.Deployment/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/mobileApplicationId">
+        <Annotation Term="Common.Label" String="Application"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/appVersionId">
+        <Annotation Term="Common.Label" String="App Version"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/status">
+        <Annotation Term="Common.Label" String="Status"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/scope">
+        <Annotation Term="Common.Label" String="Scope"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/targetDeviceId">
+        <Annotation Term="Common.Label" String="Target Device Id"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/targetGroupName">
+        <Annotation Term="Common.Label" String="Target Group Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/scheduledAt">
+        <Annotation Term="Common.Label" String="Scheduled At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/startedAt">
+        <Annotation Term="Common.Label" String="Started At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/completedAt">
+        <Annotation Term="Common.Label" String="Completed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/rollbackVersionId">
+        <Annotation Term="Common.Label" String="Rollback Version Id"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/deployedBy">
+        <Annotation Term="Common.Label" String="Deployed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/notes">
+        <Annotation Term="Common.Label" String="Notes"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/devicesTotal">
+        <Annotation Term="Common.Label" String="Devices Total"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/devicesSucceeded">
+        <Annotation Term="Common.Label" String="Devices Succeeded"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Deployment/devicesFailed">
+        <Annotation Term="Common.Label" String="Devices Failed"/>
+      </Annotations>
       <Annotations Target="uim.agentry.AgentryService/Deployments">
-        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
-        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
       </Annotations>
-      <Annotations Target="uim.agentry.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/mobileApplications"><Annotation Term="Common.Label" String="Applications"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/activeApplications"><Annotation Term="Common.Label" String="Active Applications"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/appDefinitions"><Annotation Term="Common.Label" String="Definitions"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/publishedDefinitions"><Annotation Term="Common.Label" String="Published Definitions"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/appVersions"><Annotation Term="Common.Label" String="Versions"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/publishedVersions"><Annotation Term="Common.Label" String="Published Versions"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/devices"><Annotation Term="Common.Label" String="Devices"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/activeDevices"><Annotation Term="Common.Label" String="Active Devices"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/suspendedDevices"><Annotation Term="Common.Label" String="Suspended Devices"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/syncSessions"><Annotation Term="Common.Label" String="Sync Sessions"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/runningSyncs"><Annotation Term="Common.Label" String="Running Syncs"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/failedSyncs"><Annotation Term="Common.Label" String="Failed Syncs"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/backendConnections"><Annotation Term="Common.Label" String="Backend Connections"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/connectionErrors"><Annotation Term="Common.Label" String="Connection Errors"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/deployments"><Annotation Term="Common.Label" String="Deployments"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/runningDeployments"><Annotation Term="Common.Label" String="Running Deployments"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/failedDeployments"><Annotation Term="Common.Label" String="Failed Deployments"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/bytesTransferred"><Annotation Term="Common.Label" String="Bytes Transferred"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/recordsTransferred"><Annotation Term="Common.Label" String="Records Transferred"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/lastSyncAt"><Annotation Term="Common.Label" String="Last Sync"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/devicesIos"><Annotation Term="Common.Label" String="iOS Devices"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/devicesAndroid"><Annotation Term="Common.Label" String="Android Devices"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/devicesWindows"><Annotation Term="Common.Label" String="Windows Devices"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/devicesWeb"><Annotation Term="Common.Label" String="Web Clients"/></Annotations>
-      <Annotations Target="uim.agentry.Statistic/devicesCross"><Annotation Term="Common.Label" String="Cross-Platform Devices"/></Annotations>
+      <Annotations Target="uim.agentry.Statistic/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/mobileApplications">
+        <Annotation Term="Common.Label" String="Applications"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/activeApplications">
+        <Annotation Term="Common.Label" String="Active Applications"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/appDefinitions">
+        <Annotation Term="Common.Label" String="Definitions"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/publishedDefinitions">
+        <Annotation Term="Common.Label" String="Published Definitions"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/appVersions">
+        <Annotation Term="Common.Label" String="Versions"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/publishedVersions">
+        <Annotation Term="Common.Label" String="Published Versions"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/devices">
+        <Annotation Term="Common.Label" String="Devices"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/activeDevices">
+        <Annotation Term="Common.Label" String="Active Devices"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/suspendedDevices">
+        <Annotation Term="Common.Label" String="Suspended Devices"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/syncSessions">
+        <Annotation Term="Common.Label" String="Sync Sessions"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/runningSyncs">
+        <Annotation Term="Common.Label" String="Running Syncs"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/failedSyncs">
+        <Annotation Term="Common.Label" String="Failed Syncs"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/backendConnections">
+        <Annotation Term="Common.Label" String="Backend Connections"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/connectionErrors">
+        <Annotation Term="Common.Label" String="Connection Errors"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/deployments">
+        <Annotation Term="Common.Label" String="Deployments"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/runningDeployments">
+        <Annotation Term="Common.Label" String="Running Deployments"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/failedDeployments">
+        <Annotation Term="Common.Label" String="Failed Deployments"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/queuedTransactions">
+        <Annotation Term="Common.Label" String="Queued Transactions"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/failedTransactions">
+        <Annotation Term="Common.Label" String="Failed Transactions"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/bytesTransferred">
+        <Annotation Term="Common.Label" String="Bytes Transferred"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/recordsTransferred">
+        <Annotation Term="Common.Label" String="Records Transferred"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/lastSyncAt">
+        <Annotation Term="Common.Label" String="Last Sync"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/devicesIos">
+        <Annotation Term="Common.Label" String="iOS Devices"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/devicesAndroid">
+        <Annotation Term="Common.Label" String="Android Devices"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/devicesWindows">
+        <Annotation Term="Common.Label" String="Windows Devices"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/devicesWeb">
+        <Annotation Term="Common.Label" String="Web Clients"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Statistic/devicesCross">
+        <Annotation Term="Common.Label" String="Cross-Platform Devices"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/definitionId">
+        <Annotation Term="Common.Label" String="Definition Id"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/type">
+        <Annotation Term="Common.Label" String="Type"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/name">
+        <Annotation Term="Common.Label" String="Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/moduleName">
+        <Annotation Term="Common.Label" String="Module Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/displayName">
+        <Annotation Term="Common.Label" String="Display Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/description">
+        <Annotation Term="Common.Label" String="Description"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/configuration">
+        <Annotation Term="Common.Label" String="Configuration"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.MetadataObject/position">
+        <Annotation Term="Common.Label" String="Position"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AgentryService/MetadataObjects">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/applicationId">
+        <Annotation Term="Common.Label" String="Application Id"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/name">
+        <Annotation Term="Common.Label" String="Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/description">
+        <Annotation Term="Common.Label" String="Description"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/kind">
+        <Annotation Term="Common.Label" String="Kind"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/connectionId">
+        <Annotation Term="Common.Label" String="Connection Id"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/keyField">
+        <Annotation Term="Common.Label" String="Key Field"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/records">
+        <Annotation Term="Common.Label" String="Records"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/recordCount">
+        <Annotation Term="Common.Label" String="Record Count"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/revision">
+        <Annotation Term="Common.Label" String="Revision"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/refreshedAt">
+        <Annotation Term="Common.Label" String="Refreshed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.DataTable/isActive">
+        <Annotation Term="Common.Label" String="Is Active"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AgentryService/DataTables">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/applicationId">
+        <Annotation Term="Common.Label" String="Application Id"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/name">
+        <Annotation Term="Common.Label" String="Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/description">
+        <Annotation Term="Common.Label" String="Description"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/connectType">
+        <Annotation Term="Common.Label" String="Connect Type"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/priority">
+        <Annotation Term="Common.Label" String="Priority"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/stayLoggedIn">
+        <Annotation Term="Common.Label" String="Stay Logged In"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/pushEnabled">
+        <Annotation Term="Common.Label" String="Push Enabled"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/backgroundSync">
+        <Annotation Term="Common.Label" String="Background Sync"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/compression">
+        <Annotation Term="Common.Label" String="Compression"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/pollingIntervalSeconds">
+        <Annotation Term="Common.Label" String="Polling Interval Seconds"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/timeoutSeconds">
+        <Annotation Term="Common.Label" String="Timeout Seconds"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/retryCount">
+        <Annotation Term="Common.Label" String="Retry Count"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.TransmitConfiguration/isActive">
+        <Annotation Term="Common.Label" String="Is Active"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AgentryService/TransmitConfigurations">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/deviceId">
+        <Annotation Term="Common.Label" String="Device Id"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/sessionId">
+        <Annotation Term="Common.Label" String="Session Id"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/applicationId">
+        <Annotation Term="Common.Label" String="Application Id"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/transactionName">
+        <Annotation Term="Common.Label" String="Transaction Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/operation">
+        <Annotation Term="Common.Label" String="Operation"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/objectType">
+        <Annotation Term="Common.Label" String="Object Type"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/objectKey">
+        <Annotation Term="Common.Label" String="Object Key"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/payload">
+        <Annotation Term="Common.Label" String="Payload"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/status">
+        <Annotation Term="Common.Label" String="Status"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/attempts">
+        <Annotation Term="Common.Label" String="Attempts"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/errorMessage">
+        <Annotation Term="Common.Label" String="Error Message"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.ClientTransaction/processedAt">
+        <Annotation Term="Common.Label" String="Processed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AgentryService/ClientTransactions">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/applicationId">
+        <Annotation Term="Common.Label" String="Application Id"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/title">
+        <Annotation Term="Common.Label" String="Title"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/body">
+        <Annotation Term="Common.Label" String="Body"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/scope">
+        <Annotation Term="Common.Label" String="Scope"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/targetDeviceId">
+        <Annotation Term="Common.Label" String="Target Device Id"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/targetGroupName">
+        <Annotation Term="Common.Label" String="Target Group Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/status">
+        <Annotation Term="Common.Label" String="Status"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/recipients">
+        <Annotation Term="Common.Label" String="Recipients"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/delivered">
+        <Annotation Term="Common.Label" String="Delivered"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/errorMessage">
+        <Annotation Term="Common.Label" String="Error Message"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.PushMessage/sentAt">
+        <Annotation Term="Common.Label" String="Sent At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AgentryService/PushMessages">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/displayName">
+        <Annotation Term="Common.Label" String="Display Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/email">
+        <Annotation Term="Common.Label" String="Email"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/language">
+        <Annotation Term="Common.Label" String="Language"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/roles">
+        <Annotation Term="Common.Label" String="Roles"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/locked">
+        <Annotation Term="Common.Label" String="Locked"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/mustChangePassword">
+        <Annotation Term="Common.Label" String="Must Change Password"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/lockedUntil">
+        <Annotation Term="Common.Label" String="Locked Until"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.User/lastLoginAt">
+        <Annotation Term="Common.Label" String="Last Login At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AgentryService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="uim.agentry.Role/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Role/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Role/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Role/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Role/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Role/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Role/name">
+        <Annotation Term="Common.Label" String="Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Role/description">
+        <Annotation Term="Common.Label" String="Description"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Role/scopes">
+        <Annotation Term="Common.Label" String="Scopes"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Role/builtIn">
+        <Annotation Term="Common.Label" String="Built In"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AgentryService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/name">
+        <Annotation Term="Common.Label" String="Name"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/contactEmail">
+        <Annotation Term="Common.Label" String="Contact Email"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/plan">
+        <Annotation Term="Common.Label" String="Plan"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/status">
+        <Annotation Term="Common.Label" String="Status"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/maxApplications">
+        <Annotation Term="Common.Label" String="Max Applications"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/maxDevices">
+        <Annotation Term="Common.Label" String="Max Devices"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.Tenant/maxUsers">
+        <Annotation Term="Common.Label" String="Max Users"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AgentryService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="true"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="true"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="uim.agentry.AuditEntry/id">
+        <Annotation Term="Common.Label" String="ID"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AuditEntry/tenantId">
+        <Annotation Term="Common.Label" String="Tenant"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AuditEntry/createdBy">
+        <Annotation Term="Common.Label" String="Created By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AuditEntry/createdAt">
+        <Annotation Term="Common.Label" String="Created At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AuditEntry/updatedBy">
+        <Annotation Term="Common.Label" String="Changed By"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AuditEntry/updatedAt">
+        <Annotation Term="Common.Label" String="Changed At"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AuditEntry/actor">
+        <Annotation Term="Common.Label" String="Actor"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AuditEntry/event">
+        <Annotation Term="Common.Label" String="Event"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AuditEntry/subject">
+        <Annotation Term="Common.Label" String="Subject"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AuditEntry/detail">
+        <Annotation Term="Common.Label" String="Detail"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AuditEntry/success">
+        <Annotation Term="Common.Label" String="Success"/>
+      </Annotations>
+      <Annotations Target="uim.agentry.AgentryService/AuditLog">
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record>
+            <PropertyValue Property="Insertable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record>
+            <PropertyValue Property="Updatable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record>
+            <PropertyValue Property="Deletable" Bool="false"/>
+          </Record>
+        </Annotation>
+      </Annotations>
     </Schema>
   </edmx:DataServices>
 </edmx:Edmx>

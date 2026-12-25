@@ -22,4 +22,22 @@ struct AgentryPorts {
   IManageBackendConnectionsUseCase backendConnections;
   IManageDeploymentsUseCase deployments;
   IAgentryStatisticsService statistics;
+
+  // Agentry application metadata and client runtime
+  IManageMetadataObjects metadataObjects;
+  IManageResource!DataTable dataTables;
+  IManageResource!TransmitConfiguration transmitConfigurations;
+  IManageClientTransactions clientTransactions;
+  IManagePushMessages pushMessages;
+  IClientConfigurationService clientConfiguration;
+
+  // access, tenancy, header services
+  IAccess access;
+  IManageResource!UserAccount users;
+  IManageResource!Role roles;
+  IManageTenants tenants;
+  IManageResource!AuditEntry auditLog;
+  IAuditTrail audit;
+  INotifications notifications;
+  ISearch search;
 }

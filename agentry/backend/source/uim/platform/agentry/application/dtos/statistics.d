@@ -33,6 +33,8 @@ struct AgentryStatistics {
   size_t deployments;
   size_t runningDeployments;
   size_t failedDeployments;
+  size_t queuedTransactions;
+  size_t failedTransactions;
   long bytesTransferred;
   long recordsTransferred;
   long lastSyncAt;
@@ -43,7 +45,7 @@ struct AgentryStatistics {
     foreach (k, v; devicesByPlatform)
       platforms[k] = v;
     return Json.emptyObject
-      .set("tenantId", tenantId.value)
+      .set("tenantId", tenantId.idText)
       .set("mobileApplications", mobileApplications)
       .set("activeApplications", activeApplications)
       .set("appDefinitions", appDefinitions)
@@ -61,6 +63,8 @@ struct AgentryStatistics {
       .set("deployments", deployments)
       .set("runningDeployments", runningDeployments)
       .set("failedDeployments", failedDeployments)
+      .set("queuedTransactions", queuedTransactions)
+      .set("failedTransactions", failedTransactions)
       .set("bytesTransferred", bytesTransferred)
       .set("recordsTransferred", recordsTransferred)
       .set("lastSyncAt", lastSyncAt)

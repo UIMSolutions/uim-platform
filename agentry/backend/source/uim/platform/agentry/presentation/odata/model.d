@@ -130,6 +130,33 @@ private ODataPropertyDef[] tenantEntityProperties() {
   ];
 }
 
+/// Entity set of a generic resource; properties and labels follow the fields of the entity.
+private ODataEntitySetDef resourceSet(E)(string name, string entityType, bool writable = true) {
+  import std.traits : FieldNameTuple;
+
+  ODataEntitySetDef set;
+  set.name = name;
+  set.entityType = entityType;
+  set.insertable = set.updatable = set.deletable = writable;
+  set.properties = tenantEntityProperties();
+  static foreach (field; FieldNameTuple!E) {
+    static if (!baseFields.canFind(field) && !fieldIs!(E, field, hidden) && !fieldIs!(E, field, writeOnly)) {
+      static if (kindOf!(E, field) == FieldKind.timestamp)
+        set.properties ~= p(fieldKey(field), Edm.dateTimeOffset, fieldLabel(field));
+      else static if (kindOf!(E, field) == FieldKind.boolean)
+        set.properties ~= p(fieldKey(field), Edm.boolean, fieldLabel(field));
+      else static if (kindOf!(E, field) == FieldKind.number)
+        set.properties ~= p(fieldKey(field), is(typeof(__traits(getMember, E.init, field)) == int) ? Edm.int32 : Edm.int64,
+          fieldLabel(field));
+      else static if (kindOf!(E, field) == FieldKind.texts)
+        set.properties ~= ODataPropertyDef(fieldKey(field), cast(string) Edm.string_, false, true, fieldLabel(field));
+      else
+        set.properties ~= p(fieldKey(field), Edm.string_, fieldLabel(field));
+    }
+  }
+  return set;
+}
+
 /// Namespace of the Agentry EDM model.
 enum agentryNamespace = "uim.agentry";
 
@@ -305,6 +332,8 @@ ODataServiceModel agentryODataModel() {
       p("deployments", Edm.int32, "Deployments"),
       p("runningDeployments", Edm.int32, "Running Deployments"),
       p("failedDeployments", Edm.int32, "Failed Deployments"),
+      p("queuedTransactions", Edm.int32, "Queued Transactions"),
+      p("failedTransactions", Edm.int32, "Failed Transactions"),
       p("bytesTransferred", Edm.int64, "Bytes Transferred"),
       p("recordsTransferred", Edm.int64, "Records Transferred"),
       p("lastSyncAt", Edm.dateTimeOffset, "Last Sync"),
@@ -316,6 +345,16 @@ ODataServiceModel agentryODataModel() {
     ]
   };
   m.entitySets ~= statistics;
+
+  m.entitySets ~= resourceSet!MetadataObject("MetadataObjects", "MetadataObject");
+  m.entitySets ~= resourceSet!DataTable("DataTables", "DataTable");
+  m.entitySets ~= resourceSet!TransmitConfiguration("TransmitConfigurations", "TransmitConfiguration");
+  m.entitySets ~= resourceSet!ClientTransaction("ClientTransactions", "ClientTransaction");
+  m.entitySets ~= resourceSet!PushMessage("PushMessages", "PushMessage");
+  m.entitySets ~= resourceSet!UserAccount("Users", "User");
+  m.entitySets ~= resourceSet!Role("Roles", "Role");
+  m.entitySets ~= resourceSet!TenantEntry("Tenants", "Tenant");
+  m.entitySets ~= resourceSet!AuditEntry("AuditLog", "AuditEntry", false);
 
   // ── unbound actions (lifecycle operations) ──────────────────────────────
   auto id = [p("id", Edm.string_, "ID", false)];
@@ -343,6 +382,12 @@ ODataServiceModel agentryODataModel() {
       p("devicesSucceeded", Edm.int32, "Succeeded"), p("devicesFailed", Edm.int32, "Failed")
     ]);
   action("RollbackDeployment", "Deployment", "Deployments");
+  action("GenerateAppDefinition", "AppDefinition", "AppDefinitions");
+  action("ApplyTransaction", "ClientTransaction", "ClientTransactions");
+  action("FailTransaction", "ClientTransaction", "ClientTransactions", [p("errorMessage", Edm.string_, "Error")]);
+  action("RetryTransaction", "ClientTransaction", "ClientTransactions");
+  action("DiscardTransaction", "ClientTransaction", "ClientTransactions");
+  action("SendPushMessage", "PushMessage", "PushMessages");
 
   return m;
 }
@@ -358,6 +403,11 @@ unittest {
   assert(m.find("Deployments").hasProperty("scope"));
   assert(m.find("Statistics").singleton);
   assert(m.hasAction("PublishAppVersion"));
+  foreach (a; m.actions) // every action has an explicit scope
+    assert(scopeOfAction(a.name) != adminScope, a.name);
+  foreach (secret; ["password", "passwordHash", "sessionVersion"])
+    assert(!m.find("Users").hasProperty(secret));
+  assert(m.find("Users").properties.any!(x => x.name == "roles" && x.edmType == "Collection(Edm.String)"));
   assert(m.findAction("CompleteSyncSession").parameters.length == 5);
   assert(m.find("SyncSessions").propertiesOfType("Edm.Int64") == ["bytesSent", "bytesReceived", "recordsSent", "recordsReceived"]);
 }

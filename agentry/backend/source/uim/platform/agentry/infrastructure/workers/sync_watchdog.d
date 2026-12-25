@@ -18,11 +18,11 @@ mixin(ShowModule!());
 /// Runs inside the vibe.d event loop of the HTTP server.
 class SyncWatchdogWorker {
   protected IManageSyncSessionsUseCase useCase;
-  protected string[] tenants;
+  protected string[] delegate() @safe tenants;
   protected int timeoutMinutes;
   protected Timer timer;
 
-  this(IManageSyncSessionsUseCase useCase, string[] tenants, int timeoutMinutes) {
+  this(IManageSyncSessionsUseCase useCase, string[] delegate() @safe tenants, int timeoutMinutes) {
     this.useCase = useCase;
     this.tenants = tenants;
     this.timeoutMinutes = timeoutMinutes;
@@ -30,7 +30,7 @@ class SyncWatchdogWorker {
 
   /// Start the periodic run. Does nothing if intervalMinutes <= 0.
   void start(int intervalMinutes) {
-    if (intervalMinutes <= 0 || tenants.length == 0 || timeoutMinutes <= 0)
+    if (intervalMinutes <= 0 || timeoutMinutes <= 0)
       return;
     timer = setTimer(intervalMinutes.minutes, () nothrow @safe {
       try
@@ -38,14 +38,14 @@ class SyncWatchdogWorker {
       catch (Exception e)
         logError("agentry: sync watchdog failed: %s", e.msg);
     }, true);
-    logInfo("agentry: sync watchdog every %d min (timeout %d min) for %s", intervalMinutes, timeoutMinutes, tenants);
+    logInfo("agentry: sync watchdog every %d min (timeout %d min)", intervalMinutes, timeoutMinutes);
   }
 
   /// Run the check once for all tenants. Returns the number of expired sessions.
   long runOnce() {
     long total;
-    foreach (t; tenants) {
-      auto result = useCase.expireStaleSessions(TenantId(t), timeoutMinutes);
+    foreach (t; tenants()) {
+      auto result = useCase.expireStaleSessions(tenantIdOf(t), timeoutMinutes);
       if (result.isSuccess)
         total += result.data["expired"].get!long;
       if (result.isSuccess && result.data["expired"].get!long > 0)

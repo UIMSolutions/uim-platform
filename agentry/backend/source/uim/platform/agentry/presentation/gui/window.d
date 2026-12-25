@@ -157,7 +157,7 @@ class AgentryWindow : MainWindow {
     super("Agentry");
     this.ports = ports;
     this.config = config;
-    this.tenant = TenantId(tenantId);
+    this.tenant = tenantIdOf(tenantId);
     this.user = UserId("gui");
     setDefaultSize(1320, 780);
     setPosition(GtkWindowPosition.CENTER);
@@ -200,11 +200,11 @@ class AgentryWindow : MainWindow {
     refresh.addOnClicked((Button _) => refreshAll());
     header.packEnd(refresh);
 
-    tenantEntry = new Entry(tenant.value);
+    tenantEntry = new Entry(tenant.idText);
     tenantEntry.setPlaceholderText("tenant");
     tenantEntry.setWidthChars(14);
     tenantEntry.addOnActivate((Entry e) {
-      tenant = TenantId(e.getText().strip);
+      tenant = tenantIdOf(e.getText().strip);
       refreshAll();
     });
     header.packStart(new Label("Tenant"));
@@ -498,9 +498,9 @@ class AgentryWindow : MainWindow {
   void refreshAll() {
     foreach (p; pages)
       guarded(&p.reload);
-    header.setTitle("Agentry — " ~ tenant.value);
+    header.setTitle("Agentry — " ~ tenant.idText);
     if (status !is null)
-      status.push(0, "Tenant '%s' refreshed at %s".format(tenant.value, formatCliTime(Clock.currStdTime)));
+      status.push(0, "Tenant '%s' refreshed at %s".format(tenant.idText, formatCliTime(Clock.currStdTime)));
   }
 
   protected void withSelected(TablePage page, void delegate(string) action) {

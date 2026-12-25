@@ -13,4 +13,5 @@ public {
     import uim.platform.agentry.persistence.repositories.sync_sessions;
     import uim.platform.agentry.persistence.repositories.backend_connections;
     import uim.platform.agentry.persistence.repositories.deployments;
+    import uim.platform.agentry.persistence.repositories.entities;
 }

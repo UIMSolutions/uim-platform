@@ -10,7 +10,7 @@
 module uim.platform.agentry;
 
 public {
-  import uim.platform.service;
+  import uim.service;
 
   import uim.platform.agentry.domain;
   import uim.platform.agentry.ports;

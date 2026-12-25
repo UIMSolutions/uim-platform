@@ -87,15 +87,15 @@ ODataResource parseResourcePath(string path) {
 class AgentryODataController {
   protected ODataServiceModel model;
   protected string basePath;
-  protected string defaultTenant;
   protected string metadataXml;
   protected AgentryPorts ports;
+  protected IResourceAdapter[string] resources;
 
-  this(AgentryPorts ports, string basePath, string defaultTenant) {
+  this(AgentryPorts ports, string basePath) {
+    this.resources = resourceAdapters(ports);
     this.ports = ports;
     this.model = agentryODataModel();
     this.basePath = basePath.stripRight("/");
-    this.defaultTenant = defaultTenant;
     this.metadataXml = buildMetadataXml(model);
   }
 
@@ -128,13 +128,13 @@ class AgentryODataController {
       if (resource.name == "$batch")
         throw new ODataError(501, "NotImplemented", "$batch is not supported — use groupId $direct");
 
-      auto identity = resolveIdentity(req.headers.get("Authorization", ""),
-        req.headers.get("X-Tenant-Id", ""), req.headers.get("X-User-Id", ""), defaultTenant);
+      auto identity = identityOf(req);
       auto ieee754 = ieee754Compatible(req);
 
       if (model.hasAction(resource.name)) {
         if (req.method != HTTPMethod.POST)
           throw new ODataError(405, "MethodNotAllowed", resource.name ~ " must be invoked with POST");
+        require(identity, scopeOfAction(resource.name));
         auto action = model.findAction(resource.name);
         auto set = model.find(action.returnEntitySet);
         auto result = invokeAction(action.name, identity, optionalBody(req));
@@ -144,6 +144,8 @@ class AgentryODataController {
       if (!model.has(resource.name))
         throw new ODataError(404, "NotFound", "Unknown resource '" ~ resource.name ~ "'");
       auto set = model.find(resource.name);
+      auto isRead = req.method == HTTPMethod.GET || req.method == HTTPMethod.HEAD;
+      require(identity, isRead ? accessTo(set.name).read : accessTo(set.name).write);
 
       switch (req.method) {
       case HTTPMethod.GET:
@@ -185,10 +187,17 @@ class AgentryODataController {
       writeError(res, 400, "InvalidQuery", e.msg);
     } catch (PayloadException e) {
       writeError(res, 400, "InvalidPayload", e.msg);
+    } catch (AccessDeniedException e) {
+      writeError(res, 403, "Forbidden", e.msg);
     } catch (Exception e) {
       logError("agentry odata: %s", e.msg);
-      writeError(res, 500, "InternalError", e.msg);
+      writeError(res, 500, "InternalError", "Internal error");
     }
+  }
+
+  protected static void require(const RequestIdentity identity, string scope_) {
+    if (!identity.has(scope_))
+      throw new ODataError(403, "Forbidden", "The scope " ~ scope_ ~ " is required");
   }
 
   // ── Reading ─────────────────────────────────────────────────────────────
@@ -223,6 +232,8 @@ class AgentryODataController {
   }
 
   protected Json[] rowsOf(const ODataEntitySetDef set, TenantId t) {
+    if (auto r = set.name in resources)
+      return r.rows(t);
     switch (set.name) {
     case "MobileApplications":
       return ports.mobileApplications.listMobileApplications(t).map!(e => toOData(e)).array;
@@ -249,6 +260,8 @@ class AgentryODataController {
       return e.isNull ? Json(null) : toOData(e);
     }
 
+    if (auto r = set.name in resources)
+      return r.one(t, key);
     switch (set.name) {
     case "MobileApplications":
       return wrap(ports.mobileApplications.getMobileApplication(t, MobileApplicationId(key)));
@@ -294,6 +307,9 @@ class AgentryODataController {
       return check(call(dto));
     }
 
+    if (auto r = set.name in resources)
+      return requireEntity(set, t, check(r.create(t, identity.userId, body)).id);
+
     UsecaseResult result;
     switch (set.name) {
     case "MobileApplications":
@@ -336,6 +352,10 @@ class AgentryODataController {
       check(call(dto));
     }
 
+    if (auto r = set.name in resources) {
+      check(r.update(t, key, identity.userId, body));
+      return requireEntity(set, t, key);
+    }
     switch (set.name) {
     case "MobileApplications":
       merge!MobileApplicationDTO(ports.mobileApplications.getMobileApplication(t, MobileApplicationId(key)), (d) {
@@ -387,6 +407,10 @@ class AgentryODataController {
 
   protected void deleteEntity(const ODataEntitySetDef set, RequestIdentity identity, string key) {
     auto t = identity.tenantId;
+    if (auto r = set.name in resources) {
+      check(r.remove(t, key, identity.userId));
+      return;
+    }
     switch (set.name) {
     case "MobileApplications":
       check(ports.mobileApplications.deleteMobileApplication(t, MobileApplicationId(key)));
@@ -509,6 +533,30 @@ class AgentryODataController {
       r = ports.deployments.rollbackDeployment(t, DeploymentId(id), by);
       set = "Deployments";
       break;
+    case "GenerateAppDefinition":
+      r = ports.metadataObjects.generateDefinition(t, AppDefinitionId(id), by);
+      set = "AppDefinitions";
+      break;
+    case "ApplyTransaction":
+      r = ports.clientTransactions.apply(t, id, by);
+      set = "ClientTransactions";
+      break;
+    case "FailTransaction":
+      r = ports.clientTransactions.fail(t, id, text("errorMessage"), by);
+      set = "ClientTransactions";
+      break;
+    case "RetryTransaction":
+      r = ports.clientTransactions.retry(t, id, by);
+      set = "ClientTransactions";
+      break;
+    case "DiscardTransaction":
+      r = ports.clientTransactions.discard(t, id, by);
+      set = "ClientTransactions";
+      break;
+    case "SendPushMessage":
+      r = ports.pushMessages.send(t, id, by);
+      set = "PushMessages";
+      break;
     default:
       throw new ODataError(404, "NotFound", "Unknown action " ~ name);
     }
@@ -523,7 +571,7 @@ class AgentryODataController {
     if (result.isSuccess)
       return result;
     auto status = httpStatusOf(result);
-    auto code = status == 404 ? "NotFound" : status == 409 ? "Conflict"
+    auto code = status == 403 ? "Forbidden" : status == 404 ? "NotFound" : status == 409 ? "Conflict"
       : status == 422 ? "BusinessRuleViolation" : "BadRequest";
     throw new ODataError(status, code, result.message.length > 0 ? result.message : "Request failed");
   }

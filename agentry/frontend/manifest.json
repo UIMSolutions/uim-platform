@@ -3,10 +3,19 @@
   "sap.app": {
     "id": "uim.agentry",
     "type": "application",
-    "i18n": "i18n/i18n.properties",
+    "i18n": {
+      "bundleUrl": "i18n/i18n.properties",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": ""
+    },
     "title": "{{appTitle}}",
     "description": "{{appDescription}}",
-    "applicationVersion": { "version": "1.0.0" },
+    "applicationVersion": {
+      "version": "2.0.0"
+    },
     "dataSources": {
       "mainService": {
         "uri": "odata/v4/agentry/",
@@ -23,7 +32,10 @@
           "semanticObject": "MobileApplication",
           "action": "manage",
           "title": "{{appTitle}}",
-          "signature": { "parameters": {}, "additionalParameters": "allowed" }
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
         }
       }
     }
@@ -31,7 +43,11 @@
   "sap.ui": {
     "technology": "UI5",
     "fullWidth": true,
-    "deviceTypes": { "desktop": true, "tablet": true, "phone": true }
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
   },
   "sap.ui5": {
     "rootView": {
@@ -45,23 +61,24 @@
         "sap.ui.core": {},
         "sap.m": {},
         "sap.f": {},
-        "sap.ui.layout": {}
+        "sap.ui.layout": {},
+        "sap.tnt": {}
       }
     },
-    "contentDensities": { "compact": true, "cozy": true },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
     "models": {
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
-        "settings": { "bundleName": "uim.agentry.i18n.i18n", "supportedLocales": ["", "de"], "fallbackLocale": "" }
-      },
-      "": {
-        "dataSource": "mainService",
-        "preload": true,
         "settings": {
-          "autoExpandSelect": true,
-          "operationMode": "Server",
-          "groupId": "$direct",
-          "updateGroupId": "$direct"
+          "bundleName": "uim.agentry.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": ""
         }
       }
     },
@@ -71,15 +88,37 @@
         "type": "View",
         "viewType": "XML",
         "path": "uim.agentry.view",
-        "controlId": "app",
+        "controlId": "pages",
         "controlAggregation": "pages",
-        "async": true
+        "transition": "show",
+        "async": true,
+        "bypassed": {
+          "target": "overview"
+        }
       },
       "routes": [
-        { "pattern": ":tab:", "name": "main", "target": "main" }
+        {
+          "pattern": "",
+          "name": "overview",
+          "target": "overview"
+        },
+        {
+          "pattern": "{resource}/:id:",
+          "name": "resource",
+          "target": "resource"
+        }
       ],
       "targets": {
-        "main": { "id": "main", "name": "Main", "level": 1 }
+        "overview": {
+          "id": "overview",
+          "name": "Overview",
+          "level": 1
+        },
+        "resource": {
+          "id": "resource",
+          "name": "Resource",
+          "level": 1
+        }
       }
     }
   }

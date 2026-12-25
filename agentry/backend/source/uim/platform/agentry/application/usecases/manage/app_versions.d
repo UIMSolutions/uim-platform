@@ -114,7 +114,7 @@ class ManageAppVersionsUseCase : IManageAppVersionsUseCase {
       touch(ver, by);
       repo.update(ver);
       events.publish(AgentryTopics.versionWithdrawn, Json.emptyObject
-          .set("tenantId", tenantId.value).set("id", id.value).set("versionNumber", ver.versionNumber));
+          .set("tenantId", tenantId.idText).set("id", id.value).set("versionNumber", ver.versionNumber));
       return succeeded(ver.id.value, "App version withdrawn");
     });
   }
@@ -143,7 +143,7 @@ class ManageAppVersionsUseCase : IManageAppVersionsUseCase {
     touch(ver, by);
     repo.update(ver);
     events.publish(AgentryTopics.versionPublished, Json.emptyObject
-        .set("tenantId", ver.tenantId.value).set("id", ver.id.value)
+        .set("tenantId", ver.tenantId.idText).set("id", ver.id.value)
         .set("applicationId", ver.mobileApplicationId.value).set("versionNumber", ver.versionNumber)
         .set("mandatory", ver.isMandatoryUpdate));
     return succeeded(ver.id.value, "App version " ~ ver.versionNumber ~ " published");

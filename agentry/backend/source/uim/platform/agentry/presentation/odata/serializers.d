@@ -25,158 +25,19 @@ Json odataTime(long stdTime) {
   return Json(t.toISOExtString);
 }
 
-private void base(T)(ref Json j, const ref T e) {
-  j["id"] = e.id.value;
-  j["tenantId"] = e.tenantId.value;
-  j["createdBy"] = e.createdBy.value;
-  j["createdAt"] = odataTime(e.createdAt);
-  j["updatedBy"] = e.updatedBy.value;
-  j["updatedAt"] = odataTime(e.updatedAt);
+/// Entity timestamps (createdAt / updatedAt).
+Json odataTime(const SysTime time) {
+  return odataTime(time.stdTime);
 }
 
-Json toOData(const MobileApplication e) {
-  auto j = Json.emptyObject;
-  base(j, e);
-  j["name"] = e.name;
-  j["description"] = e.description;
-  j["platform"] = enumValue(e.platform);
-  j["status"] = enumValue(e.status);
-  j["iconUrl"] = e.iconUrl;
-  j["category"] = e.category;
-  j["vendor"] = e.vendor;
-  j["contactEmail"] = e.contactEmail;
-  j["backendSystemId"] = e.backendSystemId;
-  j["offlineCapable"] = e.offlineCapable;
-  j["pushNotificationsEnabled"] = e.pushNotificationsEnabled;
-  j["minOsVersion"] = e.minOsVersion;
-  j["packageName"] = e.packageName;
-  return j;
-}
-
-Json toOData(const AppDefinition e) {
-  auto j = Json.emptyObject;
-  base(j, e);
-  j["applicationId"] = e.applicationId.value;
-  j["name"] = e.name;
-  j["description"] = e.description;
-  j["status"] = enumValue(e.status);
-  j["definitionContent"] = e.definitionContent;
-  j["definitionFormat"] = e.definitionFormat;
-  j["schemaVersion"] = e.schemaVersion;
-  j["authoredBy"] = e.authoredBy.value;
-  j["targetPlatform"] = e.targetPlatform;
-  j["businessObjectModel"] = e.businessObjectModel;
-  j["validationPassed"] = e.validationPassed;
-  j["validationErrors"] = e.validationErrors;
-  j["publishedAt"] = odataTime(e.publishedAt);
-  return j;
-}
-
-Json toOData(const AppVersion e) {
-  auto j = Json.emptyObject;
-  base(j, e);
-  j["mobileApplicationId"] = e.mobileApplicationId.value;
-  j["definitionId"] = e.definitionId.value;
-  j["versionNumber"] = e.versionNumber;
-  j["releaseNotes"] = e.releaseNotes;
-  j["status"] = enumValue(e.status);
-  j["builtAt"] = odataTime(e.builtAt);
-  j["publishedAt"] = odataTime(e.publishedAt);
-  j["artifactUrl"] = e.artifactUrl;
-  j["checksum"] = e.checksum;
-  j["minOsVersion"] = e.minOsVersion;
-  j["changeLog"] = e.changeLog;
-  j["isMandatoryUpdate"] = e.isMandatoryUpdate;
-  return j;
-}
-
-Json toOData(const MobileDevice e) {
-  auto j = Json.emptyObject;
-  base(j, e);
-  j["mobileApplicationId"] = e.mobileApplicationId.value;
-  j["deviceName"] = e.deviceName;
-  j["deviceModel"] = e.deviceModel;
-  j["manufacturer"] = e.manufacturer;
-  j["platform"] = enumValue(e.platform);
-  j["osVersion"] = e.osVersion;
-  j["appVersionInstalled"] = e.appVersionInstalled;
-  j["status"] = enumValue(e.status);
-  j["enrolledAt"] = odataTime(e.enrolledAt);
-  j["lastSeenAt"] = odataTime(e.lastSeenAt);
-  j["userId"] = e.userId.value;
-  j["userEmail"] = e.userEmail;
-  j["groupName"] = e.groupName;
-  j["isManaged"] = e.isManaged;
-  j["mdmDeviceId"] = e.mdmDeviceId;
-  return j;
-}
-
-Json toOData(const SyncSession e) {
-  auto j = Json.emptyObject;
-  base(j, e);
-  j["deviceId"] = e.deviceId.value;
-  j["applicationId"] = e.applicationId.value;
-  j["connectionId"] = e.connectionId.value;
-  j["status"] = enumValue(e.status);
-  j["direction"] = enumValue(e.direction);
-  j["startedAt"] = odataTime(e.startedAt);
-  j["completedAt"] = odataTime(e.completedAt);
-  j["bytesSent"] = e.bytesSent;
-  j["bytesReceived"] = e.bytesReceived;
-  j["recordsSent"] = e.recordsSent;
-  j["recordsReceived"] = e.recordsReceived;
-  j["errorMessage"] = e.errorMessage;
-  j["clientAppVersion"] = e.clientAppVersion;
-  j["triggeredBy"] = e.triggeredBy.value;
-  return j;
-}
-
-Json toOData(const BackendConnection e) {
-  auto j = Json.emptyObject;
-  base(j, e);
-  j["name"] = e.name;
-  j["description"] = e.description;
-  j["backendType"] = enumValue(e.backendType);
-  j["status"] = enumValue(e.status);
-  j["backendUrl"] = e.backendUrl;
-  j["clientId"] = e.clientId;
-  j["authMethod"] = e.authMethod;
-  j["sysId"] = e.sysId;
-  j["sysNumber"] = e.sysNumber;
-  j["client"] = e.client;
-  j["language"] = e.language;
-  j["destinationName"] = e.destinationName;
-  j["lastTestedAt"] = odataTime(e.lastTestedAt);
-  j["lastTestedBy"] = e.lastTestedBy;
-  j["sslEnabled"] = e.sslEnabled;
-  j["certificateFingerprint"] = e.certificateFingerprint;
-  return j;
-}
-
-Json toOData(const Deployment e) {
-  auto j = Json.emptyObject;
-  base(j, e);
-  j["mobileApplicationId"] = e.mobileApplicationId.value;
-  j["appVersionId"] = e.appVersionId.value;
-  j["status"] = enumValue(e.status);
-  j["scope"] = enumValue(e.scope_);
-  j["targetDeviceId"] = e.targetDeviceId;
-  j["targetGroupName"] = e.targetGroupName;
-  j["scheduledAt"] = odataTime(e.scheduledAt);
-  j["startedAt"] = odataTime(e.startedAt);
-  j["completedAt"] = odataTime(e.completedAt);
-  j["rollbackVersionId"] = e.rollbackVersionId;
-  j["deployedBy"] = e.deployedBy.value;
-  j["notes"] = e.notes;
-  j["devicesTotal"] = cast(int) e.devicesTotal;
-  j["devicesSucceeded"] = cast(int) e.devicesSucceeded;
-  j["devicesFailed"] = cast(int) e.devicesFailed;
-  return j;
+/// Every entity: see presentation.entities.
+Json toOData(T)(const T e) if (is(typeof(T.init.tenantId)) && is(typeof(T.init.id))) {
+  return entityToPayload(e);
 }
 
 Json toOData(const AgentryStatistics s) {
   auto j = Json.emptyObject;
-  j["tenantId"] = s.tenantId.value;
+  j["tenantId"] = s.tenantId.idText;
   j["mobileApplications"] = cast(int) s.mobileApplications;
   j["activeApplications"] = cast(int) s.activeApplications;
   j["appDefinitions"] = cast(int) s.appDefinitions;
@@ -194,6 +55,8 @@ Json toOData(const AgentryStatistics s) {
   j["deployments"] = cast(int) s.deployments;
   j["runningDeployments"] = cast(int) s.runningDeployments;
   j["failedDeployments"] = cast(int) s.failedDeployments;
+  j["queuedTransactions"] = cast(int) s.queuedTransactions;
+  j["failedTransactions"] = cast(int) s.failedTransactions;
   j["bytesTransferred"] = s.bytesTransferred;
   j["recordsTransferred"] = s.recordsTransferred;
   j["lastSyncAt"] = odataTime(s.lastSyncAt);

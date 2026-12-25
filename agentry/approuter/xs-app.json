@@ -13,9 +13,28 @@
       "authenticationType": "xsuaa",
       "csrfProtection": true,
       "scope": {
-        "GET": ["$XSAPPNAME.AgentryViewer", "$XSAPPNAME.AgentryAdmin"],
-        "default": "$XSAPPNAME.AgentryAdmin"
+        "GET": [
+          "$XSAPPNAME.AgentryViewer",
+          "$XSAPPNAME.AgentryOperator",
+          "$XSAPPNAME.AgentryAdmin"
+        ],
+        "default": [
+          "$XSAPPNAME.AgentryOperator",
+          "$XSAPPNAME.AgentryAdmin"
+        ]
       }
+    },
+    {
+      "source": "^/api/v1/agentry/notifications(.*)$",
+      "target": "/api/v1/agentry/notifications$1",
+      "destination": "agentry-srv",
+      "authenticationType": "xsuaa",
+      "csrfProtection": true,
+      "scope": [
+        "$XSAPPNAME.AgentryViewer",
+        "$XSAPPNAME.AgentryOperator",
+        "$XSAPPNAME.AgentryAdmin"
+      ]
     },
     {
       "source": "^/(api|rest)/v1/(.*)$",
@@ -24,16 +43,39 @@
       "authenticationType": "xsuaa",
       "csrfProtection": true,
       "scope": {
-        "GET": ["$XSAPPNAME.AgentryViewer", "$XSAPPNAME.AgentryAdmin"],
-        "default": "$XSAPPNAME.AgentryAdmin"
+        "GET": [
+          "$XSAPPNAME.AgentryViewer",
+          "$XSAPPNAME.AgentryOperator",
+          "$XSAPPNAME.AgentryAdmin"
+        ],
+        "default": [
+          "$XSAPPNAME.AgentryOperator",
+          "$XSAPPNAME.AgentryAdmin"
+        ]
       }
+    },
+    {
+      "source": "^/auth/(.*)$",
+      "target": "/auth/$1",
+      "destination": "agentry-srv",
+      "authenticationType": "xsuaa",
+      "csrfProtection": true,
+      "scope": [
+        "$XSAPPNAME.AgentryViewer",
+        "$XSAPPNAME.AgentryOperator",
+        "$XSAPPNAME.AgentryAdmin"
+      ]
     },
     {
       "source": "^/(.*)$",
       "target": "$1",
       "localDir": "resources",
       "authenticationType": "xsuaa",
-      "scope": ["$XSAPPNAME.AgentryViewer", "$XSAPPNAME.AgentryAdmin"]
+      "scope": [
+        "$XSAPPNAME.AgentryViewer",
+        "$XSAPPNAME.AgentryOperator",
+        "$XSAPPNAME.AgentryAdmin"
+      ]
     }
   ]
 }

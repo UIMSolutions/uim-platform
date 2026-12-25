@@ -20,6 +20,16 @@ enum AgentryCollections : string {
   syncSessions = "sync_sessions",
   backendConnections = "backend_connections",
   deployments = "deployments",
+  metadataObjects = "metadata_objects",
+  dataTables = "data_tables",
+  transmitConfigurations = "transmit_configurations",
+  clientTransactions = "client_transactions",
+  pushMessages = "push_messages",
+  users = "users",
+  roles = "roles",
+  tenants = "tenants",
+  notifications = "notifications",
+  auditLog = "audit_log",
 }
 
 /// Version of the snapshot record layout. Increment on breaking changes.

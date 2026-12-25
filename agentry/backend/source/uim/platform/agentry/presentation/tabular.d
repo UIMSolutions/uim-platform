@@ -139,7 +139,7 @@ Table deviceTable(const MobileDevice[] items) {
   foreach (e; items)
     t.rows ~= [
       e.deviceName, enumValue(e.platform), e.osVersion, e.appVersionInstalled, enumValue(e.status),
-      e.groupName, e.userEmail.length ? e.userEmail : e.userId.value, formatCliTime(e.lastSeenAt), e.id.value
+      e.groupName, e.userEmail.length ? e.userEmail : e.userId.idText, formatCliTime(e.lastSeenAt), e.id.value
     ];
   return t;
 }
@@ -183,7 +183,7 @@ Table deploymentTable(const Deployment[] items) {
 Table statisticsTable(const AgentryStatistics s) {
   Table t;
   t.headers = ["Figure", "Value"];
-  t.rows ~= ["Tenant", s.tenantId.value];
+  t.rows ~= ["Tenant", s.tenantId.idText];
   t.rows ~= ["Applications (active)", "%d (%d)".format(s.mobileApplications, s.activeApplications)];
   t.rows ~= ["Definitions (published)", "%d (%d)".format(s.appDefinitions, s.publishedDefinitions)];
   t.rows ~= ["Versions (published)", "%d (%d)".format(s.appVersions, s.publishedVersions)];

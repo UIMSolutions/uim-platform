@@ -1,0 +1,81 @@
+<mvc:View
+  controllerName="uim.agentry.controller.Overview"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
+  xmlns="sap.m">
+  <!-- bound to the Statistics singleton -->
+  <Page id="overviewPage" title="{i18n>nav_overview}" titleLevel="H1" class="sapUiContentPadding">
+    <headerContent>
+      <Button icon="sap-icon://refresh" type="Transparent" tooltip="{i18n>refresh}" press=".onRefresh"/>
+    </headerContent>
+    <content>
+      <HBox id="tiles" wrap="Wrap" renderType="Bare">
+        <GenericTile header="{i18n>nav_apps}" subheader="{i18n>kpiActive}" press=".onTilePress" app:target="apps" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+          <TileContent><NumericContent value="{path: 'activeApplications', targetType: 'any'}" icon="sap-icon://iphone" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="{i18n>nav_definitions}" subheader="{i18n>kpiPublished}" press=".onTilePress" app:target="definitions" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+          <TileContent><NumericContent value="{path: 'publishedDefinitions', targetType: 'any'}" icon="sap-icon://document-text" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="{i18n>nav_versions}" subheader="{i18n>kpiPublished}" press=".onTilePress" app:target="versions" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+          <TileContent><NumericContent value="{path: 'publishedVersions', targetType: 'any'}" icon="sap-icon://product" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="{i18n>nav_devices}" subheader="{i18n>kpiActive}" press=".onTilePress" app:target="devices" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+          <TileContent><NumericContent value="{path: 'activeDevices', targetType: 'any'}" icon="sap-icon://iphone-2" valueColor="{= ${path: 'activeDevices', targetType: 'any'} > 0 ? 'Good' : 'Neutral' }" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="{i18n>kpiSuspended}" subheader="{i18n>nav_devices}" press=".onTilePress" app:target="devices" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+          <TileContent><NumericContent value="{path: 'suspendedDevices', targetType: 'any'}" icon="sap-icon://locked" valueColor="{= ${path: 'suspendedDevices', targetType: 'any'} > 0 ? 'Critical' : 'Neutral' }" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="{i18n>kpiRunningSyncs}" subheader="{i18n>nav_syncs}" press=".onTilePress" app:target="syncs" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+          <TileContent><NumericContent value="{path: 'runningSyncs', targetType: 'any'}" icon="sap-icon://synchronize" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="{i18n>kpiFailedSyncs}" subheader="{i18n>nav_syncs}" press=".onTilePress" app:target="syncs" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+          <TileContent><NumericContent value="{path: 'failedSyncs', targetType: 'any'}" icon="sap-icon://alert" valueColor="{= ${path: 'failedSyncs', targetType: 'any'} > 0 ? 'Error' : 'Neutral' }" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="{i18n>kpiQueued}" subheader="{i18n>nav_transactions}" press=".onTilePress" app:target="transactions" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+          <TileContent><NumericContent value="{path: 'queuedTransactions', targetType: 'any'}" icon="sap-icon://activity-items" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="{i18n>kpiFailedTransactions}" subheader="{i18n>nav_transactions}" press=".onTilePress" app:target="transactions" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+          <TileContent><NumericContent value="{path: 'failedTransactions', targetType: 'any'}" icon="sap-icon://error" valueColor="{= ${path: 'failedTransactions', targetType: 'any'} > 0 ? 'Error' : 'Neutral' }" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="{i18n>kpiRunningDeployments}" subheader="{i18n>nav_deployments}" press=".onTilePress" app:target="deployments" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+          <TileContent><NumericContent value="{path: 'runningDeployments', targetType: 'any'}" icon="sap-icon://shipping-status" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="{i18n>kpiConnectionErrors}" subheader="{i18n>nav_connections}" press=".onTilePress" app:target="connections" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+          <TileContent><NumericContent value="{path: 'connectionErrors', targetType: 'any'}" icon="sap-icon://disconnected" valueColor="{= ${path: 'connectionErrors', targetType: 'any'} > 0 ? 'Error' : 'Neutral' }" withMargin="false"/></TileContent>
+        </GenericTile>
+      </HBox>
+      <Panel headerText="{i18n>kpiTraffic}" class="sapUiSmallMarginTop">
+        <HBox wrap="Wrap">
+          <VBox class="sapUiLargeMarginEnd">
+            <Label text="{i18n>kpiTransferred}"/>
+            <ObjectNumber number="{path: 'bytesTransferred', targetType: 'any', formatter: '.formatter.bytes'}"/>
+          </VBox>
+          <VBox class="sapUiLargeMarginEnd">
+            <Label text="{i18n>kpiLastSync}"/>
+            <ObjectNumber number="{path: 'lastSyncAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+          </VBox>
+        </HBox>
+      </Panel>
+      <Panel headerText="{i18n>kpiPlatforms}" class="sapUiSmallMarginTop">
+        <HBox wrap="Wrap">
+          <VBox class="sapUiLargeMarginEnd">
+            <Label text="{i18n>platformIos}"/>
+            <ObjectNumber number="{path: 'devicesIos', targetType: 'any'}"/>
+          </VBox>
+          <VBox class="sapUiLargeMarginEnd">
+            <Label text="{i18n>platformAndroid}"/>
+            <ObjectNumber number="{path: 'devicesAndroid', targetType: 'any'}"/>
+          </VBox>
+          <VBox class="sapUiLargeMarginEnd">
+            <Label text="{i18n>platformWindows}"/>
+            <ObjectNumber number="{path: 'devicesWindows', targetType: 'any'}"/>
+          </VBox>
+          <VBox class="sapUiLargeMarginEnd">
+            <Label text="{i18n>platformWeb}"/>
+            <ObjectNumber number="{path: 'devicesWeb', targetType: 'any'}"/>
+          </VBox>
+        </HBox>
+      </Panel>
+    </content>
+  </Page>
+</mvc:View>

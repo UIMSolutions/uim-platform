@@ -78,6 +78,12 @@ Resources and commands:
   deployments start|rollback <id>
   deployments complete <id> --succeeded=N [--failed=N]
 
+  users reset-password <id> [--password=P]    unlocks the user, prints the new password
+
+  <resource> list | get <id> | delete <id>
+  <resource> create --body=JSON | update <id> --body=JSON
+      resource: metadata, tables, transmit, transactions, push, users, roles, tenants, audit (read only)
+
   help
 
 DATE: 2026-11-09 or 2026-11-09T10:00:00Z
@@ -121,6 +127,16 @@ private enum string[2][] deploymentOptions = [
     ["device", "targetDeviceId"], ["notes", "notes"]
   ];
 
+/// CLI name → entity set of the generic resources.
+private immutable string[string] genericResources;
+shared static this() {
+  genericResources = [
+    "metadata": "MetadataObjects", "tables": "DataTables", "transmit": "TransmitConfigurations",
+    "transactions": "ClientTransactions", "push": "PushMessages", "users": "Users", "roles": "Roles",
+    "tenants": "Tenants", "audit": "AuditLog"
+  ];
+}
+
 /// The command line adapter.
 class AgentryCli {
   protected AgentryPorts ports;
@@ -139,8 +155,8 @@ class AgentryCli {
   /// Run one command. Returns the process exit code (0 ok, 1 failure, 2 usage).
   int run(const string[] argv) {
     auto a = CliArgs.parse(argv);
-    tenant = TenantId(a.opt("tenant", config.defaultTenant));
-    user = UserId(a.opt("user", "cli"));
+    tenant = tenantIdOf(a.opt("tenant", config.defaultTenant));
+    user = userIdOf(a.opt("user", "cli"));
     json = a.flag("json");
 
     try {
@@ -168,7 +184,13 @@ class AgentryCli {
         return connections(a);
       case "deployments":
         return deployments(a);
+      case "users":
+        if (a.arg(1) == "reset-password")
+          return resetPassword(a);
+        goto default;
       default:
+        if (auto name = a.arg(0) in genericResources)
+          return generic(a, resourceAdapters(ports)[*name]);
         throw new CliUsageError("unknown resource '" ~ a.arg(0) ~ "'");
       }
     } catch (CliUsageError e) {
@@ -181,6 +203,53 @@ class AgentryCli {
       output("error: " ~ e.msg ~ "\n");
       return 1;
     }
+  }
+
+  // ── generic resources ──────────────────────────────────────────────────
+
+  protected int generic(const CliArgs a, IResourceAdapter r) {
+    Json payload() {
+      if (!a.has("body"))
+        throw new CliUsageError("--body=JSON is required");
+      return parseJsonString(a.opt("body"));
+    }
+
+    switch (command(a)) {
+    case "list":
+      auto rows = r.rows(tenant);
+      string text;
+      foreach (row; rows)
+        text ~= row.fieldString("id") ~ "\t" ~ rowTitle(row) ~ "\t" ~ row.fieldString("status") ~ "\n";
+      return emit(Json(rows), text);
+    case "get":
+      auto id = a.requireArg(2, "id");
+      auto row = r.one(tenant, id);
+      if (row.type == Json.Type.null_)
+        throw new BusinessRuleException("'" ~ id ~ "' not found");
+      return emit(row, row.toPrettyString ~ "\n");
+    case "create":
+      return emitResult(r.create(tenant, user, payload));
+    case "update":
+      return emitResult(r.update(tenant, a.requireArg(2, "id"), user, payload));
+    case "delete":
+      return emitResult(r.remove(tenant, a.requireArg(2, "id"), user));
+    default:
+      return unknown(a);
+    }
+  }
+
+  protected static string rowTitle(Json row) {
+    foreach (key; ["name", "title", "displayName", "transactionName", "event"])
+      if (row.fieldString(key).length)
+        return row.fieldString(key);
+    return "";
+  }
+
+  protected int resetPassword(const CliArgs a) {
+    auto r = ports.access.resetPassword(tenant, a.requireArg(2, "id"), a.opt("password", ""));
+    if (r.isSuccess && !json)
+      output("New password of '" ~ r.id ~ "' (to be changed at the next login): " ~ r.data["password"].get!string ~ "\n");
+    return r.isSuccess && !json ? 0 : r.isSuccess ? emit(r.data, "") : emitResult(r);
   }
 
   // ── resources ──────────────────────────────────────────────────────────
@@ -559,4 +628,13 @@ unittest {
   out_ = "";
   assert(cli.run(["stats", "--json"]) == 0);
   assert(parseJsonString(out_)["publishedDefinitions"].get!long == 1);
+
+  // users, roles, tenants, metadata
+  c.ports.access.bootstrapTenant(TenantId("default"), "admin", "First-pass-2026", "", false);
+  assert(cli.run(["roles", "list"]) == 0 && cli.run(["users", "get", "admin"]) == 0 && cli.run(["users", "get", "x"]) == 1);
+  assert(cli.run(["users", "create", `--body={"id":"eve","password":"another-pw-77","roles":["viewer"]}`]) == 0);
+  out_ = "";
+  assert(cli.run(["users", "reset-password", "eve"]) == 0 && out_.canFind("eve"));
+  assert(cli.run(["users", "delete", "admin"]) == 1); // the last administrator
+  assert(cli.run(["audit", "create", "--body={}"]) == 1);
 }

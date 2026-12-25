@@ -55,7 +55,7 @@ class DeviceController : ManageHttpController {
     catch (PayloadException e)
       return errorResponse(e.msg, 400);
     dto.tenantId = precheck.tenantId;
-    dto.createdBy = UserId(req.headers.get("X-User-Id", ""));
+    dto.createdBy = userIdOf(req.headers.get("X-User-Id", ""));
 
     auto result = usecase.enrollDevice(dto);
     if (!result.isSuccess)
@@ -95,7 +95,7 @@ class DeviceController : ManageHttpController {
       return errorResponse(e.msg, 400);
     dto.deviceId = id;
     dto.tenantId = precheck.tenantId;
-    dto.updatedBy = UserId(req.headers.get("X-User-Id", ""));
+    dto.updatedBy = userIdOf(req.headers.get("X-User-Id", ""));
 
     auto result = usecase.updateDevice(dto);
     if (!result.isSuccess)

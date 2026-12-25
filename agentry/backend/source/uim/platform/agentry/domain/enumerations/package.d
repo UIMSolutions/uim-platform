@@ -18,4 +18,5 @@ public {
     import uim.platform.agentry.domain.enumerations.connection_status;
     import uim.platform.agentry.domain.enumerations.deployment_status;
     import uim.platform.agentry.domain.enumerations.deployment_scope;
+    import uim.platform.agentry.domain.enumerations.platform;
 }

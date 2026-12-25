@@ -1,0 +1,16 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Dialog id="helpDialog" title="{i18n>helpTitle}" contentWidth="56rem" contentHeight="34rem" resizable="true" draggable="true"
+    icon="sap-icon://sys-help">
+    <l:Grid defaultSpan="XL8 L8 M8 S12" hSpacing="1">
+      <List id="helpTopics" mode="SingleSelectMaster" items="{ui>/helpTopics}" selectionChange=".onHelpTopic" showSeparators="None">
+        <layoutData><l:GridData span="XL4 L4 M4 S12"/></layoutData>
+        <StandardListItem title="{ui>title}" selected="{ui>selected}"/>
+      </List>
+      <VBox class="sapUiSmallMarginTop">
+        <Title text="{ui>/helpTopic/title}" level="H2"/>
+        <FormattedText id="helpText" htmlText="{ui>/helpTopic/text}" class="sapUiSmallMarginTop"/>
+      </VBox>
+    </l:Grid>
+    <endButton><Button text="{i18n>close}" press=".onCloseHelp"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -31,11 +31,14 @@ sap.ui.define([
     assert.strictEqual(formatter.platformText("ios"), "iOS");
   });
 
-  QUnit.test("deployment helpers", function (assert) {
-    assert.strictEqual(formatter.deploymentPercent(3, 1, 8), 50);
-    assert.strictEqual(formatter.deploymentPercent(0, 0, 0), 0);
-    assert.strictEqual(formatter.deploymentTarget("group", "d1", "north"), "north");
-    assert.strictEqual(formatter.deploymentTarget("device", "d1", "north"), "d1");
-    assert.strictEqual(formatter.deploymentTarget("tenant", "", ""), "—");
+  QUnit.test("badge, join and relativeTime", function (assert) {
+    assert.strictEqual(formatter.badge(0), "");
+    assert.strictEqual(formatter.badge(7), "7");
+    assert.strictEqual(formatter.badge(120), "99+");
+    assert.strictEqual(formatter.join(["a", "b"]), "a, b");
+    assert.strictEqual(formatter.join(null), "");
+    assert.strictEqual(formatter.relativeTime(""), "");
+    document.documentElement.lang = "en";
+    assert.strictEqual(formatter.relativeTime(new Date(Date.now() - 2 * 3600 * 1000 - 5000).toISOString()), "2 hours ago");
   });
 });

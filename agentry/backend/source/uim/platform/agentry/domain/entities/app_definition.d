@@ -38,7 +38,7 @@ struct AppDefinition {
             .set("status", enumValue(status))
             .set("definitionFormat", definitionFormat)
             .set("schemaVersion", schemaVersion)
-            .set("authoredBy", authoredBy.value)
+            .set("authoredBy", authoredBy.idText)
             .set("targetPlatform", targetPlatform)
             .set("businessObjectModel", businessObjectModel)
             .set("validationPassed", validationPassed)

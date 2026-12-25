@@ -14,8 +14,11 @@ mixin(ShowModule!());
 class ManageMobileApplicationsUseCase : IManageMobileApplicationsUseCase {
   protected IMobileApplicationRepository repo;
   protected IAgentryEventPublisher events;
+  protected ITenantDirectory tenants; /// null = no quotas
 
-  this(IMobileApplicationRepository repo, IAgentryEventPublisher events = null) {
+  this(IMobileApplicationRepository repo, IAgentryEventPublisher events = null,
+      ITenantDirectory tenants = null) {
+    this.tenants = tenants;
     this.repo = repo;
     this.events = events is null ? new NullEventPublisher : events;
   }
@@ -52,6 +55,7 @@ class ManageMobileApplicationsUseCase : IManageMobileApplicationsUseCase {
       if (errors.length)
         return invalid(errors);
 
+      ensureQuota(tenants, events, dto.tenantId, "applications", repo.countByTenant(dto.tenantId));
       if (repo.findByTenant(dto.tenantId).any!(a => a.packageName == app.packageName))
         return conflict("Package name '" ~ app.packageName ~ "' is already registered");
 
@@ -93,7 +97,7 @@ class ManageMobileApplicationsUseCase : IManageMobileApplicationsUseCase {
       touch(app, by);
       repo.update(app);
       events.publish(AgentryTopics.applicationStatusChanged, Json.emptyObject
-          .set("tenantId", tenantId.value).set("id", id.value)
+          .set("tenantId", tenantId.idText).set("id", id.value)
           .set("from", enumValue(previous)).set("to", enumValue(status)));
       return succeeded(app.id.value, "Mobile application is now " ~ enumValue(status));
     });
