@@ -1,0 +1,101 @@
+_schema-version: "3.3"
+ID: uim-postgres
+version: 2.0.0
+description: UIM PostgreSQL Hyperscaler Option — PostgreSQL instances with service plans, bindings, engine settings, backup policies, database users, extensions and maintenance windows; D/vibe.d backend (REST, OData v4), SAP Fiori 3 / OpenUI5 UI (English, German) and approuter
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  # ── D / vibe.d backend ────────────────────────────────────────────────────
+  # Users go through the approuter (XSUAA); the health check is public.
+  # dmd: uim-framework ~main does not build with ldc2 at the moment.
+  - name: postgres-srv
+    type: custom
+    path: backend
+    build-parameters:
+      builder: custom
+      commands:
+        - dub build --build=release --config=defaultRun --compiler=dmd
+        - dub build --build=release --config=cli --compiler=dmd
+        - rm -rf dist && mkdir -p dist/config
+        - cp build/uim-postgres-platform-service build/uim-postgres-cli dist/
+        - cp config/default.json dist/config/
+      build-result: dist
+    parameters:
+      buildpack: binary_buildpack
+      command: ./uim-postgres-platform-service
+      memory: 256M
+      disk-quota: 512M
+      health-check-type: http
+      health-check-http-endpoint: /health
+    properties:
+      POSTGRES_HOST: 0.0.0.0
+      # The bound MongoDB service ("postgres-mongodb") provides mongoUri;
+      # with several instances only mongodb is a shared storage.
+      POSTGRES_STORAGE: mongodb
+      POSTGRES_MONGO_DATABASE: uim_postgres
+      POSTGRES_FRONTEND_DIR: ""
+      # authentication: the XSUAA binding below switches the service to xsuaa mode
+      POSTGRES_AUTH_MODE: open
+    provides:
+      - name: postgres-srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: postgres-xsuaa
+      - name: postgres-mongodb
+      - name: postgres-config
+
+  # ── Approuter (serves the Fiori app from resources/) ──────────────────────
+  - name: postgres-approuter
+    type: approuter.nodejs
+    path: approuter
+    build-parameters:
+      builder: custom
+      commands:
+        - rm -rf resources
+        - cp -r ../frontend resources
+        - rm -rf resources/test resources/localService resources/node_modules resources/dist
+        - npm install --omit=dev
+    parameters:
+      memory: 256M
+      disk-quota: 512M
+      keep-existing-routes: true
+    requires:
+      - name: postgres-xsuaa
+      - name: postgres-srv-api
+        group: destinations
+        properties:
+          name: postgres-srv
+          url: ~{srv-url}
+          forwardAuthToken: true
+          timeout: 60000
+
+resources:
+  - name: postgres-xsuaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: approuter/xs-security.json
+      config:
+        xsappname: uim-postgres-${space}
+
+  # A MongoDB instance (e.g. a user-provided service with {"uri": "mongodb://…"},
+  # tagged "mongodb"): cf cups postgres-mongodb -p '{"uri":"mongodb://user:pw@host:27017"}' -t mongodb
+  - name: postgres-mongodb
+    type: org.cloudfoundry.existing-service
+    parameters:
+      service-name: postgres-mongodb
+
+  # The credentials of the service named "postgres-config" in VCAP_SERVICES
+  # override the configuration (e.g. the JWT secret of the built-in login):
+  #   cf update-user-provided-service postgres-config \
+  #     -p '{"jwtSecret":"<32+ random characters>","bindingRetentionDays":60,"logRetentionDays":60,"defaultLanguage":"de"}'
+  - name: postgres-config
+    type: org.cloudfoundry.user-provided-service
+    parameters:
+      service-name: postgres-config
+      config:
+        workerTenants: ["default"]

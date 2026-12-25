@@ -1,0 +1,24 @@
+<mvc:View controllerName="uim.postgres.controller.MaintenanceWindows" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="maintenanceWindowsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>maintenanceWindowsHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <Title text="{i18n>navMaintenanceWindows}" level="H3"/>
+        <ToolbarSpacer/>
+        <ComboBox selectedKey="{view>/filters/maintenanceWindows/instanceId}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allInstances}"
+          width="16rem" items="{path: 'view>/instanceChoices', templateShareable: false}">
+          <core:Item key="{view>id}" text="{view>name}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/maintenanceWindows/status}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="11rem" items="{path: 'view>/lists/maintenanceStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ToggleButton text="{i18n>onlyUpcoming}" icon="sap-icon://future" press=".onToggleFilter"
+          pressed="{= ${view>/filters/maintenanceWindows/upcoming} === 'true' }"><customData><core:CustomData key="filter" value="upcoming"/><core:CustomData key="value" value="true"/></customData></ToggleButton>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <core:Fragment fragmentName="uim.postgres.fragment.MaintenanceWindowsTable" type="XML"/>
+    </content>
+  </Page>
+</mvc:View>

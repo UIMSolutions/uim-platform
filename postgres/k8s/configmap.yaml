@@ -3,8 +3,18 @@ kind: ConfigMap
 metadata:
   name: postgres-config
   namespace: uim-platform
+  labels:
+    app: uim-postgres-platform-service
+    component: postgres
 data:
   POSTGRES_HOST: "0.0.0.0"
   POSTGRES_PORT: "8131"
-  POSTGRES_PERSISTENCE: "memory"
-  POSTGRES_FILE_PATH: "/data"
+  # sqlite on the volume /data (one replica) | mongodb (several replicas, POSTGRES_MONGO_URI in the secret)
+  POSTGRES_STORAGE: "sqlite"
+  POSTGRES_DATABASE_FILE: "/data/postgres.db"
+  POSTGRES_FRONTEND_DIR: "/app/frontend"
+  # built-in login (users, roles, tenants); an XSUAA binding switches to XSUAA
+  POSTGRES_AUTH_MODE: "jwt"
+  POSTGRES_DEFAULT_LANGUAGE: "en"
+  POSTGRES_BINDING_RETENTION_DAYS: "90"
+  POSTGRES_LOG_RETENTION_DAYS: "30"

@@ -46,10 +46,19 @@ struct SolutionLifecycleConfig {
   uint passwordIterations = 120_000; /// PBKDF2 rounds
   bool persistAuditLog = true; /// audit trail also into the persistent audit log
   string frontendDir = "../frontend"; /// SAP Fiori app under /app ("" = off)
+  bool webConsole = true; /// tabler.io web console under /ui
+  string fileStorageDir = "data/files"; /// root of the file storage (storage "memory": in memory)
+  size_t maxFileBytes = 32 * 1024 * 1024; /// largest file of the file storage
   uint operationIntervalSeconds = 5; /// the worker advances active operations; 0 = only by polling
   uint housekeepingIntervalSeconds = 300; /// operation and log retention; 0 = only on demand
   string[] workerTenants = ["default"];
   SolutionLifecyclePolicy policy;
+  /// The largest HTTP request: a JSON body or an uploaded file with its form fields
+  /// (a descriptor may have 256 KB).
+  size_t httpRequestLimit() const {
+    return max(maxRequestBytes, maxFileBytes + 1024 * 1024);
+  }
+
   Json raw; /// the merged document (incl. "services" from VCAP_SERVICES)
   string[] sources; /// where values came from (for diagnostics)
 
@@ -109,6 +118,9 @@ Json defaultConfigJson() {
   j["operationRetentionDays"] = d.policy.operationRetentionDays;
   j["persistAuditLog"] = d.persistAuditLog;
   j["frontendDir"] = d.frontendDir;
+  j["webConsole"] = d.webConsole;
+  j["fileStorageDir"] = d.fileStorageDir;
+  j["maxFileBytes"] = d.maxFileBytes;
   j["operationIntervalSeconds"] = d.operationIntervalSeconds;
   j["housekeepingIntervalSeconds"] = d.housekeepingIntervalSeconds;
   auto tenants = Json.emptyArray;
@@ -184,6 +196,9 @@ SolutionLifecycleConfig loadSolutionLifecycleConfig(Json[string] overrides = nul
   c.policy.providerTenant = c.defaultTenant;
   c.persistAuditLog = flag(j, "persistAuditLog", c.persistAuditLog);
   c.frontendDir = text(j, "frontendDir", c.frontendDir);
+  c.webConsole = flag(j, "webConsole", c.webConsole);
+  c.fileStorageDir = text(j, "fileStorageDir", c.fileStorageDir).strip;
+  c.maxFileBytes = cast(size_t) number(j, "maxFileBytes", c.maxFileBytes);
   c.operationIntervalSeconds = cast(uint) number(j, "operationIntervalSeconds", c.operationIntervalSeconds);
   c.housekeepingIntervalSeconds = cast(uint) number(j, "housekeepingIntervalSeconds", c.housekeepingIntervalSeconds);
   if ("workerTenants" in j && j["workerTenants"].type == Json.Type.array) {
@@ -206,6 +221,9 @@ void validateConfig(const SolutionLifecycleConfig c) {
   enforce(supportedLanguages.canFind(c.defaultLanguage), "defaultLanguage must be one of " ~ supportedLanguages.join(", "));
   enforce(c.apiPath != c.odataPath, "apiPath and odataPath must differ");
   enforce(c.maxRequestBytes >= 4096, "maxRequestBytes must be at least 4096");
+  enforce(c.fileStorageDir.length > 0, "fileStorageDir must not be empty");
+  enforce(c.maxFileBytes >= 1 && c.maxFileBytes <= maxStoredFileBytes,
+    "maxFileBytes must be between 1 and " ~ maxStoredFileBytes.to!string);
   enforce(["open", "jwt"].canFind(c.authMode), "authMode must be 'open' or 'jwt', not '" ~ c.authMode ~ "'");
   enforce(c.jwtSecret.length == 0 || c.jwtSecret.length >= 32, "jwtSecret must have at least 32 characters");
   enforce(c.tokenTtlSeconds >= 60 && c.tokenTtlSeconds <= 7 * 86_400, "tokenTtlSeconds must be between 60 and 604800");
@@ -247,6 +265,7 @@ unittest {
   assert(c.port == 9001 && c.storage.kind == "sqlite" && c.odataPath == "/odata/v4/abc");
   assert(c.policy.providerTenant == "provider" && c.policy.operationRetentionDays == 90);
   assert(c.authMode == "open" && c.defaultLanguage == "en" && c.maxRequestBytes == 4 * 1024 * 1024);
+  assert(c.webConsole && c.fileStorageDir == "data/files" && c.httpRequestLimit == c.maxFileBytes + 1024 * 1024);
   assert(c.operationIntervalSeconds == 5 && c.policy.workerTenants == ["default"]);
   o["requireAuthentication"] = true;
   assert(loadSolutionLifecycleConfig(o, "/nonexistent").authMode == "jwt");

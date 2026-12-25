@@ -11,4 +11,5 @@ public {
   import uim.platform.solution_lifecycle.application.dtos.inputs;
   import uim.platform.solution_lifecycle.application.dtos.patch;
   import uim.platform.solution_lifecycle.application.dtos.results;
+  import uim.platform.solution_lifecycle.application.dtos.files;
 }

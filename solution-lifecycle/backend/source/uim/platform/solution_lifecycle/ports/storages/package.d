@@ -7,4 +7,5 @@ module uim.platform.solution_lifecycle.ports.storages;
 
 public {
   import uim.platform.solution_lifecycle.ports.storages.unit_of_work;
+  import uim.platform.solution_lifecycle.ports.storages.files;
 }

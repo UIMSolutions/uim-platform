@@ -193,6 +193,18 @@ shared static this() {
     "change.subscription.subscribed": "Solution subscribed",
     "change.subscription.unsubscribed": "Subscription ended",
     "change.operation.aborted": "Operation aborted",
+    // ── files ───────────────────────────────────────────────────────────────────
+    "term.file": "File",
+    "field.fileId": "File ID",
+    "field.folder": "Folder",
+    "error.invalidFolder": "'{0}' is not a valid folder",
+    "error.fileEncoding": "The file name, folder and description must be valid UTF-8",
+    "error.fileEmpty": "The file is missing or empty",
+    "error.fileTooLarge": "The file has {0} bytes; at most {1} bytes are allowed",
+    "rule.fileNotOwner": "Only the uploader or a user with the right Manage may delete '{0}'",
+    "rule.fileChecksum": "'{0}' is not the file of archive '{1}': the SHA-256 checksums differ",
+    "change.file.uploaded": "File uploaded",
+    "change.file.deleted": "File deleted",
   ];
 
   german = [
@@ -366,6 +378,18 @@ shared static this() {
     "change.subscription.subscribed": "Lösung abonniert",
     "change.subscription.unsubscribed": "Abonnement beendet",
     "change.operation.aborted": "Vorgang abgebrochen",
+    // ── Dateien ─────────────────────────────────────────────────────────────────
+    "term.file": "Datei",
+    "field.fileId": "Datei-ID",
+    "field.folder": "Ordner",
+    "error.invalidFolder": "'{0}' ist kein gültiger Ordner",
+    "error.fileEncoding": "Dateiname, Ordner und Beschreibung müssen gültiges UTF-8 sein",
+    "error.fileEmpty": "Die Datei fehlt oder ist leer",
+    "error.fileTooLarge": "Die Datei hat {0} Bytes; erlaubt sind höchstens {1} Bytes",
+    "rule.fileNotOwner": "Nur der Hochladende oder ein Benutzer mit dem Recht Manage darf '{0}' löschen",
+    "rule.fileChecksum": "'{0}' ist nicht die Datei des Archivs '{1}': Die SHA-256-Prüfsummen unterscheiden sich",
+    "change.file.uploaded": "Datei hochgeladen",
+    "change.file.deleted": "Datei gelöscht",
   ];
 }
 

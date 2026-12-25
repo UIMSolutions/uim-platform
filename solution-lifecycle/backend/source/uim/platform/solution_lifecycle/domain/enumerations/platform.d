@@ -43,7 +43,7 @@ enum LogSeverity : string {
 enum LogCategory : string {
   security = "security", /// login, password, tokens
   administration = "administration", /// users, roles, tenants, log purge
-  configuration = "configuration", /// archives
+  configuration = "configuration", /// archives, files
   operation = "operation", /// deployments, updates, subscriptions
   system = "system" /// start, demo content, housekeeping
 }

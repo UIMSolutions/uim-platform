@@ -12,4 +12,5 @@ public {
   import uim.platform.solution_lifecycle.application.usecases.solutions;
   import uim.platform.solution_lifecycle.application.usecases.logging;
   import uim.platform.solution_lifecycle.application.usecases.tenants;
+  import uim.platform.solution_lifecycle.application.usecases.files;
 }

@@ -1,0 +1,28 @@
+<mvc:View controllerName="uim.postgres.controller.Instances" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="instancesPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>instancesHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <Title text="{i18n>navInstances}" level="H3"/>
+        <ToolbarSpacer/>
+        <ComboBox selectedKey="{view>/filters/instances/planId}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allPlans}"
+          width="11rem" items="{path: 'view>/planChoices', templateShareable: false}">
+          <core:Item key="{view>id}" text="{view>name}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/instances/hyperscaler}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allClouds}"
+          width="11rem" items="{path: 'view>/lists/hyperscalers', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ComboBox selectedKey="{view>/filters/instances/status}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allStates}"
+          width="11rem" items="{path: 'view>/lists/instanceStates', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <ToggleButton text="{i18n>onlyUnprotected}" icon="sap-icon://alert" press=".onToggleFilter"
+          pressed="{= ${view>/filters/instances/backupEnabled} === 'false' }"><customData><core:CustomData key="filter" value="backupEnabled"/><core:CustomData key="value" value="false"/></customData></ToggleButton>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <core:Fragment fragmentName="uim.postgres.fragment.InstancesTable" type="XML"/>
+    </content>
+  </Page>
+</mvc:View>

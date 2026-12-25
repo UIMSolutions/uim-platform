@@ -1,0 +1,30 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="planDialog" title="{= %{view>/form/plan/edit} ? ${i18n>editPlan} : ${i18n>newPlan} }" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="planName" value="{view>/form/plan/name}" placeholder="Standard"/>
+      <Label text="{i18n>colDescription}"/>
+      <TextArea id="planDescription" value="{view>/form/plan/description}" rows="2"/>
+      <Label text="{i18n>colTier}"/>
+      <Select id="planTier" selectedKey="{view>/form/plan/tier}" items="{path: 'view>/lists/tiers', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colMemory}"/>
+      <Input id="planMemoryGb" value="{view>/form/plan/memoryGb}" placeholder="64" type="Number"/>
+      <Label text="{i18n>colStorage}"/>
+      <Input id="planStorageGb" value="{view>/form/plan/storageGb}" placeholder="4096" type="Number"/>
+      <Label text="{i18n>colMaxConnections}"/>
+      <Input id="planMaxConnections" value="{view>/form/plan/maxConnections}" placeholder="500" type="Number"/>
+      <Label text="{i18n>colMultiAz}"/>
+      <Switch id="planMultiAzSupported" state="{view>/form/plan/multiAzSupported}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>colAvailable}"/>
+      <Switch id="planAvailable" state="{view>/form/plan/available}" customTextOn="{i18n>yes}" customTextOff="{i18n>no}"/>
+      <Label text="{i18n>colPricing}"/>
+      <Input id="planPricingUnit" value="{view>/form/plan/pricingUnit}" placeholder="GB / h"/>
+      <Label text=""/>
+      <Text text="{i18n>planLimitHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="planSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

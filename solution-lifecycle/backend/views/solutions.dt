@@ -1,0 +1,18 @@
+extends layout
+
+block actions
+  - if (page.can("Deploy"))
+    a.btn.btn-primary(href=page.base ~ "/archives")
+      i.ti.ti-rocket.me-2
+      | #{page.t("archives.deploy")}
+
+block content
+  .card
+    .card-header
+      .d-flex.flex-wrap.gap-1(data-filter-group="1")
+        - foreach (s; statuses)
+          - auto href = page.base ~ "/solutions" ~ (s.length ? "?status=" ~ s : "");
+          a.btn.btn-sm(href=href, class=s == status ? "btn-primary" : "", hx-get=href, hx-target="#solution-table", hx-push-url="true")
+            = s.length ? page.statusText(s) : page.t("common.all")
+    #solution-table
+      include solutions_table

@@ -12,6 +12,10 @@ data:
   # sqlite on the volume /data (one replica) | mongodb (several replicas, SOLUTION_LIFECYCLE_MONGO_URI in the secret)
   SOLUTION_LIFECYCLE_STORAGE: "sqlite"
   SOLUTION_LIFECYCLE_DATABASE_FILE: "/data/solution-lifecycle.db"
+  # file storage on the volume; several replicas need a shared (ReadWriteMany) volume
+  SOLUTION_LIFECYCLE_FILE_STORAGE_DIR: "/data/files"
+  # tabler.io web console under /ui
+  SOLUTION_LIFECYCLE_WEB_CONSOLE: "true"
   SOLUTION_LIFECYCLE_FRONTEND_DIR: "/app/frontend"
   # built-in login (users, roles, tenants); an XSUAA binding switches to XSUAA
   SOLUTION_LIFECYCLE_AUTH_MODE: "jwt"

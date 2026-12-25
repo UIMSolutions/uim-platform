@@ -44,7 +44,10 @@ Solution Lifecycle
 ├── C1.6 Multi Tenancy
 │   ├── tenant registry (onboard, suspend, offboard)
 │   └── plans and quotas (solutions, subscriptions, users)
-└── C1.7 User Assistance
+├── C1.7 File Storage
+│   ├── archive files, descriptors, documents per tenant
+│   └── checksum check against the archive
+└── C1.8 User Assistance
     ├── central search, notifications, key figures, help per page
     └── language (en/de), theme, density, start page
 ```
@@ -53,7 +56,7 @@ Solution Lifecycle
 
 - **Goal**: every tenant sees which solutions run in which version, can change them traceably and share them with other tenants.
 - **Principles**: the domain is free of frameworks; REST, OData and CLI share one model and the same use cases; messages are localized; tenants are isolated; every change is audited.
-- **Limits**: the bundled deployer is simulated. Archive files are not stored, only their facts and descriptor.
+- **Limits**: the bundled deployer is simulated. Files are stored on a file system, not in the database.
 
 ## 3. Service View
 
@@ -66,6 +69,8 @@ Solution Lifecycle
 | S5 Identity | `/auth/*`, OData `Users`, `Roles`, `LogEntries` | Fiori UI, administrators |
 | S6 Tenancy | OData `Tenants` (provider tenant) | provider administrators |
 | S7 Assistance | REST `/notifications`, `/search`, `/statistics`, `/capabilities` | shell header, dashboards |
+| S9 Files | REST `/files`; console `/ui/files` | pipelines, console |
+| S10 Web console | `/ui` (HTML, htmx) | browsers |
 | S8 Platform operations | `/health`, `RunHousekeeping`, `PurgeLogs`, workers | platform, operators |
 
 ### Service Definitions
@@ -106,9 +111,9 @@ Scenario: a developer registers version 1.2.0 of `com.example.shop`. The deploye
 | Domain | MtaArchive, Mta, MtaOperation, MtaSubscription, TenantEntry, UserAccount, Role, LogEntry; versions, modules; descriptor check, upgrades, quotas, roles; message catalog (en/de) |
 | Ports | driving: archives, IManageSolutions, IFollowOperations, tenants, users, roles, access, housekeeping, notifications, search, statistics; driven: repositories, unit of work, IDeploymentGateway, password hasher, token issuer, IAuditTrail, IClock |
 | Application | ManageArchivesUseCase, SolutionLifecycleUseCase, tenants, users, roles, access, housekeeping; notifications, search, statistics, demo data |
-| Persistence | document repositories and compile-time mappers over memory, JSON file, SQLite and MongoDB |
+| Persistence | document repositories and compile-time mappers over memory, JSON file, SQLite and MongoDB; file storage in memory or on disk |
 | Infrastructure | configuration, security, tenant guard, language, logging, metrics, simulated deployment gateway, operations and housekeeping workers, container |
-| Presentation | OData v4 engine with EDM model, REST, auth, health, Fiori file server, CLI |
+| Presentation | OData v4 engine with EDM model, REST, auth, health, web console (Diet, tabler.io, htmx), Fiori file server, CLI |
 
 ## 6. Physical View
 
@@ -127,6 +132,7 @@ Scenario: a developer registers version 1.2.0 of `com.example.shop`. The deploye
 | Mta | mtaId, mtaVersion, solutionType, spaceId, status, modules, deployedAt | n : 1 MtaArchive; 1 : n MtaOperation, MtaSubscription |
 | MtaOperation | operationType, status, progressPercent, log, errorMessage, previousVersion | n : 1 Mta or MtaSubscription |
 | MtaSubscription | mtaId, mtaVersion, providerTenantId, status | n : 1 Mta (of the provider) |
+| StoredFile | name, folder, mimeType, sizeBytes, sha256, uploadedBy | n : 0..1 MtaArchive |
 | UserAccount / Role | roles, language, lock state / scopes | n : m |
 | LogEntry | category, severity, event, subject, actor | |
 
@@ -140,8 +146,10 @@ Operation states: `queued` → `running` → `finished` | `failed` | `aborted`. 
 | AD-2 | Changes run as asynchronous operations (202) | deployments take minutes; callers follow or poll them |
 | AD-3 | The effect is applied only when the operation ends | a failed or aborted update never shows a version that does not run |
 | AD-4 | The deployer is a port, `IDeploymentGateway`; the bundled one is simulated | the lifecycle is complete and testable without a platform account |
-| AD-5 | Archives keep facts and descriptor, not the file | files belong in an artifact repository; the service needs only the content description |
+| AD-5 | Archives keep facts and descriptor; the file is optional and lives behind its own port, `IFileStorage` | the lifecycle does not depend on large files; the adapter can be replaced by an object store |
 | AD-6 | One active operation per target | no overlapping changes |
 | AD-7 | Subscribers protect a provided solution from undeployment and its tenant from offboarding | consumers do not lose a solution silently |
 | AD-8 | Tenants from the token and a tenant registry; XSUAA in `dedicated` mode | the same model as the other services of the platform; tenants never come from headers or parameters |
 | AD-9 | Messages are stored as keys with arguments | notifications and errors read in English and German |
+| AD-10 | The web console is rendered on the server and calls the driving ports | no Node build; the same use cases and rights as the APIs |
+| AD-11 | The console reads the rights from the roles on every request | revoked roles and locked users take effect at once |

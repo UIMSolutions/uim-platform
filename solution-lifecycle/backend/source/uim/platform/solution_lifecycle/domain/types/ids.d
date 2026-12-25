@@ -48,6 +48,7 @@ struct MtaSubscriptionId { mixin IdTemplate!MtaSubscriptionId; }
 struct TenantEntryId { mixin IdTemplate!TenantEntryId; }
 struct RoleId { mixin IdTemplate!RoleId; }
 struct UserAccountId { mixin IdTemplate!UserAccountId; }
+struct StoredFileId { mixin IdTemplate!StoredFileId; }
 struct LogEntryId { mixin IdTemplate!LogEntryId; }
 
 enum size_t maxIdLength = 64;

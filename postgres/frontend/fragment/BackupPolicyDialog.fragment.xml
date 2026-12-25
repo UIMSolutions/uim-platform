@@ -1,0 +1,22 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="backupPolicyDialog" title="{= %{view>/form/backupPolicy/edit} ? ${i18n>editBackupPolicy} : ${i18n>newBackupPolicy} }" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colInstance}" required="true"/>
+      <Select id="backupPolicyInstanceId" selectedKey="{view>/form/backupPolicy/instanceId}" forceSelection="false"
+        visible="{= !%{view>/form/backupPolicy/edit} }" items="{path: 'view>/instanceChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}"/>
+      </Select>
+      <Text text="{view>/form/backupPolicy/instanceName}" visible="{= !!%{view>/form/backupPolicy/edit} }"/>
+      <Label text="{i18n>colWindow}"/>
+      <Input id="backupPolicyBackupWindow" value="{view>/form/backupPolicy/backupWindow}" placeholder="04:00-05:00"/>
+      <Label text="{i18n>colRetention}"/>
+      <Input id="backupPolicyRetentionPeriod" value="{view>/form/backupPolicy/retentionPeriod}" placeholder="7" type="Number"/>
+      <Label text="{i18n>colLocation}"/>
+      <Input id="backupPolicyBackupLocation" value="{view>/form/backupPolicy/backupLocation}" placeholder="s3://backups/orders"/>
+      <Label text=""/>
+      <Text text="{i18n>backupHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="backupPolicySave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

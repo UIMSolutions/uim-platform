@@ -1,0 +1,30 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="configurationDialog" title="{= %{view>/form/configuration/edit} ? ${i18n>editConfiguration} : ${i18n>newConfiguration} }" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colInstance}" required="true"/>
+      <Select id="configurationInstanceId" selectedKey="{view>/form/configuration/instanceId}" forceSelection="false"
+        visible="{= !%{view>/form/configuration/edit} }" items="{path: 'view>/instanceChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}"/>
+      </Select>
+      <Text text="{view>/form/configuration/instanceName}" visible="{= !!%{view>/form/configuration/edit} }"/>
+      <Label text="{i18n>colMaxConnections}"/>
+      <Input id="configurationMaxConnections" value="{view>/form/configuration/maxConnections}" placeholder="100" type="Number"/>
+      <Label text="{i18n>colWorkMem}"/>
+      <Input id="configurationWorkMem" value="{view>/form/configuration/workMem}" placeholder="4096" type="Number"/>
+      <Label text="{i18n>colSharedBuffers}"/>
+      <Input id="configurationSharedBuffersMb" value="{view>/form/configuration/sharedBuffersMb}" placeholder="128" type="Number"/>
+      <Label text="{i18n>colLocale}"/>
+      <Input id="configurationLocale" value="{view>/form/configuration/locale}" placeholder="en_US"/>
+      <Label text="{i18n>colAudit}"/>
+      <MultiComboBox id="configurationAuditLogLevels" selectedKeys="{path: 'view>/form/configuration/auditLogLevels', formatter: '.formatter.splitList'}"
+        selectionFinish=".onListSelect" items="{path: 'view>/lists/auditLogLevels', templateShareable: false}">
+        <customData><core:CustomData key="target" value="/form/configuration/auditLogLevels"/></customData>
+        <items><core:Item key="{view>key}" text="{view>key}"/></items>
+      </MultiComboBox>
+      <Label text=""/>
+      <Text text="{i18n>configurationHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="configurationSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

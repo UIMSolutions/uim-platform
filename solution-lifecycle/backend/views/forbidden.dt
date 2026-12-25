@@ -1,0 +1,9 @@
+extends layout
+
+block content
+  .empty
+    .empty-icon
+      i.ti.ti-lock(style="font-size: 3rem")
+    p.empty-title= page.t("common.forbidden")
+    .empty-action
+      a.btn.btn-primary(href=page.base)= page.t("common.back")

@@ -1,0 +1,9 @@
+extends layout
+
+block actions
+  a.btn(href=page.base ~ "/operations")
+    i.ti.ti-arrow-left.me-1
+    | #{page.t("common.back")}
+
+block content
+  include operation_status

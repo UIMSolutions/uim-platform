@@ -6,6 +6,7 @@
 flowchart LR
   subgraph Clients
     UI[Fiori app /app]
+    WEB[Browser /ui]
     PIPE[Pipelines]
     CLI[CLI]
   end
@@ -15,22 +16,24 @@ flowchart LR
     REST[REST controller]
     AUTH[Auth / health controllers]
     CMD[CLI commands]
+    CON[Web console: Diet, tabler.io, htmx]
   end
   subgraph Application
-    UC[Use cases: archives, solutions, tenants, users, roles, housekeeping]
+    UC[Use cases: archives, solutions, tenants, users, roles, housekeeping, files]
     AS[Services: statistics, notifications, search, capabilities, demo data]
   end
   subgraph Domain
-    ENT[Entities: MtaArchive, Mta, MtaOperation, MtaSubscription, TenantEntry, UserAccount, Role, LogEntry]
+    ENT[Entities: MtaArchive, Mta, MtaOperation, MtaSubscription, TenantEntry, UserAccount, Role, LogEntry, StoredFile]
     DS[Domain services: descriptors, upgrades, quotas, roles]
     MSG[Message catalog en/de]
   end
   subgraph Ports
     DRV[Driving ports]
-    DRN[Driven ports: repositories, IDeploymentGateway, IClock, IAuditTrail]
+    DRN[Driven ports: repositories, IDeploymentGateway, IClock, IAuditTrail, IFileStorage]
   end
   subgraph Persistence
     REPO[Document repositories + mappers]
+    FS[(file storage: memory / directory)]
     ST[(memory / JSON file / SQLite / MongoDB)]
   end
   subgraph Infrastructure
@@ -40,6 +43,8 @@ flowchart LR
   end
   UI --> AR --> OD
   UI --> OD
+  WEB --> CON --> DRV
+  AR --> CON
   PIPE --> REST
   CLI --> CMD
   REST --> OD
@@ -53,6 +58,7 @@ flowchart LR
   UC --> DRN
   DRN --> REPO --> ST
   DRN --> GW
+  DRN --> FS
   SEC --> OD
   WRK --> UC
 ```
@@ -111,6 +117,21 @@ classDiagram
     +TenantStatus status
     +quota() TenantQuota
   }
+  class StoredFile {
+    +string name
+    +string folder
+    +string archiveId
+    +long sizeBytes
+    +string sha256
+    +path() string
+  }
+  class IFileStorage {
+    <<port>>
+    +put(file, content)
+    +find(tenant, id) StoredFile
+    +read(tenant, id) bytes
+    +remove(tenant, id) bool
+  }
   class IDeploymentGateway {
     <<port>>
     +step(operation, modules) DeploymentStep
@@ -126,6 +147,8 @@ classDiagram
   MtaSubscription "1" --> "*" MtaOperation
   MtaSubscription "*" --> "1" Mta : of the provider
   IDeploymentGateway ..> MtaOperation
+  StoredFile "*" --> "0..1" MtaArchive : file of
+  IFileStorage ..> StoredFile
 ```
 
 ## State diagrams

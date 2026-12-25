@@ -1,44 +1,56 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: postgres-service
+  name: uim-postgres-platform-service
   namespace: uim-platform
   labels:
-    app: postgres-service
+    app: uim-postgres-platform-service
+    component: postgres
+    version: "1.0.0"
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: postgres-service
+      app: uim-postgres-platform-service
   template:
     metadata:
       labels:
-        app: postgres-service
+        app: uim-postgres-platform-service
+        component: postgres
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        fsGroup: 999
       containers:
-      - name: postgres-service
+      - name: postgres
         image: uim-postgres-platform-service:latest
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8131
+          name: http
         envFrom:
         - configMapRef:
             name: postgres-config
+        - secretRef:
+            name: postgres-secret
+        volumeMounts:
+        - name: data
+          mountPath: /data
         livenessProbe:
           httpGet:
-            path: /health
+            path: /api/v1/health
             port: 8131
           initialDelaySeconds: 10
           periodSeconds: 30
           timeoutSeconds: 5
-          failureThreshold: 3
         readinessProbe:
           httpGet:
-            path: /health
+            path: /api/v1/health
             port: 8131
           initialDelaySeconds: 5
           periodSeconds: 10
           timeoutSeconds: 3
-          failureThreshold: 3
         resources:
           requests:
             memory: "64Mi"
@@ -47,6 +59,27 @@ spec:
             memory: "256Mi"
             cpu: "500m"
         securityContext:
-          runAsNonRoot: true
           allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: postgres-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: uim-platform
+  labels:
+    app: uim-postgres-platform-service
+    component: postgres
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

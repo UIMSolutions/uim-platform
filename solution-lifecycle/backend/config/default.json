@@ -27,6 +27,9 @@
   "operationRetentionDays": 90,
   "persistAuditLog": true,
   "frontendDir": "../frontend",
+  "webConsole": true,
+  "fileStorageDir": "data/files",
+  "maxFileBytes": 33554432,
   "operationIntervalSeconds": 5,
   "housekeepingIntervalSeconds": 300,
   "workerTenants": [

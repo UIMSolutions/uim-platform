@@ -24,6 +24,10 @@
 ///   GET    /mtas/{id}/operations
 ///   POST   /operations/{id}/poll | /abort
 ///   GET    /operations/{id}/logs    → {count, resources: [line, …]}
+///   File storage
+///   GET    /files[?folder=…]        → {count, resources}
+///   POST   /files  raw content ?fileName=…&folder=…&archiveId=…&description=… → 201
+///   GET    /files/{id}  |  GET /files/{id}/content  |  DELETE /files/{id}
 ///   Operations of the service
 ///   POST   /users/{id}/unlock | /logs/purge | /housekeeping | /demo-data
 ///   Header of the UI
@@ -38,7 +42,7 @@ module uim.platform.solution_lifecycle.presentation.http.controllers.api;
 import std.uuid : randomUUID;
 import vibe.http.router : URLRouter;
 import vibe.http.server : HTTPServerRequest, HTTPServerResponse;
-import vibe.stream.operations : readAllUTF8;
+import vibe.stream.operations : readAll, readAllUTF8;
 import uim.platform.solution_lifecycle;
 
 mixin(ShowModule!());
@@ -60,6 +64,7 @@ struct ApiCall {
   HTTPServerRequest req;
   HTTPServerResponse res;
   Json body;
+  immutable(ubyte)[] raw; /// the body of a file upload
   int status = 200;
 
   string param(string name) @trusted {
@@ -90,16 +95,19 @@ class SolutionLifecycleApiController {
   protected string root;
   protected string serviceVersion;
   protected size_t maxBody;
+  protected size_t maxFile;
   protected Json capabilities;
 
   this(ODataEngine engine, SolutionLifecyclePorts ports, SecuritySetup security, string apiPath = "/api/v1",
-    string serviceVersion = "3.0.0", size_t maxBody = 4 * 1024 * 1024, Json capabilities = Json.emptyObject) {
+    string serviceVersion = "3.0.0", size_t maxBody = 4 * 1024 * 1024, Json capabilities = Json.emptyObject,
+    size_t maxFile = 32 * 1024 * 1024) {
     this.engine = engine;
     this.ports = ports;
     this.security = security;
     this.root = "/" ~ apiPath.strip("/") ~ "/" ~ restRoot;
     this.serviceVersion = serviceVersion;
     this.maxBody = maxBody;
+    this.maxFile = maxFile;
     this.capabilities = capabilities;
   }
 
@@ -132,6 +140,20 @@ class SolutionLifecycleApiController {
       }
       return list(ports.search.search(tenantOf(c.ctx), c.query("q"), top, caller(c)).map!(h => searchHitRow(h)).array);
     });
+    // file storage
+    route(router, "GET", "/files", (ref ApiCall c) @trusted => list(ports.files.list(tenantOf(c.ctx), caller(c),
+      "folder" in c.req.query ? c.query("folder") : null).map!(f => storedFileJson(f)).array));
+    router.post(root ~ "/files", (HTTPServerRequest req, HTTPServerResponse res) @safe {
+      serve(req, res, true, (ref ApiCall c) => uploadFile(c), true);
+    });
+    route(router, "GET", "/files/:id", (ref ApiCall c) => storedFileJson(ports.files.get(tenantOf(c.ctx),
+      StoredFileId(c.param("id")), caller(c))));
+    route(router, "DELETE", "/files/:id", (ref ApiCall c) {
+      ports.files.remove(tenantOf(c.ctx), StoredFileId(c.param("id")), caller(c));
+      c.status = 204;
+      return Json(null);
+    });
+    router.get(root ~ "/files/:id/content", &downloadFile);
     // operations
     operation(router, "users", "unlock", "UnlockUser");
     children(router, "mtas", "operations", "MtaOperations", "solutionId", "startedAt desc");
@@ -238,6 +260,44 @@ class SolutionLifecycleApiController {
     return j;
   }
 
+  /// POST /files: the raw body is the file.
+  protected Json uploadFile(ref ApiCall c) @trusted {
+    UploadFileCommand cmd;
+    cmd.tenantId = tenantOf(c.ctx);
+    cmd.caller = caller(c);
+    cmd.fileName = c.query("fileName", c.header("X-File-Name"));
+    if (cmd.fileName.length == 0)
+      cmd.fileName = "upload.bin";
+    cmd.folder = c.query("folder");
+    cmd.archiveId = c.query("archiveId");
+    cmd.description = c.query("description");
+    cmd.content = c.raw;
+    cmd.channel = "api";
+    auto f = ports.files.upload(cmd);
+    c.status = 201;
+    return storedFileJson(f);
+  }
+
+  /// GET /files/{id}/content: the bytes as attachment.
+  protected void downloadFile(HTTPServerRequest req, HTTPServerResponse res) @trusted {
+    void fail(int status, string message) {
+      res.writeJsonBody(errorBody(status.to!string, message, randomUUID.toString, req.requestPath.toString), status);
+    }
+
+    auto ctx = security.resolve(req, "rest");
+    if (security.requireAuthentication && !ctx.authenticated) {
+      fail(401, localizedMessage(new Exception("A valid bearer token is required")));
+      return;
+    }
+    try {
+      auto c = callerOf(ctx, engine.enforceScopes);
+      auto id = StoredFileId(req.params.get("id", ""));
+      auto f = ports.files.get(tenantOf(ctx), id, c);
+      writeFileDownload(res, f, ports.files.content(tenantOf(ctx), id, c));
+    } catch (SolutionLifecycleException e)
+      fail(statusOf(e.kind), localizedMessage(e));
+  }
+
   // ── routing ───────────────────────────────────────────────────────────────
 
   protected void route(URLRouter router, string method, string path, Json delegate(ref ApiCall) @safe action) {
@@ -266,7 +326,7 @@ class SolutionLifecycleApiController {
   }
 
   protected void serve(HTTPServerRequest req, HTTPServerResponse res, bool withBody,
-    scope Json delegate(ref ApiCall) @safe action) @trusted {
+    scope Json delegate(ref ApiCall) @safe action, bool rawBody = false) @trusted {
     Json body;
     int status;
     auto requestId = randomUUID.toString;
@@ -280,7 +340,14 @@ class SolutionLifecycleApiController {
         status = 401;
         body = errorBody("401", localizedMessage(new Exception("A valid bearer token is required")), requestId, target);
       } else {
-        if (withBody) {
+        if (rawBody) {
+          callerOf(c.ctx, engine.enforceScopes).require(deployScope); // before reading a large body
+          try
+            c.raw = cast(immutable(ubyte)[]) req.bodyReader.readAll(maxFile);
+          catch (Exception e)
+            throw new EntitySetException(413, "PayloadTooLarge", "The request body exceeds " ~ maxFile.to!string ~ " bytes");
+          c.body = Json.emptyObject;
+        } else if (withBody) {
           string text;
           try
             text = req.bodyReader.readAllUTF8(false, maxBody);

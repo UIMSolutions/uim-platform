@@ -37,6 +37,8 @@ spec:
         volumeMounts:
         - name: data
           mountPath: /data
+        - name: tmp # uploads are buffered here (the root file system is read-only)
+          mountPath: /tmp
         livenessProbe:
           httpGet:
             path: /api/v1/health
@@ -68,6 +70,8 @@ spec:
       - name: data
         persistentVolumeClaim:
           claimName: solution-lifecycle-data
+      - name: tmp
+        emptyDir: {}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

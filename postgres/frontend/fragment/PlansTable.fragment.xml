@@ -1,0 +1,41 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Table id="plansTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+    sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noPlans}"
+    items="{path: '/Plans', parameters: {$orderby: 'name'}, suspended: true}">
+    <headerToolbar>
+      <OverflowToolbar>
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="plansTable"/></customData>
+        </SearchField>
+        <ToolbarSpacer/>
+        <Button id="createPlan" text="{i18n>newPlan}" icon="sap-icon://add" type="Emphasized" press=".onCreate"
+          visible="{session>/canManage}"><customData><core:CustomData key="dialog" value="plan"/></customData></Button>
+        <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="plansTable"/><core:CustomData key="dialog" value="plan"/></customData></Button>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="plansTable"/><core:CustomData key="resource" value="plans"/></customData></Button>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+    </headerToolbar>
+    <columns>
+      <Column width="18rem"><Text text="{i18n>colPlan}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colTier}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colMemory}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colStorage}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colMaxConnections}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="7rem"><Text text="{i18n>colMultiAz}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="7rem"><Text text="{i18n>colAvailable}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colInstances}"/></Column>
+    </columns>
+    <items>
+      <ColumnListItem>
+        <ObjectIdentifier title="{name}" text="{description}"/>
+        <Text text="{path: 'tier', formatter: '.enumText'}"/>
+        <Text text="{path: 'memoryGb', formatter: '.formatter.count'}"/>
+        <Text text="{path: 'storageGb', formatter: '.formatter.count'}"/>
+        <Text text="{path: 'maxConnections', formatter: '.formatter.count'}"/>
+        <ObjectStatus text="{path: 'multiAzSupported', targetType: 'any', formatter: '.yesNo'}" state="{path: 'multiAzSupported', targetType: 'any', formatter: '.yesNoState'}"/>
+        <ObjectStatus text="{path: 'available', targetType: 'any', formatter: '.yesNo'}" state="{path: 'available', targetType: 'any', formatter: '.yesNoState'}"/>
+        <Text text="{path: 'instances', formatter: '.formatter.count'}"/>
+      </ColumnListItem>
+    </items>
+  </Table>
+</core:FragmentDefinition>

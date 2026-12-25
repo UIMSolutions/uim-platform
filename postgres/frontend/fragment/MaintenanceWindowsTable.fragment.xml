@@ -1,0 +1,43 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Table id="maintenanceWindowsTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+    sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noMaintenanceWindows}"
+    items="{path: '/MaintenanceWindows', parameters: {$orderby: 'instanceName'}, suspended: true}">
+    <headerToolbar>
+      <OverflowToolbar>
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="maintenanceWindowsTable"/></customData>
+        </SearchField>
+        <ToolbarSpacer/>
+        <Button id="createMaintenanceWindow" text="{i18n>newMaintenanceWindow}" icon="sap-icon://add" type="Emphasized" press=".onCreate"
+          visible="{session>/canManage}"><customData><core:CustomData key="dialog" value="maintenanceWindow"/></customData></Button>
+        <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="maintenanceWindowsTable"/><core:CustomData key="dialog" value="maintenanceWindow"/></customData></Button>
+        <Button text="{i18n>startMaintenance}" icon="sap-icon://begin" press=".onOperation" visible="{session>/canOperate}"><customData><core:CustomData key="table" value="maintenanceWindowsTable"/><core:CustomData key="action" value="StartMaintenance"/></customData></Button>
+        <Button text="{i18n>completeMaintenance}" icon="sap-icon://complete" press=".onOperation" visible="{session>/canOperate}"><customData><core:CustomData key="table" value="maintenanceWindowsTable"/><core:CustomData key="action" value="CompleteMaintenance"/></customData></Button>
+        <Button text="{i18n>changeState}" icon="sap-icon://switch-views" press=".onChangeState" visible="{session>/canManage}"><customData><core:CustomData key="table" value="maintenanceWindowsTable"/><core:CustomData key="resource" value="maintenanceWindows"/></customData></Button>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="maintenanceWindowsTable"/><core:CustomData key="resource" value="maintenanceWindows"/></customData></Button>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+    </headerToolbar>
+    <columns>
+      <Column width="16rem"><Text text="{i18n>colInstance}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" width="13rem"><Text text="{i18n>colWindow}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colStatus}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="9rem"><Text text="{i18n>colMinorUpgrade}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colLastMaintenance}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colNextMaintenance}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colChanged}"/></Column>
+    </columns>
+    <items>
+      <ColumnListItem>
+        <ObjectIdentifier title="{instanceName}"/>
+        <Text text="{parts: [{path: 'dayOfWeek'}, {path: 'startHourUtc', targetType: 'any'}, {path: 'durationHours', targetType: 'any'}], formatter: '.windowText'}"/>
+        <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+          icon="{path: 'status', formatter: '.formatter.icon'}"/>
+        <ObjectStatus text="{path: 'autoMinorVersionUpgrade', targetType: 'any', formatter: '.yesNo'}" state="{path: 'autoMinorVersionUpgrade', targetType: 'any', formatter: '.yesNoState'}"/>
+        <Text text="{path: 'lastMaintenanceAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+        <ObjectStatus text="{path: 'nextMaintenanceAt', targetType: 'any', formatter: '.formatter.dateTime'}" state="{path: 'upcoming', targetType: 'any', formatter: '.warnState'}"/>
+        <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+      </ColumnListItem>
+    </items>
+  </Table>
+</core:FragmentDefinition>

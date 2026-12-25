@@ -1,0 +1,70 @@
+script.
+  (function () {
+    var h = document.documentElement;
+    function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function syncLeft() {
+      var btn = document.getElementById("left-toggle");
+      if (!btn) return;
+      var collapsed = h.classList.contains("left-collapsed");
+      var label = collapsed ? btn.dataset.expand : btn.dataset.collapse;
+      btn.title = label;
+      btn.setAttribute("aria-expanded", String(!collapsed));
+      var text = btn.querySelector(".nav-link-title");
+      if (text) text.textContent = label;
+    }
+    function toggleLeft() {
+      h.classList.toggle("left-collapsed");
+      store("slm.left", h.classList.contains("left-collapsed") ? "collapsed" : "expanded");
+      syncLeft();
+    }
+    function toggleRight(force) {
+      var closed = typeof force === "boolean" ? !force : !h.classList.contains("right-closed");
+      h.classList.toggle("right-closed", closed);
+      store("slm.right", closed ? "closed" : "open");
+      var b = document.getElementById("right-toggle");
+      if (b) b.setAttribute("aria-expanded", String(!closed));
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+      ["left-toggle", "left-toggle-top"].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.addEventListener("click", toggleLeft);
+      });
+      var r = document.getElementById("right-toggle");
+      if (r) r.addEventListener("click", function () { toggleRight(); });
+      var c = document.getElementById("right-close");
+      if (c) c.addEventListener("click", function () { toggleRight(false); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !h.classList.contains("right-closed") && window.innerWidth < 1200) toggleRight(false);
+        if (e.altKey && e.key === "[") toggleLeft();
+        if (e.altKey && e.key === "]") toggleRight();
+      });
+      syncLeft();
+      if (r) r.setAttribute("aria-expanded", String(!h.classList.contains("right-closed")));
+    });
+    // files over the limit are refused before they are sent
+    document.addEventListener("change", function (e) {
+      var i = e.target;
+      if (!i.matches || !i.matches("input[type=file][data-max]")) return;
+      var big = i.files.length && i.files[0].size > Number(i.dataset.max);
+      i.setCustomValidity(big ? i.dataset.message : "");
+      if (big) i.reportValidity();
+    });
+    // the chosen button of a filter bar (htmx replaces only the table)
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest("[data-filter-group] > a") : null;
+      if (!a) return;
+      a.parentNode.querySelectorAll(".btn-primary").forEach(function (b) { b.classList.remove("btn-primary"); });
+      a.classList.add("btn-primary");
+    });
+    // errors of htmx actions (HX-Trigger: {"slm-error": "…"})
+    document.addEventListener("slm-error", function (e) {
+      var area = document.getElementById("toast-area");
+      if (!area) return;
+      var div = document.createElement("div");
+      div.className = "alert alert-danger shadow";
+      div.setAttribute("role", "alert");
+      div.textContent = e.detail && e.detail.value ? e.detail.value : String(e.detail);
+      area.appendChild(div);
+      setTimeout(function () { div.remove(); }, 6000);
+    });
+  })();

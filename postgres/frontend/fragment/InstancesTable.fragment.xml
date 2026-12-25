@@ -1,0 +1,48 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Table id="instancesTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+    sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noInstances}" itemPress=".onOpenInstance"
+    items="{path: '/Instances', parameters: {$orderby: 'name'}, suspended: true}">
+    <headerToolbar>
+      <OverflowToolbar>
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="instancesTable"/></customData>
+        </SearchField>
+        <ToolbarSpacer/>
+        <Button id="createInstance" text="{i18n>newInstance}" icon="sap-icon://add" type="Emphasized" press=".onCreate"
+          visible="{session>/canManage}"><customData><core:CustomData key="dialog" value="instance"/></customData></Button>
+        <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="instancesTable"/><core:CustomData key="dialog" value="instance"/></customData></Button>
+        <Button text="{i18n>activate}" icon="sap-icon://activate" press=".onOperationDialog" visible="{session>/canManage}"><customData><core:CustomData key="table" value="instancesTable"/><core:CustomData key="dialog" value="activateInstance"/></customData></Button>
+        <Button text="{i18n>start}" icon="sap-icon://media-play" press=".onOperation" visible="{session>/canOperate}"><customData><core:CustomData key="table" value="instancesTable"/><core:CustomData key="action" value="StartInstance"/></customData></Button>
+        <Button text="{i18n>stop}" icon="sap-icon://stop" press=".onOperation" visible="{session>/canOperate}"><customData><core:CustomData key="table" value="instancesTable"/><core:CustomData key="action" value="StopInstance"/></customData></Button>
+        <Button text="{i18n>changeState}" icon="sap-icon://switch-views" press=".onChangeState" visible="{session>/canManage}"><customData><core:CustomData key="table" value="instancesTable"/><core:CustomData key="resource" value="instances"/></customData></Button>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="instancesTable"/><core:CustomData key="resource" value="instances"/></customData></Button>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+    </headerToolbar>
+    <columns>
+      <Column width="16rem"><Text text="{i18n>colInstance}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colPlan}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colRegion}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="6rem"><Text text="{i18n>colVersion}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colMemory}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colStorage}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colStatus}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colBindings}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="7rem"><Text text="{i18n>colBackup}"/></Column>
+    </columns>
+    <items>
+      <ColumnListItem type="Navigation">
+        <ObjectIdentifier title="{name}" text="{description}"/>
+        <Text text="{planName}"/>
+        <Text text="{parts: [{path: 'hyperscaler', formatter: '.enumText'}, 'region'], formatter: '.joinDot'}"/>
+        <Text text="{engineVersion}"/>
+        <Text text="{path: 'memoryGb', formatter: '.formatter.count'}"/>
+        <Text text="{path: 'storageGb', formatter: '.formatter.count'}"/>
+        <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+          icon="{path: 'status', formatter: '.formatter.icon'}"/>
+        <Text text="{path: 'bindings', formatter: '.formatter.count'}"/>
+        <ObjectStatus text="{path: 'backupEnabled', targetType: 'any', formatter: '.yesNo'}" state="{path: 'backupEnabled', targetType: 'any', formatter: '.requiredState'}"/>
+      </ColumnListItem>
+    </items>
+  </Table>
+</core:FragmentDefinition>

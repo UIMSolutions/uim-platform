@@ -26,6 +26,14 @@
       "authenticationType": "xsuaa"
     },
     {
+      "source": "^/ui(/.*)?$",
+      "target": "/ui$1",
+      "destination": "solution-lifecycle-srv",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false,
+      "scope": "$XSAPPNAME.Read"
+    },
+    {
       "source": "^/health$",
       "destination": "solution-lifecycle-srv",
       "authenticationType": "none"

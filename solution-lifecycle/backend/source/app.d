@@ -5,8 +5,9 @@
 *****************************************************************************************************************/
 /// HTTP server entry point (composition root):
 ///   REST    /api/v1/slm/...                 (archives, solutions, operations, subscriptions, tenants,
-///                                           notifications, search, statistics, users, roles, logs)
+///                                           files, notifications, search, statistics, users, roles, logs)
 ///   OData   /odata/v4/solution-lifecycle            ($metadata, $batch — SAP Fiori)
+///   Console /ui                            (tabler.io and htmx, server-side rendered; English and German)
 ///   Fiori   /app/index.html                 (local development; approuter on BTP)
 ///   Auth    /auth/config, /auth/login, /auth/me, /auth/password, /auth/logout (built-in JWT login)
 ///   Health  /health, /api/v1/health
@@ -16,7 +17,7 @@ module app;
 
 import vibe.core.core : runApplication;
 import vibe.http.router : URLRouter;
-import vibe.http.server : HTTPServerSettings, listenHTTP;
+import vibe.http.server : HTTPServerRequest, HTTPServerResponse, HTTPServerSettings, listenHTTP;
 import uim.platform.solution_lifecycle;
 
 @safe:
@@ -38,7 +39,7 @@ version (unittest) {
       .registerRoutes(router, config.apiPath);
     new AuthController(container.ports, security, config.defaultLanguage).registerRoutes(router);
     new SolutionLifecycleApiController(container.engine, container.ports, security, config.apiPath, config.serviceVersion,
-      config.maxRequestBytes, capabilitiesJson(config.storage.kind, security.mode, config.policy)).registerRoutes(router);
+      config.maxRequestBytes, capabilitiesJson(config.storage.kind, security.mode, config.policy), config.maxFileBytes).registerRoutes(router);
 
     auto odata = new ODataController(container.engine, config.odataPath, config.defaultTenant);
     odata.verifier = security.verifier;
@@ -48,6 +49,13 @@ version (unittest) {
 
     auto frontend = new FrontendController(config.frontendDir);
     frontend.registerRoutes(router);
+    // "/" opens the Fiori app; without it the web console
+    if (config.webConsole) {
+      new WebConsoleController(container.ports, security, config.defaultLanguage,
+        frontend.available ? "/app/index.html" : "", config.maxFileBytes).registerRoutes(router);
+      if (!frontend.available)
+        router.get("/", (HTTPServerRequest req, HTTPServerResponse res) { res.redirect("/ui"); });
+    }
 
     auto worker = new HousekeepingWorker(container.ports, config.workerTenants, container.metrics);
     worker.start(config.housekeepingIntervalSeconds);
@@ -57,7 +65,7 @@ version (unittest) {
     auto settings = new HTTPServerSettings;
     settings.port = config.port;
     settings.bindAddresses = [config.host];
-    settings.maxRequestSize = config.maxRequestBytes;
+    settings.maxRequestSize = config.httpRequestLimit; // every adapter limits its own bodies
     auto ports = container.ports;
     auto guarded = withTenantGuard(&router.handleRequest, security, (TenantId t) => ports.tenants.isActive(t));
     auto listener = listenHTTP(settings, withRequestLogging(withLanguage(guarded, config.defaultLanguage),
@@ -72,6 +80,7 @@ version (unittest) {
         "location": Json(maskUriCredentials(container.storage.location)), "security": Json(security.mode),
         "api": Json(config.apiPath ~ "/" ~ restRoot), "odata": Json(config.odataPath),
         "fiori": Json(frontend.available ? "/app/index.html" : ""),
+        "console": Json(config.webConsole ? "/ui" : ""), "files": Json(container.fileStorage.location),
         "language": Json(config.defaultLanguage),
         "sources": Json(config.sources.map!(s => Json(s)).array)
       ]));

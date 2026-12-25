@@ -22,13 +22,14 @@ class SolutionLifecycleContainer {
   SolutionLifecycleRepositories repositories;
   SolutionLifecyclePorts ports;
   HousekeepingMetrics metrics;
+  IFileStorage fileStorage; /// bytes and metadata of the file storage
   IDeploymentGateway deployments; /// the deployer behind the operations
   ODataEngine engine; /// drives OData, REST and the CLI
   SecuritySetup security; /// authentication mode, verifier and token issuer
 
-  /// storage, clock and deployer may be injected (tests); defaults follow the configuration.
+  /// storage, clock, deployer and file storage may be injected (tests); defaults follow the configuration.
   this(SolutionLifecycleConfig config, StorageSetup storage = StorageSetup.init, IClock clock = null,
-    IDeploymentGateway deployments = null) {
+    IDeploymentGateway deployments = null, IFileStorage files = null) {
     this.config = config;
     setDefaultLanguage(config.defaultLanguage);
     if (storage.store is null)
@@ -64,7 +65,9 @@ class SolutionLifecycleContainer {
     ports.users = access;
     auto roles = wire!ManageRolesUseCase();
     ports.roles = roles;
-    ports.tenants = wire!ManageTenantsUseCase(cast(IManageRoles) roles, cast(IManageUsers) access);
+    fileStorage = files !is null ? files : createFileStorage(config.storage.kind, config.fileStorageDir);
+    ports.files = new ManageFilesUseCase(fileStorage, ports.archives, this.clock, audit, config.maxFileBytes);
+    ports.tenants = wire!ManageTenantsUseCase(cast(IManageRoles) roles, cast(IManageUsers) access, fileStorage);
     ports.auditLog = wire!AuditLogUseCase();
     ports.statistics = new SolutionLifecycleStatisticsService(repositories, this.clock, p);
     ports.notifications = new NotificationService(repositories, this.clock, p);

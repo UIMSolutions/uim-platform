@@ -1,0 +1,31 @@
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th= page.t("operations.application")
+          th= page.t("common.version")
+          th= page.t("common.space")
+          th= page.t("common.status")
+          th= page.t("common.type")
+          th= page.t("solutions.deployedAt")
+      tbody
+        - foreach (r; items)
+          - auto m = r.solution;
+          tr
+            td(style="overflow-wrap: anywhere")
+              a.fw-bold(href=page.base ~ "/solutions/" ~ page.url(m.id.value))= m.mtaId
+              .small.text-secondary= m.description
+            td.text-nowrap
+              | #{m.mtaVersion}
+              - if (!r.update.isNull)
+                i.ti.ti-arrow-up-circle.text-blue.ms-1(title=page.t("solutions.updateAvailable", r.update.mtaVersion))
+            td= m.spaceId.length ? m.spaceId : "–"
+            td
+              span.badge(class=page.statusBadge(m.status))= page.statusText(m.status)
+              - if (m.statusMessage.length && m.status == "failed")
+                .small.text-secondary= m.statusMessage
+            td= page.t("type." ~ m.solutionType)
+            td.text-secondary.text-nowrap= page.time(m.deployedAt)

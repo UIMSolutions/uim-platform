@@ -10,4 +10,5 @@ public {
   import uim.platform.solution_lifecycle.ports.usecases.logging;
   import uim.platform.solution_lifecycle.ports.usecases.resources;
   import uim.platform.solution_lifecycle.ports.usecases.solutions;
+  import uim.platform.solution_lifecycle.ports.usecases.files;
 }

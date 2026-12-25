@@ -1,0 +1,72 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      h3.card-title= page.t("subscriptions.mine")
+    - if (items.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("operations.application")
+              th= page.t("common.version")
+              th= page.t("subscriptions.provider")
+              th= page.t("common.status")
+              th= page.t("subscriptions.since")
+              th.w-1
+          tbody
+            - foreach (s; items)
+              tr
+                td.fw-bold= s.mtaId
+                td= s.mtaVersion
+                td
+                  | #{s.providerTenantId.value}
+                  span.text-secondary.ms-1= s.providerSpaceId
+                td
+                  - if (s.lastOperationId.value.length)
+                    a.badge(class=page.statusBadge(s.status), href=page.base ~ "/operations/" ~ page.url(s.lastOperationId.value))= page.statusText(s.status)
+                  - else
+                    span.badge(class=page.statusBadge(s.status))= page.statusText(s.status)
+                  - if (s.statusMessage.length && s.status == "failed")
+                    .small.text-secondary= s.statusMessage
+                td.text-secondary.text-nowrap= page.time(s.subscribedAt)
+                td
+                  - if (page.can("Manage") && !s.isBusy)
+                    form(method="post", action=page.base ~ "/subscriptions/" ~ page.url(s.id.value) ~ "/delete", onsubmit="return confirm(this.dataset.confirm)", data-confirm=s.mtaId ~ ": " ~ page.t("subscriptions.confirm"))
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      button.btn.btn-sm.btn-ghost-danger(type="submit")= page.t("subscriptions.unsubscribe")
+  .card.mt-3
+    .card-header
+      h3.card-title= page.t("subscriptions.offers")
+    - if (offers.length == 0)
+      .card-body.text-secondary= page.t("common.empty")
+    - else
+      .table-responsive
+        table.table.table-vcenter.card-table
+          thead
+            tr
+              th= page.t("operations.application")
+              th= page.t("common.version")
+              th= page.t("subscriptions.provider")
+              th.w-1
+          tbody
+            - foreach (m; offers)
+              tr
+                td
+                  .fw-bold= m.mtaId
+                  .small.text-secondary= m.description
+                td= m.mtaVersion
+                td
+                  | #{m.tenantId.value}
+                  span.text-secondary.ms-1= m.spaceId
+                td
+                  - if (page.can("Deploy"))
+                    form(method="post", action=page.base ~ "/subscriptions")
+                      input(type="hidden", name="_csrf", value=page.csrf)
+                      input(type="hidden", name="providerTenantId", value=m.tenantId.value)
+                      input(type="hidden", name="providerMtaId", value=m.mtaId)
+                      input(type="hidden", name="providerSpaceId", value=m.spaceId)
+                      button.btn.btn-sm.btn-primary(type="submit")= page.t("subscriptions.subscribe")

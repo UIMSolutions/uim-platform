@@ -24,12 +24,14 @@ mixin(ShowModule!());
 class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, TenantInput), IManageTenants {
   protected IManageRoles roles;
   protected IManageUsers users;
+  protected IFileStorage files; /// offboarding removes the stored files too (null: none)
 
   this(SolutionLifecycleRepositories repos, IClock clock, IAuditTrail audit, ISolutionLifecycleUnitOfWork unitOfWork, SolutionLifecyclePolicy policy,
-    IManageRoles roles, IManageUsers users) {
+    IManageRoles roles, IManageUsers users, IFileStorage files = null) {
     super(repos, clock, audit, unitOfWork, policy);
     this.roles = roles;
     this.users = users;
+    this.files = files;
   }
 
   protected override ISolutionLifecycleRepository!(TenantEntry, TenantEntryId) store() {
@@ -115,6 +117,8 @@ class ManageTenantsUseCase : ResourceInteractor!(TenantEntry, TenantEntryId, Ten
     if (users > 0)
       throw SolutionLifecycleException.ruleViolation("rule.tenantProvides", e.id.value, users.to!string);
     auto records = repos.tenants.purgeTenant(TenantId(e.id.value));
+    if (files !is null)
+      records += files.removeTenant(TenantId(e.id.value));
     emit("tenant.offboarded", t, caller.user, e.id.value, Json(["records": Json(records)]));
     return Json(["records": Json(records)]);
   }

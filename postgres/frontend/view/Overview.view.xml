@@ -1,0 +1,110 @@
+<mvc:View controllerName="uim.postgres.controller.Overview" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button id="overviewInstance" text="{i18n>newInstance}" icon="sap-icon://add" type="Emphasized" press=".onCreate"
+          visible="{session>/canManage}">
+          <customData><core:CustomData key="dialog" value="instance"/></customData>
+        </Button>
+        <Button id="seedButton" text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed" visible="{session>/canManage}"/>
+        <Button text="{i18n>housekeeping}" icon="sap-icon://wrench" press=".onHousekeeping" visible="{session>/canManage}"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <l:HorizontalLayout id="kpis" allowWrapping="true" class="sapUiSmallMargin"
+        content="{path: 'view>/kpis', templateShareable: false}">
+        <GenericTile class="plKpiTile" header="{view>header}" frameType="OneByOne" press=".onKpiPress">
+          <TileContent>
+            <NumericContent value="{view>value}" icon="{view>icon}" valueColor="{view>color}" withMargin="false" truncateValueTo="9"/>
+          </TileContent>
+        </GenericTile>
+      </l:HorizontalLayout>
+      <Panel headerText="{i18n>quotaTitle}" class="sapUiSmallMarginBeginEnd" expandable="true" expanded="true">
+        <HBox wrap="Wrap">
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_instances}"/>
+            <ProgressIndicator showValue="true"
+              percentValue="{parts: ['view>/stats/instances', 'view>/stats/instanceQuota'], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: ['view>/stats/instances', 'view>/stats/instanceQuota'], formatter: '.formatter.quota'}"
+              state="{parts: ['view>/stats/instances', 'view>/stats/instanceQuota'], formatter: '.formatter.quotaState'}"/>
+          </VBox>
+          <VBox class="sapUiSmallMarginEnd" width="16rem">
+            <Label text="{i18n>quota_bindings}"/>
+            <ProgressIndicator showValue="true"
+              percentValue="{parts: ['view>/stats/bindings', 'view>/stats/bindingQuota'], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: ['view>/stats/bindings', 'view>/stats/bindingQuota'], formatter: '.formatter.quota'}"
+              state="{parts: ['view>/stats/bindings', 'view>/stats/bindingQuota'], formatter: '.formatter.quotaState'}"/>
+          </VBox>
+        </HBox>
+        <Text text="{i18n>quotaHint}" class="sapUiTinyMarginTop"/>
+      </Panel>
+      <Table id="attentionInstances" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="10"
+        itemPress=".onOpenInstance" noDataText="{i18n>noAttentionInstances}"
+        items="{path: '/Instances', parameters: {$orderby: 'name', $filter: &quot;status eq 'failed' or status eq 'provisioning' or (status eq 'active' and backupEnabled eq false)&quot;}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>attentionInstances}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allInstancesList}" press=".onAllInstances"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colInstance}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colRegion}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="8rem"><Text text="{i18n>colBackup}"/></Column>
+          <Column hAlign="End" width="10rem" visible="{session>/canManage}"><Text text=""/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{name}" text="{description}"/>
+            <Text text="{parts: [{path: 'hyperscaler', formatter: '.enumText'}, 'region'], formatter: '.joinDot'}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <ObjectStatus text="{path: 'backupEnabled', targetType: 'any', formatter: '.yesNo'}" state="{path: 'backupEnabled', targetType: 'any', formatter: '.requiredState'}"/>
+            <Button text="{i18n>activate}" icon="sap-icon://activate" press=".onActivateRow"
+              visible="{parts: ['session>/canManage', {path: 'status', targetType: 'any'}], formatter: '.canActivate'}"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+      <Table id="attentionBackups" class="sapUiSmallMargin" fixedLayout="false" growing="true" growingThreshold="10"
+        itemPress=".onOpenBackup" noDataText="{i18n>noAttentionBackups}"
+        items="{path: '/BackupPolicies', parameters: {$orderby: 'instanceName', $filter: &quot;status eq 'failed' or overdue eq true&quot;}, suspended: true}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>attentionBackups}" level="H3"/>
+            <ToolbarSpacer/>
+            <Button text="{i18n>allBackupsList}" press=".onAllBackups"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colInstance}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colStatus}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colLastBackup}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colNextBackup}"/></Column>
+          <Column hAlign="End" width="13rem" visible="{session>/canOperate}"><Text text=""/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation">
+            <ObjectIdentifier title="{instanceName}" text="{lastError}"/>
+            <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+              icon="{path: 'status', formatter: '.formatter.icon'}"/>
+            <Text text="{path: 'lastBackupAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+            <ObjectStatus text="{path: 'nextBackupAt', targetType: 'any', formatter: '.formatter.dateTime'}" state="{path: 'overdue', targetType: 'any', formatter: '.warnState'}"/>
+            <Button text="{i18n>recordBackup}" icon="sap-icon://save" press=".onBackupRow"/>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>

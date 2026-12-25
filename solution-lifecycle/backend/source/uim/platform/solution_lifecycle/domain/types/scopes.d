@@ -6,12 +6,12 @@
 /// Authorization scopes (XSUAA local scope names; the built-in login maps
 /// roles to the same names) and the caller of a use case.
 ///
-///   Read     read archives, solutions, operations, subscriptions, the KPIs
-///            and notifications
+///   Read     read archives, solutions, operations, subscriptions, files, the
+///            KPIs and notifications
 ///   Deploy   register archives, deploy and update solutions, subscribe,
-///            follow and abort operations; implies Read
-///   Manage   undeploy solutions, unsubscribe, delete archives, demo content
-///            and housekeeping; implies Deploy
+///            follow and abort operations, upload files; implies Read
+///   Manage   undeploy solutions, unsubscribe, delete archives and any file,
+///            demo content and housekeeping; implies Deploy
 ///   Admin    administration: users, roles, the audit log and — in the
 ///            provider tenant — the tenant registry
 module uim.platform.solution_lifecycle.domain.types.scopes;

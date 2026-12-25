@@ -1,0 +1,42 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Table id="backupPoliciesTable" mode="SingleSelectLeft" fixedLayout="false" growing="true" growingThreshold="50"
+    sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noBackupPolicies}"
+    items="{path: '/BackupPolicies', parameters: {$orderby: 'instanceName'}, suspended: true}">
+    <headerToolbar>
+      <OverflowToolbar>
+        <SearchField width="14rem" search=".onTableSearch" placeholder="{i18n>search}">
+          <customData><core:CustomData key="table" value="backupPoliciesTable"/></customData>
+        </SearchField>
+        <ToolbarSpacer/>
+        <Button id="createBackupPolicy" text="{i18n>newBackupPolicy}" icon="sap-icon://add" type="Emphasized" press=".onCreate"
+          visible="{session>/canManage}"><customData><core:CustomData key="dialog" value="backupPolicy"/></customData></Button>
+        <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="backupPoliciesTable"/><core:CustomData key="dialog" value="backupPolicy"/></customData></Button>
+        <Button text="{i18n>recordBackup}" icon="sap-icon://save" press=".onOperationDialog" visible="{session>/canOperate}"><customData><core:CustomData key="table" value="backupPoliciesTable"/><core:CustomData key="dialog" value="runBackup"/></customData></Button>
+        <Button text="{i18n>changeState}" icon="sap-icon://switch-views" press=".onChangeState" visible="{session>/canManage}"><customData><core:CustomData key="table" value="backupPoliciesTable"/><core:CustomData key="resource" value="backupPolicies"/></customData></Button>
+        <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteRow" visible="{session>/canManage}"><customData><core:CustomData key="table" value="backupPoliciesTable"/><core:CustomData key="resource" value="backupPolicies"/></customData></Button>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+    </headerToolbar>
+    <columns>
+      <Column width="16rem"><Text text="{i18n>colInstance}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" width="10rem"><Text text="{i18n>colStatus}"/></Column>
+      <Column minScreenWidth="Tablet" demandPopin="true" width="9rem"><Text text="{i18n>colWindow}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colRetention}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colLastBackup}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true" width="12rem"><Text text="{i18n>colNextBackup}"/></Column>
+      <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colLastError}"/></Column>
+    </columns>
+    <items>
+      <ColumnListItem>
+        <ObjectIdentifier title="{instanceName}" text="{backupLocation}"/>
+        <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+          icon="{path: 'status', formatter: '.formatter.icon'}"/>
+        <Text text="{backupWindow}"/>
+        <Text text="{path: 'retentionPeriod', formatter: '.formatter.count'}"/>
+        <Text text="{path: 'lastBackupAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+        <ObjectStatus text="{path: 'nextBackupAt', targetType: 'any', formatter: '.formatter.dateTime'}" state="{path: 'overdue', targetType: 'any', formatter: '.warnState'}"/>
+        <Text text="{lastError}"/>
+      </ColumnListItem>
+    </items>
+  </Table>
+</core:FragmentDefinition>

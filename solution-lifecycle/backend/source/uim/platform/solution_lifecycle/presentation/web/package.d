@@ -6,5 +6,9 @@
 module uim.platform.solution_lifecycle.presentation.web;
 
 public {
+  import uim.platform.solution_lifecycle.presentation.web.page;
+  import uim.platform.solution_lifecycle.presentation.web.i18n;
+  import uim.platform.solution_lifecycle.presentation.web.session;
+  import uim.platform.solution_lifecycle.presentation.web.console;
   import uim.platform.solution_lifecycle.presentation.web.frontend;
 }

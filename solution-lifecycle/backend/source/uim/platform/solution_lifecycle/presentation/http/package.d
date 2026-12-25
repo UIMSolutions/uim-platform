@@ -7,4 +7,5 @@ module uim.platform.solution_lifecycle.presentation.http;
 
 public {
   import uim.platform.solution_lifecycle.presentation.http.controllers;
+  import uim.platform.solution_lifecycle.presentation.http.download;
 }

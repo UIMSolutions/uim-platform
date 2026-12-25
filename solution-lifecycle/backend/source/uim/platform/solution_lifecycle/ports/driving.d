@@ -18,6 +18,7 @@ struct SolutionLifecyclePorts {
   IManageSolutions solutions;
   IFollowOperations operations;
   IHousekeeping housekeeping;
+  IManageFiles files; /// file storage
   // multi tenancy
   IManageTenants tenants;
   // identity and access management

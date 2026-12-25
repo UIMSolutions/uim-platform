@@ -1,0 +1,789 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml"><edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml"><edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml"><edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/></edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml"><edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/></edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="uim.postgres" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="Plan">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="tier" Type="Edm.String"/>
+        <Property Name="memoryGb" Type="Edm.Int32"/>
+        <Property Name="storageGb" Type="Edm.Int32"/>
+        <Property Name="maxConnections" Type="Edm.Int32"/>
+        <Property Name="multiAzSupported" Type="Edm.Boolean"/>
+        <Property Name="available" Type="Edm.Boolean"/>
+        <Property Name="pricingUnit" Type="Edm.String"/>
+        <Property Name="instances" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Instance">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="planId" Type="Edm.String"/>
+        <Property Name="hyperscaler" Type="Edm.String"/>
+        <Property Name="region" Type="Edm.String"/>
+        <Property Name="engineVersion" Type="Edm.String"/>
+        <Property Name="memoryGb" Type="Edm.Int32"/>
+        <Property Name="storageGb" Type="Edm.Int32"/>
+        <Property Name="host" Type="Edm.String"/>
+        <Property Name="port" Type="Edm.Int32"/>
+        <Property Name="dbName" Type="Edm.String"/>
+        <Property Name="sslEnabled" Type="Edm.Boolean"/>
+        <Property Name="multiAz" Type="Edm.Boolean"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="provisionedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="planName" Type="Edm.String"/>
+        <Property Name="bindings" Type="Edm.Int32"/>
+        <Property Name="databaseUsers" Type="Edm.Int32"/>
+        <Property Name="extensions" Type="Edm.Int32"/>
+        <Property Name="backupEnabled" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Binding">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="instanceId" Type="Edm.String"/>
+        <Property Name="appId" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="sslMode" Type="Edm.String"/>
+        <Property Name="expiresAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="username" Type="Edm.String"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="instanceName" Type="Edm.String"/>
+        <Property Name="host" Type="Edm.String"/>
+        <Property Name="port" Type="Edm.Int32"/>
+        <Property Name="dbName" Type="Edm.String"/>
+        <Property Name="uri" Type="Edm.String"/>
+        <Property Name="expiring" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Configuration">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="instanceId" Type="Edm.String"/>
+        <Property Name="auditLogLevels" Type="Collection(Edm.String)"/>
+        <Property Name="auditLogLevelsText" Type="Edm.String"/>
+        <Property Name="locale" Type="Edm.String"/>
+        <Property Name="maxConnections" Type="Edm.Int32"/>
+        <Property Name="workMem" Type="Edm.Int32"/>
+        <Property Name="sharedBuffersMb" Type="Edm.Int32"/>
+        <Property Name="instanceName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="BackupPolicy">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="instanceId" Type="Edm.String"/>
+        <Property Name="retentionPeriod" Type="Edm.Int32"/>
+        <Property Name="backupWindow" Type="Edm.String"/>
+        <Property Name="backupLocation" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="lastBackupAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="nextBackupAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="lastError" Type="Edm.String"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="instanceName" Type="Edm.String"/>
+        <Property Name="overdue" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="DatabaseUser">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="instanceId" Type="Edm.String"/>
+        <Property Name="username" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="instanceName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Extension">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="instanceId" Type="Edm.String"/>
+        <Property Name="extensionName" Type="Edm.String"/>
+        <Property Name="extensionVersion" Type="Edm.String"/>
+        <Property Name="schema" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="instanceName" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="MaintenanceWindow">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="instanceId" Type="Edm.String"/>
+        <Property Name="dayOfWeek" Type="Edm.String"/>
+        <Property Name="startHourUtc" Type="Edm.Int32"/>
+        <Property Name="durationHours" Type="Edm.Int32"/>
+        <Property Name="autoMinorVersionUpgrade" Type="Edm.Boolean"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="lastMaintenanceAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="nextMaintenanceAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="nextStatuses" Type="Edm.String"/>
+        <Property Name="instanceName" Type="Edm.String"/>
+        <Property Name="upcoming" Type="Edm.Boolean"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxInstances" Type="Edm.Int32"/>
+        <Property Name="maxBindings" Type="Edm.Int32"/>
+        <Property Name="maxUsers" Type="Edm.Int32"/>
+        <Property Name="instanceQuota" Type="Edm.Int32"/>
+        <Property Name="bindingQuota" Type="Edm.Int32"/>
+        <Property Name="userQuota" Type="Edm.Int32"/>
+        <Property Name="instances" Type="Edm.Int32"/>
+        <Property Name="bindings" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+      </EntityType>
+      <EntityType Name="Statistic">
+        <Key><PropertyRef Name="tenantId"/></Key>
+        <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
+        <Property Name="instances" Type="Edm.Int32"/>
+        <Property Name="activeInstances" Type="Edm.Int32"/>
+        <Property Name="provisioningInstances" Type="Edm.Int32"/>
+        <Property Name="stoppedInstances" Type="Edm.Int32"/>
+        <Property Name="failedInstances" Type="Edm.Int32"/>
+        <Property Name="memoryGb" Type="Edm.Int32"/>
+        <Property Name="storageGb" Type="Edm.Int32"/>
+        <Property Name="unprotectedInstances" Type="Edm.Int32"/>
+        <Property Name="plans" Type="Edm.Int32"/>
+        <Property Name="bindings" Type="Edm.Int32"/>
+        <Property Name="activeBindings" Type="Edm.Int32"/>
+        <Property Name="expiringBindings" Type="Edm.Int32"/>
+        <Property Name="configurations" Type="Edm.Int32"/>
+        <Property Name="backupPolicies" Type="Edm.Int32"/>
+        <Property Name="failedBackups" Type="Edm.Int32"/>
+        <Property Name="overdueBackups" Type="Edm.Int32"/>
+        <Property Name="databaseUsers" Type="Edm.Int32"/>
+        <Property Name="lockedDatabaseUsers" Type="Edm.Int32"/>
+        <Property Name="extensions" Type="Edm.Int32"/>
+        <Property Name="failedExtensions" Type="Edm.Int32"/>
+        <Property Name="maintenanceWindows" Type="Edm.Int32"/>
+        <Property Name="upcomingMaintenance" Type="Edm.Int32"/>
+        <Property Name="instanceQuota" Type="Edm.Int32"/>
+        <Property Name="bindingQuota" Type="Edm.Int32"/>
+        <Property Name="tenants" Type="Edm.Int32"/>
+        <Property Name="suspendedTenants" Type="Edm.Int32"/>
+        <Property Name="users" Type="Edm.Int32"/>
+        <Property Name="lockedUsers" Type="Edm.Int32"/>
+        <Property Name="roles" Type="Edm.Int32"/>
+        <Property Name="changesLast24h" Type="Edm.Int32"/>
+        <Property Name="logEntriesLast24h" Type="Edm.Int32"/>
+        <Property Name="logWarningsLast24h" Type="Edm.Int32"/>
+      </EntityType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="HousekeepingResult">
+        <Property Name="logEntries" Type="Edm.Int32"/>
+        <Property Name="expiredBindings" Type="Edm.Int32"/>
+        <Property Name="removedBindings" Type="Edm.Int32"/>
+        <Property Name="movedWindows" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="SeedResult">
+        <Property Name="instances" Type="Edm.Int32"/>
+        <Property Name="bindings" Type="Edm.Int32"/>
+        <Property Name="configurations" Type="Edm.Int32"/>
+        <Property Name="backupPolicies" Type="Edm.Int32"/>
+        <Property Name="databaseUsers" Type="Edm.Int32"/>
+        <Property Name="extensions" Type="Edm.Int32"/>
+        <Property Name="maintenanceWindows" Type="Edm.Int32"/>
+      </ComplexType>
+      <Action Name="ActivateInstance" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="host" Type="Edm.String"/>
+        <ReturnType Type="uim.postgres.Instance"/>
+      </Action>
+      <Action Name="StartInstance" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.postgres.Instance"/>
+      </Action>
+      <Action Name="StopInstance" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.postgres.Instance"/>
+      </Action>
+      <Action Name="RevokeBinding" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.postgres.Binding"/>
+      </Action>
+      <Action Name="RunBackup" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <Parameter Name="errorMessage" Type="Edm.String"/>
+        <ReturnType Type="uim.postgres.BackupPolicy"/>
+      </Action>
+      <Action Name="LockDatabaseUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.postgres.DatabaseUser"/>
+      </Action>
+      <Action Name="UnlockDatabaseUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.postgres.DatabaseUser"/>
+      </Action>
+      <Action Name="EnableExtension" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.postgres.Extension"/>
+      </Action>
+      <Action Name="DisableExtension" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.postgres.Extension"/>
+      </Action>
+      <Action Name="StartMaintenance" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.postgres.MaintenanceWindow"/>
+      </Action>
+      <Action Name="CompleteMaintenance" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.postgres.MaintenanceWindow"/>
+      </Action>
+      <Action Name="RunHousekeeping" IsBound="false">
+        <ReturnType Type="uim.postgres.HousekeepingResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.postgres.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.postgres.PurgeResult"/>
+      </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.postgres.SeedResult"/>
+      </Action>
+      <EntityContainer Name="PostgresService">
+        <EntitySet Name="Plans" EntityType="uim.postgres.Plan"/>
+        <EntitySet Name="Instances" EntityType="uim.postgres.Instance"/>
+        <EntitySet Name="Bindings" EntityType="uim.postgres.Binding"/>
+        <EntitySet Name="Configurations" EntityType="uim.postgres.Configuration"/>
+        <EntitySet Name="BackupPolicies" EntityType="uim.postgres.BackupPolicy"/>
+        <EntitySet Name="DatabaseUsers" EntityType="uim.postgres.DatabaseUser"/>
+        <EntitySet Name="Extensions" EntityType="uim.postgres.Extension"/>
+        <EntitySet Name="MaintenanceWindows" EntityType="uim.postgres.MaintenanceWindow"/>
+        <EntitySet Name="Tenants" EntityType="uim.postgres.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.postgres.User"/>
+        <EntitySet Name="Roles" EntityType="uim.postgres.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.postgres.LogEntry"/>
+        <Singleton Name="Statistics" Type="uim.postgres.Statistic"/>
+        <ActionImport Name="ActivateInstance" Action="uim.postgres.ActivateInstance"/>
+        <ActionImport Name="StartInstance" Action="uim.postgres.StartInstance"/>
+        <ActionImport Name="StopInstance" Action="uim.postgres.StopInstance"/>
+        <ActionImport Name="RevokeBinding" Action="uim.postgres.RevokeBinding"/>
+        <ActionImport Name="RunBackup" Action="uim.postgres.RunBackup"/>
+        <ActionImport Name="LockDatabaseUser" Action="uim.postgres.LockDatabaseUser"/>
+        <ActionImport Name="UnlockDatabaseUser" Action="uim.postgres.UnlockDatabaseUser"/>
+        <ActionImport Name="EnableExtension" Action="uim.postgres.EnableExtension"/>
+        <ActionImport Name="DisableExtension" Action="uim.postgres.DisableExtension"/>
+        <ActionImport Name="StartMaintenance" Action="uim.postgres.StartMaintenance"/>
+        <ActionImport Name="CompleteMaintenance" Action="uim.postgres.CompleteMaintenance"/>
+        <ActionImport Name="RunHousekeeping" Action="uim.postgres.RunHousekeeping"/>
+        <ActionImport Name="UnlockUser" Action="uim.postgres.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.postgres.PurgeLogs"/>
+        <ActionImport Name="SeedDemoData" Action="uim.postgres.SeedDemoData"/>
+      </EntityContainer>
+      <Annotations Target="uim.postgres.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/tier"><Annotation Term="Common.Label" String="Tier"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/memoryGb"><Annotation Term="Common.Label" String="Memory (GB)"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/storageGb"><Annotation Term="Common.Label" String="Storage (GB)"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/maxConnections"><Annotation Term="Common.Label" String="Max. Connections"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/multiAzSupported"><Annotation Term="Common.Label" String="Multi-AZ Supported"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/available"><Annotation Term="Common.Label" String="Available"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/pricingUnit"><Annotation Term="Common.Label" String="Pricing Unit"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/instances"><Annotation Term="Common.Label" String="Instances"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Plan/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Plan">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Plan"/><PropertyValue Property="TypeNamePlural" String="Service Plans"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tier"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="memoryGb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="storageGb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="maxConnections"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="multiAzSupported"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="available"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instances"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>tier</PropertyPath><PropertyPath>available</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService/Plans">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.Instance/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/planId"><Annotation Term="Common.Label" String="Service Plan"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/hyperscaler"><Annotation Term="Common.Label" String="Hyperscaler"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/region"><Annotation Term="Common.Label" String="Region"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/engineVersion"><Annotation Term="Common.Label" String="Engine Version"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/memoryGb"><Annotation Term="Common.Label" String="Memory (GB)"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/storageGb"><Annotation Term="Common.Label" String="Storage (GB)"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/host"><Annotation Term="Common.Label" String="Host"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/port"><Annotation Term="Common.Label" String="Port"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/dbName"><Annotation Term="Common.Label" String="Database"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/sslEnabled"><Annotation Term="Common.Label" String="SSL"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/multiAz"><Annotation Term="Common.Label" String="Multi-AZ"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/provisionedAt"><Annotation Term="Common.Label" String="Provisioned At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/planName"><Annotation Term="Common.Label" String="Plan Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/bindings"><Annotation Term="Common.Label" String="Bindings"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/databaseUsers"><Annotation Term="Common.Label" String="Database Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/extensions"><Annotation Term="Common.Label" String="Extensions"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/backupEnabled"><Annotation Term="Common.Label" String="Backup"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Instance/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Instance">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Instance"/><PropertyValue Property="TypeNamePlural" String="Service Instances"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="planName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="hyperscaler"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="region"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="engineVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="memoryGb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="storageGb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="bindings"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="backupEnabled"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>planId</PropertyPath><PropertyPath>hyperscaler</PropertyPath><PropertyPath>region</PropertyPath><PropertyPath>engineVersion</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService/Instances">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.Binding/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/instanceId"><Annotation Term="Common.Label" String="Instance"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/appId"><Annotation Term="Common.Label" String="Application"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/sslMode"><Annotation Term="Common.Label" String="SSL Mode"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/expiresAt"><Annotation Term="Common.Label" String="Expires At"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/username"><Annotation Term="Common.Label" String="Database User"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/host"><Annotation Term="Common.Label" String="Host"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/port"><Annotation Term="Common.Label" String="Port"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/dbName"><Annotation Term="Common.Label" String="Database"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/uri"><Annotation Term="Common.Label" String="Connection URI"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/expiring"><Annotation Term="Common.Label" String="Expires Soon"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Binding">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Binding"/><PropertyValue Property="TypeNamePlural" String="Service Bindings"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="appId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="appId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sslMode"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="expiresAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>appId</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService/Bindings">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.Configuration/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/instanceId"><Annotation Term="Common.Label" String="Instance"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/auditLogLevels"><Annotation Term="Common.Label" String="Audit Log Levels"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/auditLogLevelsText"><Annotation Term="Common.Label" String="Audit Log Levels"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/locale"><Annotation Term="Common.Label" String="Locale"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/maxConnections"><Annotation Term="Common.Label" String="Max. Connections"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/workMem"><Annotation Term="Common.Label" String="Work Memory (KB)"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/sharedBuffersMb"><Annotation Term="Common.Label" String="Shared Buffers (MB)"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Configuration">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Configuration"/><PropertyValue Property="TypeNamePlural" String="Configurations"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locale"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="maxConnections"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="workMem"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sharedBuffersMb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locale"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="auditLogLevelsText"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>locale</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService/Configurations">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/instanceId"><Annotation Term="Common.Label" String="Instance"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/retentionPeriod"><Annotation Term="Common.Label" String="Retention (Days)"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/backupWindow"><Annotation Term="Common.Label" String="Backup Window (UTC)"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/backupLocation"><Annotation Term="Common.Label" String="Backup Location"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/lastBackupAt"><Annotation Term="Common.Label" String="Last Backup"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/nextBackupAt"><Annotation Term="Common.Label" String="Next Backup"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/lastError"><Annotation Term="Common.Label" String="Last Error"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/overdue"><Annotation Term="Common.Label" String="Overdue"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.BackupPolicy">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Backup Policy"/><PropertyValue Property="TypeNamePlural" String="Backup Policies"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="backupWindow"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="backupWindow"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="retentionPeriod"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastBackupAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="nextBackupAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService/BackupPolicies">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/instanceId"><Annotation Term="Common.Label" String="Instance"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/username"><Annotation Term="Common.Label" String="User Name"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.DatabaseUser">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Database User"/><PropertyValue Property="TypeNamePlural" String="Database Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="username"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="username"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService/DatabaseUsers">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.Extension/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.postgres.Extension/instanceId"><Annotation Term="Common.Label" String="Instance"/></Annotations>
+      <Annotations Target="uim.postgres.Extension/extensionName"><Annotation Term="Common.Label" String="Extension"/></Annotations>
+      <Annotations Target="uim.postgres.Extension/extensionVersion"><Annotation Term="Common.Label" String="Version"/></Annotations>
+      <Annotations Target="uim.postgres.Extension/schema"><Annotation Term="Common.Label" String="Schema"/></Annotations>
+      <Annotations Target="uim.postgres.Extension/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.postgres.Extension/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Extension/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Extension/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Extension/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Extension/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Extension/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Extension/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Extension">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Extension"/><PropertyValue Property="TypeNamePlural" String="Extensions"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="extensionName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="extensionVersion"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="extensionName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="extensionVersion"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="schema"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>extensionName</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService/Extensions">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/id"><Annotation Term="Common.Label" String="ID"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/instanceId"><Annotation Term="Common.Label" String="Instance"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/dayOfWeek"><Annotation Term="Common.Label" String="Weekday"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/startHourUtc"><Annotation Term="Common.Label" String="Start Hour (UTC)"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/durationHours"><Annotation Term="Common.Label" String="Duration (Hours)"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/autoMinorVersionUpgrade"><Annotation Term="Common.Label" String="Automatic Minor Upgrades"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/lastMaintenanceAt"><Annotation Term="Common.Label" String="Last Maintenance"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/nextMaintenanceAt"><Annotation Term="Common.Label" String="Next Maintenance"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/nextStatuses"><Annotation Term="Common.Label" String="Next States"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/upcoming"><Annotation Term="Common.Label" String="Within a Day"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.MaintenanceWindow">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Maintenance Window"/><PropertyValue Property="TypeNamePlural" String="Maintenance Windows"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dayOfWeek"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="dayOfWeek"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="startHourUtc"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="durationHours"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="nextMaintenanceAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>instanceId</PropertyPath><PropertyPath>dayOfWeek</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService/MaintenanceWindows">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/maxInstances"><Annotation Term="Common.Label" String="Max. Instances"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/maxBindings"><Annotation Term="Common.Label" String="Max. Bindings"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/maxUsers"><Annotation Term="Common.Label" String="Max. Users"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/instanceQuota"><Annotation Term="Common.Label" String="Instance Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/bindingQuota"><Annotation Term="Common.Label" String="Binding Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/userQuota"><Annotation Term="Common.Label" String="User Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/instances"><Annotation Term="Common.Label" String="Instances"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/bindings"><Annotation Term="Common.Label" String="Bindings"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/users"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="bindings"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="users"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="adminUser"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.postgres.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.postgres.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.postgres.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.postgres.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.postgres.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.postgres.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.postgres.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="language"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.postgres.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.postgres.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.postgres.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.postgres.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.postgres.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/instances"><Annotation Term="Common.Label" String="Instances"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/activeInstances"><Annotation Term="Common.Label" String="Active Instances"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/provisioningInstances"><Annotation Term="Common.Label" String="Provisioning Instances"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/stoppedInstances"><Annotation Term="Common.Label" String="Stopped Instances"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/failedInstances"><Annotation Term="Common.Label" String="Failed Instances"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/memoryGb"><Annotation Term="Common.Label" String="Memory Gb"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/storageGb"><Annotation Term="Common.Label" String="Storage Gb"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/unprotectedInstances"><Annotation Term="Common.Label" String="Unprotected Instances"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/plans"><Annotation Term="Common.Label" String="Plans"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/bindings"><Annotation Term="Common.Label" String="Bindings"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/activeBindings"><Annotation Term="Common.Label" String="Active Bindings"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/expiringBindings"><Annotation Term="Common.Label" String="Expiring Bindings"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/configurations"><Annotation Term="Common.Label" String="Configurations"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/backupPolicies"><Annotation Term="Common.Label" String="Backup Policies"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/failedBackups"><Annotation Term="Common.Label" String="Failed Backups"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/overdueBackups"><Annotation Term="Common.Label" String="Overdue Backups"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/databaseUsers"><Annotation Term="Common.Label" String="Database Users"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/lockedDatabaseUsers"><Annotation Term="Common.Label" String="Locked Database Users"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/extensions"><Annotation Term="Common.Label" String="Extensions"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/failedExtensions"><Annotation Term="Common.Label" String="Failed Extensions"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/maintenanceWindows"><Annotation Term="Common.Label" String="Maintenance Windows"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/upcomingMaintenance"><Annotation Term="Common.Label" String="Upcoming Maintenance"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/instanceQuota"><Annotation Term="Common.Label" String="Instance Quota"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/bindingQuota"><Annotation Term="Common.Label" String="Binding Quota"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/tenants"><Annotation Term="Common.Label" String="Tenants"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/suspendedTenants"><Annotation Term="Common.Label" String="Suspended Tenants"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/users"><Annotation Term="Common.Label" String="Users"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/lockedUsers"><Annotation Term="Common.Label" String="Locked Users"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/changesLast24h"><Annotation Term="Common.Label" String="Changes (24 h)"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/logEntriesLast24h"><Annotation Term="Common.Label" String="Log Entries (24 h)"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic/logWarningsLast24h"><Annotation Term="Common.Label" String="Log Warnings (24 h)"/></Annotations>
+      <Annotations Target="uim.postgres.Statistic">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistics"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="provisioningInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="stoppedInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="memoryGb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="storageGb"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="unprotectedInstances"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.postgres.PostgresService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="PostgreSQL Hyperscaler Option"/></Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

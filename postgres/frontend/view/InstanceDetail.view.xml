@@ -1,0 +1,93 @@
+<mvc:View controllerName="uim.postgres.controller.InstanceDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="instancePage" title="{name}" showNavButton="true" navButtonPress=".onNavBack" class="sapUiResponsiveContentPadding">
+    <headerContent>
+      <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditInstance" visible="{session>/canManage}"/>
+      <Button text="{i18n>activate}" icon="sap-icon://activate" press=".onActivate"
+        visible="{parts: ['session>/canManage', {path: 'status', targetType: 'any'}], formatter: '.canActivate'}"/>
+      <Button text="{i18n>start}" icon="sap-icon://media-play" press=".onStart"
+        visible="{parts: ['session>/canOperate', {path: 'status', targetType: 'any'}], formatter: '.canStart'}"/>
+      <Button text="{i18n>stop}" icon="sap-icon://stop" press=".onStop"
+        visible="{parts: ['session>/canOperate', {path: 'status', targetType: 'any'}], formatter: '.canStop'}"/>
+      <Button text="{i18n>changeState}" icon="sap-icon://switch-views" press=".onInstanceState" visible="{session>/canManage}"/>
+      <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteInstance" visible="{session>/canManage}"/>
+      <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+    </headerContent>
+    <content>
+      <ObjectHeader title="{name}" icon="sap-icon://database" responsive="true" backgroundDesign="Transparent"
+        intro="{description}" number="{path: 'memoryGb', formatter: '.formatter.count'}" numberUnit="GB">
+        <attributes>
+          <ObjectAttribute title="{i18n>colPlan}" text="{planName}"/>
+          <ObjectAttribute title="{i18n>colRegion}" text="{region}"/>
+          <ObjectAttribute title="PostgreSQL" text="{engineVersion}"/>
+        </attributes>
+        <statuses>
+          <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+          icon="{path: 'status', formatter: '.formatter.icon'}"/>
+        </statuses>
+      </ObjectHeader>
+      <MessageStrip text="{i18n>instanceProvisioningHint}" type="Information" showIcon="true" class="sapUiSmallMarginBeginEnd"
+        visible="{path: 'status', targetType: 'any', formatter: '.isProvisioning'}"/>
+      <MessageStrip text="{i18n>instanceUnprotectedHint}" type="Warning" showIcon="true" class="sapUiSmallMarginBeginEnd"
+        visible="{parts: [{path: 'status', targetType: 'any'}, {path: 'backupEnabled', targetType: 'any'}], formatter: '.isUnprotected'}"/>
+      <IconTabBar id="instanceTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="info" text="{i18n>tabInfo}" icon="sap-icon://hint">
+            <form:SimpleForm layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4" columnsL="2" columnsXL="2">
+              <core:Title text="{i18n>sectionEndpoint}"/>
+              <Label text="{i18n>colHost}"/>
+              <Text text="{host}" class="plMono"/>
+              <Label text="{i18n>colPort}"/>
+              <Text text="{path: 'port', targetType: 'any', formatter: '.plainNumber'}" class="plMono"/>
+              <Label text="{i18n>colDatabase}"/>
+              <Text text="{dbName}" class="plMono"/>
+              <Label text="{i18n>colSsl}"/>
+              <ObjectStatus text="{path: 'sslEnabled', targetType: 'any', formatter: '.yesNo'}" state="{path: 'sslEnabled', targetType: 'any', formatter: '.requiredState'}"/>
+              <core:Title text="{i18n>sectionLocation}"/>
+              <Label text="{i18n>colHyperscaler}"/>
+              <Text text="{path: 'hyperscaler', formatter: '.enumText'}"/>
+              <Label text="{i18n>colRegion}"/>
+              <Text text="{region}"/>
+              <Label text="{i18n>colMultiAz}"/>
+              <ObjectStatus text="{path: 'multiAz', targetType: 'any', formatter: '.yesNo'}" state="{path: 'multiAz', targetType: 'any', formatter: '.yesNoState'}"/>
+              <core:Title text="{i18n>sectionSize}"/>
+              <Label text="{i18n>colPlan}"/>
+              <Text text="{planName}"/>
+              <Label text="{i18n>colMemory}"/>
+              <Text text="{path: 'memoryGb', formatter: '.formatter.count'}"/>
+              <Label text="{i18n>colStorage}"/>
+              <Text text="{path: 'storageGb', formatter: '.formatter.count'}"/>
+              <core:Title text="{i18n>sectionInstance}"/>
+              <Label text="{i18n>colId}"/>
+              <Text text="{id}" class="plMono"/>
+              <Label text="{i18n>colProvisioned}"/>
+              <Text text="{path: 'provisionedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+              <Label text="{i18n>colBackup}"/>
+              <ObjectStatus text="{path: 'backupEnabled', targetType: 'any', formatter: '.yesNo'}" state="{path: 'backupEnabled', targetType: 'any', formatter: '.requiredState'}"/>
+              <Label text="{i18n>colChanged}"/>
+              <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
+            </form:SimpleForm>
+          </IconTabFilter>
+          <IconTabFilter key="bindings" text="{i18n>navBindings}" icon="sap-icon://connected" count="{path: 'bindings', formatter: '.formatter.count'}">
+            <core:Fragment fragmentName="uim.postgres.fragment.BindingsTable" type="XML"/>
+          </IconTabFilter>
+          <IconTabFilter key="databaseUsers" text="{i18n>navDatabaseUsers}" icon="sap-icon://person-placeholder" count="{path: 'databaseUsers', formatter: '.formatter.count'}">
+            <core:Fragment fragmentName="uim.postgres.fragment.DatabaseUsersTable" type="XML"/>
+          </IconTabFilter>
+          <IconTabFilter key="extensions" text="{i18n>navExtensions}" icon="sap-icon://puzzle" count="{path: 'extensions', formatter: '.formatter.count'}">
+            <core:Fragment fragmentName="uim.postgres.fragment.ExtensionsTable" type="XML"/>
+          </IconTabFilter>
+          <IconTabFilter key="backupPolicies" text="{i18n>navBackupPolicies}" icon="sap-icon://save">
+            <core:Fragment fragmentName="uim.postgres.fragment.BackupPoliciesTable" type="XML"/>
+          </IconTabFilter>
+          <IconTabFilter key="maintenanceWindows" text="{i18n>navMaintenanceWindows}" icon="sap-icon://wrench">
+            <core:Fragment fragmentName="uim.postgres.fragment.MaintenanceWindowsTable" type="XML"/>
+          </IconTabFilter>
+          <IconTabFilter key="configurations" text="{i18n>navConfigurations}" icon="sap-icon://action-settings">
+            <core:Fragment fragmentName="uim.postgres.fragment.ConfigurationsTable" type="XML"/>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </content>
+  </Page>
+</mvc:View>

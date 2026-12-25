@@ -1,0 +1,96 @@
+{
+  "xsappname": "uim-postgres",
+  "tenant-mode": "dedicated",
+  "description": "UIM PostgreSQL Hyperscaler Option — PostgreSQL instances with service plans, bindings, backups, database users, extensions and maintenance",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Read",
+      "description": "Read plans, instances, everything in them and the key figures"
+    },
+    {
+      "name": "$XSAPPNAME.Operate",
+      "description": "Start and stop instances, record backups and maintenance, switch extensions, lock database users (includes Read)"
+    },
+    {
+      "name": "$XSAPPNAME.Manage",
+      "description": "Maintain plans, instances and everything in them, revoke bindings, demo content and housekeeping (includes Operate)"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Users and roles of the built-in login, the tenant registry and the audit log"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "Read only",
+      "scope-references": [
+        "$XSAPPNAME.Read"
+      ]
+    },
+    {
+      "name": "DatabaseOperator",
+      "description": "Start and stop instances, record backups and maintenance",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Operate"
+      ]
+    },
+    {
+      "name": "InstanceManager",
+      "description": "Maintain plans, instances and everything in them",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Operate",
+        "$XSAPPNAME.Manage"
+      ]
+    },
+    {
+      "name": "Administrator",
+      "description": "Everything",
+      "scope-references": [
+        "$XSAPPNAME.Read",
+        "$XSAPPNAME.Operate",
+        "$XSAPPNAME.Manage",
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "PostgresViewer",
+      "role-template-references": [
+        "$XSAPPNAME.Viewer"
+      ]
+    },
+    {
+      "name": "PostgresDatabaseOperator",
+      "role-template-references": [
+        "$XSAPPNAME.DatabaseOperator"
+      ]
+    },
+    {
+      "name": "PostgresInstanceManager",
+      "role-template-references": [
+        "$XSAPPNAME.InstanceManager"
+      ]
+    },
+    {
+      "name": "PostgresAdministrator",
+      "role-template-references": [
+        "$XSAPPNAME.Administrator"
+      ]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.hana.ondemand.com/**",
+      "https://*.cfapps.*.hana.ondemand.com/**",
+      "http://localhost:5000/**"
+    ]
+  },
+  "authorities": [
+    "$XSAPPNAME.Read",
+    "$XSAPPNAME.Operate"
+  ]
+}

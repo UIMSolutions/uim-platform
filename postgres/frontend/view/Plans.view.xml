@@ -1,0 +1,18 @@
+<mvc:View controllerName="uim.postgres.controller.Plans" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="plansPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>plansHint}" showIcon="true" class="sapUiSmallMarginBottom"/>
+      <OverflowToolbar style="Clear" class="sapUiTinyMarginBottom">
+        <Title text="{i18n>navPlans}" level="H3"/>
+        <ToolbarSpacer/>
+        <ComboBox selectedKey="{view>/filters/plans/tier}" selectionChange=".onFilter" change=".onFilter" placeholder="{i18n>allTiers}"
+          width="11rem" items="{path: 'view>/lists/tiers', templateShareable: false}">
+          <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+        </ComboBox>
+        <Button icon="sap-icon://clear-filter" tooltip="{i18n>clearFilters}" press=".onClearFilter"/>
+      </OverflowToolbar>
+      <core:Fragment fragmentName="uim.postgres.fragment.PlansTable" type="XML"/>
+    </content>
+  </Page>
+</mvc:View>

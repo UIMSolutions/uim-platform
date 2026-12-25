@@ -1,0 +1,100 @@
+extends layout
+
+block actions
+  a.btn(href=page.base ~ "/archives")
+    i.ti.ti-arrow-left.me-1
+    | #{page.t("common.back")}
+  - if (page.can("Manage"))
+    form.d-inline.ms-2(method="post", action=page.base ~ "/archives/" ~ page.url(a.id.value) ~ "/delete", onsubmit="return confirm(this.dataset.confirm)", data-confirm=a.mtaId ~ " " ~ a.mtaVersion ~ ": " ~ page.t("common.confirmDelete"))
+      input(type="hidden", name="_csrf", value=page.csrf)
+      button.btn.btn-outline-danger(type="submit")
+        i.ti.ti-trash.me-1
+        | #{page.t("common.delete")}
+
+block content
+  .row.row-cards
+    .col-lg-8
+      .card
+        .card-header
+          h3.card-title #{a.mtaId} #{a.mtaVersion}
+          - if (a.validated)
+            span.badge.bg-green-lt.ms-2
+              i.ti.ti-check.me-1
+              | #{page.t("archives.validated")}
+        .card-body
+          dl.row.mb-0
+            dt.col-sm-4= page.t("common.description")
+            dd.col-sm-8= a.description.length ? a.description : "–"
+            dt.col-sm-4= page.t("archives.fileName")
+            dd.col-sm-8 #{a.fileName} · #{page.size(a.fileSizeBytes)}
+            dt.col-sm-4= page.t("archives.checksum")
+            dd.col-sm-8.font-monospace.small(style="overflow-wrap: anywhere")= a.checksum.length ? a.checksum : "–"
+            dt.col-sm-4= page.t("common.namespace")
+            dd.col-sm-8= a.namespace_.length ? a.namespace_ : "–"
+            dt.col-sm-4= page.t("archives.platforms")
+            dd.col-sm-8= page.joined(a.targetPlatforms)
+            dt.col-sm-4= page.t("archives.requires")
+            dd.col-sm-8= page.joined(a.requiredDependencies)
+            dt.col-sm-4= page.t("common.createdBy")
+            dd.col-sm-8 #{a.createdBy.value} · #{page.time(a.createdAt)}
+      .card.mt-3
+        .card-header
+          h3.card-title= page.t("common.modules")
+        - auto modules = a.modules;
+        - bool showState = false;
+        include modules_table
+      .card.mt-3
+        .card-header
+          h3.card-title= page.t("archives.files")
+        include files_table
+        - if (page.can("Deploy"))
+          .card-footer
+            form.row.g-2(method="post", action=page.base ~ "/files", enctype="multipart/form-data")
+              input(type="hidden", name="_csrf", value=page.csrf)
+              input(type="hidden", name="archiveId", value=a.id.value)
+              input(type="hidden", name="folder", value="archives")
+              input(type="hidden", name="back", value="archive")
+              .col
+                input.form-control(type="file", name="file", required, aria-label=page.t("files.file"), data-max=maxBytes.to!string, data-message=page.t("files.tooLarge", page.size(maxBytes)))
+              .col-auto
+                button.btn(type="submit")
+                  i.ti.ti-upload.me-1
+                  | #{page.t("files.upload")}
+      - if (a.descriptor.length)
+        .card.mt-3
+          .card-header
+            h3.card-title= page.t("archives.descriptor")
+          pre.code-view.m-0.p-3= a.descriptor
+    .col-lg-4
+      - if (page.can("Deploy"))
+        form.card(method="post", action=page.base ~ "/archives/" ~ page.url(a.id.value) ~ "/deploy")
+          input(type="hidden", name="_csrf", value=page.csrf)
+          .card-header
+            h3.card-title= page.t("archives.deploy")
+          .card-body
+            .mb-3
+              label.form-label(for="d-space")= page.t("common.space")
+              input#d-space.form-control(type="text", name="spaceId", maxlength="64", placeholder="dev")
+            .mb-3
+              label.form-label(for="d-type")= page.t("common.type")
+              select#d-type.form-select(name="solutionType")
+                option(value="standard")= page.t("type.standard")
+                option(value="provided")= page.t("type.provided")
+            .mb-3
+              label.form-label(for="d-ext")= page.t("common.extension")
+              textarea#d-ext.form-control.font-monospace(name="extensionDescriptor", rows="3", spellcheck="false")
+          .card-footer.text-end
+            button.btn.btn-primary(type="submit")
+              i.ti.ti-rocket.me-1
+              | #{page.t("archives.deploy")}
+      .card.mt-3
+        .card-header
+          h3.card-title= page.t("archives.usedBy")
+        .list-group.list-group-flush
+          - if (users.length == 0)
+            .list-group-item.text-secondary= page.t("common.empty")
+          - foreach (m; users)
+            a.list-group-item.list-group-item-action.d-flex(href=page.base ~ "/solutions/" ~ page.url(m.id.value))
+              span #{m.mtaId}
+                span.text-secondary.ms-1= m.spaceId
+              span.badge.ms-auto(class=page.statusBadge(m.status))= page.statusText(m.status)

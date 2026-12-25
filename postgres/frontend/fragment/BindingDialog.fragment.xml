@@ -1,0 +1,26 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="bindingDialog" title="{= %{view>/form/binding/edit} ? ${i18n>editBinding} : ${i18n>newBinding} }" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colInstance}" required="true"/>
+      <Select id="bindingInstanceId" selectedKey="{view>/form/binding/instanceId}" forceSelection="false"
+        visible="{= !%{view>/form/binding/edit} }" items="{path: 'view>/instanceChoices', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}"/>
+      </Select>
+      <Text text="{view>/form/binding/instanceName}" visible="{= !!%{view>/form/binding/edit} }"/>
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="bindingName" value="{view>/form/binding/name}" placeholder="shop-backend"/>
+      <Label text="{i18n>colApp}" required="true"/>
+      <Input id="bindingAppId" value="{view>/form/binding/appId}" placeholder="shop-backend" enabled="{= !%{view>/form/binding/edit} }"/>
+      <Label text="{i18n>colSslMode}"/>
+      <Select id="bindingSslMode" selectedKey="{view>/form/binding/sslMode}" items="{path: 'view>/lists/sslModes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{view>key}"/>
+      </Select>
+      <Label text="{i18n>colExpires}"/>
+      <DatePicker id="bindingExpiry" value="{view>/form/binding/expiry}" valueFormat="yyyy-MM-dd" displayFormat="medium" placeholder="{i18n>never}"/>
+      <Label text=""/>
+      <Text text="{i18n>expiryHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="bindingSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

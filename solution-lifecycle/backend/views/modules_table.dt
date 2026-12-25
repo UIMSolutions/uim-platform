@@ -1,0 +1,30 @@
+- if (modules.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th= page.t("common.name")
+          th= page.t("common.type")
+          - if (showState)
+            th= page.t("solutions.state")
+            th= page.t("solutions.urls")
+          - else
+            th= page.t("archives.requires")
+      tbody
+        - foreach (part; modules)
+          tr
+            td.fw-bold= part.name
+            td.text-secondary= part.moduleType
+            - if (showState)
+              td
+                span.badge(class=page.statusBadge(part.state))= page.statusText(part.state)
+              td(style="overflow-wrap: anywhere")
+                - foreach (u; part.urls)
+                  - if (u.length > 8 && (u[0 .. 8] == "https://" || u[0 .. 7] == "http://"))
+                    a.d-block(href=u, target="_blank", rel="noopener noreferrer")= u
+                  - else
+                    span.d-block= u
+            - else
+              td.text-secondary= page.joined(part.requiredDependencies)

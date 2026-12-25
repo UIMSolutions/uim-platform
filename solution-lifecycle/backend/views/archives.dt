@@ -1,0 +1,71 @@
+extends layout
+
+block content
+  .row.row-cards
+    .col
+      .card
+        - if (items.length == 0)
+          .card-body.text-secondary= page.t("common.empty")
+        - else
+          .table-responsive
+            table.table.table-vcenter.card-table
+              thead
+                tr
+                  th= page.t("operations.application")
+                  th= page.t("common.version")
+                  th= page.t("common.modules")
+                  th.text-end= page.t("common.size")
+                  th= page.t("common.changedAt")
+              tbody
+                - foreach (a; items)
+                  tr
+                    td(style="overflow-wrap: anywhere")
+                      a.fw-bold(href=page.base ~ "/archives/" ~ page.url(a.id.value))= a.mtaId
+                      - if (a.namespace_.length)
+                        span.badge.bg-secondary-lt.ms-2(title=page.t("common.namespace"))= a.namespace_
+                      .small.text-secondary= a.description.length ? a.description : a.fileName
+                    td.text-nowrap
+                      | #{a.mtaVersion}
+                      - if (a.id.value in stored)
+                        i.ti.ti-paperclip.ms-1.text-secondary(title=page.t("archives.stored"))
+                    td= a.modules.length
+                    td.text-end.text-nowrap= page.size(a.fileSizeBytes)
+                    td
+                      .text-nowrap.text-secondary= page.time(a.updatedAt)
+                      .small.text-secondary= a.createdBy.value
+    - if (page.can("Deploy"))
+      .col-lg-4
+        form.card(method="post", action=page.base ~ "/archives", enctype="multipart/form-data")
+          input(type="hidden", name="_csrf", value=page.csrf)
+          .card-header
+            h3.card-title= page.t("archives.new")
+          .card-body
+            .mb-3
+              label.form-label(for="a-file")= page.t("archives.file")
+              input#a-file.form-control(type="file", name="file", accept=".mtar,.zip", data-max=maxBytes.to!string, data-message=page.t("files.tooLarge", page.size(maxBytes)))
+              .form-hint #{page.t("archives.fileHint")} #{page.t("files.max", page.size(maxBytes))}
+            .mb-3
+              label.form-label(for="a-desc")= page.t("archives.descriptor")
+              textarea#a-desc.form-control.font-monospace(name="descriptor", rows="6", spellcheck="false", placeholder=`{"ID": "com.example.shop", "version": "1.0.0", "modules": []}`)
+              .form-hint= page.t("archives.descriptorHint")
+            .row
+              .col-sm-7.mb-3
+                label.form-label(for="a-mta")= page.t("archives.mtaId")
+                input#a-mta.form-control(type="text", name="mtaId", maxlength="128")
+              .col-sm-5.mb-3
+                label.form-label(for="a-ver")= page.t("common.version")
+                input#a-ver.form-control(type="text", name="mtaVersion", maxlength="64")
+            .mb-3
+              label.form-label(for="a-ns")= page.t("common.namespace")
+              input#a-ns.form-control(type="text", name="namespace", maxlength="64")
+            .mb-3
+              label.form-label(for="a-pf")= page.t("archives.platforms")
+              input#a-pf.form-control(type="text", name="targetPlatforms", placeholder="CF, KYMA")
+            .mb-3
+              label.form-label(for="a-sum")= page.t("archives.checksum")
+              input#a-sum.form-control(type="text", name="checksum", maxlength="64")
+            .mb-3
+              label.form-label(for="a-text")= page.t("common.description")
+              textarea#a-text.form-control(name="description", rows="2", maxlength="1000")
+          .card-footer.text-end
+            button.btn.btn-primary(type="submit")= page.t("archives.register")

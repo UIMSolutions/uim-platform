@@ -1,0 +1,87 @@
+extends layout
+
+block actions
+  - if (stats.archives == 0 && page.can("Manage"))
+    form(method="post", action=page.base ~ "/demo-data")
+      input(type="hidden", name="_csrf", value=page.csrf)
+      button.btn.btn-primary(type="submit")
+        i.ti.ti-wand.me-2
+        | #{page.t("dashboard.seed")}
+
+block content
+  - if (stats.archives == 0)
+    .alert.alert-info(role="status")
+      i.ti.ti-info-circle.me-2
+      | #{page.t("dashboard.emptyTenant")}
+  .row.row-deck.row-cards.mb-3
+    - import std.typecons : tuple;
+    - auto kpis = [tuple("kpi.solutions", stats.deployedSolutions.to!string ~ " / " ~ stats.solutions.to!string, "apps", "green", "/solutions"), tuple("kpi.failed", stats.failedSolutions.to!string, "alert-triangle", stats.failedSolutions > 0 ? "red" : "secondary", "/solutions?status=failed"), tuple("kpi.updates", stats.updatesAvailable.to!string, "arrow-up-circle", stats.updatesAvailable > 0 ? "blue" : "secondary", "/solutions"), tuple("kpi.running", stats.runningOperations.to!string, "activity", "azure", "/operations"), tuple("kpi.archives", stats.archives.to!string, "package", "azure", "/archives"), tuple("kpi.subscriptions", stats.activeSubscriptions.to!string, "plug-connected", "azure", "/subscriptions"), tuple("kpi.success", stats.successPercent.to!string ~ " %", "circle-check", "green", "/operations"), tuple("kpi.files", usage[0].to!string ~ " · " ~ page.size(usage[1]), "folders", "green", "/files")];
+    - foreach (k; kpis)
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ k[4])
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar(class="bg-" ~ k[3] ~ "-lt")
+                  i(class="ti ti-" ~ k[2])
+              .col
+                .h2.m-0= k[1]
+                .text-secondary= page.t(k[0])
+    - if (page.can("Admin"))
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ "/users")
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar.bg-indigo-lt
+                  i.ti.ti-users
+              .col
+                .h2.m-0 #{stats.users.to!string}
+                  - if (stats.lockedUsers > 0)
+                    span.badge.bg-red-lt.ms-2(title=page.t("users.locked")) #{stats.lockedUsers.to!string}
+                .text-secondary= page.t("kpi.users")
+      .col-sm-6.col-lg-3
+        a.card.card-sm.card-link(href=page.base ~ "/roles")
+          .card-body
+            .row.align-items-center
+              .col-auto
+                span.avatar.bg-indigo-lt
+                  i.ti.ti-id-badge-2
+              .col
+                .h2.m-0= stats.roles.to!string
+                .text-secondary= page.t("kpi.roles")
+  - auto quotas = [tuple("dashboard.solutionQuota", stats.solutions, stats.solutionQuota), tuple("dashboard.subscriptionQuota", stats.subscriptions, stats.subscriptionQuota)];
+  - if (stats.solutionQuota > 0 || stats.subscriptionQuota > 0)
+    .card.mb-3
+      .card-body
+        .row.g-3
+          - foreach (q; quotas)
+            - if (q[2] > 0)
+              - long percent = q[1] * 100 / q[2];
+              .col-md-6
+                .d-flex.mb-1
+                  span= page.t(q[0])
+                  span.ms-auto.text-secondary #{q[1].to!string} / #{q[2].to!string}
+                .progress.progress-sm
+                  .progress-bar(class=page.fillColor(percent), style="width: " ~ (percent > 100 ? 100 : percent).to!string ~ "%")
+  - if (updates.length)
+    .card.mb-3
+      .card-header
+        h3.card-title= page.t("dashboard.updates")
+      .list-group.list-group-flush
+        - foreach (r; updates)
+          a.list-group-item.list-group-item-action.d-flex(href=page.base ~ "/solutions/" ~ page.url(r.solution.id.value))
+            span.fw-bold.me-2= r.solution.mtaId
+            span.text-secondary= r.solution.spaceId
+            span.ms-auto
+              | #{r.solution.mtaVersion}
+              i.ti.ti-arrow-right.mx-1
+              span.text-blue= r.update.mtaVersion
+  .card
+    .card-header
+      h3.card-title= page.t("dashboard.recent")
+      .card-actions
+        a.btn.btn-sm(href=page.base ~ "/operations")= page.t("nav.operations")
+    - auto total = items.length;
+    - bool refresh = false;
+    include operations_table

@@ -1,0 +1,72 @@
+extends layout
+
+block actions
+  a.btn(href=page.base ~ "/solutions")
+    i.ti.ti-arrow-left.me-1
+    | #{page.t("common.back")}
+  - if (page.can("Manage") && !m.isBusy)
+    form.d-inline.ms-2(method="post", action=page.base ~ "/solutions/" ~ page.url(m.id.value) ~ "/undeploy", onsubmit="return confirm(this.dataset.confirm)", data-confirm=m.mtaId ~ ": " ~ page.t("solutions.confirmUndeploy"))
+      input(type="hidden", name="_csrf", value=page.csrf)
+      button.btn.btn-outline-danger(type="submit")
+        i.ti.ti-trash.me-1
+        | #{page.t("solutions.undeploy")}
+
+block content
+  .row.row-cards
+    .col-lg-8
+      .card
+        .card-header
+          h3.card-title #{m.mtaId} #{m.mtaVersion}
+          span.badge.ms-2(class=page.statusBadge(m.status))= page.statusText(m.status)
+        .card-body
+          - if (m.statusMessage.length)
+            .alert(class=m.status == "failed" ? "alert-danger" : "alert-info")= m.statusMessage
+          dl.row.mb-0
+            dt.col-sm-4= page.t("common.description")
+            dd.col-sm-8= m.description.length ? m.description : "–"
+            dt.col-sm-4= page.t("common.space")
+            dd.col-sm-8= m.spaceId.length ? m.spaceId : "–"
+            dt.col-sm-4= page.t("common.namespace")
+            dd.col-sm-8= m.namespace_.length ? m.namespace_ : "–"
+            dt.col-sm-4= page.t("common.type")
+            dd.col-sm-8= page.t("type." ~ m.solutionType)
+            dt.col-sm-4= page.t("common.archive")
+            dd.col-sm-8
+              a(href=page.base ~ "/archives/" ~ page.url(m.archiveId.value))= m.archiveId.value
+            dt.col-sm-4= page.t("solutions.deployedAt")
+            dd.col-sm-8= page.time(m.deployedAt)
+            - if (m.solutionType == "provided")
+              dt.col-sm-4= page.t("solutions.subscribers")
+              dd.col-sm-8= subscribers
+      .card.mt-3
+        .card-header
+          h3.card-title= page.t("common.modules")
+        - auto modules = m.modules;
+        - bool showState = true;
+        include modules_table
+      .card.mt-3
+        .card-header
+          h3.card-title= page.t("nav.operations")
+        - auto total = items.length;
+        - bool refresh = false;
+        include operations_table
+    - if (page.can("Deploy") && !m.isBusy)
+      .col-lg-4
+        form.card(method="post", action=page.base ~ "/solutions/" ~ page.url(m.id.value) ~ "/update")
+          input(type="hidden", name="_csrf", value=page.csrf)
+          .card-header
+            h3.card-title= page.t(m.isRunning ? "solutions.update" : "solutions.redeploy")
+          - if (candidates.length == 0)
+            .card-body.text-secondary= page.t("solutions.noArchive")
+          - else
+            .card-body
+              .mb-3
+                label.form-label(for="u-archive")= page.t(m.isRunning ? "solutions.updateTo" : "common.archive")
+                select#u-archive.form-select(name="archiveId")
+                  - foreach (a; candidates)
+                    option(value=a.id.value) #{a.mtaVersion} (#{a.id.value})
+              .mb-3
+                label.form-label(for="u-ext")= page.t("common.extension")
+                textarea#u-ext.form-control.font-monospace(name="extensionDescriptor", rows="3", spellcheck="false")
+            .card-footer.text-end
+              button.btn.btn-primary(type="submit")= page.t(m.isRunning ? "solutions.update" : "solutions.redeploy")

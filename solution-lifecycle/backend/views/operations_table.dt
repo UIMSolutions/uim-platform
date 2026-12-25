@@ -1,0 +1,34 @@
+- if (refresh)
+  div(hx-get=page.path, hx-trigger="load delay:4s", hx-target="#operation-table")
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("common.empty")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th= page.t("operations.type")
+          th= page.t("operations.application")
+          th= page.t("common.status")
+          th= page.t("operations.progress")
+          th= page.t("operations.startedAt")
+      tbody
+        - foreach (o; items)
+          tr
+            td
+              a.fw-bold(href=page.base ~ "/operations/" ~ page.url(o.id.value))= page.operationText(o.operationType)
+            td(style="overflow-wrap: anywhere")
+              | #{o.mtaId}
+              span.text-secondary.ms-1= o.mtaVersion
+            td
+              span.badge(class=page.statusBadge(o.status))= page.statusText(o.status)
+            td
+              - if (o.isActive)
+                .progress.progress-sm(style="min-width: 5rem")
+                  .progress-bar(style="width: " ~ o.progressPercent.to!string ~ "%")
+              .small.text-secondary= o.errorMessage.length ? o.errorMessage : o.progressMessage
+            td
+              .text-nowrap.text-secondary= page.time(o.startedAt)
+              .small.text-secondary= o.createdBy.value
+  - if (total > items.length)
+    .card-footer.text-secondary= page.t("common.more", items.length.to!string, total.to!string)

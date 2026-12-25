@@ -5,7 +5,8 @@
 *****************************************************************************************************************/
 /// MTA archives (IManageArchives): the deployment descriptor supplies id,
 /// version, modules and dependencies; without one id and version must be
-/// given. The archive file itself is not stored — only its facts.
+/// given. The archive holds the facts; the .mtar itself may be kept in the
+/// file storage (see usecases.files).
 module uim.platform.solution_lifecycle.application.usecases.archives;
 
 import uim.platform.solution_lifecycle;

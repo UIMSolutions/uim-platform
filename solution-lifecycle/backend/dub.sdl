@@ -1,5 +1,5 @@
 name "solution-lifecycle"
-description "Solution Lifecycle service — registers MTA archives, deploys, updates and undeploys solutions by asynchronous operations and lets tenants subscribe to provided solutions. Multi-tenant (tenant registry, plans, quotas). D/vibe.d backend with REST, OData v4 (SAP Fiori), built-in JWT login with users and roles, XSUAA, notifications, central search and a CLI; storage in memory, a JSON file, SQLite or MongoDB"
+description "Solution Lifecycle service — registers MTA archives, deploys, updates and undeploys solutions by asynchronous operations and lets tenants subscribe to provided solutions. Multi-tenant (tenant registry, plans, quotas). D/vibe.d backend with REST, OData v4 (SAP Fiori), a tabler.io/htmx web console, a file storage, built-in JWT login with users and roles, XSUAA, notifications, central search and a CLI; storage in memory, a JSON file, SQLite or MongoDB"
 homepage "https://github.com/UIMSolutions/uim-platform"
 authors "Ozan Nurettin Süel" "UI Manufaktur (R.I.P)"
 copyright "Copyright © 2018-2026, Ozan Nurettin Süel"
@@ -8,6 +8,7 @@ license "Apache-2.0"
 targetPath "build"
 sourcePaths "source"
 importPaths "source"
+stringImportPaths "views" // Diet templates of the web console (/ui)
 
 // uim-framework brings uim.service: generic OData v4 engine, document stores,
 // HS256/RS256 token verification, configuration loader and the CLI framework.
@@ -21,7 +22,7 @@ libs "sqlite3"
 
 buildRequirements "allowWarnings" "silenceDeprecations"
 
-// ── HTTP server: REST (/api/v1/slm) + OData v4 (/odata/v4/solution-lifecycle) + Fiori (/app) + /auth ──
+// ── HTTP server: REST (/api/v1/slm) + OData v4 (/odata/v4/solution-lifecycle) + Fiori (/app) + console (/ui) + /auth ──
 // dub build --compiler=dmd            (or --config=defaultRun)
 // ./build/uim-solution-lifecycle-platform-service
 configuration "defaultRun" {

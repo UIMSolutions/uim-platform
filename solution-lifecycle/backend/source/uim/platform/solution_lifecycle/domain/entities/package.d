@@ -15,4 +15,5 @@ public {
   import uim.platform.solution_lifecycle.domain.entities.user_account;
   import uim.platform.solution_lifecycle.domain.entities.role;
   import uim.platform.solution_lifecycle.domain.entities.log_entry;
+  import uim.platform.solution_lifecycle.domain.entities.stored_file;
 }

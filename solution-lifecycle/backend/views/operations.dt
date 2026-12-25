@@ -1,0 +1,12 @@
+extends layout
+
+block content
+  .card
+    .card-header
+      .d-flex.flex-wrap.gap-1(data-filter-group="1")
+        - foreach (s; statuses)
+          - auto href = page.base ~ "/operations" ~ (s.length ? "?status=" ~ s : "");
+          a.btn.btn-sm(href=href, class=s == status ? "btn-primary" : "", hx-get=href, hx-target="#operation-table", hx-push-url="true")
+            = s.length ? page.statusText(s) : page.t("common.all")
+    #operation-table
+      include operations_table

@@ -1,0 +1,210 @@
+{
+  "_version": "1.59.0",
+  "sap.app": {
+    "id": "uim.postgres",
+    "type": "application",
+    "i18n": {
+      "bundleName": "uim.postgres.i18n.i18n",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": ""
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "2.0.0"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/postgres/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0",
+          "localUri": "localService/metadata.xml"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://database"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "uim.postgres.view.App",
+      "type": "XML",
+      "id": "root"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "uim.postgres.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": ""
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "uim.postgres.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true,
+        "bypassed": {
+          "target": "overview"
+        }
+      },
+      "routes": [
+        {
+          "name": "overview",
+          "pattern": "",
+          "target": "overview"
+        },
+        {
+          "name": "instances",
+          "pattern": "instances",
+          "target": "instances"
+        },
+        {
+          "name": "instance",
+          "pattern": "instances/{id}/:tab:",
+          "target": "instance"
+        },
+        {
+          "name": "bindings",
+          "pattern": "bindings",
+          "target": "bindings"
+        },
+        {
+          "name": "databaseUsers",
+          "pattern": "database-users",
+          "target": "databaseUsers"
+        },
+        {
+          "name": "extensions",
+          "pattern": "extensions",
+          "target": "extensions"
+        },
+        {
+          "name": "backupPolicies",
+          "pattern": "backup-policies",
+          "target": "backupPolicies"
+        },
+        {
+          "name": "maintenanceWindows",
+          "pattern": "maintenance-windows",
+          "target": "maintenanceWindows"
+        },
+        {
+          "name": "configurations",
+          "pattern": "configurations",
+          "target": "configurations"
+        },
+        {
+          "name": "plans",
+          "pattern": "plans",
+          "target": "plans"
+        },
+        {
+          "name": "admin",
+          "pattern": "admin/:tab:",
+          "target": "admin"
+        }
+      ],
+      "targets": {
+        "overview": {
+          "id": "overview",
+          "name": "Overview",
+          "level": 1
+        },
+        "instances": {
+          "id": "instances",
+          "name": "Instances",
+          "level": 2
+        },
+        "bindings": {
+          "id": "bindings",
+          "name": "Bindings",
+          "level": 2
+        },
+        "databaseUsers": {
+          "id": "databaseUsers",
+          "name": "DatabaseUsers",
+          "level": 2
+        },
+        "extensions": {
+          "id": "extensions",
+          "name": "Extensions",
+          "level": 2
+        },
+        "backupPolicies": {
+          "id": "backupPolicies",
+          "name": "BackupPolicies",
+          "level": 2
+        },
+        "maintenanceWindows": {
+          "id": "maintenanceWindows",
+          "name": "MaintenanceWindows",
+          "level": 2
+        },
+        "configurations": {
+          "id": "configurations",
+          "name": "Configurations",
+          "level": 2
+        },
+        "plans": {
+          "id": "plans",
+          "name": "Plans",
+          "level": 2
+        },
+        "instance": {
+          "id": "instance",
+          "name": "InstanceDetail",
+          "level": 3
+        },
+        "admin": {
+          "id": "admin",
+          "name": "Admin",
+          "level": 2
+        }
+      }
+    }
+  }
+}

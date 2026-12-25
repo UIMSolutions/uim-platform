@@ -7,6 +7,7 @@ approuter/resources/
 backend/build/
 backend/.dub/
 backend/data/*.json
+backend/data/files/
 backend/data/*.db
 backend/data/*.key
 backend/*.lst

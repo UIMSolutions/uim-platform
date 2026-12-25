@@ -1,0 +1,43 @@
+extends layout
+
+block actions
+  a.btn(href=page.base ~ "/roles")
+    i.ti.ti-arrow-left.me-1
+    | #{page.t("common.back")}
+
+block content
+  .row.row-cards
+    .col-lg-7
+      form.card(method="post", action=page.base ~ "/roles/" ~ page.url(role.id.value))
+        input(type="hidden", name="_csrf", value=page.csrf)
+        .card-header
+          h3.card-title #{role.id.value}
+          - if (role.builtIn)
+            span.badge.bg-secondary-lt.ms-2= page.t("common.builtIn")
+        .card-body
+          .mb-2
+            label.form-label.required(for="r-name")= page.t("common.name")
+            input#r-name.form-control(type="text", name="name", value=role.name, required, maxlength="100")
+          .mb-2
+            label.form-label(for="r-desc")= page.t("common.description")
+            textarea#r-desc.form-control(name="description", rows="2", maxlength="1000")= role.description
+          label.form-label= page.t("roles.scopes")
+          - string[] selectedScopes = role.scopes.dup;
+          - bool lockedScopes = role.builtIn && role.id.value == "Administrator";
+          include scope_checks
+          - if (lockedScopes)
+            - foreach (s; role.scopes)
+              input(type="hidden", name="scopes", value=s)
+        .card-footer.text-end
+          button.btn.btn-primary(type="submit")= page.t("common.save")
+    .col-lg-5
+      .card
+        .card-header
+          h3.card-title #{page.t("roles.users")} (#{members.length})
+        .list-group.list-group-flush
+          - if (members.length == 0)
+            .list-group-item.text-secondary= page.t("common.empty")
+          - foreach (u; members)
+            a.list-group-item.list-group-item-action(href=page.base ~ "/users/" ~ page.url(u.id.value))
+              | #{u.displayName.length ? u.displayName : u.id.value}
+              span.text-secondary.ms-1 (#{u.id.value})

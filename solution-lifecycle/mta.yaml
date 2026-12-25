@@ -36,6 +36,9 @@ modules:
       SOLUTION_LIFECYCLE_STORAGE: mongodb
       SOLUTION_LIFECYCLE_MONGO_DATABASE: uim_solution_lifecycle
       SOLUTION_LIFECYCLE_FRONTEND_DIR: ""
+      # File storage: the container disk is lost on every restart. Bind a volume
+      # service and point this to it before storing files that must last.
+      SOLUTION_LIFECYCLE_FILE_STORAGE_DIR: data/files
       # authentication: the XSUAA binding below switches the service to xsuaa mode
       SOLUTION_LIFECYCLE_AUTH_MODE: open
     provides:

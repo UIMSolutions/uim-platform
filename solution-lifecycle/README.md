@@ -4,11 +4,12 @@ Manages multitarget applications (MTA) of a tenant from the archive to the runni
 
 An **archive** holds one version of an MTA; its deployment descriptor supplies id, version, modules and dependencies. Deploying it into a space creates a **solution**. Every deployment, update, undeployment and subscription runs as an **operation** with progress and log. **Provided** solutions are offered to the other tenants, which use them through **subscriptions**.
 
-- **Backend**: D, vibe.d 0.10.7 and uim-framework (hexagonal architecture). It serves REST, OData v4 for SAP Fiori, a built-in JWT login and a CLI.
+- **Backend**: D, vibe.d 0.10.7 and uim-framework (hexagonal architecture). It serves REST, OData v4 for SAP Fiori, a web console, a file storage, a built-in JWT login and a CLI.
 - **Frontend**: SAP Fiori 3 / OpenUI5 (English and German).
+- **Web console** (`/ui`): tabler.io and htmx, rendered by the backend from Diet templates (English and German).
 - **Approuter**: XSUAA login and routing on SAP BTP. `mta.yaml` deploys all modules together.
 
-> **The deployer is simulated.** Operations go through their steps, but no platform is called. A real deployer implements `IDeploymentGateway` (`ports/gateways/deployments.d`) and is wired in the container. The service keeps the facts and the descriptor of an archive, not the `.mtar` file.
+> **The deployer is simulated.** Operations go through their steps, but no platform is called. A real deployer implements `IDeploymentGateway` (`ports/gateways/deployments.d`) and is wired in the container. The `.mtar` file itself can be kept in the file storage.
 
 ```
 solution-lifecycle/
@@ -22,9 +23,10 @@ solution-lifecycle/
 │   │   ├── application/     use cases, application services (statistics, notifications, search, demo data), DTOs
 │   │   ├── persistence/     repositories, mappers, storages (memory, JSON file, SQLite, MongoDB)
 │   │   ├── infrastructure/  configuration, security (JWT/XSUAA), i18n, logging, monitoring, clients, workers
-│   │   └── presentation/    OData v4, REST, auth and health controllers, Fiori file server, CLI
+│   │   └── presentation/    OData v4, REST, auth and health controllers, web console, Fiori file server, CLI
 │   ├── source/app.d         HTTP server (composition root)
 │   ├── source/cli.d         command line
+│   ├── views/               Diet templates of the web console (compiled into the binary)
 │   └── tests/               end-to-end flows
 ├── frontend/                OpenUI5 app (view, controller, model, fragment, i18n, localService, test)
 ├── approuter/               @sap/approuter, xs-app.json, xs-security.json (default-env.json is git-ignored)
@@ -45,7 +47,8 @@ dub test  --compiler=dmd                    # unit tests and end-to-end flows
 
 SOLUTION_LIFECYCLE_JWT_SECRET=$(openssl rand -base64 48) SOLUTION_LIFECYCLE_ADMIN_PASSWORD='change me now' \
   ./build/uim-solution-lifecycle-platform-service
-# http://localhost:8097/app/index.html  (user admin)
+# Fiori:   http://localhost:8097/app/index.html  (user admin)
+# Console: http://localhost:8097/ui
 ```
 
 "Create demo content" on the overview adds five archives, four solutions (one with an update, one provided, one failed) and their operations. With `SOLUTION_LIFECYCLE_AUTH_MODE=open` the service runs without a login (development only).
@@ -70,13 +73,32 @@ SOLUTION_LIFECYCLE_JWT_SECRET=$(openssl rand -base64 48) SOLUTION_LIFECYCLE_ADMI
 - **User menu**: profile, password change, language (English / German), settings (theme, density, start page, notification polling) and sign-out.
 - **Administration**: users (create, lock, unlock, roles), roles (scopes), tenants and the audit log.
 
+## Web console (`/ui`)
+
+- **Left sidebar**: navigation, limited to what the user may do; it collapses to icons.
+- **Right sidebar**: the user with roles and rights, help for the page and notifications (refreshed every 60 s); it can be closed. Below 1200 px it covers the page and starts closed.
+- The browser remembers both states. Shortcuts: `Alt+[` and `Alt+]`.
+- **Pages**: dashboard, solutions, archives (register, deploy), operations (live progress, abort), subscriptions, file storage. Administrators also get users, roles, the rights matrix and the audit log. Tenants are managed in the Fiori app or over the API.
+- **Rights**: a click in the matrix grants or revokes a right of a role. In the console, changed roles and locked users take effect on the next request; REST and OData use the scopes in the token until it expires (`tokenTtlSeconds`).
+- **Security**: the token is in an HttpOnly, SameSite=Strict cookie, and every POST needs a CSRF token. Behind the approuter the `Authorization` header is used.
+- `/` opens the Fiori app, or the console if there is none. The browser loads tabler.io, its icons and htmx from cdn.jsdelivr.net (pinned, with integrity hashes).
+
+## File storage
+
+Archive files (`.mtar`), descriptors and documents per tenant, optionally in a folder and linked to an archive.
+
+- An `.mtar` linked to an archive must match its SHA-256 checksum. Registering an archive with its file in the console fills in name, size and checksum.
+- Read may list and download, Deploy may upload and delete own files, Manage may delete any file. Uploads, downloads and deletes are audited.
+- With `storage=memory` files are kept in memory; with every other storage, MongoDB included, they are on disk in `fileStorageDir/<tenant>/`. Several instances need a shared volume. On Cloud Foundry the container disk is lost on restart, so bind a volume service.
+- Deleting an archive keeps its files. Offboarding a tenant removes them. Files are not part of the tenant quotas.
+
 ## Permissions
 
 | Scope | Allows | Built-in role |
 |---|---|---|
-| Read | read archives, solutions, operations, subscriptions and key figures | Viewer |
-| Deploy | register archives, deploy, update, subscribe, abort operations (includes Read) | Deployer |
-| Manage | undeploy, unsubscribe, delete archives, demo content, housekeeping (includes Deploy) | SolutionManager |
+| Read | read archives, solutions, operations, subscriptions, files and key figures | Viewer |
+| Deploy | register archives, deploy, update, subscribe, abort operations, upload files (includes Read) | Deployer |
+| Manage | undeploy, unsubscribe, delete archives and any file, demo content, housekeeping (includes Deploy) | SolutionManager |
 | Admin | users, roles, audit log and tenants | Administrator |
 
 The same scopes and roles are defined for XSUAA in `approuter/xs-security.json` (role collections `SolutionLifecycleViewer`, `SolutionLifecycleDeployer`, `SolutionLifecycleSolutionManager`, `SolutionLifecycleAdministrator`).
@@ -110,6 +132,7 @@ REST under `/api/v1/slm`. Every call goes through the OData engine, so validatio
 | GET, POST, DELETE | `/subscriptions` | subscribe, unsubscribe: 202 with the operation |
 | GET | `/provided-solutions`, `/operations`, `/operations/{id}/logs`, `/mtas/{id}/operations`, `/logs` | |
 | POST | `/operations/{id}/poll`, `/operations/{id}/abort` | |
+| GET, POST, DELETE | `/files`, `/files/{id}`, `/files/{id}/content` | upload: raw body, `?fileName=…&folder=…&archiveId=…` |
 | GET | `/notifications`, `/search?q=…`, `/statistics`, `/capabilities`, `/meta` | |
 | POST | `/users/{id}/unlock`, `/housekeeping`, `/logs/purge`, `/demo-data` | |
 
@@ -133,6 +156,8 @@ Later sources win: `backend/config/default.json`, then `SOLUTION_LIFECYCLE_<KEY>
 | operationRetentionDays, logRetentionDays | 90, 30 | housekeeping of ended operations and the audit log |
 | housekeepingIntervalSeconds, workerTenants | 300, [default] | the housekeeping worker |
 | maxFailedLogins, lockSeconds, minPasswordLength | 5, 900, 10 | login policy |
+| webConsole | true | the console under `/ui` |
+| fileStorageDir, maxFileBytes | data/files, 33554432 | file storage; at most 256 MB per file, held in memory during a transfer |
 | frontendDir | ../frontend | serves the Fiori app under `/app` (empty behind the approuter) |
 
 ## Tests

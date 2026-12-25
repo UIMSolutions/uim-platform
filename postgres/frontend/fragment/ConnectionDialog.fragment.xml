@@ -1,0 +1,23 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="connectionDialog" title="{i18n>connection}" contentWidth="38rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colBinding}"/>
+      <Text text="{view>/form/connection/number}" class="plMono"/>
+      <Label text="{i18n>colHost}"/>
+      <Text text="{view>/form/connection/host}" class="plMono"/>
+      <Label text="{i18n>colPort}"/>
+      <Text text="{view>/form/connection/port}" class="plMono"/>
+      <Label text="{i18n>colDatabase}"/>
+      <Text text="{view>/form/connection/dbName}" class="plMono"/>
+      <Label text="{i18n>colDatabaseUser}"/>
+      <Text text="{view>/form/connection/username}" class="plMono"/>
+      <Label text="{i18n>colSslMode}"/>
+      <Text text="{view>/form/connection/sslMode}" class="plMono"/>
+      <Label text="{i18n>colUri}"/>
+      <Text text="{view>/form/connection/uri}" class="plMono"/>
+      <Label text=""/>
+      <Text text="{i18n>connectionHint}"/>
+    </form:SimpleForm>
+    <endButton><Button text="{i18n>close}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

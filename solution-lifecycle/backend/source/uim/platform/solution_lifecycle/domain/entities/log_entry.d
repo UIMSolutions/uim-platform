@@ -49,6 +49,7 @@ LogCategory categoryOf(string eventType) pure {
   case "tenant":
     return LogCategory.administration;
   case "archive":
+  case "file":
     return LogCategory.configuration;
   case "solution":
   case "subscription":
@@ -74,6 +75,7 @@ LogSeverity severityOf(string eventType) pure {
 unittest {
   assert(categoryOf("login.failed") == LogCategory.security && severityOf("login.failed") == LogSeverity.warning);
   assert(categoryOf("archive.created") == LogCategory.configuration && severityOf("archive.created") == LogSeverity.info);
+  assert(categoryOf("file.uploaded") == LogCategory.configuration);
   assert(categoryOf("solution.deployed") == LogCategory.operation && severityOf("solution.undeployed") == LogSeverity.warning);
   assert(categoryOf("subscription.subscribed") == LogCategory.operation && severityOf("operation.failed") == LogSeverity.warning);
   assert(categoryOf("user.created") == LogCategory.administration && categoryOf("seed") == LogCategory.system);

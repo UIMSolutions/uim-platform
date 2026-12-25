@@ -1,0 +1,48 @@
+#operation-status(hx-get=o.isActive ? page.base ~ "/operations/" ~ page.url(o.id.value) : null, hx-trigger=o.isActive ? "load delay:3s" : null, hx-swap="outerHTML")
+  .row.row-cards
+    .col-lg-5
+      .card
+        .card-header
+          h3.card-title #{page.operationText(o.operationType)}: #{o.mtaId}
+          span.badge.ms-2(class=page.statusBadge(o.status))= page.statusText(o.status)
+        .card-body
+          .d-flex.mb-1
+            span= o.progressMessage
+            span.ms-auto.text-secondary #{o.progressPercent} %
+          .progress.mb-3(role="progressbar", aria-valuenow=o.progressPercent.to!string, aria-valuemin="0", aria-valuemax="100", aria-label=page.t("operations.progress"))
+            .progress-bar(class=o.status == "failed" ? "bg-red" : o.status == "aborted" ? "bg-orange" : o.isActive ? "progress-bar-striped progress-bar-animated" : "bg-green", style="width: " ~ o.progressPercent.to!string ~ "%")
+          dl.row.mb-0
+            dt.col-5= page.t("common.version")
+            dd.col-7
+              - if (o.previousVersion.length && o.previousVersion != o.mtaVersion)
+                | #{o.previousVersion}
+                i.ti.ti-arrow-right.mx-1
+              | #{o.mtaVersion}
+            dt.col-5= page.t("operations.startedBy")
+            dd.col-7= o.createdBy.value
+            dt.col-5= page.t("operations.startedAt")
+            dd.col-7= page.time(o.startedAt)
+            dt.col-5= page.t("operations.duration")
+            dd.col-7 #{seconds} s
+            - if (o.solutionId.value.length && !(o.operationType == "undeploy" && o.status == "finished"))
+              dt.col-5= page.t("solutions.details")
+              dd.col-7
+                a(href=page.base ~ "/solutions/" ~ page.url(o.solutionId.value))= o.mtaId
+        - if (o.isActive && page.can("Deploy"))
+          .card-footer.d-flex.gap-2
+            form(method="post", action=page.base ~ "/operations/" ~ page.url(o.id.value) ~ "/poll")
+              input(type="hidden", name="_csrf", value=page.csrf)
+              button.btn(type="submit")
+                i.ti.ti-player-track-next.me-1
+                | #{page.t("operations.next")}
+            form.ms-auto(method="post", action=page.base ~ "/operations/" ~ page.url(o.id.value) ~ "/abort", onsubmit="return confirm(this.dataset.confirm)", data-confirm=page.t("operations.confirmAbort"))
+              input(type="hidden", name="_csrf", value=page.csrf)
+              button.btn.btn-outline-danger(type="submit")
+                i.ti.ti-player-stop.me-1
+                | #{page.t("operations.abort")}
+    .col-lg-7
+      .card
+        .card-header
+          h3.card-title= page.t("operations.log")
+        - import std.array : join;
+        pre.code-view.m-0.p-3= o.logLines.length ? o.logLines.join("\n") : page.t("common.empty")
