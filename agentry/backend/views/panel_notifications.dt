@@ -1,0 +1,21 @@
+.d-flex.align-items-center.mb-2
+  .subheader.me-auto= page.t("notifications")
+  - if (unread)
+    button.btn.btn-sm(type="button", hx-post=page.base ~ "/panel/notifications/read", hx-target="#panel-notifications")= page.t("markAllRead")
+- if (items.length == 0)
+  .text-secondary= page.t("noNotifications")
+- foreach (n; items)
+  .mb-2
+    - auto href = page.targetUrl(n.targetType, n.targetId);
+    - auto subject = n.kind == "quotaReached" ? page.t("quota_" ~ n.subject) : n.subject;
+    - auto text = page.t("notif_" ~ n.kind, subject, n.detail);
+    div.break(class=page.has(n.readBy, page.user) ? "text-secondary" : "fw-bold")
+      - if (href.length)
+        a(href=href)= text
+      - else
+        | #{text}
+    .small.text-secondary
+      time(datetime=page.iso(n.createdAt.stdTime))= page.iso(n.createdAt.stdTime)
+span#unread(hx-swap-oob="true")
+  - if (unread)
+    span.badge.bg-red.text-red-fg.badge-pill.badge-notification(title=page.t("notifications"))= unread
