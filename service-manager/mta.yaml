@@ -1,13 +1,14 @@
 _schema-version: "3.3"
 ID: uim-service-manager
-version: 2.0.0
-description: UIM Service Manager — D/vibe.d backend (REST + OData v4), SAP Fiori 3 UI and approuter
+version: 3.1.0
+description: UIM Service Manager — D/vibe.d backend (REST, OData v4), web console (tabler.io, htmx) and SAP Fiori 3 / OpenUI5 UI in six languages and approuter
 
 parameters:
   enable-parallel-deployments: true
 
 modules:
   # ── D / vibe.d backend ────────────────────────────────────────────────────
+  # Users go through the approuter (XSUAA); the health check is public.
   - name: service-manager-srv
     type: custom
     path: backend
@@ -34,6 +35,12 @@ modules:
       # (IDocumentStore implementation) before storing real data.
       SERVICE_MANAGER_STORAGE: file
       SERVICE_MANAGER_DATA_FILE: data/service-manager.json
+      # contents of the file storage: "files" next to the data file, also ephemeral
+      SERVICE_MANAGER_MAX_FILE_MB: 20
+      SERVICE_MANAGER_FILE_QUOTA_MB: 100
+      # The XSUAA binding below switches the service to xsuaa mode. "jwt" keeps
+      # it closed (built-in login) if the binding is ever missing.
+      SERVICE_MANAGER_AUTH_MODE: jwt
     provides:
       - name: service-manager-srv-api
         properties:
@@ -50,7 +57,7 @@ modules:
       commands:
         - rm -rf resources
         - cp -r ../frontend resources
-        - rm -rf resources/test resources/localService resources/node_modules
+        - rm -rf resources/test resources/localService resources/node_modules resources/dist
         - npm install --omit=dev
     parameters:
       memory: 256M
@@ -63,6 +70,7 @@ modules:
           name: service-manager-srv
           url: ~{srv-url}
           forwardAuthToken: true
+          timeout: 60000
 
 resources:
   - name: service-manager-xsuaa

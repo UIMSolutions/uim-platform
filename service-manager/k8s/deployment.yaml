@@ -21,6 +21,7 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
+        runAsUser: 999
         fsGroup: 999
       containers:
       - name: service-manager
@@ -36,7 +37,11 @@ spec:
             secretKeyRef:
               name: service-manager-secrets
               key: jwtSecret
-              optional: true
+        - name: SERVICE_MANAGER_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: service-manager-secrets
+              key: adminPassword
         volumeMounts:
         - name: data
           mountPath: /data

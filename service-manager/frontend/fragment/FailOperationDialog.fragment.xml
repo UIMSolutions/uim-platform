@@ -1,0 +1,12 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="failOperationDialog" title="{i18n>completeFailed}" contentWidth="32rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>operation}"/>
+      <Text text="{view>/form/failOperation/number}"/>
+      <Label text="{i18n>colReason}"/>
+      <TextArea value="{view>/form/failOperation/errorMessage}" rows="3"/>
+    </form:SimpleForm>
+    <beginButton><Button id="failOperationSave" text="{i18n>completeFailed}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -8,5 +8,6 @@ backend/dist/
 backend/.dub/
 frontend/node_modules/
 frontend/dist/
+k8s/secret.yaml
 mta_archives/
 *.mtar

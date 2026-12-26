@@ -1,0 +1,40 @@
+<mvc:View controllerName="uim.servicemanager.controller.Resources" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="platformsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>platformsHint}" showIcon="true" class="sapUiSmallMargin"/>
+      <VBox class="sapUiSmallMarginBeginEnd">
+          <Table id="platformsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noData}"
+            items="{path: '/Platforms', parameters: {$orderby: 'name', $count: true}, suspended: true}">
+            <headerToolbar>
+              <OverflowToolbar>
+                <SearchField width="14rem" value="{view>/query/platforms}" search=".onTableSearch" placeholder="{i18n>search}"><customData><core:CustomData key="table" value="platformsTable"/></customData></SearchField>
+                <ToolbarSpacer/>
+                <Button id="createPlatform" text="{i18n>registerPlatform}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/isAdmin}"><customData><core:CustomData key="dialog" value="platform"/></customData></Button>
+                <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/isAdmin}"><customData><core:CustomData key="table" value="platformsTable"/><core:CustomData key="dialog" value="platform"/></customData></Button>
+                <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/isAdmin}"><customData><core:CustomData key="table" value="platformsTable"/></customData></Button>
+                <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+              </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+              <Column><Text text="{i18n>colName}"/></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colType}"/></Column>
+              <Column width="10rem"><Text text="{i18n>colStatus}"/></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true" width="8rem"><Text text="{i18n>colRegion}"/></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem"><Text text="{i18n>colInstances}"/></Column>
+            </columns>
+            <items>
+              <ColumnListItem>
+                <ObjectIdentifier title="{name}" text="{description}"/>
+                <Text text="{path: 'type', formatter: '.enumText'}"/>
+                <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                icon="{path: 'status', formatter: '.formatter.statusIcon'}"/>
+                <Text text="{region}"/>
+                <ObjectNumber number="{instanceCount}"/>
+              </ColumnListItem>
+            </items>
+          </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

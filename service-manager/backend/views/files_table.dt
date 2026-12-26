@@ -1,0 +1,38 @@
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("noData")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table
+      thead
+        tr
+          th(scope="col")= page.t("colName")
+          th(scope="col")= page.t("one_instances")
+          th.text-end(scope="col")= page.t("c_size")
+          th(scope="col")= page.t("colCreated")
+          th.w-1
+      tbody
+        - foreach (f; items)
+          tr
+            td
+              a.fw-bold.break(href=page.objectUrl("files", f.id.value))= f.name
+              - if (f.folder.length)
+                .small.text-secondary.break
+                  | !{page.icon("folder", "icon-sm")}
+                  | #{f.folder}
+              - if (f.description.length)
+                .small.text-secondary.cell-sub= f.description
+            td
+              - if (page.has(known, f.instanceId.value))
+                a(href=page.objectUrl("instances", f.instanceId.value))= names[f.instanceId.value]
+            td.text-end.text-nowrap= page.size(f.sizeBytes)
+            td
+              time.text-nowrap(datetime=page.iso(f.createdAt))= page.iso(f.createdAt)
+              .small.text-secondary= f.createdBy.value
+            td.text-nowrap
+              a.btn.btn-sm.btn-icon(href=page.base ~ "/files/" ~ page.url(f.id.value) ~ "/download", title=page.t("c_download"), aria-label=page.t("c_download") ~ " " ~ f.name)
+                | !{page.icon("download")}
+              - if (page.can("Write"))
+                form.d-inline(method="post", action=page.objectUrl("files", f.id.value) ~ "/delete", data-confirm=f.name ~ " – " ~ page.t("confirmDelete"))
+                  input(type="hidden", name="_csrf", value=page.csrf)
+                  button.btn.btn-sm.btn-icon.ms-1(type="submit", title=page.t("delete"), aria-label=page.t("delete") ~ " " ~ f.name)
+                    | !{page.icon("trash", "text-danger")}

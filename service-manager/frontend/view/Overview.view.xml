@@ -1,0 +1,101 @@
+<mvc:View controllerName="uim.servicemanager.controller.Overview" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout">
+  <Page id="overviewPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <Title text="{i18n>overviewWelcome}" level="H2"/>
+        <Text text="{i18n>overviewIntro}" class="sapUiTinyMarginTop"/>
+        <MessageStrip text="{i18n>openModeHint}" type="Warning" showIcon="true" class="sapUiSmallMarginTop"
+          visible="{= ${session>/mode} === 'open' }"/>
+        <MessageStrip text="{parts: ['i18n>yourScopes', 'session>/scopes'], formatter: '.scopesText'}" type="Information"
+          showIcon="true" class="sapUiSmallMarginTop" visible="{session>/authenticated}"/>
+      </VBox>
+      <OverflowToolbar class="sapUiSmallMarginBeginEnd">
+        <Title text="{i18n>kpiTitle}" level="H3"/>
+        <ToolbarSpacer/>
+        <Button id="overviewCreate" text="{i18n>provision}" icon="sap-icon://add" type="Emphasized" press=".onNewInstance"
+          visible="{session>/canWrite}"/>
+        <Button id="overviewBinding" text="{i18n>createBinding}" icon="sap-icon://chain-link" press=".onNewBinding"
+          visible="{session>/canWrite}"/>
+        <Button id="seedButton" text="{i18n>seedDemo}" icon="sap-icon://add-product" press=".onSeed"
+          visible="{= ${session>/isAdmin} &amp;&amp; ${view>/stats/platforms} === 0 &amp;&amp; ${view>/stats/brokers} === 0 }"/>
+        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+      </OverflowToolbar>
+      <l:HorizontalLayout id="kpis" allowWrapping="true" class="sapUiSmallMargin"
+        content="{path: 'view>/kpis', templateShareable: false}">
+        <GenericTile class="smKpiTile" header="{view>header}" frameType="OneByOne" press=".onKpiPress">
+          <TileContent>
+            <NumericContent value="{view>value}" icon="{view>icon}" valueColor="{view>color}" withMargin="false"/>
+          </TileContent>
+        </GenericTile>
+      </l:HorizontalLayout>
+      <Panel headerText="{i18n>quotaTitle}" class="sapUiSmallMarginBeginEnd" expandable="true" expanded="true" width="auto">
+        <HBox wrap="Wrap">
+          <VBox class="sapUiMediumMarginEnd" width="16rem">
+            <Label text="{i18n>quota_instances}"/>
+            <ProgressIndicator showValue="true" percentValue="{parts: ['view>/stats/instances', 'view>/stats/instanceQuota'], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: ['view>/stats/instances', 'view>/stats/instanceQuota'], formatter: '.formatter.quota'}"
+              state="{parts: ['view>/stats/instances', 'view>/stats/instanceQuota'], formatter: '.formatter.quotaState'}"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd" width="16rem">
+            <Label text="{i18n>quota_bindings}"/>
+            <ProgressIndicator showValue="true" percentValue="{parts: ['view>/stats/bindings', 'view>/stats/bindingQuota'], formatter: '.formatter.quotaPercent'}"
+              displayValue="{parts: ['view>/stats/bindings', 'view>/stats/bindingQuota'], formatter: '.formatter.quota'}"
+              state="{parts: ['view>/stats/bindings', 'view>/stats/bindingQuota'], formatter: '.formatter.quotaState'}"/>
+          </VBox>
+        </HBox>
+        <Text text="{i18n>quotaHint}" class="sapUiTinyMarginTop"/>
+      </Panel>
+      <VBox class="sapUiSmallMargin">
+        <Table id="attentionInstances" growing="true" growingThreshold="10" itemPress=".onOpenInstance"
+          noDataText="{i18n>noAttentionInstances}"
+          items="{path: '/ServiceInstances', parameters: {$orderby: 'name', $filter: &quot;status ne 'created'&quot;}, suspended: true}">
+          <headerToolbar>
+            <OverflowToolbar>
+              <Title text="{i18n>attentionInstances}" level="H3"/>
+              <ToolbarSpacer/>
+              <Button text="{i18n>allInstances}" icon="sap-icon://product" press=".onAllInstances"/>
+            </OverflowToolbar>
+          </headerToolbar>
+          <columns>
+            <Column><Text text="{i18n>colName}"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colOffering}"/></Column>
+            <Column width="12rem"><Text text="{i18n>colStatus}"/></Column>
+          </columns>
+          <items>
+            <ColumnListItem type="Navigation">
+              <ObjectIdentifier title="{name}" text="{platformName}"/>
+              <ObjectIdentifier title="{offeringName}" text="{planName}"/>
+              <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                icon="{path: 'status', formatter: '.formatter.statusIcon'}"/>
+            </ColumnListItem>
+          </items>
+        </Table>
+        <Table id="openOperations" class="sapUiMediumMarginTop" growing="true" growingThreshold="10"
+          noDataText="{i18n>noOpenOperations}"
+          items="{path: '/Operations', parameters: {$orderby: 'createdAt desc', $filter: &quot;status eq 'inProgress' or status eq 'pending'&quot;}, suspended: true}">
+          <headerToolbar>
+            <OverflowToolbar>
+              <Title text="{i18n>openOperations}" level="H3"/>
+              <ToolbarSpacer/>
+              <Button text="{i18n>allOperations}" icon="sap-icon://activity-items" press=".onAllOperations"/>
+            </OverflowToolbar>
+          </headerToolbar>
+          <columns>
+            <Column><Text text="{i18n>colDescription}"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true" width="12rem"><Text text="{i18n>colStatus}"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true" width="12rem"><Text text="{i18n>colStarted}"/></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <Text text="{description}"/>
+              <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                icon="{path: 'status', formatter: '.formatter.statusIcon'}"/>
+              <Text text="{path: 'startedAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

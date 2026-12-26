@@ -1,0 +1,23 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="brokerDialog" title="{= %{view>/form/broker/edit} ? ${i18n>editBroker} : ${i18n>registerBroker} }" contentWidth="32rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="brokerName" value="{view>/form/broker/name}"/>
+      <Label text="{i18n>brokerUrl}" required="true"/>
+      <Input id="brokerBrokerUrl" value="{view>/form/broker/brokerUrl}" placeholder="https://broker.example.com" type="Url"/>
+      <Label text="{i18n>colDescription}"/>
+      <Input id="brokerDescription" value="{view>/form/broker/description}"/>
+      <Label text="{i18n>credentials}"/>
+      <Input id="brokerCredentials" value="{view>/form/broker/credentials}" placeholder="{path: 'view>/form/broker/hasCredentials', formatter: '.secretPlaceholder'}" type="Password" autocomplete="new-password"/>
+      <Label text=""/>
+      <Text text="{i18n>brokerCredentialsHint}"/>
+      <Label text="{i18n>colStatus}" visible="{view>/form/broker/edit}"/>
+      <Select id="brokerStatus" selectedKey="{view>/form/broker/status}" width="100%" visible="{view>/form/broker/edit}"
+        items="{path: 'view>/lists/brokerStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+    </form:SimpleForm>
+    <beginButton><Button id="brokerSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

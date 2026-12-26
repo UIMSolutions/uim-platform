@@ -4,9 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Service Manager</title>
+  <link rel="icon" href="css/logo.svg" type="image/svg+xml">
+  <script>
+    // UI language and theme before UI5 starts: the user's choice (user menu, profile, settings), else the defaults
+    (function () {
+      var config = { theme: "sap_fiori_3" }, language, settings;
+      try {
+        language = window.localStorage.getItem("uim.servicemanager.language");
+        settings = JSON.parse(window.localStorage.getItem("uim.servicemanager.settings") || "null");
+      } catch (e) { /* private mode */ }
+      if (["en", "de", "fr", "es", "ja", "tr"].indexOf(language) >= 0) {
+        config.language = language;
+        document.documentElement.lang = language;
+      }
+      if (settings && /^sap_(fiori_3|horizon)(_dark|_hcb)?$/.test(settings.theme)) {
+        config.theme = settings.theme;
+      }
+      window["sap-ui-config"] = config;
+    }());
+  </script>
   <script id="sap-ui-bootstrap"
-    src="https://ui5.sap.com/1.120.21/resources/sap-ui-core.js"
-    data-sap-ui-theme="sap_fiori_3"
+    src="https://sdk.openui5.org/1.120.21/resources/sap-ui-core.js"
     data-sap-ui-resource-roots='{ "uim.servicemanager": "./" }'
     data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"
     data-sap-ui-compat-version="edge"

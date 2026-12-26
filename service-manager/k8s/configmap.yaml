@@ -8,9 +8,17 @@ data:
   SERVICE_MANAGER_PORT: "8113"
   SERVICE_MANAGER_STORAGE: "file"
   SERVICE_MANAGER_DATA_FILE: "/data/service-manager.json"
+  # file storage: in SERVICE_MANAGER_FILES_DIR, by default "files" next to the data file (/data/files)
+  SERVICE_MANAGER_MAX_FILE_MB: "20"
+  SERVICE_MANAGER_FILE_QUOTA_MB: "500"
+  # web console; "off" switches it off
+  SERVICE_MANAGER_CONSOLE_PATH: "/ui"
   SERVICE_MANAGER_DEFAULT_TENANT: "default"
   SERVICE_MANAGER_SYNC_PROVISIONING: "true"
   SERVICE_MANAGER_CATALOG_SYNC_MINUTES: "15"
   SERVICE_MANAGER_CATALOG_SYNC_TENANTS: '["default"]'
-  # Set to "true" together with the secret below to require HS256 bearer tokens
-  SERVICE_MANAGER_REQUIRE_AUTHENTICATION: "false"
+  # built-in login (users, roles, tenants); the JWT secret and the first
+  # administrator password come from the secret (secret.example.yaml)
+  SERVICE_MANAGER_AUTH_MODE: "jwt"
+  SERVICE_MANAGER_DEFAULT_LANGUAGE: "en"
+  SERVICE_MANAGER_LOG_RETENTION_DAYS: "30"

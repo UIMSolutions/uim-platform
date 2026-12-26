@@ -1,12 +1,13 @@
 # UML — Service Manager
 
-These diagrams describe the 2.0 implementation in `backend/source/uim/platform/service_manager/`.
+These diagrams describe the 3.1 implementation in `backend/source/uim/platform/service_manager/`.
 
 ## Component diagram (hexagonal architecture)
 
 ```mermaid
 flowchart LR
   subgraph Clients
+    Browser[Browser]
     Fiori[SAP Fiori 3 app]
     Scripts[Scripts / services]
     Admin[Operator shell]
@@ -21,42 +22,64 @@ flowchart LR
   subgraph Presentation[presentation — driving adapters]
     OD[ODataController\n/odata/v4/service-manager]
     REST[ServiceManagerRestController\n/api/v1/service-manager]
+    CON[WebConsoleController\n/ui — tabler.io, htmx]
+    FIL[FileController · MonitoringController]
     CLI[CLI commands\nuim-service-manager-cli]
     GUI[GtkD entity browser\nuim-service-manager-gui]
+    AUTH[AuthController\n/auth]
     WEB[FrontendController /app]
     ENG{{ODataEngine\nEDM model + providers}}
   end
 
   subgraph Application
     UC[Use case interactors]
-    SVC[OperationTracker · StatisticsService\nResourceDirectory · DemoData]
+    FUC[ManageFilesUseCase]
+    ACC[AccessUseCase · ManageRoles\nManageTenants · Audit log]
+    SVC[OperationTracker · StatisticsService\nResourceDirectory · DemoData\nNotificationService · Search · QuotaGuard]
   end
 
   subgraph Domain
     ENT[Entities]
-    POL[Lifecycle · ProvisioningPolicy\nCatalogReconciler · Validation]
+    POL[Lifecycle · ProvisioningPolicy\nCatalogReconciler · Validation\nQuotas · Roles]
   end
 
   subgraph Ports
-    DP[driving: IManage* · ISyncBrokerCatalog\nIServiceManagerStatistics]
+    DP[driving: IManage* · ISyncBrokerCatalog\nIServiceManagerStatistics\nIAuthenticate · IManageUsers · IManageRoles\nIManageTenants · INotifications]
     RP[driven: I*Repository]
-    GP[driven: IBrokerCatalogGateway]
+    GP[driven: IBrokerCatalogGateway\ncredentials · audit trail · clock]
+    FP[driven: IFileStorage]
   end
 
   subgraph Persistence
     REPO[DocumentRepository + mappers]
-    STORE[(IDocumentStore\nmemory | JSON file)]
+    STORE[("IDocumentStore\nmemory or JSON file")]
+    FST[("File storage\nmemory or directory")]
   end
 
   subgraph Infrastructure
     CFG[ServiceManagerConfig]
-    SEC[SecuritySetup RS256/HS256]
+    SEC[SecuritySetup RS256/HS256\npassword hashes, tokens\nCurrentRightsVerifier · body limit]
+    MON[RequestMetrics · RecentLog]
+    I18N[Messages en de fr es ja tr]
     OSB[OsbCatalogClient]
-    WRK[CatalogSyncWorker]
+    WRK[CatalogSyncWorker\nlog retention]
     CNT[ServiceManagerContainer]
   end
 
+  Browser --> CON --> ENG
+  CON --> DP
+  CON --> SEC
+  CON --> MON
+  FIL --> DP
+  FIL --> MON
+  Scripts --> FIL
+  DP -. implemented by .-> FUC
+  FUC --> RP
+  FUC --> FP -. implemented by .-> FST
   Fiori --> AR --> OD
+  Fiori -->|without BTP| AUTH
+  AUTH --> DP
+  AUTH --> SEC
   Scripts --> REST
   Admin --> CLI
   Desk --> GUI
@@ -67,6 +90,9 @@ flowchart LR
   ENG --> DP
   WRK --> DP
   DP -. implemented by .-> UC
+  DP -. implemented by .-> ACC
+  ACC --> RP
+  ACC --> GP
   UC --> SVC
   UC --> POL
   UC --> ENT
@@ -212,6 +238,75 @@ classDiagram
   Label "*" ..> "1" TenantEntity : annotates any resource
 ```
 
+## Access and tenancy
+
+```mermaid
+classDiagram
+  direction LR
+  class TenantEntry {
+    +string name
+    +TenantPlan plan
+    +TenantStatus status
+    +quota() TenantQuota
+    +isActive() bool
+  }
+  class TenantQuota {
+    +long instances
+    +long bindings
+    +long users
+  }
+  class UserAccount {
+    +string displayName
+    +string email
+    +string language
+    -string passwordHash
+    +string[] roles
+    +bool locked
+    +long lastLoginAt
+  }
+  class Role {
+    +string name
+    +string[] scopes
+    +bool builtIn
+  }
+  class StoredFile {
+    +string name
+    +string folder
+    +ServiceInstanceId instanceId
+    +string mimeType
+    +long sizeBytes
+    +string sha256
+    +path() string
+  }
+  class LogEntry {
+    +string eventType
+    +string subject
+    +UserId createdBy
+    +string message
+  }
+  class AccessUseCase {
+    +login(r) LoginResult
+    +changePassword(r)
+    +updateProfile(r) UserAccount
+    +createUser(r) +updateUser(r) +deleteUser()
+    +unlockUser()
+  }
+  class QuotaGuard {
+    +quotaOf(tenant) TenantQuota
+    +requireInstance(tenant, used)
+    +requireBinding(tenant, used)
+  }
+  TenantEntry --> TenantQuota
+  TenantEntry "1" o-- "*" UserAccount : tenantId
+  TenantEntry "1" o-- "*" StoredFile : tenantId
+  UserAccount "*" --> "*" Role : roles
+  AccessUseCase ..|> IAuthenticate
+  AccessUseCase ..|> IManageUsers
+  AccessUseCase --> UserAccount
+  AccessUseCase ..> LogEntry : audits
+  QuotaGuard --> TenantEntry
+```
+
 ## Ports and application
 
 ```mermaid
@@ -333,6 +428,56 @@ In **synchronous** mode (`syncProvisioning: true`, the default), the operation f
 request and the resource reaches `created` or is removed immediately. In **asynchronous** mode, the
 resource stays in its transitional state until `CompleteOperation` is called.
 
+## Sequence: sign in and call the service (built-in login)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant UI as Fiori app
+  participant AU as AuthController
+  participant UC as AccessUseCase
+  participant RP as Repositories
+  participant OD as ODataController
+
+  UI->>AU: GET /auth/config
+  AU-->>UI: {mode: jwt, loginRequired: true}
+  UI->>AU: POST /auth/login {username, password, tenant?}
+  AU->>UC: login(request)
+  UC->>RP: tenant active? · user · roles
+  alt wrong password, locked user or suspended tenant
+    UC->>RP: count the failure, lock after 5
+    AU-->>UI: 401 (message in the caller's language)
+  else ok
+    UC->>RP: reset failures, lastLoginAt, audit entry
+    AU-->>UI: access_token (tenant, user, scopes)
+  end
+  UI->>OD: request + Bearer token
+  OD->>OD: verify token · tenant active · user not locked · current roles
+  OD-->>UI: data of the tenant
+```
+
+## Sequence: change a right in the web console
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Browser (htmx)
+  participant C as WebConsoleController
+  participant V as CurrentRightsVerifier
+  participant EN as ODataEngine
+  participant UC as ManageRoles
+
+  B->>C: POST /ui/rights/toggle {role, scope} + cookie + X-CSRF-Token
+  C->>V: verify token
+  V-->>C: caller with the current scopes
+  C->>C: Admin? · CSRF token equal?
+  C->>EN: update("Roles", role, {scopes})
+  EN->>UC: update role (Administrator is fixed)
+  UC-->>EN: saved, audit entry
+  C-->>B: new table row
+  Note over B,UC: the next request of every user with this role has the new rights
+```
+
 ## Sequence: provision a service instance (OData, asynchronous mode)
 
 ```mermaid
@@ -389,7 +534,7 @@ sequenceDiagram
     B-->>GW: {services:[...plans]}
     UC->>RP: offerings + plans of the broker
     UC->>RC: match by catalogId → create / update / retire (removed)
-    UC->>RP: save offerings, plans; broker.catalogFetched(now)
+    UC->>RP: save offerings, plans, broker.catalogFetched(now)
     UC-->>C: CatalogSyncResult (+created ~updated −removed)
   end
 ```
@@ -414,7 +559,9 @@ flowchart TB
     PVC[(PVC service-manager-data /data)]
     SVC[Service ClusterIP :8113]
     CM[ConfigMap service-manager-config]
+    SCR[Secret service-manager-secrets]
   end
   SVC --> DEP --> PVC
   CM --> DEP
+  SCR --> DEP
 ```

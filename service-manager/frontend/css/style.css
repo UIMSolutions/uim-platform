@@ -1,0 +1,4 @@
+/* Service Manager — small additions to SAP Fiori 3 */
+.smKpiTile { margin: 0 1rem 1rem 0; }
+.smLoginLogo { margin-bottom: 0.25rem; }
+.smNotifications .sapMNLI { border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); }

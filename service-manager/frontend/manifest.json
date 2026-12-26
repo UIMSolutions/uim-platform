@@ -7,14 +7,18 @@
       "bundleName": "uim.servicemanager.i18n.i18n",
       "supportedLocales": [
         "",
-        "de"
+        "de",
+        "fr",
+        "es",
+        "ja",
+        "tr"
       ],
       "fallbackLocale": ""
     },
     "title": "{{appTitle}}",
     "description": "{{appDescription}}",
     "applicationVersion": {
-      "version": "2.0.0"
+      "version": "3.1.0"
     },
     "dataSources": {
       "mainService": {
@@ -33,13 +37,16 @@
       "desktop": true,
       "tablet": true,
       "phone": true
+    },
+    "icons": {
+      "icon": "sap-icon://it-host"
     }
   },
   "sap.ui5": {
     "rootView": {
       "viewName": "uim.servicemanager.view.App",
       "type": "XML",
-      "id": "app"
+      "id": "root"
     },
     "dependencies": {
       "minUI5Version": "1.120.0",
@@ -47,6 +54,7 @@
         "sap.m": {},
         "sap.ui.core": {},
         "sap.f": {},
+        "sap.tnt": {},
         "sap.ui.layout": {}
       }
     },
@@ -61,18 +69,13 @@
           "bundleName": "uim.servicemanager.i18n.i18n",
           "supportedLocales": [
             "",
-            "de"
+            "de",
+            "fr",
+            "es",
+            "ja",
+            "tr"
           ],
           "fallbackLocale": ""
-        }
-      },
-      "": {
-        "dataSource": "mainService",
-        "preload": true,
-        "settings": {
-          "operationMode": "Server",
-          "autoExpandSelect": true,
-          "earlyRequests": true
         }
       }
     },
@@ -84,30 +87,122 @@
         "path": "uim.servicemanager.view",
         "controlId": "app",
         "controlAggregation": "pages",
-        "async": true
+        "async": true,
+        "bypassed": {
+          "target": "overview"
+        }
       },
       "routes": [
         {
-          "name": "main",
-          "pattern": ":tab:",
-          "target": "main"
+          "name": "overview",
+          "pattern": "",
+          "target": "overview"
+        },
+        {
+          "name": "instances",
+          "pattern": "instances",
+          "target": "instances"
+        },
+        {
+          "name": "bindings",
+          "pattern": "bindings",
+          "target": "bindings"
+        },
+        {
+          "name": "catalog",
+          "pattern": "catalog",
+          "target": "catalog"
+        },
+        {
+          "name": "brokers",
+          "pattern": "brokers",
+          "target": "brokers"
+        },
+        {
+          "name": "platforms",
+          "pattern": "platforms",
+          "target": "platforms"
+        },
+        {
+          "name": "operations",
+          "pattern": "operations",
+          "target": "operations"
+        },
+        {
+          "name": "labels",
+          "pattern": "labels",
+          "target": "labels"
         },
         {
           "name": "instance",
-          "pattern": "instances/{id}",
+          "pattern": "instances/{id}/:tab:",
           "target": "instance"
+        },
+        {
+          "name": "admin",
+          "pattern": "admin/:tab:",
+          "target": "admin"
         }
       ],
       "targets": {
-        "main": {
-          "id": "main",
-          "name": "Main"
+        "overview": {
+          "id": "overview",
+          "name": "Overview",
+          "level": 1
+        },
+        "instances": {
+          "id": "instances",
+          "name": "Instances",
+          "level": 2
+        },
+        "bindings": {
+          "id": "bindings",
+          "name": "Bindings",
+          "level": 2
+        },
+        "catalog": {
+          "id": "catalog",
+          "name": "Catalog",
+          "level": 2
+        },
+        "brokers": {
+          "id": "brokers",
+          "name": "Brokers",
+          "level": 2
+        },
+        "platforms": {
+          "id": "platforms",
+          "name": "Platforms",
+          "level": 2
+        },
+        "operations": {
+          "id": "operations",
+          "name": "Operations",
+          "level": 2
+        },
+        "labels": {
+          "id": "labels",
+          "name": "Labels",
+          "level": 2
         },
         "instance": {
           "id": "instance",
-          "name": "InstanceDetail"
+          "name": "InstanceDetail",
+          "level": 3
+        },
+        "admin": {
+          "id": "admin",
+          "name": "Admin",
+          "level": 2
         }
       }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
     }
   }
 }

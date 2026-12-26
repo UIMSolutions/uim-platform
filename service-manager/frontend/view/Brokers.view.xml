@@ -1,0 +1,41 @@
+<mvc:View controllerName="uim.servicemanager.controller.Resources" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="brokersPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>brokersHint}" showIcon="true" class="sapUiSmallMargin"/>
+      <VBox class="sapUiSmallMarginBeginEnd">
+          <Table id="brokersTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noData}"
+            items="{path: '/ServiceBrokers', parameters: {$orderby: 'name', $count: true}, suspended: true}">
+            <headerToolbar>
+              <OverflowToolbar>
+                <SearchField width="14rem" value="{view>/query/brokers}" search=".onTableSearch" placeholder="{i18n>search}"><customData><core:CustomData key="table" value="brokersTable"/></customData></SearchField>
+                <ToolbarSpacer/>
+                <Button id="createBroker" text="{i18n>registerBroker}" icon="sap-icon://add" type="Emphasized" press=".onOpenDialog" visible="{session>/isAdmin}"><customData><core:CustomData key="dialog" value="broker"/></customData></Button>
+                <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/isAdmin}"><customData><core:CustomData key="table" value="brokersTable"/><core:CustomData key="dialog" value="broker"/></customData></Button>
+                <Button text="{i18n>syncCatalog}" icon="sap-icon://synchronize" press=".onSyncCatalog" visible="{session>/isAdmin}"/>
+                <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/isAdmin}"><customData><core:CustomData key="table" value="brokersTable"/></customData></Button>
+                <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+              </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+              <Column><Text text="{i18n>colName}"/></Column>
+              <Column width="12rem"><Text text="{i18n>colStatus}"/></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colOfferings}"/></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colLastFetch}"/></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCatalogError}"/></Column>
+            </columns>
+            <items>
+              <ColumnListItem>
+                <ObjectIdentifier title="{name}" text="{brokerUrl}"/>
+                <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                icon="{path: 'status', formatter: '.formatter.statusIcon'}"/>
+                <ObjectNumber number="{offeringCount}"/>
+                <Text text="{path: 'lastCatalogFetch', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+                <Text text="{catalogError}" maxLines="2"/>
+              </ColumnListItem>
+            </items>
+          </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

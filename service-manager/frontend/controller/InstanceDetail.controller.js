@@ -1,88 +1,82 @@
 sap.ui.define([
   "uim/servicemanager/controller/BaseController",
+  "uim/servicemanager/model/models",
   "sap/ui/model/Filter",
-  "sap/ui/model/FilterOperator",
-  "sap/m/ColumnListItem",
-  "sap/m/Text",
-  "sap/m/ObjectStatus",
-  "sap/m/Button"
-], function (BaseController, Filter, FilterOperator, ColumnListItem, Text, ObjectStatus, Button) {
+  "sap/ui/model/FilterOperator"
+], function (BaseController, models, Filter, FilterOperator) {
   "use strict";
 
+  /** Table → set, the property that refers to the instance, order and columns read in addition to the shown ones. */
+  var CHILDREN = {
+    detailBindings: { path: "/ServiceBindings", by: "instanceId", order: "name" },
+    detailOperations: { path: "/Operations", by: "resourceId", order: "createdAt desc" },
+    detailLabels: { path: "/Labels", by: "resourceId", order: "key" }
+  };
+
+  /** A service instance with its bindings, operations and labels. */
   return BaseController.extend("uim.servicemanager.controller.InstanceDetail", {
     onInit: function () {
-      this.getRouter().getRoute("instance").attachPatternMatched(this._onMatched, this);
+      this.attachPage("instance", "instanceDetail", "info", function (tab, args) {
+        this.showInstance(args.id);
+      }, "instances");
     },
 
-    _onMatched: function (event) {
-      var id = event.getParameter("arguments").id;
+    showInstance: function (id) {
+      if (this._instanceId === id) {
+        return; // only the tab changed
+      }
       this._instanceId = id;
-      var key = "'" + String(id).replace(/'/g, "''") + "'";
-      this.getView().bindElement({ path: "/ServiceInstances(" + key + ")", parameters: { $$updateGroupId: "$auto" } });
-
-      var byInstance = new Filter("instanceId", FilterOperator.EQ, id);
-      var byResource = new Filter("resourceId", FilterOperator.EQ, id);
-      var formatter = this.formatter;
-
-      this.byId("detailBindings").bindItems({
-        path: "/ServiceBindings", filters: [byInstance], parameters: { $orderby: "name" },
-        template: new ColumnListItem({ cells: [
-          new Text({ text: "{name}" }),
-          new ObjectStatus({ text: { path: "status", formatter: formatter.enumText }, state: { path: "status", formatter: formatter.statusState } }),
-          new Text({ text: { path: "credentials", formatter: formatter.prettyJson }, renderWhitespace: true, maxLines: 6 })
-        ] })
+      this.getView().bindElement({
+        path: models.entityPath("ServiceInstances", id),
+        parameters: { $select: "createdBy,updatedBy" },
+        events: { dataReceived: function (event) {
+          if (event.getParameter("error")) {
+            this._instanceId = null;
+            this.toast("instanceGone");
+            this.getRouter().navTo("instances", {}, true);
+          }
+        }.bind(this) }
       });
-      this.byId("detailOperations").bindItems({
-        path: "/Operations", filters: [byResource], parameters: { $orderby: "createdAt desc" },
-        template: new ColumnListItem({ cells: [
-          new Text({ text: "{description}" }),
-          new ObjectStatus({ text: { path: "status", formatter: formatter.enumText }, state: { path: "status", formatter: formatter.statusState } }),
-          new Text({ text: "{completedAt}" })
-        ] })
-      });
-      this.byId("detailLabels").bindItems({
-        path: "/Labels", filters: [byResource], parameters: { $orderby: "key" },
-        template: new ColumnListItem({ cells: [
-          new Text({ text: "{key}" }),
-          new Text({ text: "{value}" }),
-          new Button({ icon: "sap-icon://delete", type: "Transparent", press: this.onDeleteLabel.bind(this) })
-        ] })
-      });
-    },
-
-    onRefresh: function () {
-      this.refreshAll();
-    },
-
-    onOpenDashboard: function (event) {
-      var url = event.getSource().getText();
-      if (url) {
-        window.open(url, "_blank", "noopener");
-      }
-    },
-
-    onAddLabel: function () {
-      var view = this.getModel("view");
-      var label = view.getProperty("/newLabel");
-      if (!label.key) {
-        this.toast("requiredMissing");
-        return;
-      }
-      var context = this.byId("detailLabels").getBinding("items").create({
-        resourceType: "serviceInstance", resourceId: this._instanceId, key: label.key, value: label.value || ""
-      }, true);
-      context.created().then(function () {
-        view.setProperty("/newLabel", { key: "", value: "" });
-      }, function (error) {
-        if (!error.canceled) {
-          this.showError(error);
-        }
-        context.delete().catch(function () { /* already gone */ });
+      Object.keys(CHILDREN).forEach(function (name) {
+        var child = CHILDREN[name];
+        this.byId(name).bindItems({
+          path: child.path, template: this.byId(name + "Item"), templateShareable: true,
+          filters: [new Filter(child.by, FilterOperator.EQ, id)], parameters: { $orderby: child.order }
+        });
       }.bind(this));
     },
 
-    onDeleteLabel: function (event) {
-      event.getSource().getBindingContext().delete().catch(this.showError.bind(this));
+    instance: function () {
+      return this.loadEntity("ServiceInstances", this._instanceId);
+    },
+
+    onEditInstance: function () {
+      this.instance().then(this.openInstanceDialog.bind(this), this.showError.bind(this));
+    },
+
+    onBind: function () {
+      this.instance().then(this.openBindingDialog.bind(this), this.showError.bind(this));
+    },
+
+    onAddLabel: function () {
+      this.openDialog("label", { resourceType: "serviceInstance", resourceId: this._instanceId });
+    },
+
+    /** Deprovision: refused by the backend while bindings exist. */
+    onDeprovision: function () {
+      var context = this.getView().getBindingContext();
+      this.confirm("confirmDeprovision", [context.getProperty("name")]).then(function () {
+        this.setBusy(true);
+        return this.removeEntity("ServiceInstances", this._instanceId).then(function () {
+          this.toast("deprovisioned", [context.getProperty("name")]);
+          this._instanceId = null;
+          this.getView().unbindElement();
+          this.getRouter().navTo("instances", {}, true);
+          this.refreshAll();
+        }.bind(this), this.showError.bind(this)).finally(function () {
+          this.setBusy(false);
+        }.bind(this));
+      }.bind(this));
     }
   });
 });

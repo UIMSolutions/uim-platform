@@ -1,0 +1,28 @@
+doctype html
+html(lang=page.lang)
+  head
+    include head
+  body
+    main.page.page-center
+      .container.container-tight.py-4
+        .text-center.text-primary.mb-3
+          | !{page.icon("package", "icon-hero")}
+        .card.card-md
+          .card-body
+            h1.h2.text-center.mb-4= page.title
+            include flash
+            form(method="post", action=page.base ~ "/login")
+              input(type="hidden", name="_csrf", value=page.csrf)
+              .mb-3
+                label.form-label(for="username")= page.t("colUser")
+                input#username.form-control(type="text", name="username", value=user, required, autofocus, autocomplete="username")
+              .mb-3
+                label.form-label(for="password")= page.t("password")
+                input#password.form-control(type="password", name="password", required, autocomplete="current-password")
+              .mb-3
+                label.form-label(for="tenant")= page.t("colTenant")
+                input#tenant.form-control(type="text", name="tenant", value=tenant, autocomplete="organization")
+              button.btn.btn-primary.w-100(type="submit")= page.t("login")
+        nav.d-flex.flex-wrap.justify-content-center.gap-3.mt-3(aria-label=page.t("colLanguage"))
+          - foreach (l; page.languages)
+            a(href=page.base ~ "/language/" ~ l ~ "?back=" ~ page.url(page.base ~ "/login"), lang=l, class=l == page.lang ? "fw-bold" : "text-secondary")= page.t("language_" ~ l)

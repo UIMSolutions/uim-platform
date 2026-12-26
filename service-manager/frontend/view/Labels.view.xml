@@ -1,0 +1,38 @@
+<mvc:View controllerName="uim.servicemanager.controller.Resources" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="labelsPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>labelsHint}" showIcon="true" class="sapUiSmallMargin"/>
+      <VBox class="sapUiSmallMarginBeginEnd">
+          <Table id="labelsTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noData}"
+            items="{path: '/Labels', parameters: {$orderby: 'key', $count: true}, suspended: true}">
+            <headerToolbar>
+              <OverflowToolbar>
+                <SearchField width="14rem" value="{view>/query/labels}" search=".onTableSearch" placeholder="{i18n>search}"><customData><core:CustomData key="table" value="labelsTable"/></customData></SearchField>
+                <ToolbarSpacer/>
+                <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canWrite}"><customData><core:CustomData key="table" value="labelsTable"/><core:CustomData key="dialog" value="label"/></customData></Button>
+                <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canWrite}"><customData><core:CustomData key="table" value="labelsTable"/></customData></Button>
+                <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+              </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+              <Column><Text text="{i18n>colKey}"/></Column>
+              <Column><Text text="{i18n>colValue}"/></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colResourceType}"/></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colResource}"/></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>colCreated}"/></Column>
+            </columns>
+            <items>
+              <ColumnListItem>
+                <Text text="{key}"/>
+                <Text text="{value}"/>
+                <Text text="{path: 'resourceType', formatter: '.enumText'}"/>
+                <Text text="{resourceId}"/>
+                <Text text="{path: 'createdAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+              </ColumnListItem>
+            </items>
+          </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

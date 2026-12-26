@@ -87,6 +87,7 @@
         <Property Name="schemas" Type="Edm.String"/>
         <Property Name="metadata" Type="Edm.String"/>
         <Property Name="instanceCount" Type="Edm.Int32"/>
+        <Property Name="offeringName" Type="Edm.String"/>
       </EntityType>
       <EntityType Name="ServiceInstance">
         <Key><PropertyRef Name="id"/></Key>
@@ -108,6 +109,9 @@
         <Property Name="usable" Type="Edm.Boolean"/>
         <Property Name="lastOperationId" Type="Edm.String"/>
         <Property Name="bindingCount" Type="Edm.Int32"/>
+        <Property Name="planName" Type="Edm.String"/>
+        <Property Name="offeringName" Type="Edm.String"/>
+        <Property Name="platformName" Type="Edm.String"/>
       </EntityType>
       <EntityType Name="ServiceBinding">
         <Key><PropertyRef Name="id"/></Key>
@@ -125,6 +129,7 @@
         <Property Name="bindResource" Type="Edm.String"/>
         <Property Name="context" Type="Edm.String"/>
         <Property Name="lastOperationId" Type="Edm.String"/>
+        <Property Name="instanceName" Type="Edm.String"/>
       </EntityType>
       <EntityType Name="Operation">
         <Key><PropertyRef Name="id"/></Key>
@@ -157,6 +162,24 @@
         <Property Name="key" Type="Edm.String" Nullable="false"/>
         <Property Name="value" Type="Edm.String"/>
       </EntityType>
+      <EntityType Name="File">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String" Nullable="false"/>
+        <Property Name="folder" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="instanceId" Type="Edm.String"/>
+        <Property Name="instanceName" Type="Edm.String"/>
+        <Property Name="path" Type="Edm.String"/>
+        <Property Name="mimeType" Type="Edm.String"/>
+        <Property Name="sizeBytes" Type="Edm.Int64"/>
+        <Property Name="sha256" Type="Edm.String"/>
+      </EntityType>
       <EntityType Name="Statistic">
         <Key><PropertyRef Name="tenantId"/></Key>
         <Property Name="tenantId" Type="Edm.String" Nullable="false"/>
@@ -177,6 +200,84 @@
         <Property Name="runningOperations" Type="Edm.Int32"/>
         <Property Name="failedOperations" Type="Edm.Int32"/>
         <Property Name="labels" Type="Edm.Int32"/>
+        <Property Name="instanceQuota" Type="Edm.Int32"/>
+        <Property Name="bindingQuota" Type="Edm.Int32"/>
+      </EntityType>
+      <EntityType Name="Tenant">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="plan" Type="Edm.String"/>
+        <Property Name="status" Type="Edm.String"/>
+        <Property Name="adminUser" Type="Edm.String"/>
+        <Property Name="adminPassword" Type="Edm.String"/>
+        <Property Name="contactEmail" Type="Edm.String"/>
+        <Property Name="maxInstances" Type="Edm.Int32"/>
+        <Property Name="maxBindings" Type="Edm.Int32"/>
+        <Property Name="maxUsers" Type="Edm.Int32"/>
+        <Property Name="instanceQuota" Type="Edm.Int32"/>
+        <Property Name="bindingQuota" Type="Edm.Int32"/>
+        <Property Name="userQuota" Type="Edm.Int32"/>
+        <Property Name="instanceCount" Type="Edm.Int32"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+      </EntityType>
+      <EntityType Name="User">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="displayName" Type="Edm.String"/>
+        <Property Name="email" Type="Edm.String"/>
+        <Property Name="language" Type="Edm.String"/>
+        <Property Name="password" Type="Edm.String"/>
+        <Property Name="roles" Type="Collection(Edm.String)"/>
+        <Property Name="rolesText" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="locked" Type="Edm.Boolean"/>
+        <Property Name="temporarilyLocked" Type="Edm.Boolean"/>
+        <Property Name="failedLogins" Type="Edm.Int32"/>
+        <Property Name="lastLoginAt" Type="Edm.DateTimeOffset" Precision="3"/>
+      </EntityType>
+      <EntityType Name="Role">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="name" Type="Edm.String"/>
+        <Property Name="description" Type="Edm.String"/>
+        <Property Name="scopes" Type="Collection(Edm.String)"/>
+        <Property Name="scopesText" Type="Edm.String"/>
+        <Property Name="builtIn" Type="Edm.Boolean"/>
+        <Property Name="userCount" Type="Edm.Int32"/>
+      </EntityType>
+      <EntityType Name="LogEntry">
+        <Key><PropertyRef Name="id"/></Key>
+        <Property Name="id" Type="Edm.String" Nullable="false"/>
+        <Property Name="tenantId" Type="Edm.String"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="createdBy" Type="Edm.String"/>
+        <Property Name="updatedAt" Type="Edm.DateTimeOffset" Precision="3"/>
+        <Property Name="updatedBy" Type="Edm.String"/>
+        <Property Name="category" Type="Edm.String"/>
+        <Property Name="severity" Type="Edm.String"/>
+        <Property Name="eventType" Type="Edm.String"/>
+        <Property Name="subject" Type="Edm.String"/>
+        <Property Name="actor" Type="Edm.String"/>
+        <Property Name="message" Type="Edm.String"/>
+        <Property Name="details" Type="Edm.String"/>
       </EntityType>
       <ComplexType Name="CatalogSyncResult">
         <Property Name="brokerId" Type="Edm.String"/>
@@ -197,6 +298,18 @@
         <Property Name="resourceId" Type="Edm.String"/>
         <Property Name="errorMessage" Type="Edm.String"/>
       </ComplexType>
+      <ComplexType Name="DemoDataResult">
+        <Property Name="platforms" Type="Edm.Int32"/>
+        <Property Name="brokers" Type="Edm.Int32"/>
+        <Property Name="offerings" Type="Edm.Int32"/>
+        <Property Name="plans" Type="Edm.Int32"/>
+        <Property Name="instances" Type="Edm.Int32"/>
+        <Property Name="bindings" Type="Edm.Int32"/>
+        <Property Name="labels" Type="Edm.Int32"/>
+      </ComplexType>
+      <ComplexType Name="PurgeResult">
+        <Property Name="entries" Type="Edm.Int32"/>
+      </ComplexType>
       <Action Name="SyncBrokerCatalog" IsBound="false">
         <Parameter Name="brokerId" Type="Edm.String" Nullable="false"/>
         <ReturnType Type="uim.servicemanager.CatalogSyncResult"/>
@@ -207,6 +320,16 @@
         <Parameter Name="errorMessage" Type="Edm.String"/>
         <ReturnType Type="uim.servicemanager.OperationResult"/>
       </Action>
+      <Action Name="SeedDemoData" IsBound="false">
+        <ReturnType Type="uim.servicemanager.DemoDataResult"/>
+      </Action>
+      <Action Name="UnlockUser" IsBound="false">
+        <Parameter Name="id" Type="Edm.String" Nullable="false"/>
+        <ReturnType Type="uim.servicemanager.User"/>
+      </Action>
+      <Action Name="PurgeLogs" IsBound="false">
+        <ReturnType Type="uim.servicemanager.PurgeResult"/>
+      </Action>
       <EntityContainer Name="ServiceManagerService">
         <EntitySet Name="Platforms" EntityType="uim.servicemanager.Platform"/>
         <EntitySet Name="ServiceBrokers" EntityType="uim.servicemanager.ServiceBroker"/>
@@ -216,9 +339,17 @@
         <EntitySet Name="ServiceBindings" EntityType="uim.servicemanager.ServiceBinding"/>
         <EntitySet Name="Operations" EntityType="uim.servicemanager.Operation"/>
         <EntitySet Name="Labels" EntityType="uim.servicemanager.Label"/>
+        <EntitySet Name="Files" EntityType="uim.servicemanager.File"/>
         <Singleton Name="Statistics" Type="uim.servicemanager.Statistic"/>
+        <EntitySet Name="Tenants" EntityType="uim.servicemanager.Tenant"/>
+        <EntitySet Name="Users" EntityType="uim.servicemanager.User"/>
+        <EntitySet Name="Roles" EntityType="uim.servicemanager.Role"/>
+        <EntitySet Name="LogEntries" EntityType="uim.servicemanager.LogEntry"/>
         <ActionImport Name="SyncBrokerCatalog" Action="uim.servicemanager.SyncBrokerCatalog"/>
         <ActionImport Name="CompleteOperation" Action="uim.servicemanager.CompleteOperation"/>
+        <ActionImport Name="SeedDemoData" Action="uim.servicemanager.SeedDemoData"/>
+        <ActionImport Name="UnlockUser" Action="uim.servicemanager.UnlockUser"/>
+        <ActionImport Name="PurgeLogs" Action="uim.servicemanager.PurgeLogs"/>
       </EntityContainer>
       <Annotations Target="uim.servicemanager.CatalogSyncResult/brokerId"><Annotation Term="Common.Label" String="Broker"/></Annotations>
       <Annotations Target="uim.servicemanager.CatalogSyncResult/brokerName"><Annotation Term="Common.Label" String="Broker Name"/></Annotations>
@@ -235,6 +366,14 @@
       <Annotations Target="uim.servicemanager.OperationResult/resourceType"><Annotation Term="Common.Label" String="Resource Type"/></Annotations>
       <Annotations Target="uim.servicemanager.OperationResult/resourceId"><Annotation Term="Common.Label" String="Resource"/></Annotations>
       <Annotations Target="uim.servicemanager.OperationResult/errorMessage"><Annotation Term="Common.Label" String="Error"/></Annotations>
+      <Annotations Target="uim.servicemanager.DemoDataResult/platforms"><Annotation Term="Common.Label" String="Platforms"/></Annotations>
+      <Annotations Target="uim.servicemanager.DemoDataResult/brokers"><Annotation Term="Common.Label" String="Brokers"/></Annotations>
+      <Annotations Target="uim.servicemanager.DemoDataResult/offerings"><Annotation Term="Common.Label" String="Offerings"/></Annotations>
+      <Annotations Target="uim.servicemanager.DemoDataResult/plans"><Annotation Term="Common.Label" String="Plans"/></Annotations>
+      <Annotations Target="uim.servicemanager.DemoDataResult/instances"><Annotation Term="Common.Label" String="Instances"/></Annotations>
+      <Annotations Target="uim.servicemanager.DemoDataResult/bindings"><Annotation Term="Common.Label" String="Bindings"/></Annotations>
+      <Annotations Target="uim.servicemanager.DemoDataResult/labels"><Annotation Term="Common.Label" String="Labels"/></Annotations>
+      <Annotations Target="uim.servicemanager.PurgeResult/entries"><Annotation Term="Common.Label" String="Entries"/></Annotations>
       <Annotations Target="uim.servicemanager.Platform/id"><Annotation Term="Common.Label" String="ID"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
       <Annotations Target="uim.servicemanager.Platform/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
       <Annotations Target="uim.servicemanager.Platform/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
@@ -344,6 +483,7 @@
       <Annotations Target="uim.servicemanager.ServicePlan/schemas"><Annotation Term="Common.Label" String="Schemas (JSON)"/></Annotations>
       <Annotations Target="uim.servicemanager.ServicePlan/metadata"><Annotation Term="Common.Label" String="Metadata (JSON)"/></Annotations>
       <Annotations Target="uim.servicemanager.ServicePlan/instanceCount"><Annotation Term="Common.Label" String="Instances"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.ServicePlan/offeringName"><Annotation Term="Common.Label" String="Offering Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
       <Annotations Target="uim.servicemanager.ServicePlan">
         <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Plan"/><PropertyValue Property="TypeNamePlural" String="Service Plans"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
         <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="offeringId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="pricing"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="maxInstances"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceCount"/></Record></Collection></Annotation>
@@ -375,6 +515,9 @@
       <Annotations Target="uim.servicemanager.ServiceInstance/usable"><Annotation Term="Common.Label" String="Usable"/></Annotations>
       <Annotations Target="uim.servicemanager.ServiceInstance/lastOperationId"><Annotation Term="Common.Label" String="Last Operation"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
       <Annotations Target="uim.servicemanager.ServiceInstance/bindingCount"><Annotation Term="Common.Label" String="Bindings"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.ServiceInstance/planName"><Annotation Term="Common.Label" String="Plan Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.ServiceInstance/offeringName"><Annotation Term="Common.Label" String="Offering Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.ServiceInstance/platformName"><Annotation Term="Common.Label" String="Platform Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
       <Annotations Target="uim.servicemanager.ServiceInstance">
         <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Instance"/><PropertyValue Property="TypeNamePlural" String="Service Instances"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record></PropertyValue></Record></Annotation>
         <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="planId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="platformId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="bindingCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="shared"/></Record></Collection></Annotation>
@@ -402,6 +545,7 @@
       <Annotations Target="uim.servicemanager.ServiceBinding/bindResource"><Annotation Term="Common.Label" String="Bind Resource (JSON)"/></Annotations>
       <Annotations Target="uim.servicemanager.ServiceBinding/context"><Annotation Term="Common.Label" String="Context (JSON)"/></Annotations>
       <Annotations Target="uim.servicemanager.ServiceBinding/lastOperationId"><Annotation Term="Common.Label" String="Last Operation"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.ServiceBinding/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
       <Annotations Target="uim.servicemanager.ServiceBinding">
         <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Service Binding"/><PropertyValue Property="TypeNamePlural" String="Service Bindings"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record></PropertyValue></Record></Annotation>
         <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceId"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record></Collection></Annotation>
@@ -466,6 +610,34 @@
         <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
         <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
+      <Annotations Target="uim.servicemanager.File/id"><Annotation Term="Common.Label" String="ID"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/folder"><Annotation Term="Common.Label" String="Folder"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/instanceId"><Annotation Term="Common.Label" String="Service Instance"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/instanceName"><Annotation Term="Common.Label" String="Instance Name"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/path"><Annotation Term="Common.Label" String="Path"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/mimeType"><Annotation Term="Common.Label" String="Type"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/sizeBytes"><Annotation Term="Common.Label" String="Size (Bytes)"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.File/sha256"><Annotation Term="Common.Label" String="SHA-256"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.File">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="File"/><PropertyValue Property="TypeNamePlural" String="Files"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="folder"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="folder"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="sizeBytes"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdBy"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>name</PropertyPath><PropertyPath>folder</PropertyPath><PropertyPath>instanceId</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.servicemanager.ServiceManagerService/Files">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
       <Annotations Target="uim.servicemanager.Statistic/tenantId"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
       <Annotations Target="uim.servicemanager.Statistic/platforms"><Annotation Term="Common.Label" String="Platforms"/></Annotations>
       <Annotations Target="uim.servicemanager.Statistic/activePlatforms"><Annotation Term="Common.Label" String="Active Platforms"/></Annotations>
@@ -484,9 +656,127 @@
       <Annotations Target="uim.servicemanager.Statistic/runningOperations"><Annotation Term="Common.Label" String="Running Operations"/></Annotations>
       <Annotations Target="uim.servicemanager.Statistic/failedOperations"><Annotation Term="Common.Label" String="Failed Operations"/></Annotations>
       <Annotations Target="uim.servicemanager.Statistic/labels"><Annotation Term="Common.Label" String="Labels"/></Annotations>
+      <Annotations Target="uim.servicemanager.Statistic/instanceQuota"><Annotation Term="Common.Label" String="Instance Quota"/></Annotations>
+      <Annotations Target="uim.servicemanager.Statistic/bindingQuota"><Annotation Term="Common.Label" String="Binding Quota"/></Annotations>
       <Annotations Target="uim.servicemanager.Statistic">
         <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Statistic"/><PropertyValue Property="TypeNamePlural" String="Statistics"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="tenantId"/></Record></PropertyValue></Record></Annotation>
         <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="platforms"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activePlatforms"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="brokers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="activeBrokers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="failedBrokers"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="offerings"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="availableOfferings"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plans"/></Record></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/id"><Annotation Term="Common.Label" String="Tenant"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/plan"><Annotation Term="Common.Label" String="Plan"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/status"><Annotation Term="Common.Label" String="Status"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/adminUser"><Annotation Term="Common.Label" String="Administrator"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/adminPassword"><Annotation Term="Common.Label" String="Administrator Password"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/contactEmail"><Annotation Term="Common.Label" String="Contact E-Mail"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/maxInstances"><Annotation Term="Common.Label" String="Max. Service Instances"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/maxBindings"><Annotation Term="Common.Label" String="Max. Bindings"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/maxUsers"><Annotation Term="Common.Label" String="Max. Users"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/instanceQuota"><Annotation Term="Common.Label" String="Instance Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/bindingQuota"><Annotation Term="Common.Label" String="Binding Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/userQuota"><Annotation Term="Common.Label" String="User Quota"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/instanceCount"><Annotation Term="Common.Label" String="Service Instances"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Tenant">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Tenant"/><PropertyValue Property="TypeNamePlural" String="Tenants"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="plan"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="status"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="instanceCount"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>plan</PropertyPath><PropertyPath>status</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.servicemanager.ServiceManagerService/Tenants">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.servicemanager.User/id"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/displayName"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/email"><Annotation Term="Common.Label" String="E-Mail"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/language"><Annotation Term="Common.Label" String="Language"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/password"><Annotation Term="Common.Label" String="Password"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/roles"><Annotation Term="Common.Label" String="Roles"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/rolesText"><Annotation Term="Common.Label" String="Roles"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/scopes"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/locked"><Annotation Term="Common.Label" String="Locked"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/temporarilyLocked"><Annotation Term="Common.Label" String="Temporarily Locked"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/failedLogins"><Annotation Term="Common.Label" String="Failed Logins"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.User/lastLoginAt"><Annotation Term="Common.Label" String="Last Login"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.User">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="User"/><PropertyValue Property="TypeNamePlural" String="Users"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="displayName"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="email"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="rolesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="locked"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="lastLoginAt"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>locked</PropertyPath><PropertyPath>language</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.servicemanager.ServiceManagerService/Users">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.servicemanager.Role/id"><Annotation Term="Common.Label" String="Role"/></Annotations>
+      <Annotations Target="uim.servicemanager.Role/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Role/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Role/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Role/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Role/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Role/name"><Annotation Term="Common.Label" String="Name"/></Annotations>
+      <Annotations Target="uim.servicemanager.Role/description"><Annotation Term="Common.Label" String="Description"/></Annotations>
+      <Annotations Target="uim.servicemanager.Role/scopes"><Annotation Term="Common.Label" String="Scopes"/></Annotations>
+      <Annotations Target="uim.servicemanager.Role/scopesText"><Annotation Term="Common.Label" String="Scopes"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Role/builtIn"><Annotation Term="Common.Label" String="Built-in"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Role/userCount"><Annotation Term="Common.Label" String="Users"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.Role">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Role"/><PropertyValue Property="TypeNamePlural" String="Roles"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="description"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="id"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="name"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="scopesText"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="builtIn"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="userCount"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>builtIn</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.servicemanager.ServiceManagerService/Roles">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
+      </Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/id"><Annotation Term="Common.Label" String="Entry"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/tenantId"><Annotation Term="Common.Label" String="Tenant"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/createdAt"><Annotation Term="Common.Label" String="Created At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/createdBy"><Annotation Term="Common.Label" String="Created By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/updatedAt"><Annotation Term="Common.Label" String="Changed At"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/updatedBy"><Annotation Term="Common.Label" String="Changed By"/><Annotation Term="Core.Computed" Bool="true"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/category"><Annotation Term="Common.Label" String="Category"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/severity"><Annotation Term="Common.Label" String="Severity"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/eventType"><Annotation Term="Common.Label" String="Event"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/subject"><Annotation Term="Common.Label" String="Subject"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/actor"><Annotation Term="Common.Label" String="User"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/message"><Annotation Term="Common.Label" String="Message"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry/details"><Annotation Term="Common.Label" String="Details"/></Annotations>
+      <Annotations Target="uim.servicemanager.LogEntry">
+        <Annotation Term="UI.HeaderInfo"><Record Type="UI.HeaderInfoType"><PropertyValue Property="TypeName" String="Log Entry"/><PropertyValue Property="TypeNamePlural" String="Audit Log"/><PropertyValue Property="Title"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></PropertyValue><PropertyValue Property="Description"><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record></PropertyValue></Record></Annotation>
+        <Annotation Term="UI.LineItem"><Collection><Record Type="UI.DataField"><PropertyValue Property="Value" Path="createdAt"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="severity"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="category"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="eventType"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="actor"/></Record><Record Type="UI.DataField"><PropertyValue Property="Value" Path="message"/></Record></Collection></Annotation>
+        <Annotation Term="UI.SelectionFields"><Collection><PropertyPath>category</PropertyPath><PropertyPath>severity</PropertyPath><PropertyPath>eventType</PropertyPath><PropertyPath>actor</PropertyPath><PropertyPath>subject</PropertyPath></Collection></Annotation>
+      </Annotations>
+      <Annotations Target="uim.servicemanager.ServiceManagerService/LogEntries">
+        <Annotation Term="Capabilities.InsertRestrictions"><Record><PropertyValue Property="Insertable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions"><Record><PropertyValue Property="Updatable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.DeleteRestrictions"><Record><PropertyValue Property="Deletable" Bool="false"/></Record></Annotation>
+        <Annotation Term="Capabilities.SearchRestrictions"><Record><PropertyValue Property="Searchable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.CountRestrictions"><Record><PropertyValue Property="Countable" Bool="true"/></Record></Annotation>
+        <Annotation Term="Capabilities.NavigationRestrictions"><Record><PropertyValue Property="Navigability"><EnumMember>Capabilities.NavigationType/None</EnumMember></PropertyValue></Record></Annotation>
       </Annotations>
       <Annotations Target="uim.servicemanager.ServiceManagerService"><Annotation Term="Capabilities.BatchSupported" Bool="true"/><Annotation Term="Capabilities.BatchSupport"><Record><PropertyValue Property="ReferencesAcrossChangeSetsSupported" Bool="false"/><PropertyValue Property="SupportedFormats"><Collection><String>multipart/mixed</String><String>application/json</String></Collection></PropertyValue></Record></Annotation><Annotation Term="Common.Label" String="Service Manager"/></Annotations>
     </Schema>

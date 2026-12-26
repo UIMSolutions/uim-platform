@@ -1,0 +1,12 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="labelDialog" title="{= %{view>/form/label/edit} ? ${i18n>editLabel} : ${i18n>addLabel} }" contentWidth="26rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colKey}" required="true"/>
+      <Input id="labelKey" value="{view>/form/label/key}" placeholder="env" enabled="{= !%{view>/form/label/edit} }"/>
+      <Label text="{i18n>colValue}"/>
+      <Input id="labelValue" value="{view>/form/label/value}" placeholder="prod"/>
+    </form:SimpleForm>
+    <beginButton><Button id="labelSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

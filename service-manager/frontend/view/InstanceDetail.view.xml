@@ -1,72 +1,115 @@
-<mvc:View controllerName="uim.servicemanager.controller.InstanceDetail"
-  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:form="sap.ui.layout.form" height="100%">
-  <Page id="detailPage" title="{i18n>instanceDetail}" showNavButton="true" navButtonPress=".onNavBack">
+<mvc:View controllerName="uim.servicemanager.controller.InstanceDetail" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Page id="detailPage" title="{name}" showNavButton="true" navButtonPress=".onNavBack">
     <headerContent>
+      <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditInstance" visible="{session>/canWrite}"/>
+      <Button text="{i18n>createBinding}" icon="sap-icon://chain-link" press=".onBind" visible="{session>/canWrite}"/>
+      <Button text="{i18n>deprovision}" icon="sap-icon://delete" press=".onDeprovision" visible="{session>/canWrite}"/>
       <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
     </headerContent>
     <content>
       <ObjectHeader title="{name}" number="{bindingCount}" numberUnit="{i18n>colBindings}" responsive="true">
         <statuses>
-          <ObjectStatus text="{path: 'status', formatter: '.formatter.enumText'}" state="{path: 'status', formatter: '.formatter.statusState'}"
-            icon="{path: 'status', formatter: '.formatter.statusIcon'}"/>
+          <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                icon="{path: 'status', formatter: '.formatter.statusIcon'}"/>
         </statuses>
         <attributes>
-          <ObjectAttribute title="{i18n>colPlan}" text="{planId}"/>
-          <ObjectAttribute title="{i18n>colOffering}" text="{offeringId}"/>
-          <ObjectAttribute title="{i18n>colPlatform}" text="{platformId}"/>
-          <ObjectAttribute title="{i18n>dashboard}" text="{dashboardUrl}" active="true" press=".onOpenDashboard"/>
+          <ObjectAttribute title="{i18n>colOffering}" text="{offeringName}"/>
+          <ObjectAttribute title="{i18n>colPlan}" text="{planName}"/>
+          <ObjectAttribute title="{i18n>colPlatform}" text="{platformName}"/>
+          <ObjectAttribute title="{i18n>dashboard}" text="{dashboardUrl}" active="true" press=".onOpenDashboard"
+            visible="{= !!%{dashboardUrl} }"/>
         </attributes>
       </ObjectHeader>
-      <IconTabBar expandable="false" class="sapUiResponsiveContentPadding">
+      <IconTabBar id="instanceTabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false"
+        class="sapUiResponsiveContentPadding">
         <items>
-          <IconTabFilter key="general" text="{i18n>general}">
-            <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanL="3" labelSpanM="3">
-              <Label text="{i18n>colName}"/>
-              <Text text="{name}"/>
+          <IconTabFilter key="info" text="{i18n>general}" icon="sap-icon://hint">
+            <form:SimpleForm editable="false" layout="ResponsiveGridLayout" labelSpanL="3" labelSpanM="3">
+              <Label text="{i18n>colId}"/>
+              <Text text="{id}"/>
               <Label text="{i18n>colShared}"/>
-              <Switch state="{shared}"/>
+              <Text text="{= %{shared} ? ${i18n>yes} : ${i18n>no} }"/>
               <Label text="{i18n>usable}"/>
-              <Switch state="{usable}"/>
+              <Text text="{= %{usable} ? ${i18n>yes} : ${i18n>no} }"/>
               <Label text="{i18n>parameters}"/>
-              <TextArea value="{parameters}" rows="5" growing="true" placeholder="{i18n>jsonPlaceholder}"/>
+              <Text text="{path: 'parameters', formatter: '.formatter.prettyJson'}" renderWhitespace="true"/>
+              <Label text="{i18n>context}"/>
+              <Text text="{path: 'context', formatter: '.formatter.prettyJson'}" renderWhitespace="true"/>
               <Label text="{i18n>colCreated}"/>
-              <Text text="{createdAt} · {createdBy}"/>
-              <Label text="{i18n>changed}"/>
-              <Text text="{updatedAt} · {updatedBy}"/>
+              <Text text="{parts: ['createdBy', {path: 'createdAt', targetType: 'any'}], formatter: '.changedText'}"/>
+              <Label text="{i18n>colChanged}"/>
+              <Text text="{parts: ['updatedBy', {path: 'updatedAt', targetType: 'any'}], formatter: '.changedText'}"/>
             </form:SimpleForm>
           </IconTabFilter>
-          <IconTabFilter key="bindings" text="{i18n>tabBindings}">
-            <Table id="detailBindings" noDataText="{i18n>noData}">
-              <columns>
-                <Column><Text text="{i18n>colName}"/></Column>
-                <Column><Text text="{i18n>colStatus}"/></Column>
-                <Column><Text text="{i18n>credentials}"/></Column>
-              </columns>
-            </Table>
-          </IconTabFilter>
-          <IconTabFilter key="operations" text="{i18n>tabOperations}">
-            <Table id="detailOperations" noDataText="{i18n>noData}">
-              <columns>
-                <Column><Text text="{i18n>colDescription}"/></Column>
-                <Column><Text text="{i18n>colStatus}"/></Column>
-                <Column><Text text="{i18n>colCompleted}"/></Column>
-              </columns>
-            </Table>
-          </IconTabFilter>
-          <IconTabFilter key="labels" text="{i18n>tabLabels}">
-            <Table id="detailLabels" noDataText="{i18n>noData}">
+          <IconTabFilter key="bindings" text="{i18n>navBindings}" icon="sap-icon://chain-link">
+            <Table id="detailBindings" mode="SingleSelectLeft" growing="true" noDataText="{i18n>noBindings}">
               <headerToolbar>
                 <OverflowToolbar>
-                  <Input value="{view>/newLabel/key}" placeholder="{i18n>colKey}" width="10rem"/>
-                  <Input value="{view>/newLabel/value}" placeholder="{i18n>colValue}" width="14rem"/>
-                  <Button text="{i18n>addLabel}" icon="sap-icon://add" press=".onAddLabel"/>
+                  <ToolbarSpacer/>
+                  <Button text="{i18n>createBinding}" icon="sap-icon://add" press=".onBind" visible="{session>/canWrite}"/>
+                  <Button text="{i18n>credentials}" icon="sap-icon://key" press=".onCredentials"><customData><core:CustomData key="table" value="detailBindings"/></customData></Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canWrite}"><customData><core:CustomData key="table" value="detailBindings"/></customData></Button>
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colName}"/></Column>
+                <Column width="10rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="11rem"><Text text="{i18n>colCreated}"/></Column>
+              </columns>
+              <dependents>
+                <ColumnListItem id="detailBindingsItem">
+                  <ObjectIdentifier title="{name}" text="{id}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                icon="{path: 'status', formatter: '.formatter.statusIcon'}"/>
+                  <Text text="{path: 'createdAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+                </ColumnListItem>
+              </dependents>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="operations" text="{i18n>navOperations}" icon="sap-icon://activity-items">
+            <Table id="detailOperations" growing="true" noDataText="{i18n>noOperations}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+
+                </OverflowToolbar>
+              </headerToolbar>
+              <columns>
+                <Column><Text text="{i18n>colDescription}"/></Column>
+                <Column width="10rem"><Text text="{i18n>colStatus}"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true" width="13rem"><Text text="{i18n>colCompleted}"/></Column>
+              </columns>
+              <dependents>
+                <ColumnListItem id="detailOperationsItem">
+                  <ObjectIdentifier title="{description}" text="{errorMessage}"/>
+                  <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                icon="{path: 'status', formatter: '.formatter.statusIcon'}"/>
+                  <Text text="{path: 'completedAt', targetType: 'any', formatter: '.formatter.dateTime'}"/>
+                </ColumnListItem>
+              </dependents>
+            </Table>
+          </IconTabFilter>
+          <IconTabFilter key="labels" text="{i18n>navLabels}" icon="sap-icon://tag">
+            <Table id="detailLabels" mode="SingleSelectLeft" growing="true" noDataText="{i18n>noLabels}">
+              <headerToolbar>
+                <OverflowToolbar>
+                  <ToolbarSpacer/>
+                  <Button id="addLabel" text="{i18n>addLabel}" icon="sap-icon://add" press=".onAddLabel" visible="{session>/canWrite}"/>
+                  <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEdit" visible="{session>/canWrite}"><customData><core:CustomData key="table" value="detailLabels"/><core:CustomData key="dialog" value="label"/></customData></Button>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canWrite}"><customData><core:CustomData key="table" value="detailLabels"/></customData></Button>
                 </OverflowToolbar>
               </headerToolbar>
               <columns>
                 <Column><Text text="{i18n>colKey}"/></Column>
                 <Column><Text text="{i18n>colValue}"/></Column>
-                <Column width="4rem"/>
               </columns>
+              <dependents>
+                <ColumnListItem id="detailLabelsItem">
+                  <Text text="{key}"/>
+                  <Text text="{value}"/>
+                </ColumnListItem>
+              </dependents>
             </Table>
           </IconTabFilter>
         </items>

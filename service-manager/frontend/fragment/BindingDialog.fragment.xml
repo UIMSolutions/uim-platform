@@ -1,0 +1,19 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="bindingDialog" title="{i18n>createBinding}" contentWidth="32rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="bindingName" value="{view>/form/binding/name}" placeholder="my-app-key"/>
+      <Label text="{i18n>colInstance}" required="true"/>
+      <Select id="bindingInstanceId" selectedKey="{view>/form/binding/instanceId}" width="100%"
+        items="{path: 'view>/choices/instances', templateShareable: false}">
+        <core:Item key="{view>id}" text="{view>name}"/>
+      </Select>
+      <Label text="{i18n>parameters}"/>
+      <TextArea value="{view>/form/binding/parameters}" rows="3" placeholder="{i18n>jsonPlaceholder}"/>
+      <Label text=""/>
+      <Text text="{i18n>bindingHint}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="bindingSave" text="{i18n>createBinding}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

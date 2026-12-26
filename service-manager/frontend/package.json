@@ -1,11 +1,12 @@
 {
   "name": "uim-service-manager-ui",
-  "version": "2.0.0",
-  "description": "SAP Fiori 3 / UI5 frontend of the UIM Service Manager",
+  "version": "3.1.0",
+  "description": "SAP Fiori 3 / OpenUI5 app of the UIM Service Manager (English, German, French, Spanish, Japanese, Turkish)",
   "private": true,
   "scripts": {
     "build": "ui5 build --clean-dest --dest dist",
-    "start": "ui5 serve --open index.html"
+    "start": "ui5 serve --open index.html",
+    "test": "ui5 serve --open test/testsuite.qunit.html"
   },
   "devDependencies": {
     "@ui5/cli": "^3.9.0"

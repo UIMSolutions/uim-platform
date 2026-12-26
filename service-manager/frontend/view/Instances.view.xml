@@ -1,0 +1,49 @@
+<mvc:View controllerName="uim.servicemanager.controller.Resources" height="100%"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core">
+  <Page id="instancesPage" showHeader="false" class="sapUiResponsiveContentPadding">
+    <content>
+      <MessageStrip text="{i18n>instancesHint}" showIcon="true" class="sapUiSmallMargin"/>
+      <VBox class="sapUiSmallMarginBeginEnd">
+          <Table id="instancesTable" mode="SingleSelectLeft" growing="true" growingThreshold="50" noDataText="{i18n>noInstances}"
+            items="{path: '/ServiceInstances', parameters: {$orderby: 'name', $count: true}, suspended: true}">
+            <headerToolbar>
+              <OverflowToolbar>
+                <SearchField width="14rem" value="{view>/query/instances}" search=".onTableSearch" placeholder="{i18n>search}"><customData><core:CustomData key="table" value="instancesTable"/></customData></SearchField>
+              <Select id="instancesFilter" selectedKey="{view>/filter/instances}" change=".onFilter" width="11rem"
+                items="{path: 'view>/lists/instanceStates', templateShareable: false}">
+                <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.stateOrAll'}"/>
+              </Select>
+                <ToolbarSpacer/>
+                <Button id="createInstance" text="{i18n>provision}" icon="sap-icon://add" type="Emphasized" press=".onNewInstance" visible="{session>/canWrite}"/>
+                <Button text="{i18n>edit}" icon="sap-icon://edit" press=".onEditInstance" visible="{session>/canWrite}"/>
+                <Button text="{i18n>createBinding}" icon="sap-icon://chain-link" press=".onBindInstance" visible="{session>/canWrite}"/>
+                <Button text="{i18n>deprovision}" icon="sap-icon://delete" press=".onDelete" visible="{session>/canWrite}"><customData><core:CustomData key="table" value="instancesTable"/></customData></Button>
+                <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh"/>
+              </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+              <Column><Text text="{i18n>colName}"/></Column>
+              <Column width="10rem"><Text text="{i18n>colStatus}"/></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colOffering}"/></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colPlatform}"/></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End" width="6rem"><Text text="{i18n>colBindings}"/></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true" width="6rem"><Text text="{i18n>colShared}"/></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true" width="11rem"><Text text="{i18n>colCreated}"/></Column>
+            </columns>
+            <items>
+              <ColumnListItem type="Navigation" press=".onInstancePress">
+                <ObjectIdentifier title="{name}" text="{id}"/>
+                <ObjectStatus text="{path: 'status', formatter: '.enumText'}" state="{path: 'status', formatter: '.formatter.state'}"
+                icon="{path: 'status', formatter: '.formatter.statusIcon'}"/>
+                <ObjectIdentifier title="{offeringName}" text="{planName}"/>
+                <Text text="{platformName}"/>
+                <ObjectNumber number="{bindingCount}"/>
+                <core:Icon src="{= %{shared} ? 'sap-icon://accept' : '' }" alt="{= %{shared} ? ${i18n>yes} : ${i18n>no} }"/>
+                <Text text="{path: 'createdAt', targetType: 'any', formatter: '.formatter.relativeTime'}"/>
+              </ColumnListItem>
+            </items>
+          </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

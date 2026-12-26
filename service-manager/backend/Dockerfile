@@ -1,31 +1,35 @@
-# Build context: the uim-platform repository root (the backend depends on
-# uim-platform:service via a path dependency):
-#   docker build -f service-manager/backend/Dockerfile -t uim-platform/service-manager .
+# Build context: the service-manager directory (backend + frontend):
+#   docker build -f backend/Dockerfile -t uim-platform/service-manager .
+#   docker run -p 8113:8113 -e SERVICE_MANAGER_JWT_SECRET=... -e SERVICE_MANAGER_ADMIN_PASSWORD=... -v sm-data:/data uim-platform/service-manager
 FROM dlang2/ldc-ubuntu:1.40.1 AS build
+RUN apt-get update && apt-get install -y --no-install-recommends libssl-dev zlib1g-dev git \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /build
-COPY . .
-WORKDIR /build/service-manager/backend
+COPY backend ./backend
+WORKDIR /build/backend
 RUN dub build --build=release --config=defaultRun --compiler=ldc2 \
  && dub build --build=release --config=cli --compiler=ldc2
 
 FROM ubuntu:24.04
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl libgcc-s1 \
+    ca-certificates curl libgcc-s1 libssl3 tzdata \
     && rm -rf /var/lib/apt/lists/*
 
-RUN useradd -r -s /bin/false appuser && mkdir -p /data && chown appuser:appuser /data
+RUN useradd -r -u 999 -s /bin/false appuser && mkdir -p /data && chown appuser:appuser /data
 WORKDIR /app
-COPY --from=build /build/service-manager/backend/build/uim-service-manager-platform-service /build/service-manager/backend/build/uim-service-manager-cli ./
-COPY --from=build /build/service-manager/backend/config ./config
-COPY --from=build /build/service-manager/frontend ./frontend
+COPY --from=build /build/backend/build/uim-service-manager-platform-service /build/backend/build/uim-service-manager-cli ./
+COPY backend/config ./config
+COPY frontend ./frontend
 USER appuser
 
 EXPOSE 8113
+# Built-in login: set SERVICE_MANAGER_JWT_SECRET (>= 32 characters) and SERVICE_MANAGER_ADMIN_PASSWORD
 ENV SERVICE_MANAGER_HOST=0.0.0.0 \
     SERVICE_MANAGER_PORT=8113 \
     SERVICE_MANAGER_STORAGE=file \
     SERVICE_MANAGER_DATA_FILE=/data/service-manager.json \
-    SERVICE_MANAGER_FRONTEND_DIR=/app/frontend
+    SERVICE_MANAGER_FRONTEND_DIR=/app/frontend \
+    SERVICE_MANAGER_AUTH_MODE=jwt
 VOLUME ["/data"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

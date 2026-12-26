@@ -1,0 +1,28 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="platformDialog" title="{= %{view>/form/platform/edit} ? ${i18n>editPlatform} : ${i18n>registerPlatform} }" contentWidth="32rem" draggable="true" resizable="true">
+    <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4" labelSpanL="4">
+      <Label text="{i18n>colName}" required="true"/>
+      <Input id="platformName" value="{view>/form/platform/name}"/>
+      <Label text="{i18n>colType}"/>
+      <Select id="platformType" selectedKey="{view>/form/platform/type}" width="100%"
+        items="{path: 'view>/lists/platformTypes', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+      <Label text="{i18n>colRegion}"/>
+      <Input id="platformRegion" value="{view>/form/platform/region}" placeholder="eu10"/>
+      <Label text="{i18n>subaccount}"/>
+      <Input id="platformSubaccountId" value="{view>/form/platform/subaccountId}"/>
+      <Label text="{i18n>colDescription}"/>
+      <Input id="platformDescription" value="{view>/form/platform/description}"/>
+      <Label text="{i18n>credentials}"/>
+      <Input id="platformCredentials" value="{view>/form/platform/credentials}" placeholder="{path: 'view>/form/platform/hasCredentials', formatter: '.secretPlaceholder'}" type="Password" autocomplete="new-password"/>
+      <Label text="{i18n>colStatus}" visible="{view>/form/platform/edit}"/>
+      <Select id="platformStatus" selectedKey="{view>/form/platform/status}" width="100%" visible="{view>/form/platform/edit}"
+        items="{path: 'view>/lists/platformStates', templateShareable: false}">
+        <core:Item key="{view>key}" text="{path: 'view>key', formatter: '.enumText'}"/>
+      </Select>
+    </form:SimpleForm>
+    <beginButton><Button id="platformSave" text="{i18n>save}" type="Emphasized" press=".onSave"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>
