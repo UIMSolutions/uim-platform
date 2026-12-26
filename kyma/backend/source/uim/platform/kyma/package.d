@@ -8,7 +8,7 @@
 module uim.platform.kyma;
 
 public {
-  import uim.platform.service;
+  import uim.service;
 
   import uim.platform.kyma.helpers;
   import uim.platform.kyma.domain;

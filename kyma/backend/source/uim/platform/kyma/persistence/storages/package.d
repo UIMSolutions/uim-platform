@@ -7,7 +7,9 @@
 module uim.platform.kyma.persistence.storages;
 
 public {
+  import uim.platform.kyma.persistence.storages.files;
   import uim.platform.kyma.persistence.storages.json_file;
   import uim.platform.kyma.persistence.storages.memory;
   import uim.platform.kyma.persistence.storages.snapshot_store;
+  import uim.platform.kyma.persistence.storages.write_batch;
 }

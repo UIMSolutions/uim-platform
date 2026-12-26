@@ -7,10 +7,12 @@
 module uim.platform.kyma.application.dtos;
 
 public {
+  import uim.platform.kyma.application.dtos.access;
   import uim.platform.kyma.application.dtos.api_rule;
   import uim.platform.kyma.application.dtos.application;
   import uim.platform.kyma.application.dtos.environment;
   import uim.platform.kyma.application.dtos.event_subscription;
+  import uim.platform.kyma.application.dtos.files;
   import uim.platform.kyma.application.dtos.function_;
   import uim.platform.kyma.application.dtos.module_;
   import uim.platform.kyma.application.dtos.namespace;

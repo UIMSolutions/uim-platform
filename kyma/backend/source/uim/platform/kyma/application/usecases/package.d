@@ -7,6 +7,7 @@
 module uim.platform.kyma.application.usecases;
 
 public {
+  import uim.platform.kyma.application.usecases.access;
   import uim.platform.kyma.application.usecases.base;
   import uim.platform.kyma.application.usecases.manage;
   import uim.platform.kyma.application.usecases.reconcile;

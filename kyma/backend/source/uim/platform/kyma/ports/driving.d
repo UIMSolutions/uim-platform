@@ -25,4 +25,13 @@ struct KymaPorts {
   IManageApplicationsUseCase applications;
   IReconcileUseCase reconciler;
   IKymaStatisticsService statistics;
+
+  IAuthenticateUseCase authentication;
+  IManageUsersUseCase users;
+  IManageRolesUseCase roles;
+  IManageTenantsUseCase tenants;
+  ITenantDirectory tenantDirectory;
+  INotificationService notifications;
+  ISearchService search;
+  IManageFilesUseCase files;
 }

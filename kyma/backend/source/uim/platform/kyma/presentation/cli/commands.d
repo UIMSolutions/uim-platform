@@ -32,7 +32,12 @@ Commands:
   resources                              resource kinds, their input fields and actions
   stats                                  aggregated figures of the tenant
   reconcile                              run one reconciliation pass now
-  config                                 effective service configuration
+  config                                 effective service configuration (without secrets)
+
+  users list | create <name> --roles=a,b [--displayName= --email= --language=en|de --password=@file]
+  users reset-password <name> [--password=@file] | unlock <name> | delete <name>
+  roles list
+  tenants list | create <id> [--name= --adminUser=admin] | suspend <id> | activate <id> | delete <id>
 
   <resource> list   [--<field>=<value> ...]       filter by payload fields
   <resource> get    <id|name>
@@ -96,9 +101,7 @@ class KymaCli {
   /// Run one command. Returns the process exit code (0 ok, 1 failure, 2 usage).
   int run(const string[] argv) {
     auto a = CliArgs.parse(argv);
-    who.tenantId = TenantId(a.opt("tenant", config.defaultTenant));
-    who.userId = UserId(a.opt("user", "cli"));
-    who.userName = who.userId.value;
+    who = RequestIdentity.local(a.opt("tenant", config.defaultTenant), a.opt("user", "cli"));
     json = a.flag("json");
 
     try {
@@ -113,9 +116,11 @@ class KymaCli {
         auto s = registry.statistics(who.tenantId);
         return emit(s, detailTable(s).render);
       case "reconcile":
-        auto r = registry.reconcile(who.tenantId);
+        auto r = registry.reconcile(who);
         return emit(r, "%d resource(s) examined, %d advanced\n%s".format(r["examined"].get!long,
             r["advanced"].get!long, r["changes"].get!(Json[]).map!(c => "  " ~ c.get!string ~ "\n").join));
+      case "users", "roles", "tenants":
+        return administration(a);
       case "config":
         return emit(config.toJson, config.toJson.toPrettyString ~ "\n");
       default:
@@ -129,6 +134,9 @@ class KymaCli {
       return 2;
     } catch (ResourceError e) {
       output("error %d (%s): %s\n".format(e.status, e.code, e.msg));
+      return 1;
+    } catch (KymaException e) {
+      output("error %d (%s): %s\n".format(e.status, errorCode(e), e.msg));
       return 1;
     } catch (Exception e) {
       output("error: " ~ e.msg ~ "\n");
@@ -195,6 +203,85 @@ class KymaCli {
     }
   }
 
+  /// Users, roles and tenants. Missing passwords are generated and shown once.
+  protected int administration(CliArgs a) {
+    auto ports = registry.ports;
+    auto directory = ports.tenantDirectory;
+    // make sure that the provider tenant and its roles exist
+    auto generated = directory.bootstrap(config.adminUser, config.adminPassword);
+    if (generated.length > 0)
+      output("Created the administrator '%s' of tenant '%s', initial password: %s\n".format(config.adminUser,
+          config.defaultTenant, generated));
+
+    auto caller = who.caller;
+    auto secret = a.opt("password");
+    if (secret.length > 1 && secret[0] == '@')
+      secret = readFile(secret[1 .. $]).strip;
+    auto body = Json.emptyObject;
+    foreach (k, v; a.options)
+      if (!globalOptions.canFind(k) && k != "password")
+        body[camelCase(k)] = v;
+
+    auto verb = a.arg(1).length > 0 ? a.arg(1) : "list";
+    switch (a.arg(0) ~ " " ~ verb) {
+    case "users list":
+      return emitTable(["User", "Name", "Roles", "Locked"], ports.users.list(caller).map!(u => userJson(u)).array,
+        ["id", "displayName", "roles", "locked"]);
+    case "users create":
+      string initial;
+      auto user = ports.users.create(caller, a.requireArg(2, "user name"), decode!UserSpec(body), secret, initial);
+      return emit(userJson(user).set("initialPassword", initial),
+        "User '%s' created, initial password: %s\n".format(user.id.value, initial));
+    case "users reset-password":
+      auto id = a.requireArg(2, "user name");
+      auto initial = ports.users.resetPassword(caller, UserAccountId(id), secret);
+      return emit(Json.emptyObject.set("initialPassword", initial),
+        "User '%s' has to change the initial password: %s\n".format(id, initial));
+    case "users unlock":
+      auto user = ports.users.unlock(caller, UserAccountId(a.requireArg(2, "user name")));
+      return emit(userJson(user), "User '" ~ user.id.value ~ "' unlocked\n");
+    case "users delete":
+      auto id = a.requireArg(2, "user name");
+      ports.users.remove(caller, UserAccountId(id));
+      return emit(Json.emptyObject.set("deleted", id), "User '" ~ id ~ "' deleted\n");
+    case "roles list":
+      return emitTable(["Role", "Description", "Scopes", "Delivered"],
+        ports.roles.list(caller).map!(r => encode(r, true)).array, ["id", "description", "scopes", "builtIn"]);
+    case "tenants list":
+      return emitTable(["Tenant", "Name", "Status"],
+        ports.tenants.list(caller).map!(t => encode(t, true)).array, ["id", "name", "status"]);
+    case "tenants create":
+      body["id"] = a.requireArg(2, "tenant id");
+      auto request = decode!CreateTenantRequest(body);
+      request.adminPassword = secret;
+      string initial;
+      auto entry = ports.tenants.create(caller, request, initial);
+      return emit(encode(entry, true).set("initialPassword", initial),
+        "Tenant '%s' created, administrator '%s', initial password: %s\n".format(entry.id.value,
+          request.adminUser, initial));
+    case "tenants suspend", "tenants activate":
+      auto entry = ports.tenants.setStatus(caller, TenantEntryId(a.requireArg(2, "tenant id")),
+        verb == "suspend" ? TenantStatus.suspended : TenantStatus.active);
+      return emit(encode(entry, true), "Tenant '%s' is %s\n".format(entry.id.value, enumText(entry.status)));
+    case "tenants delete":
+      auto id = a.requireArg(2, "tenant id");
+      ports.tenants.remove(caller, TenantEntryId(id));
+      return emit(Json.emptyObject.set("deleted", id), "Tenant '" ~ id ~ "' and all its data deleted\n");
+    default:
+      throw new CliUsageError(a.arg(0) ~ ": unknown verb '" ~ verb ~ "'");
+    }
+  }
+
+  protected int emitTable(string[] headers, Json[] rows, string[] fields) {
+    ResourceColumn[] columns;
+    foreach (i, h; headers)
+      columns ~= ResourceColumn(h, fields[i]);
+    auto arr = Json.emptyArray;
+    foreach (r; rows)
+      arr ~= r;
+    return emit(arr, tableOf(columns, rows).render);
+  }
+
   // ── input ──────────────────────────────────────────────────────────────
 
   /// Build the payload from --file and the resource options.
@@ -258,6 +345,7 @@ unittest {
   KymaConfig cfg;
   cfg.storage = "memory";
   cfg.defaultTenant = "t1";
+  cfg.passwordIterations = 1000;
   string out_;
   auto cli = new KymaCli(new ResourceRegistry(buildContainer(cfg).ports), cfg, (s) { out_ ~= s; });
 
@@ -278,4 +366,13 @@ unittest {
   assert(cli.run(["functions", "fly", "hello"]) == 2);
   assert(cli.run(["namespaces", "delete", "shop"]) == 0);
   assert(camelCase("service-instance-id") == "serviceInstanceId");
+
+  out_ = "";
+  assert(cli.run(["users", "list"]) == 0 && out_.canFind("initial password") && out_.canFind("admin"), out_);
+  assert(cli.run(["users", "create", "bob", "--roles=Viewer"]) == 0, out_);
+  assert(cli.run(["users", "create", "eve", "--roles=Nope"]) == 1);
+  assert(cli.run(["users", "reset-password", "bob"]) == 0 && cli.run(["users", "delete", "bob"]) == 0, out_);
+  assert(cli.run(["tenants", "create", "acme", "--name=ACME"]) == 0, out_);
+  assert(cli.run(["tenants", "delete", "acme"]) == 1, "active tenants cannot be deleted");
+  assert(cli.run(["tenants", "suspend", "acme"]) == 0 && cli.run(["tenants", "delete", "acme"]) == 0, out_);
 }

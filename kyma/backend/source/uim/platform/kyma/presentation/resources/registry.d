@@ -24,6 +24,7 @@ class ResourceRegistry {
 
     _adapters ~= new ResourceAdapter!(KymaEnvironment, KymaEnvironmentId, CreateEnvironmentRequest, UpdateEnvironmentRequest)(
       p.environments, "environments", "Environments", "Environment", "Environments", "")
+      .writableBy(adminScope)
       .column("Name", "name").column("Plan", "plan").column("Region", "region").column("Status", "status")
       .column("Nodes", "autoScalerMax").column("Kubernetes", "kubernetesVersion").column("API Server", "kubeApiServerUrl")
       .column("ID", "id")
@@ -65,6 +66,7 @@ class ResourceRegistry {
 
     _adapters ~= new ResourceAdapter!(KymaModule, KymaModuleId, EnableModuleRequest, UpdateModuleRequest)(
       p.modules, "modules", "Modules", "Module", "Kyma Modules", "environmentId")
+      .writableBy(adminScope)
       .column("Name", "name").column("Version", "version").column("Channel", "channel")
       .column("Status", "status").column("Requires", "requiredModules").column("Environment", "environmentId")
       .column("ID", "id")
@@ -73,6 +75,7 @@ class ResourceRegistry {
 
     _adapters ~= new ResourceAdapter!(KymaApplication, ApplicationId, RegisterApplicationRequest, UpdateApplicationRequest)(
       p.applications, "applications", "Applications", "Application", "Applications", "environmentId")
+      .writableBy(adminScope)
       .column("Name", "name").column("Type", "registrationType").column("Status", "status")
       .column("Bound Namespaces", "boundNamespaces").column("Connector", "connectorUrl").column("ID", "id")
       .action("connect", "Connect", (who, id, _) => p.applications.connect(who.tenantId, id, who.userId))
@@ -129,15 +132,21 @@ class ResourceRegistry {
 
   /// Resolve the value of a parent field (environmentId, namespaceId, serviceInstanceId).
   string resolveParent(string field, TenantId tenantId, string idOrName) {
+    auto parent = byParentField(field);
+    return parent is null ? idOrName : resolve(parent, tenantId, idOrName);
+  }
+
+  /// The resource a parent field refers to (null if it is none).
+  IResourceAdapter byParentField(string field) {
     switch (field) {
     case "environmentId":
-      return resolve(byPath("environments"), tenantId, idOrName);
+      return byPath("environments");
     case "namespaceId":
-      return resolve(byPath("namespaces"), tenantId, idOrName);
+      return byPath("namespaces");
     case "serviceInstanceId":
-      return resolve(byPath("service-instances"), tenantId, idOrName);
+      return byPath("service-instances");
     default:
-      return idOrName;
+      return null;
     }
   }
 
@@ -147,8 +156,9 @@ class ResourceRegistry {
   }
 
   /// Reconcile and return the report payload.
-  Json reconcile(TenantId tenantId) {
-    return encode(ports.reconciler.reconcile(tenantId), true);
+  Json reconcile(RequestIdentity who) {
+    who.require(developerScope);
+    return encode(ports.reconciler.reconcile(who.tenantId), true);
   }
 }
 
@@ -159,9 +169,7 @@ unittest {
   KymaConfig cfg;
   cfg.storage = "memory";
   auto registry = new ResourceRegistry(buildContainer(cfg).ports);
-  RequestIdentity who;
-  who.tenantId = TenantId("t1");
-  who.userId = UserId("cli");
+  auto who = RequestIdentity.local("t1", "cli");
 
   auto envs = registry.byPath("environments");
   auto env = envs.create(who, parseJsonString(`{"name": "dev", "plan": "gcp"}`));
@@ -183,9 +191,18 @@ unittest {
   catch (ResourceError e) status = e.status;
   assert(status == 422);
 
+  // permissions
+  auto developer = who;
+  developer.scopes = [viewerScope, developerScope];
+  status = 0;
+  try envs.create(developer, parseJsonString(`{"name": "nope", "plan": "gcp"}`));
+  catch (KymaException e) status = e.status;
+  assert(status == 403, "provisioning needs KymaAdmin");
+  registry.byPath("namespaces").update(developer, ns["id"].get!string, parseJsonString(`{"cpuLimit": "3"}`));
+
   ResourceAction stop;
   assert(registry.byODataAction("StopEnvironment", stop) is envs && stop.name == "stop");
-  registry.reconcile(who.tenantId);
+  registry.reconcile(who);
   assert(envs.invoke(who, envId, "stop", Json.emptyObject)["status"].get!string == "stopping");
 
   assert(registry.byPath("environments").list(who.tenantId, ["plan": "gcp"]).length == 1);

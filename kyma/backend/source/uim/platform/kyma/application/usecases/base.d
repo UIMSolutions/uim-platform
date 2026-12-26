@@ -94,12 +94,15 @@ abstract class ResourceUseCase(TEntity, TId, TCreate, TUpdate) : IManageResource
 
   UsecaseResult create(TCreate request) {
     return guarded(() {
-      validate(!request.tenantId.isEmpty, "Tenant ID is required");
-      auto entity = build(request);
-      entity.createdBy = request.actor;
-      entity.updatedBy = request.actor;
-      repo.save(entity);
-      synchronize(entity, "created");
+      validate(!request.tenantId.isNull, "Tenant ID is required");
+      TEntity entity;
+      repos.batch.run(() {
+        entity = build(request);
+        entity.createdBy = request.actor;
+        entity.updatedBy = request.actor;
+        repo.save(entity);
+        synchronize(entity, "created");
+      });
       return succeeded(entity.id.value, kindLabel ~ " '" ~ entity.name ~ "' created");
     });
   }
@@ -118,9 +121,12 @@ abstract class ResourceUseCase(TEntity, TId, TCreate, TUpdate) : IManageResource
   UsecaseResult remove(TenantId tenantId, TId id, UserId actor) {
     return guarded(() {
       auto entity = require(tenantId, id);
-      beforeRemove(entity);
       auto manifest = render(entity);
-      repo.remove(entity);
+      repos.batch.run(() {
+        beforeRemove(entity);
+        repo.remove(entity);
+      });
+      entity.updatedBy = actor;
       if (manifest.type == Json.Type.object)
         cluster.remove(environmentOf(entity), manifest["kind"].get!string,
           fieldString(manifest["metadata"], "namespace"), entity.name);
@@ -147,24 +153,24 @@ abstract class ResourceUseCase(TEntity, TId, TCreate, TUpdate) : IManageResource
   protected TEntity require(TenantId tenantId, TId id) {
     auto entity = repo.findById(tenantId, id);
     if (entity.isNull)
-      throw new KymaNotFoundException(kindLabel ~ " '" ~ id.value ~ "' not found");
+      throw new KymaNotFoundException(kindLabel ~ " '" ~ idText(id) ~ "' not found");
     return entity;
   }
 
   protected KymaEnvironment requireEnvironment(TenantId tenantId, KymaEnvironmentId id) {
-    validate(!id.isEmpty, "environmentId is required");
+    validate(!id.isNull, "environmentId is required");
     auto env = repos.environments.findById(tenantId, id);
     if (env.isNull)
-      throw new KymaNotFoundException("Environment '" ~ id.value ~ "' not found");
+      throw new KymaNotFoundException("Environment '" ~ idText(id) ~ "' not found");
     ensureState(env.status != EnvironmentStatus.error, "Environment '" ~ env.name ~ "' is in error state");
     return env;
   }
 
   protected KymaNamespace requireNamespace(TenantId tenantId, NamespaceId id) {
-    validate(!id.isEmpty, "namespaceId is required");
+    validate(!id.isNull, "namespaceId is required");
     auto ns = repos.namespaces.findById(tenantId, id);
     if (ns.isNull)
-      throw new KymaNotFoundException("Namespace '" ~ id.value ~ "' not found");
+      throw new KymaNotFoundException("Namespace '" ~ idText(id) ~ "' not found");
     ensureState(ns.status == NamespaceStatus.active, "Namespace '" ~ ns.name ~ "' is terminating");
     return ns;
   }
@@ -197,6 +203,7 @@ abstract class ResourceUseCase(TEntity, TId, TCreate, TUpdate) : IManageResource
     payload["tenantId"] = entity.tenantId.value;
     payload["id"] = entity.id.value;
     payload["name"] = entity.name;
+    payload["actor"] = idText(entity.updatedBy);
     payload["environmentId"] = environmentOf(entity).value;
     publisher.publish(topic ~ "." ~ verb.replace(" ", "-"), payload);
   }

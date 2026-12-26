@@ -8,4 +8,5 @@ module uim.platform.kyma.ports.gateways;
 
 public {
   import uim.platform.kyma.ports.gateways.cluster;
+  import uim.platform.kyma.ports.gateways.credentials;
 }

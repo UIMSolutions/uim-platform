@@ -22,6 +22,11 @@ enum KymaCollections : string {
   subscriptions = "subscriptions",
   modules = "modules",
   applications = "applications",
+  users = "users",
+  roles = "roles",
+  tenants = "tenants",
+  notifications = "notifications",
+  files = "files",
 }
 
 /// Version of the snapshot record layout. Increment on breaking changes.

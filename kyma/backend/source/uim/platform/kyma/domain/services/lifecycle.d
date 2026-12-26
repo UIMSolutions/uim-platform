@@ -15,6 +15,16 @@ mixin(ShowModule!());
 /// its target state. Each function returns true if the entity changed.
 /// (Pure domain rules — the reconcile use case decides when they apply.)
 
+/// True for the states a resource rests in (worth telling the users about).
+bool isSettled(string status) pure {
+  switch (status) {
+  case "running", "stopped", "ok", "ready", "active", "enabled", "disabled", "connected", "error", "failed":
+    return true;
+  default:
+    return false;
+  }
+}
+
 bool advance(ref KymaEnvironment e) {
   switch (e.status) {
   case EnvironmentStatus.provisioning, EnvironmentStatus.updating:

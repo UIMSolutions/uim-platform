@@ -11,6 +11,8 @@ public {
   import uim.platform.kyma.infrastructure.configuration;
   import uim.platform.kyma.infrastructure.container;
   import uim.platform.kyma.infrastructure.logging;
+  import uim.platform.kyma.infrastructure.messaging;
+  import uim.platform.kyma.infrastructure.monitoring;
   import uim.platform.kyma.infrastructure.security;
   import uim.platform.kyma.infrastructure.workers;
 }

@@ -7,11 +7,13 @@
 module uim.platform.kyma.ports.repositories;
 
 public {
+  import uim.platform.kyma.ports.repositories.access;
   import uim.platform.kyma.ports.repositories.api_rules;
   import uim.platform.kyma.ports.repositories.applications;
   import uim.platform.kyma.ports.repositories.bundle;
   import uim.platform.kyma.ports.repositories.environments;
   import uim.platform.kyma.ports.repositories.event_subscriptions;
+  import uim.platform.kyma.ports.repositories.files;
   import uim.platform.kyma.ports.repositories.functions;
   import uim.platform.kyma.ports.repositories.modules;
   import uim.platform.kyma.ports.repositories.namespaces;

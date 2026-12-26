@@ -21,7 +21,7 @@ class ManageServiceBindingsUseCase
   }
 
   override protected ServiceBinding build(CreateServiceBindingRequest r) {
-    validate(!r.parentId.isEmpty, "serviceInstanceId is required");
+    validate(!r.parentId.isNull, "serviceInstanceId is required");
     auto si = repos.serviceInstances.findById(r.tenantId, r.parentId);
     if (si.isNull)
       throw new KymaNotFoundException("Service instance '" ~ r.parentId.value ~ "' not found");

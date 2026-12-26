@@ -22,6 +22,8 @@ class Container {
   KymaRepositories repositories;
   IKymaEventPublisher publisher;
   RecordingClusterGateway cluster;
+  ICredentialService credentials;
+  protected NotificationService notificationCenter;
 
   // ── Driving ports ─────────────────────────────────────────────────────
   KymaPorts ports;
@@ -33,13 +35,15 @@ class Container {
   }
 
   protected void wirePersistence() {
+    auto batch = new SnapshotWriteBatch();
+    repositories.batch = batch;
     if (config.usesFileStorage)
       storage = new JsonFileSnapshotStorage(config.dataDir);
 
     auto store(TEntity, TId, TMapper)(string collection) {
       ITenantStore!(TEntity, TId) s = storage is null
         ? new TenantStore!(TEntity, TId)()
-        : new SnapshotTenantStore!(TEntity, TId, TMapper)(storage, collection);
+        : new SnapshotTenantStore!(TEntity, TId, TMapper)(storage, collection, batch);
       return s;
     }
 
@@ -62,8 +66,18 @@ class Container {
         store!(KymaModule, KymaModuleId, ModuleMapper)(KymaCollections.modules));
       applications = new ApplicationRepository(
         store!(KymaApplication, ApplicationId, ApplicationMapper)(KymaCollections.applications));
+      users = new UserRepository(store!(UserAccount, UserAccountId, UserMapper)(KymaCollections.users));
+      roles = new RoleRepository(store!(KymaRole, RoleId, RoleMapper)(KymaCollections.roles));
+      tenants = new TenantEntryRepository(store!(TenantEntry, TenantEntryId, TenantEntryMapper)(KymaCollections.tenants));
+      notifications = new NotificationRepository(
+        store!(KymaNotification, NotificationId, NotificationMapper)(KymaCollections.notifications));
+      files = new StoredFileRepository(store!(StoredFile, StoredFileId, StoredFileMapper)(KymaCollections.files));
+      fileContents = config.usesFileStorage ? cast(IFileStorage) new FilesystemFileStorage(config.fileStorageDir)
+        : new MemoryFileStorage();
     }
-    publisher = new LogEventPublisher();
+    notificationCenter = new NotificationService(repositories.notifications);
+    publisher = new FanOutEventPublisher([cast(IKymaEventPublisher) new LogEventPublisher(), notificationCenter]);
+    credentials = new Pbkdf2CredentialService(config.passwordIterations);
     cluster = new RecordingClusterGateway();
   }
 
@@ -82,6 +96,17 @@ class Container {
     ports.applications = new ManageApplicationsUseCase(r, publisher, cluster);
     ports.reconciler = new ReconcileUseCase(r, cascade, publisher);
     ports.statistics = new KymaStatisticsService(r);
+
+    auto tenants = new ManageTenantsUseCase(r, publisher, credentials, config.accessPolicy,
+      TenantId(config.defaultTenant));
+    ports.tenants = tenants;
+    ports.tenantDirectory = tenants;
+    ports.authentication = new AuthenticateUseCase(r, publisher, tenants, credentials, config.accessPolicy);
+    ports.users = new ManageUsersUseCase(r, publisher, tenants, credentials, config.accessPolicy);
+    ports.roles = new ManageRolesUseCase(r, publisher, tenants);
+    ports.notifications = notificationCenter;
+    ports.search = new SearchService(r);
+    ports.files = new ManageFilesUseCase(r, publisher, config.fileLimits);
   }
 }
 

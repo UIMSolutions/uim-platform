@@ -14,8 +14,8 @@
 ///   POST   /api/v1/<resource>/<id>/<action>          e.g. /event-subscriptions/<id>/pause
 ///   GET    /api/v1/statistics · POST /api/v1/reconcile · GET /api/v1/resources
 ///
-/// Errors: { "error": { "code": "...", "message": "..." } } with 400/404/409/422/500.
-/// Tenant / user come from the XSUAA token or the X-Tenant-Id / X-User-Id headers.
+/// Errors: { "error": { "code": "...", "message": "..." } } with 400/401/403/404/409/422/500.
+/// Tenant, user and permissions come from the SecurityGate.
 module uim.platform.kyma.presentation.http.controllers.resources;
 
 import vibe.http.router : URLRouter;
@@ -29,22 +29,25 @@ mixin(ShowModule!());
 
 class KymaRestController {
   protected ResourceRegistry registry;
-  protected string defaultTenant;
+  protected SecurityGate gate;
   protected string prefix;
 
-  this(ResourceRegistry registry, string defaultTenant, string prefix = "/api/v1") {
+  this(ResourceRegistry registry, SecurityGate gate, string prefix = "/api/v1") {
     this.registry = registry;
-    this.defaultTenant = defaultTenant;
+    this.gate = gate;
     this.prefix = prefix;
   }
 
   void registerRoutes(URLRouter router) {
-    router.get(prefix ~ "/resources", &handleCatalog);
-    router.get(prefix ~ "/statistics", (req, res) => guard(res, () {
-      writeJson(res, 200, registry.statistics(identityOf(req).tenantId));
+    router.get(prefix ~ "/resources", (req, res) => respond(res, () {
+      gate.identify(req);
+      handleCatalog(req, res);
     }));
-    router.post(prefix ~ "/reconcile", (req, res) => guard(res, () {
-      writeJson(res, 200, registry.reconcile(identityOf(req).tenantId));
+    router.get(prefix ~ "/statistics", (req, res) => respond(res, () {
+      writeJson(res, 200, registry.statistics(gate.identify(req).tenantId));
+    }));
+    router.post(prefix ~ "/reconcile", (req, res) => respond(res, () {
+      writeJson(res, 200, registry.reconcile(gate.identify(req)));
     }));
     foreach (adapter; registry.adapters)
       registerResource(router, adapter);
@@ -54,53 +57,49 @@ class KymaRestController {
   protected void registerResource(URLRouter router, IResourceAdapter adapter) {
     auto base = prefix ~ "/" ~ adapter.path;
 
-    router.get(base, (req, res) => guard(res, () {
+    router.get(base, (req, res) => respond(res, () {
       string[string] filters;
       foreach (key, value; req.query.byKeyValue)
         if (!key.startsWith("$"))
           filters[key] = value;
-      auto items = adapter.list(identityOf(req).tenantId, filters);
-      auto arr = Json.emptyArray;
-      foreach (i; items)
-        arr ~= i;
-      writeJson(res, 200, Json.emptyObject.set("items", arr).set("count", items.length));
+      auto items = adapter.list(gate.identify(req).tenantId, filters);
+      writeJson(res, 200, itemsJson(items));
     }));
 
-    router.post(base, (req, res) => guard(res, () {
-      auto created = adapter.create(identityOf(req), body(req));
+    router.post(base, (req, res) => respond(res, () {
+      auto created = adapter.create(gate.identify(req), jsonBody(req));
       res.headers["Location"] = base ~ "/" ~ created["id"].get!string;
       writeJson(res, 201, created);
     }));
 
-    router.get(base ~ "/:id", (req, res) => guard(res, () {
-      auto row = adapter.get(identityOf(req).tenantId, req.params["id"]);
+    router.get(base ~ "/:id", (req, res) => respond(res, () {
+      auto row = adapter.get(gate.identify(req).tenantId, req.params["id"]);
       if (row.type == Json.Type.null_)
         throw new ResourceError(404, "NotFound", adapter.typeName ~ " '" ~ req.params["id"] ~ "' not found");
       writeJson(res, 200, row);
     }));
 
-    auto updateHandler = (HTTPServerRequest req, HTTPServerResponse res) => guard(res, () {
-      writeJson(res, 200, adapter.update(identityOf(req), req.params["id"], body(req)));
+    auto updateHandler = (HTTPServerRequest req, HTTPServerResponse res) => respond(res, () {
+      writeJson(res, 200, adapter.update(gate.identify(req), req.params["id"], jsonBody(req)));
     });
     router.patch(base ~ "/:id", updateHandler);
     router.put(base ~ "/:id", updateHandler);
 
-    router.delete_(base ~ "/:id", (req, res) => guard(res, () {
-      adapter.remove(identityOf(req), req.params["id"]);
-      res.statusCode = 204;
-      res.writeVoidBody();
+    router.delete_(base ~ "/:id", (req, res) => respond(res, () {
+      adapter.remove(gate.identify(req), req.params["id"]);
+      writeNothing(res);
     }));
 
-    router.get(base ~ "/:id/manifest", (req, res) => guard(res, () {
-      auto m = adapter.manifest(identityOf(req).tenantId, req.params["id"]);
+    router.get(base ~ "/:id/manifest", (req, res) => respond(res, () {
+      auto m = adapter.manifest(gate.identify(req).tenantId, req.params["id"]);
       if (m.type == Json.Type.null_)
         throw new ResourceError(404, "NotFound", "No manifest for " ~ adapter.typeName ~ " '" ~ req.params["id"] ~ "'");
       writeJson(res, 200, m);
     }));
 
-    router.post(base ~ "/:id/:action", (req, res) => guard(res, () {
-      auto params = req.contentType == "application/json" ? body(req) : Json.emptyObject;
-      writeJson(res, 200, adapter.invoke(identityOf(req), req.params["id"], req.params["action"], params));
+    router.post(base ~ "/:id/:action", (req, res) => respond(res, () {
+      auto params = req.contentType == "application/json" ? jsonBody(req) : Json.emptyObject;
+      writeJson(res, 200, adapter.invoke(gate.identify(req), req.params["id"], req.params["action"], params));
     }));
   }
 
@@ -133,45 +132,5 @@ class KymaRestController {
         .set("actions", actions);
     }
     writeJson(res, 200, Json.emptyObject.set("items", list));
-  }
-
-  // ── helpers ────────────────────────────────────────────────────────────
-
-  protected RequestIdentity identityOf(HTTPServerRequest req) {
-    return resolveIdentity(req.headers.get("Authorization", ""), req.headers.get("X-Tenant-Id", ""),
-      req.headers.get("X-User-Id", ""), defaultTenant);
-  }
-
-  protected static Json body(HTTPServerRequest req) {
-    Json b;
-    try
-      b = req.json;
-    catch (Exception e)
-      throw new ResourceError(400, "InvalidPayload", "Request body is not valid JSON: " ~ e.msg);
-    if (b.type == Json.Type.undefined || b.type == Json.Type.null_)
-      return Json.emptyObject;
-    if (b.type != Json.Type.object)
-      throw new ResourceError(400, "InvalidPayload", "Request body must be a JSON object");
-    return b;
-  }
-
-  protected static void guard(HTTPServerResponse res, scope void delegate() @safe action) {
-    try
-      action();
-    catch (ResourceError e)
-      writeError(res, e.status, e.code, e.msg);
-    catch (Exception e) {
-      logError("kyma rest: %s", e.msg);
-      writeError(res, 500, "InternalError", e.msg);
-    }
-  }
-
-  protected static void writeJson(HTTPServerResponse res, int status, Json payload) {
-    res.writeBody(payload.toString, status, "application/json; charset=utf-8");
-  }
-
-  protected static void writeError(HTTPServerResponse res, int status, string code, string message) {
-    auto err = Json.emptyObject.set("code", code).set("message", message);
-    writeJson(res, status, Json.emptyObject.set("error", err));
   }
 }

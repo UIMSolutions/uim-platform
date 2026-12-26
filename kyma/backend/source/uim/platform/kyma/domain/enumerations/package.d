@@ -7,6 +7,7 @@
 module uim.platform.kyma.domain.enumerations;
 
 public {
+  import uim.platform.kyma.domain.enumerations.access;
   import uim.platform.kyma.domain.enumerations.applications;
   import uim.platform.kyma.domain.enumerations.environment;
   import uim.platform.kyma.domain.enumerations.eventing;

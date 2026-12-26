@@ -7,5 +7,6 @@
 module uim.platform.kyma.ports.services;
 
 public {
+  import uim.platform.kyma.ports.services.shell;
   import uim.platform.kyma.ports.services.statistics;
 }

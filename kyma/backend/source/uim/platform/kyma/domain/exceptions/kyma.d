@@ -15,10 +15,31 @@ mixin(ShowModule!());
 /// HTTP-like status a driving adapter should report.
 class KymaException : Exception {
   int status;
+  /// Stable error code for clients (translation); "" = derived from the status.
+  string code;
 
   this(string msg, int status = 400, string file = __FILE__, size_t line = __LINE__) pure nothrow {
     super(msg, file, line);
     this.status = status;
+  }
+
+  T withCode(this T)(string code) {
+    this.code = code;
+    return cast(T) this;
+  }
+}
+
+/// The caller could not be authenticated.
+class KymaUnauthorizedException : KymaException {
+  this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow {
+    super(msg, 401, file, line);
+  }
+}
+
+/// The caller lacks a permission.
+class KymaForbiddenException : KymaException {
+  this(string msg, string file = __FILE__, size_t line = __LINE__) pure nothrow {
+    super(msg, 403, file, line);
   }
 }
 

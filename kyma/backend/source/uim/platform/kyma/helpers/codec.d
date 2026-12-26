@@ -11,7 +11,7 @@
 ///
 /// Field conventions:
 ///   * a trailing "_" is dropped from the JSON key (`version_` → "version")
-///   * `long` fields whose name ends in "At" are timestamps
+///   * `long` fields whose name ends in "At" and all `SysTime` fields are timestamps
 ///   * strongly typed ids (structs with a `string value` and `isNull`) are strings
 ///   * enums are written by name (see helpers.enums)
 ///   * arrays of `{key, value}` structs also accept an object map or "k=v,k2=v2"
@@ -27,15 +27,18 @@ import std.string : endsWith, split, strip, indexOf, toUpper;
 import std.array : array, appender;
 import std.ascii : isUpper;
 import vibe.data.json : Json, parseJsonString;
+import std.datetime.systime : SysTime;
+import std.datetime.timezone : UTC;
 import uim.platform.kyma.helpers.enums;
+import uim.platform.kyma.helpers.ids;
 import uim.platform.kyma.helpers.json;
 import uim.platform.kyma.helpers.time;
 
 @safe:
 
-/// A strongly typed id (IdTemplate).
-enum bool isIdType(T) = is(T == struct) && is(typeof(T.init.value) == string)
-  && __traits(hasMember, T, "isNull");
+/// A strongly typed id: `value` is a string field or accessor.
+enum bool isIdType(T) = is(T == struct) && __traits(hasMember, T, "isNull")
+  && __traits(compiles, { string text = T.init.value; });
 
 /// A `{ string key; string value; }` pair.
 enum bool isKeyValue(T) = is(T == struct) && FieldNameTuple!T.length == 2
@@ -77,8 +80,10 @@ private Json encodeValue(T)(const T v, bool isoTimes, bool timeField) {
     return Json(cast(long) v);
   } else static if (isFloatingPoint!U)
     return Json(cast(double) v);
+  else static if (is(U == SysTime))
+    return isoTimes ? isoTime(v.stdTime) : Json(v.stdTime);
   else static if (isIdType!U)
-    return Json(v.value);
+    return Json(idText(v));
   else static if (is(U == E[], E)) {
     auto arr = Json.emptyArray;
     foreach (e; v)
@@ -130,8 +135,10 @@ private void decodeInto(T)(ref T target, Json v, bool timeField) {
     auto s = jsonText(v);
     if (s.length)
       target = s.to!T;
+  } else static if (is(T == SysTime)) {
+    target = SysTime(v.type == Json.Type.string ? parseIsoTime(v.get!string) : jsonLong(v), UTC());
   } else static if (isIdType!T) {
-    target = T(jsonText(v));
+    target = idOf!T(jsonText(v));
   } else static if (is(T == E[], E)) {
     static if (is(E == string)) {
       target = jsonStrings(v);
@@ -278,6 +285,8 @@ FieldInfo[] describe(T)() if (is(T == struct)) {
         f.kind = ValueKind.text;
       else static if (is(F == bool))
         f.kind = ValueKind.boolean;
+      else static if (is(F == SysTime))
+        f.kind = ValueKind.dateTime;
       else static if (isIntegral!F)
         f.kind = isTimeField(name) ? ValueKind.dateTime : ValueKind.integer;
       else static if (is(F == E[], E)) {

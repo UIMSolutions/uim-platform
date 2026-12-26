@@ -13,21 +13,22 @@ mixin(ShowModule!());
 
 @safe:
 
-/// Background task: periodically runs the reconciler for the configured tenants
+/// Background task: periodically runs the reconciler for all active tenants
 /// (inside the vibe.d event loop of the HTTP server).
 class ReconcileWorker {
   protected IReconcileUseCase useCase;
-  protected string[] tenants;
+  protected TenantId[] delegate() @safe tenants;
   protected Timer timer;
 
-  this(IReconcileUseCase useCase, string[] tenants) {
+  /// `tenants` is asked before every run, so new tenants join and suspended ones leave.
+  this(IReconcileUseCase useCase, TenantId[] delegate() @safe tenants) {
     this.useCase = useCase;
     this.tenants = tenants;
   }
 
   /// Start the periodic run. Does nothing if intervalSeconds <= 0.
   void start(int intervalSeconds) {
-    if (intervalSeconds <= 0 || tenants.length == 0)
+    if (intervalSeconds <= 0)
       return;
     timer = setTimer(intervalSeconds.seconds, () nothrow @safe {
       try
@@ -35,15 +36,18 @@ class ReconcileWorker {
       catch (Exception e)
         logError("kyma: reconciliation failed: %s", e.msg);
     }, true);
-    logInfo("kyma: reconciler every %d s for %s", intervalSeconds, tenants);
+    logInfo("kyma: reconciler every %d s", intervalSeconds);
   }
 
   /// Reconcile all tenants once.
   void runOnce() {
-    foreach (t; tenants) {
-      auto report = useCase.reconcile(TenantId(t));
-      foreach (change; report.changes)
-        logInfo("kyma: [%s] %s", t, change);
+    foreach (t; tenants()) {
+      try {
+        auto report = useCase.reconcile(t);
+        foreach (change; report.changes)
+          logInfo("kyma: [%s] %s", idText(t), change);
+      } catch (Exception e) // one tenant must not stop the others
+        logError("kyma: [%s] reconciliation failed: %s", idText(t), e.msg);
     }
   }
 

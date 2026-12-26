@@ -22,4 +22,15 @@ struct KymaRepositories {
   IEventSubscriptionRepository subscriptions;
   IModuleRepository modules;
   IApplicationRepository applications;
+
+  IUserRepository users;
+  IRoleRepository roles;
+  ITenantEntryRepository tenants;
+  INotificationRepository notifications;
+
+  IStoredFileRepository files; /// metadata
+  IFileStorage fileContents;
+
+  /// Groups the writes of a use case.
+  IWriteBatch batch;
 }

@@ -8,7 +8,7 @@
 /// and the CLI through the configured snapshot storage.
 ///
 /// Only compiled when gtk-d is a dependency (dub --config=gui).
-module uim.platform.kyma.presentation.gui.window;
+module uim.platform.kyma.presentation.gtk.window;
 
 version (Have_gtk_d):
 
@@ -161,8 +161,7 @@ class KymaWindow : MainWindow {
     super("Kyma Runtime");
     this.registry = registry;
     this.config = config;
-    who.tenantId = TenantId(tenantId);
-    who.userId = UserId("gui");
+    who = RequestIdentity.local(tenantId, "gui");
     who.userName = "gui";
     setDefaultSize(1320, 780);
     setPosition(GtkWindowPosition.CENTER);
@@ -204,7 +203,7 @@ class KymaWindow : MainWindow {
 
     auto reconcile = new Button("Reconcile");
     reconcile.addOnClicked((Button _) => guarded(() {
-        auto r = registry.reconcile(who.tenantId);
+        auto r = registry.reconcile(who);
         refreshAll();
         status.push(0, "Reconciled: %d of %d resource(s) advanced".format(r["advanced"].get!long, r["examined"].get!long));
       }));
@@ -214,7 +213,10 @@ class KymaWindow : MainWindow {
     tenantEntry.setPlaceholderText("tenant");
     tenantEntry.setWidthChars(14);
     tenantEntry.addOnActivate((Entry e) {
-      who.tenantId = TenantId(e.getText().strip);
+      auto text = e.getText().strip;
+      if (text.length == 0)
+        return;
+      who.tenantId = TenantId(text);
       refreshAll();
     });
     header.packStart(new Label("Tenant"));

@@ -3,9 +3,26 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Desktop GUI integration (GtkD 3). Only available in the "gui" dub configuration.
-module uim.platform.kyma.presentation.gui;
+/// Repository of the metadata of stored files.
+module uim.platform.kyma.persistence.repositories.files;
 
-version (Have_gtk_d) {
-  public import uim.platform.kyma.presentation.gui.window;
+import uim.platform.kyma;
+
+mixin(ShowModule!());
+
+@safe:
+
+class StoredFileRepository : KymaRepository!(StoredFile, StoredFileId), IStoredFileRepository {
+  this() {
+    super();
+  }
+
+  this(ITenantStore!(StoredFile, StoredFileId) store) {
+    super(store);
+  }
+}
+
+///
+unittest {
+  assert(tenantRepositoryTest(new StoredFileRepository()));
 }

@@ -16,35 +16,60 @@ mixin(ShowModule!());
 
 /// A Kyma runtime (managed Kubernetes cluster).
 struct KymaEnvironmentId {
-  mixin(IdTemplate);
+  mixin(IdStringTemplate);
 }
 
 /// The Gardener shoot cluster behind an environment.
 struct ClusterId {
-  mixin(IdTemplate);
+  mixin(IdStringTemplate);
 }
 
 /// A Kubernetes namespace inside an environment.
 struct NamespaceId {
-  mixin(IdTemplate);
+  mixin(IdStringTemplate);
 }
 
 /// A serverless function (Function CR).
 struct ServerlessFunctionId {
-  mixin(IdTemplate);
+  mixin(IdStringTemplate);
 }
 
 /// An API rule (APIRule CR).
 struct ApiRuleId {
-  mixin(IdTemplate);
+  mixin(IdStringTemplate);
 }
 
 /// An eventing subscription (Subscription CR).
 struct EventSubscriptionId {
-  mixin(IdTemplate);
+  mixin(IdStringTemplate);
 }
 
 /// A Kyma module in an environment.
 struct KymaModuleId {
-  mixin(IdTemplate);
+  mixin(IdStringTemplate);
+}
+
+/// A user of the built-in login (the lower case user name).
+struct UserAccountId {
+  mixin(IdStringTemplate);
+}
+
+/// A file of the file storage.
+struct StoredFileId {
+  mixin(IdStringTemplate);
+}
+
+/// A role (a named set of scopes).
+struct RoleId {
+  mixin(IdStringTemplate);
+}
+
+/// A registered tenant (its id equals the TenantId of its data).
+struct TenantEntryId {
+  mixin(IdStringTemplate);
+}
+
+/// An entry of the notification centre.
+struct NotificationId {
+  mixin(IdStringTemplate);
 }

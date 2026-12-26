@@ -5,7 +5,8 @@
 *****************************************************************************************************************/
 module uim.platform.kyma.persistence.storages.json_file;
 
-import std.file : exists, mkdirRecurse, readText, rename, timeLastModified, write;
+import std.conv : octal;
+import std.file : exists, mkdirRecurse, readText, rename, setAttributes, timeLastModified, write;
 import std.path : buildPath;
 import uim.platform.kyma;
 
@@ -50,7 +51,9 @@ class JsonFileSnapshotStorage : ISnapshotStorage {
     auto path = pathOf(collection);
     auto tmp = path ~ ".tmp";
     () @trusted {
-      write(tmp, snapshot.toPrettyString);
+      write(tmp, snapshot.toString);
+      version (Posix) // snapshots include password hashes
+        setAttributes(tmp, octal!600);
       rename(tmp, path);
     }();
   }

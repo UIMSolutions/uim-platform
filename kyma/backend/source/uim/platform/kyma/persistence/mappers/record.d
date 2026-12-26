@@ -34,6 +34,11 @@ alias ServiceBindingMapper = RecordMapper!ServiceBinding;
 alias EventSubscriptionMapper = RecordMapper!EventSubscription;
 alias ModuleMapper = RecordMapper!KymaModule;
 alias ApplicationMapper = RecordMapper!KymaApplication;
+alias UserMapper = RecordMapper!UserAccount;
+alias RoleMapper = RecordMapper!KymaRole;
+alias TenantEntryMapper = RecordMapper!TenantEntry;
+alias NotificationMapper = RecordMapper!KymaNotification;
+alias StoredFileMapper = RecordMapper!StoredFile;
 
 ///
 unittest {

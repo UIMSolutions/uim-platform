@@ -21,9 +21,11 @@ class SnapshotTenantStore(TEntity, TId, TMapper) : TenantStore!(TEntity, TId) {
   protected ISnapshotStorage _storage;
   protected string _collection;
   protected long _revision = -1;
+  protected SnapshotWriteBatch _batch;
 
-  this(ISnapshotStorage storage, string collection) {
+  this(ISnapshotStorage storage, string collection, SnapshotWriteBatch batch = null) {
     super();
+    _batch = batch is null ? new SnapshotWriteBatch() : batch;
     _storage = storage;
     _collection = collection;
     refresh();
@@ -31,6 +33,8 @@ class SnapshotTenantStore(TEntity, TId, TMapper) : TenantStore!(TEntity, TId) {
 
   /// Reload from storage if the revision changed.
   void refresh() {
+    if (_batch.isPending(_collection))
+      return; // memory is ahead of the storage
     auto rev = _storage.revision(_collection);
     if (rev == _revision)
       return;
@@ -50,8 +54,12 @@ class SnapshotTenantStore(TEntity, TId, TMapper) : TenantStore!(TEntity, TId) {
     _revision = rev;
   }
 
-  /// Write the whole collection to storage.
+  /// Write the collection now, or once at the end of the running batch.
   void persist() {
+    _batch.write(_collection, &writeSnapshot);
+  }
+
+  protected void writeSnapshot() {
     SnapshotEnvelope env;
     env.collection = _collection;
     foreach (tenantId, byId; _entities)
@@ -169,4 +177,15 @@ unittest {
 
   b.remove(tenant, ns.id);
   assert(a.count(tenant) == 0); // a reloads after b's change
+
+  // a batch writes a collection once, reads inside it see the changes
+  auto batch = new SnapshotWriteBatch();
+  auto c = new SnapshotTenantStore!(KymaNamespace, NamespaceId, NamespaceMapper)(storage, KymaCollections.namespaces, batch);
+  auto before = storage.revision(KymaCollections.namespaces);
+  batch.run(() {
+    foreach (i; 0 .. 5)
+      c.save(KymaNamespace(tenant));
+    assert(c.count(tenant) == 5 && storage.revision(KymaCollections.namespaces) == before);
+  });
+  assert(storage.revision(KymaCollections.namespaces) == before + 1 && a.count(tenant) == 5);
 }

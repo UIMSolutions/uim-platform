@@ -9,7 +9,7 @@
 module gui;
 
 import uim.platform.kyma;
-import uim.platform.kyma.presentation.gui;
+import uim.platform.kyma.presentation.gtk;
 
 version (unittest) {
 } else {

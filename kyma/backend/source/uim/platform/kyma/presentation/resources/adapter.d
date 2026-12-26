@@ -59,9 +59,11 @@ interface IResourceAdapter {
   string typeName(); /// OData entity type, e.g. "Function"
   string title(); /// human readable plural
   string parentField(); /// payload field naming the parent on create ("" = none)
+  string writeScope(); /// scope needed for changes and actions
 
   FieldInfo[] fields(); /// payload fields
   FieldInfo[] inputFields(); /// fields accepted on create (parent + spec)
+  Json defaults(); /// values of a new resource
   RecordTypeInfo[] recordTypes(); /// structured field types (OData complex types)
   ResourceColumn[] columns();
   ResourceAction[] actions();
@@ -86,9 +88,11 @@ class ResourceAdapter(TEntity, TId, TCreate, TUpdate) : IResourceAdapter {
 
   protected Port port;
   protected string _path, _setName, _typeName, _title, _parentField;
+  protected string _writeScope = developerScope;
   protected ResourceColumn[] _columns;
   protected ResourceAction[] _actions;
   protected ActionHandler[string] _handlers;
+  protected FieldInfo[] _fields;
 
   this(Port port, string path, string setName, string typeName, string title, string parentField) {
     this.port = port;
@@ -102,6 +106,12 @@ class ResourceAdapter(TEntity, TId, TCreate, TUpdate) : IResourceAdapter {
   /// Fluent configuration.
   typeof(this) column(string header, string field) {
     _columns ~= ResourceColumn(header, field);
+    return this;
+  }
+
+  /// ditto
+  typeof(this) writableBy(string scope_) {
+    _writeScope = scope_;
     return this;
   }
 
@@ -132,8 +142,15 @@ class ResourceAdapter(TEntity, TId, TCreate, TUpdate) : IResourceAdapter {
     return _parentField;
   }
 
+  string writeScope() {
+    return _writeScope;
+  }
+
+  /// Described once: lists and queries ask for it per request.
   FieldInfo[] fields() {
-    return describe!TEntity();
+    if (_fields is null)
+      _fields = describe!TEntity();
+    return _fields;
   }
 
   FieldInfo[] inputFields() {
@@ -141,6 +158,10 @@ class ResourceAdapter(TEntity, TId, TCreate, TUpdate) : IResourceAdapter {
     if (_parentField.length > 0)
       result ~= FieldInfo(_parentField, ValueKind.text, fieldLabel(_parentField));
     return result ~ describe!TSpec();
+  }
+
+  Json defaults() {
+    return encode(TSpec.init, true);
   }
 
   RecordTypeInfo[] recordTypes() {
@@ -166,18 +187,14 @@ class ResourceAdapter(TEntity, TId, TCreate, TUpdate) : IResourceAdapter {
   }
 
   Json[] list(TenantId tenantId, string[string] filters = null) {
-    auto names = fields().map!(f => f.name).array;
-    Json[] rows;
-    foreach (entity; port.list(tenantId)) {
-      auto row = payload(entity);
-      bool keep = true;
-      foreach (key, value; filters)
-        if (names.canFind(key) && jsonText(member(row, key)) != value)
-          keep = false;
-      if (keep)
-        rows ~= row;
-    }
-    return rows;
+    string[string] known; // unknown fields are ignored
+    foreach (key, value; filters)
+      if (fields.any!(f => f.name == key))
+        known[key] = value;
+    auto rows = port.list(tenantId).map!(e => payload(e));
+    if (known.length == 0)
+      return rows.array;
+    return rows.filter!(row => known.byKeyValue.all!(f => jsonText(member(row, f.key)) == f.value)).array;
   }
 
   Json get(TenantId tenantId, string id) {
@@ -199,6 +216,7 @@ class ResourceAdapter(TEntity, TId, TCreate, TUpdate) : IResourceAdapter {
   // ── writing ────────────────────────────────────────────────────────────
 
   Json create(RequestIdentity who, Json body) {
+    who.require(_writeScope);
     TCreate request;
     request.tenantId = who.tenantId;
     request.actor = who.userId;
@@ -212,6 +230,7 @@ class ResourceAdapter(TEntity, TId, TCreate, TUpdate) : IResourceAdapter {
   }
 
   Json update(RequestIdentity who, string id, Json patch) {
+    who.require(_writeScope);
     auto current = port.get(who.tenantId, TId(id));
     if (current.isNull)
       throw new ResourceError(404, "NotFound", _typeName ~ " '" ~ id ~ "' not found");
@@ -225,10 +244,12 @@ class ResourceAdapter(TEntity, TId, TCreate, TUpdate) : IResourceAdapter {
   }
 
   void remove(RequestIdentity who, string id) {
+    who.require(_writeScope);
     checked(port.remove(who.tenantId, TId(id), who.userId));
   }
 
   Json invoke(RequestIdentity who, string id, string action, Json parameters) {
+    who.require(_writeScope);
     auto handler = action in _handlers;
     if (handler is null)
       throw new ResourceError(404, "NotFound", _typeName ~ " has no action '" ~ action ~ "'");

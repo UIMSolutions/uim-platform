@@ -7,10 +7,12 @@
 module uim.platform.kyma.ports.usecases;
 
 public {
+  import uim.platform.kyma.ports.usecases.access;
   import uim.platform.kyma.ports.usecases.api_rules;
   import uim.platform.kyma.ports.usecases.applications;
   import uim.platform.kyma.ports.usecases.environments;
   import uim.platform.kyma.ports.usecases.event_subscriptions;
+  import uim.platform.kyma.ports.usecases.files;
   import uim.platform.kyma.ports.usecases.functions;
   import uim.platform.kyma.ports.usecases.modules;
   import uim.platform.kyma.ports.usecases.namespaces;

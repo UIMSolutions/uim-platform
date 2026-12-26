@@ -17,6 +17,9 @@
 ///   POST   <base>/Reconcile                unbound action
 ///   POST   <base>/<Action><Type>           unbound actions, e.g. PauseEventSubscription {"id": "..."}
 ///
+/// The service document and $metadata are public (they hold no data); everything
+/// else passes the SecurityGate.
+///
 /// $batch is not supported — configure the UI5 model with groupId "$direct".
 module uim.platform.kyma.presentation.odata.controller;
 
@@ -77,14 +80,14 @@ class KymaODataController {
   protected ResourceRegistry registry;
   protected ODataServiceModel model;
   protected string basePath;
-  protected string defaultTenant;
+  protected SecurityGate gate;
   protected string metadataXml;
 
-  this(ResourceRegistry registry, string basePath, string defaultTenant) {
+  this(ResourceRegistry registry, string basePath, SecurityGate gate) {
     this.registry = registry;
     this.model = kymaODataModel(registry);
     this.basePath = basePath.stripRight("/");
-    this.defaultTenant = defaultTenant;
+    this.gate = gate;
     this.metadataXml = buildMetadataXml(model);
   }
 
@@ -110,6 +113,10 @@ class KymaODataController {
   }
 
   void handle(HTTPServerRequest req, HTTPServerResponse res) {
+    reportingErrors(() => dispatch(req, res), (status, code, message) => writeError(res, status, code, message));
+  }
+
+  protected void dispatch(HTTPServerRequest req, HTTPServerResponse res) {
     try {
       auto path = urlDecode(req.requestPath.toString[basePath.length .. $]);
       auto resource = parseResourcePath(path);
@@ -118,13 +125,12 @@ class KymaODataController {
       if (resource.name.length == 0)
         return handleServiceDocument(req, res);
 
-      auto identity = resolveIdentity(req.headers.get("Authorization", ""),
-        req.headers.get("X-Tenant-Id", ""), req.headers.get("X-User-Id", ""), defaultTenant);
+      auto identity = gate.identify(req);
 
       // unbound actions
       if (resource.name == "Reconcile") {
         requirePost(req, resource.name);
-        auto payload = registry.reconcile(identity.tenantId);
+        auto payload = registry.reconcile(identity);
         payload["@odata.context"] = "$metadata#" ~ model.qualified("ReconcileResult");
         return writeJson(res, 200, payload);
       }
@@ -184,14 +190,8 @@ class KymaODataController {
       default:
         throw new ResourceError(405, "MethodNotAllowed", "Method not allowed");
       }
-    } catch (ResourceError e) {
-      writeError(res, e.status, e.code, e.msg);
-    } catch (ODataQueryException e) {
-      writeError(res, 400, "InvalidQuery", e.msg);
-    } catch (Exception e) {
-      logError("kyma odata: %s", e.msg);
-      writeError(res, 500, "InternalError", e.msg);
-    }
+    } catch (ODataQueryException e)
+      throw new ResourceError(400, "InvalidQuery", e.msg);
   }
 
   protected void readCollection(HTTPServerRequest req, HTTPServerResponse res,
@@ -231,15 +231,7 @@ class KymaODataController {
   }
 
   protected Json requestBody(HTTPServerRequest req) {
-    Json body;
-    try
-      body = req.json;
-    catch (Exception e)
-      throw new ResourceError(400, "InvalidPayload", "Request body is not valid JSON: " ~ e.msg);
-    if (body.type == Json.Type.undefined || body.type == Json.Type.null_)
-      return Json.emptyObject;
-    if (body.type != Json.Type.object)
-      throw new ResourceError(400, "InvalidPayload", "Request body must be a JSON object");
+    auto body = jsonBody(req);
     // drop OData control information ("@odata.etag", ...)
     auto clean = Json.emptyObject;
     foreach (k, v; body.get!(Json[string]))
@@ -263,6 +255,7 @@ class KymaODataController {
 
   protected static void writeJson(HTTPServerResponse res, int status, Json payload) {
     res.headers["OData-Version"] = "4.0";
+    res.headers["Cache-Control"] = "no-store";
     res.writeBody(payload.toString, status, "application/json;odata.metadata=minimal");
   }
 

@@ -8,5 +8,7 @@ module uim.platform.kyma.application.services;
 
 public {
   import uim.platform.kyma.application.services.cascade;
+  import uim.platform.kyma.application.services.notifications;
+  import uim.platform.kyma.application.services.search;
   import uim.platform.kyma.application.services.statistics;
 }

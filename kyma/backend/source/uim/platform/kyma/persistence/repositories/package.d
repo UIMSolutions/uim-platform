@@ -7,11 +7,13 @@
 module uim.platform.kyma.persistence.repositories;
 
 public {
+  import uim.platform.kyma.persistence.repositories.access;
   import uim.platform.kyma.persistence.repositories.api_rules;
   import uim.platform.kyma.persistence.repositories.applications;
   import uim.platform.kyma.persistence.repositories.base;
   import uim.platform.kyma.persistence.repositories.environments;
   import uim.platform.kyma.persistence.repositories.event_subscriptions;
+  import uim.platform.kyma.persistence.repositories.files;
   import uim.platform.kyma.persistence.repositories.functions;
   import uim.platform.kyma.persistence.repositories.modules;
   import uim.platform.kyma.persistence.repositories.namespaces;

@@ -7,4 +7,5 @@ module uim.platform.kyma.infrastructure.configuration;
 
 public {
   import uim.platform.kyma.infrastructure.configuration.config;
+  import uim.platform.kyma.infrastructure.configuration.listeners;
 }

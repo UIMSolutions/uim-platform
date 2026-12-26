@@ -3,88 +3,62 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
+/// Who is calling: the verified identity of a request.
 module uim.platform.kyma.infrastructure.security.identity;
 
-import std.base64 : Base64URLNoPadding;
 import uim.platform.kyma;
 
 mixin(ShowModule!());
 
 @safe:
 
-/// Who is calling, derived from the request.
 struct RequestIdentity {
   TenantId tenantId;
   UserId userId;
   string userName;
   string[] scopes;
-  /// True if the values were taken from a bearer token (XSUAA JWT).
-  bool fromToken;
-}
+  /// The account of the built-in login (isNull in xsuaa and open mode).
+  UserAccount account;
 
-/// Decode the claims (payload) of a JWT.
-///
-/// SECURITY: this does NOT verify the token signature. Claims are only trusted
-/// as much as the X-Tenant-Id header: behind the approuter the token has already
-/// been validated by XSUAA, but a directly reachable backend must validate the
-/// signature (XSUAA verification key / JWKS) before relying on these claims.
-Json decodeJwtClaims(string token) {
-  auto parts = token.split(".");
-  if (parts.length != 3)
-    return Json.undefined;
-  try {
-    auto bytes = Base64URLNoPadding.decode(parts[1].stripRight("="));
-    auto payload = (() @trusted => cast(string) bytes)();
-    return parseJsonString(payload);
-  } catch (Exception) {
-    return Json.undefined;
+  bool has(string scope_) const {
+    return scopes.canFind(scope_);
+  }
+
+  /// The caller for the use cases.
+  KymaCaller caller() const {
+    return KymaCaller(tenantId, userId, scopes.dup);
+  }
+
+  void require(string scope_) const {
+    caller.require(scope_);
+  }
+
+  /// A trusted local adapter (CLI, GUI) with all scopes.
+  static RequestIdentity local(string tenant, string user) {
+    RequestIdentity who;
+    who.tenantId = idOf!TenantId(tenant);
+    who.userId = idOf!UserId(user);
+    who.userName = user;
+    who.scopes = knownScopes.dup;
+    return who;
   }
 }
 
-/// Resolve the caller identity from (in this order) an XSUAA bearer token
-/// (zid / user_name / scope claims) or the X-Tenant-Id / X-User-Id headers.
-RequestIdentity resolveIdentity(string authorizationHeader, string tenantHeader,
-    string userHeader, string defaultTenant) {
-  RequestIdentity identity;
-
-  if (authorizationHeader.startsWith("Bearer ")) {
-    auto claims = decodeJwtClaims(authorizationHeader["Bearer ".length .. $].strip);
-    if (claims.type == Json.Type.object) {
-      identity.fromToken = true;
-      identity.tenantId = TenantId(claims.fieldString("zid"));
-      identity.userName = claims.fieldString("user_name");
-      identity.userId = UserId(claims.fieldString("user_id", identity.userName));
-      identity.scopes = claims.fieldStrings("scope");
-    }
-  }
-
-  if (identity.tenantId.isEmpty)
-    identity.tenantId = TenantId(tenantHeader.length > 0 ? tenantHeader : defaultTenant);
-  if (identity.userId.isEmpty && userHeader.length > 0) {
-    identity.userId = UserId(userHeader);
-    identity.userName = userHeader;
-  }
-  return identity;
+/// XSUAA scopes ("<xsappname>.KymaViewer") → scopes of the service.
+string[] scopesOfXsuaa(const string[] granted, string appName, bool providerTenant) {
+  string[] result;
+  foreach (s; knownScopes ~ callbackScope)
+    if (granted.canFind(appName ~ "." ~ s) && (s != tenantAdminScope || providerTenant))
+      result ~= s;
+  return result;
 }
 
 ///
 unittest {
-  mixin(ShowTest!("resolveIdentity"));
+  mixin(ShowTest!("scopesOfXsuaa"));
 
-  // {"zid":"tenant-a","user_name":"jane","scope":["kyma.Read"]}
-  auto payload = Base64URLNoPadding.encode(cast(const(ubyte)[]) `{"zid":"tenant-a","user_name":"jane","scope":["kyma.Read"]}`);
-  auto token = "eyJhbGciOiJub25lIn0." ~ payload.idup ~ ".sig";
-
-  auto fromToken = resolveIdentity("Bearer " ~ token, "", "", "default");
-  assert(fromToken.fromToken);
-  assert(fromToken.tenantId.value == "tenant-a");
-  assert(fromToken.userName == "jane");
-  assert(fromToken.scopes == ["kyma.Read"]);
-
-  auto fromHeader = resolveIdentity("", "t2", "bob", "default");
-  assert(!fromHeader.fromToken);
-  assert(fromHeader.tenantId.value == "t2");
-  assert(fromHeader.userId.value == "bob");
-
-  assert(resolveIdentity("", "", "", "default").tenantId.value == "default");
+  assert(scopesOfXsuaa(["app!t1.KymaViewer", "openid"], "app!t1", false) == [viewerScope]);
+  assert(scopesOfXsuaa(["other!t1.KymaAdmin"], "app!t1", false).length == 0);
+  assert(scopesOfXsuaa(["app!t1.KymaTenantAdmin"], "app!t1", false).length == 0);
+  assert(scopesOfXsuaa(["app!t1.KymaTenantAdmin"], "app!t1", true) == [tenantAdminScope]);
 }

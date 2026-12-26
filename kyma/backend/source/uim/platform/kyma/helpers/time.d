@@ -20,6 +20,9 @@ long nowStdTime() {
   return Clock.currStdTime();
 }
 
+/// One minute in std time units.
+enum long stdTimeMinute = 600_000_000L;
+
 /// One day in std time units.
 enum long stdTimeDay = 864_000_000_000L;
 

@@ -7,5 +7,7 @@
 module uim.platform.kyma.ports.storages;
 
 public {
+  import uim.platform.kyma.ports.storages.batch;
+  import uim.platform.kyma.ports.storages.files;
   import uim.platform.kyma.ports.storages.snapshot;
 }

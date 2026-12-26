@@ -7,5 +7,11 @@
 module uim.platform.kyma.presentation.http.controllers;
 
 public {
+  import uim.platform.kyma.presentation.http.controllers.administration;
+  import uim.platform.kyma.presentation.http.controllers.files;
+  import uim.platform.kyma.presentation.http.controllers.monitoring;
   import uim.platform.kyma.presentation.http.controllers.resources;
+  import uim.platform.kyma.presentation.http.controllers.saas_callback;
+  import uim.platform.kyma.presentation.http.controllers.session;
+  import uim.platform.kyma.presentation.http.controllers.shell;
 }

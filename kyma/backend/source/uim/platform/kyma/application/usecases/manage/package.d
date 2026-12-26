@@ -11,6 +11,7 @@ public {
   import uim.platform.kyma.application.usecases.manage.applications;
   import uim.platform.kyma.application.usecases.manage.environments;
   import uim.platform.kyma.application.usecases.manage.event_subscriptions;
+  import uim.platform.kyma.application.usecases.manage.files;
   import uim.platform.kyma.application.usecases.manage.functions;
   import uim.platform.kyma.application.usecases.manage.modules;
   import uim.platform.kyma.application.usecases.manage.namespaces;

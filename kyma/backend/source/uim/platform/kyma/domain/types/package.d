@@ -7,6 +7,7 @@
 module uim.platform.kyma.domain.types;
 
 public {
+  import uim.platform.kyma.domain.types.caller;
   import uim.platform.kyma.domain.types.ids;
   import uim.platform.kyma.domain.types.quantity;
   import uim.platform.kyma.domain.types.values;

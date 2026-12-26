@@ -6,5 +6,9 @@
 module uim.platform.kyma.infrastructure.security;
 
 public {
+  import uim.platform.kyma.infrastructure.security.body_limit;
+  import uim.platform.kyma.infrastructure.security.gate;
   import uim.platform.kyma.infrastructure.security.identity;
+  import uim.platform.kyma.infrastructure.security.passwords;
+  import uim.platform.kyma.infrastructure.security.tokens;
 }
