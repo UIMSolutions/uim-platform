@@ -1,0 +1,25 @@
+extends layout
+
+block content
+  .row
+    .col-md-8.col-xl-6
+      form.card(method="post", action=page.base ~ "/profile")
+        .card-body
+          .mb-3
+            label.form-label(for="displayName")= page.t("displayName")
+            input#displayName.form-control(type="text", name="displayName", value=profile.displayName, maxlength="128", autocomplete="name")
+          .mb-3
+            label.form-label(for="email")= page.t("email")
+            input#email.form-control(type="email", name="email", value=profile.email, autocomplete="email")
+          .mb-3
+            label.form-label(for="language")= page.t("language")
+            select#language.form-select(name="language")
+              - foreach (l; page.languages)
+                option(value=l, selected=l == profile.language, lang=l)= page.t("language_" ~ l)
+          .mb-3
+            label.form-label(for="theme")= page.t("theme")
+            select#theme.form-select(name="theme")
+              - foreach (o; themes)
+                option(value=o.value, selected=o.selected)= o.text
+        .card-footer.text-end
+          button.btn.btn-primary(type="submit")= page.t("save")

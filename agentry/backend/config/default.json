@@ -24,5 +24,11 @@
   "maxFailedLogins": 5,
   "lockMinutes": 15,
   "providerTenant": "",
-  "pushGatewayUrl": ""
+  "pushGatewayUrl": "",
+  "fileDir": "",
+  "maxFileMb": 32,
+  "maxStorageMb": 1024,
+  "consolePath": "/ui",
+  "tlsCertFile": "",
+  "tlsKeyFile": ""
 }

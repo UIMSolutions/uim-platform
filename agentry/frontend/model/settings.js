@@ -10,6 +10,7 @@ sap.ui.define([
    */
   var KEY = "uim.agentry.settings";
   var LANGUAGE_KEY = "uim.agentry.language";
+  var LANGUAGES = ["en", "de", "fr", "es", "ja", "tr"]; // see also index.html and manifest.json
   var OPTIONS = {
     theme: ["sap_fiori_3", "sap_fiori_3_dark", "sap_horizon", "sap_horizon_dark", "sap_fiori_3_hcb"],
     density: ["auto", "compact", "cozy"],
@@ -35,6 +36,7 @@ sap.ui.define([
 
   return {
     OPTIONS: OPTIONS,
+    LANGUAGES: LANGUAGES,
     sanitize: sanitize,
 
     load: function () {
@@ -66,7 +68,8 @@ sap.ui.define([
     },
 
     getLanguage: function () {
-      return document.documentElement.lang === "de" ? "de" : "en";
+      var sLanguage = document.documentElement.lang.slice(0, 2);
+      return LANGUAGES.indexOf(sLanguage) >= 0 ? sLanguage : "en";
     },
 
     /** Store the language and restart the app with it; the session is kept. */

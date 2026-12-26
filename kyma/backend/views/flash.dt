@@ -1,0 +1,7 @@
+- if (page.flash.length)
+  .alert(class="alert-" ~ page.flashKind, role="alert")
+    .break= page.flash
+    - if (page.secret.length)
+      .mt-2
+        code.secret.user-select-all= page.secret
+      .small.mt-1= page.t("secretHint")

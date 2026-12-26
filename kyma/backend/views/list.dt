@@ -1,0 +1,21 @@
+extends layout
+
+block actions
+  - if (list.createLabel.length)
+    a.btn.btn-primary(href=list.self ~ "/new")
+      | !{page.icon("plus")}
+      | #{list.createLabel}
+
+block content
+  .card
+    form.card-header.gap-2.flex-wrap(action=list.self, method="get", hx-get=list.self, hx-target="#list", hx-trigger="input changed delay:300ms from:#filter, change from:#status, submit", hx-push-url="true")
+      input#filter.form-control.w-auto(type="search", name="q", value=list.query, placeholder=page.t("filterList"), aria-label=page.t("filterList"))
+      - if (list.statuses.length)
+        select#status.form-select.w-auto(name="status", aria-label=page.t("colStatus"))
+          option(value="") #{page.t("colStatus")}: #{page.t("all")}
+          - foreach (s; list.statuses)
+            option(value=s, selected=s == list.status)= page.enumText(s)
+      - else
+        input#status(type="hidden", name="status", value=list.status)
+    #list
+      include list_table

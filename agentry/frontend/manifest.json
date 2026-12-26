@@ -5,10 +5,7 @@
     "type": "application",
     "i18n": {
       "bundleUrl": "i18n/i18n.properties",
-      "supportedLocales": [
-        "",
-        "de"
-      ],
+      "supportedLocales": ["", "de", "fr", "es", "ja", "tr"],
       "fallbackLocale": ""
     },
     "title": "{{appTitle}}",
@@ -74,10 +71,7 @@
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
           "bundleName": "uim.agentry.i18n.i18n",
-          "supportedLocales": [
-            "",
-            "de"
-          ],
+          "supportedLocales": ["", "de", "fr", "es", "ja", "tr"],
           "fallbackLocale": ""
         }
       }

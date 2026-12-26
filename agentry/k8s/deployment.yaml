@@ -62,6 +62,12 @@ spec:
         volumeMounts:
         - name: data
           mountPath: /data
+        # uploads are received here before they are stored
+        - name: tmp
+          mountPath: /tmp
       volumes:
       - name: data
         emptyDir: {}
+      - name: tmp
+        emptyDir:
+          sizeLimit: 256Mi

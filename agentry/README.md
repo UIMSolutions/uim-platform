@@ -4,7 +4,9 @@ A metadata-driven mobile application platform in the style of **SAP BTP Agentry*
 
 - **Backend:** D + vibe.d 0.10.x, hexagonal / clean architecture
 - **Interfaces:** REST (`/api/v1`), vibe.d REST interface (`/rest/v1`), **OData v4** (`/odata/v4/agentry`), **command line** (`uim-agentry-cli`), **GtkD desktop GUI** (`uim-agentry-gui`)
-- **Frontend:** SAP Fiori 3 / OpenUI5 app in English and German: login, central search, notifications, help, user menu (profile, settings, language, password)
+- **Web console** (`/ui`): server-rendered with Diet templates, tabler.io and htmx, all served by the service itself; collapsible navigation and context sidebars, roles and rights, file storage, monitoring
+- **Languages:** English, German, French, Spanish, Japanese and Turkish in the web console and the Fiori app
+- **Frontend:** SAP Fiori 3 / OpenUI5 app: login, central search, notifications, help, user menu (profile, settings, language, password)
 - **Deployment:** SAP BTP Cloud Foundry (`mta.yaml`, approuter, XSUAA, SaaS registry), Docker/Podman, Kubernetes
 
 ## Project layout
@@ -15,6 +17,7 @@ agentry/
 ├── backend/                    D / vibe.d service
 │   ├── dub.sdl                 configurations: defaultRun (server), cli, gui, defaultTest …
 │   ├── config/default.json     default configuration
+│   ├── views/                  Diet templates of the web console; assets/ (tabler.io, htmx, icons), i18n/ (texts)
 │   ├── source/app.d            HTTP server composition root
 │   ├── source/cli.d            CLI entry point
 │   ├── source/gui.d            GtkD entry point
@@ -23,9 +26,9 @@ agentry/
 │       ├── ports/              driving (usecases, services, AgentryPorts) + driven (repositories, storages, messaging, gateways)
 │       ├── application/        use cases, statistics service, DTOs
 │       ├── persistence/        repositories, JSON snapshot storage, mappers, records
-│       ├── infrastructure/     configuration, logging, security (gate, passwords, tokens), clients (backend probe), workers, DI container
-│       └── presentation/       http, rest, odata, web, cli, gui (+ shared payloads / tabular)
-│   └── tests/api_test.py       end-to-end test of the HTTP APIs
+│       ├── infrastructure/     configuration, logging, security (gate, passwords, tokens), clients (backend probe), monitoring, workers, DI container
+│       └── presentation/       http, rest, odata, web (console), cli, gtk (+ shared operations / payloads / tabular)
+│   └── tests/                  end-to-end tests: api_test.py (APIs), console_test.py (console, files, monitoring)
 ├── frontend/                   SAP Fiori 3 / OpenUI5 app; model/resources.js describes all lists, forms and actions
 ├── approuter/                  @sap/approuter: xs-app.json, xs-security.json, default-env.json (local only)
 └── k8s/                        Kubernetes manifests
@@ -33,11 +36,11 @@ agentry/
 
 ## Architecture
 
-Dependencies point inwards only. Every presentation adapter (REST, REST interface, OData, CLI, GUI) receives the same `AgentryPorts` bundle of driving-port interfaces from the DI `Container`, so business rules exist exactly once.
+Dependencies point inwards only. Every presentation adapter (web console, REST, REST interface, OData, CLI, GUI) receives the same `AgentryPorts` bundle of driving-port interfaces from the DI `Container`, so business rules exist exactly once.
 
 ```
- REST ─┐  OData ─┐  CLI ─┐  GtkD ─┐
-       └─────────┴──────┴────────┴──▶ AgentryPorts (IManage…UseCase, IAgentryStatisticsService)
+ Web ─┐  REST ─┐  OData ─┐  CLI ─┐  GtkD ─┐
+      └────────┴─────────┴───────┴────────┴──▶ AgentryPorts (IManage…UseCase, IAgentryStatisticsService)
                                           │
                                  application/usecases ──▶ domain (validator, lifecycle rules)
                                           │
@@ -62,6 +65,7 @@ Dependencies point inwards only. Every presentation adapter (REST, REST interfac
 | Transmit configuration | – | connection behaviour of the client per network; the lowest priority number wins |
 | Client transaction | queued → applied / failed / discarded (failed → queued = retry) | captured on a device; suspended/removed devices are rejected |
 | Push message | draft → sent / failed | needs a push gateway, an application with push enabled and devices with a push token |
+| Stored file | – | unique path per tenant; the content never changes; size limits per file and tenant |
 | Deployment | pending → deploying → deployed / failed → rolledBack | only published versions; start resolves target devices by scope (device / group / tenant); rollback records the previously deployed version |
 
 Use case results map to HTTP status codes uniformly: `400` invalid input, `404` not found, `409` duplicate, `422` business rule / lifecycle violation.
@@ -78,13 +82,13 @@ Use case results map to HTTP status codes uniformly: `400` invalid input, `404` 
 
 **First start.** In the mode `jwt` the service creates the user `admin` in the provider tenant. Set `AGENTRY_ADMIN_PASSWORD`, or take the generated password from the log (it must be changed at the first login). Forgotten: `uim-agentry-cli users reset-password admin`.
 
-**Roles** bundle scopes; own roles can be added to the built-in ones.
+**Roles** bundle scopes. The built-in roles cannot be changed; copy one or create your own. The page *Rights* of the web console shows a matrix of all roles and grants or revokes a right with one click, lists the effective rights of every user, and the rights each area needs.
 
 | Scope | Allows | viewer | operator | developer | administrator |
 |---|---|---|---|---|---|
 | `Read` | see everything except the administration | ✓ | ✓ | ✓ | ✓ |
-| `Operate` | sync sessions, client transactions, push messages, connection tests | | ✓ | ✓ | ✓ |
-| `Manage` | applications, metadata, versions, devices, connections, deployments | | | ✓ | ✓ |
+| `Operate` | sync sessions, client transactions, push messages, connection tests, file uploads | | ✓ | ✓ | ✓ |
+| `Manage` | applications, metadata, versions, devices, connections, deployments; delete files | | | ✓ | ✓ |
 | `Admin` | users, roles, audit log; in the provider tenant also tenants | | | | ✓ |
 
 On SAP BTP the scopes come from the role collections: `AgentryViewer` → `Read`, `AgentryOperator` → `Read`, `Operate`, `AgentryAdmin` → all. Users and roles are then maintained in the cockpit and hidden in the app.
@@ -96,6 +100,30 @@ On SAP BTP the scopes come from the role collections: `AgentryViewer` → `Read`
 
 **Tenants** are completely separated; the tenant always comes from the verified session, never from the request. Administrators of the provider tenant create tenants with a first administrator, plan (`free`, `standard`, `enterprise`) and limits, suspend them, or delete them **with all data**. On SAP BTP the SaaS registry does this through `/callback/v1.0/tenants/{id}` when a subaccount subscribes or unsubscribes.
 
+## Web console
+
+`http://localhost:8117/ui`, with the same login as the APIs. The pages work with every object of the platform.
+
+- **Left sidebar:** navigation, reduced to what the caller may see. Collapses to icons (button at the bottom or `Alt`+`[`).
+- **Right sidebar:** caller, roles and rights, notifications, help for the page. Collapses completely (button in the header or `Alt`+`]`). The browser remembers both states.
+- **Language:** the choice in the header, else the profile, else the browser. Reasons for a refused change come from the service in English, after a translated summary.
+- **Security:** session token in an `HttpOnly`, `SameSite=Strict` cookie, a CSRF token for every change, and a content security policy without inline scripts or styles.
+- **Monitoring** (administrators of the provider tenant): requests per area and the recent log since the start, also as `GET /api/v1/agentry/monitoring`.
+
+Texts are in `backend/views/i18n/<language>.properties`; the unit tests require the same keys and placeholders in all languages. To add a language, also extend `supportedLanguages` (`domain/services/languages.d`) and, for the Fiori app, `model/settings.js`, `index.html` and `manifest.json`. Templates, texts and assets are compiled into the binary: run `dub build` after a change.
+
+## File storage
+
+Release artifacts, manuals and logs, in folders and optionally assigned to an application. Every tenant has its own area and quota. The content is stored in `fileDir`, the metadata like all other objects. Files are always delivered as a download, never displayed.
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" -F file=@handbook.pdf -F folder=docs/2026 http://localhost:8117/api/v1/agentry/files
+curl -H "Authorization: Bearer $TOKEN" -OJ http://localhost:8117/api/v1/agentry/files/<id>/content
+uim-agentry-cli files upload handbook.pdf --folder=docs/2026
+```
+
+Uploads are not scanned for malware.
+
 ## Building and running
 
 ```bash
@@ -105,12 +133,13 @@ dub build --config=cli         # CLI     → build/uim-agentry-cli
 dub build --config=gui         # GtkD    → build/uim-agentry-gui   (needs GTK 3.24)
 dub test                       # unit tests
 python3 tests/api_test.py      # end-to-end test of the APIs (starts its own server on temporary data)
+python3 tests/console_test.py  # the same for the web console, files and monitoring
 ```
 
 Server, CLI and GUI share the same data when `storage` is `file` (one JSON snapshot per collection in `dataDir`, written atomically and reloaded when another process changes it).
 
 ```bash
-./build/uim-agentry-platform-service          # http://localhost:8117 — Fiori app at /index.html
+./build/uim-agentry-platform-service          # http://localhost:8117 — console at /ui, Fiori app at /index.html
 ./build/uim-agentry-cli help
 ./build/uim-agentry-gui --tenant=default
 ```
@@ -150,6 +179,10 @@ Precedence (lowest → highest): compiled defaults → `config/default.json` (or
 | `defaultTenant` | `AGENTRY_DEFAULT_TENANT` | `default` |
 | `odataPath` | `AGENTRY_ODATA_PATH` | `/odata/v4/agentry` |
 | `frontendDir` | `AGENTRY_FRONTEND_DIR` | `../frontend` (`""` = off) |
+| `consolePath` | `AGENTRY_CONSOLE_PATH` | `/ui` (`""` = off) |
+| `fileDir` | `AGENTRY_FILE_DIR` | `files` in `dataDir` |
+| `maxFileMb` / `maxStorageMb` | `AGENTRY_MAX_FILE_MB` / `AGENTRY_MAX_STORAGE_MB` | `32` / `1024` per tenant (`0` = unlimited storage) |
+| `tlsCertFile` / `tlsKeyFile` | `AGENTRY_TLS_CERT_FILE` / `AGENTRY_TLS_KEY_FILE` | – (HTTP); PEM files, both or none |
 | `probeTimeoutSeconds` | `AGENTRY_PROBE_TIMEOUT` | `5` (`0` disables connectivity tests) |
 | `watchdogIntervalMinutes` | `AGENTRY_WATCHDOG_INTERVAL` | `0` (off) |
 | `syncTimeoutMinutes` | `AGENTRY_SYNC_TIMEOUT` | `60` |
@@ -165,7 +198,7 @@ Precedence (lowest → highest): compiled defaults → `config/default.json` (or
 | `pushGatewayUrl` / `pushGatewayToken` | `AGENTRY_PUSH_GATEWAY_URL` / `AGENTRY_PUSH_GATEWAY_TOKEN` | – (push disabled) |
 | `tenantUrlSuffix` | `AGENTRY_TENANT_URL_SUFFIX` | – (host suffix of subscriber URLs) |
 
-Keep secrets out of `config/default.json`; pass them by environment. Serve the app over HTTPS only: passwords and tokens are sent as they are.
+Keep secrets out of `config/default.json`; pass them by environment. Serve the app over HTTPS only, by a proxy or with `tlsCertFile` and `tlsKeyFile`: passwords and tokens are sent as they are.
 
 The push gateway is a service of your own that forwards to APNs, FCM or WNS. It receives `POST {deviceToken, platform, title, body, messageId}` and answers 2xx if it accepts the message.
 
@@ -173,7 +206,7 @@ The push gateway is a service of your own that forwards to APNs, FCM or WNS. It 
 
 ### OData v4 — `/odata/v4/agentry/`
 
-Entity sets (full CRUD, `$filter $orderby $select $top $skip $count $search`): `MobileApplications`, `AppDefinitions`, `AppVersions`, `Devices`, `SyncSessions`, `BackendConnections`, `Deployments`, `MetadataObjects`, `DataTables`, `TransmitConfigurations`, `ClientTransactions`, `PushMessages`, `Users`, `Roles`, `Tenants`, `AuditLog` (read only); singleton `Statistics`.
+Entity sets (full CRUD, `$filter $orderby $select $top $skip $count $search`): `MobileApplications`, `AppDefinitions`, `AppVersions`, `Devices`, `SyncSessions`, `BackendConnections`, `Deployments`, `MetadataObjects`, `DataTables`, `TransmitConfigurations`, `ClientTransactions`, `PushMessages`, `Users`, `Roles`, `Tenants`, `Files` (no insert: upload by REST), `AuditLog` (read only); singleton `Statistics`.
 
 Unbound actions (`POST`, JSON body with `id` plus parameters, returns the entity):
 `SetMobileApplicationStatus(status)`, `ValidateAppDefinition`, `PublishAppDefinition`, `ArchiveAppDefinition`, `PublishAppVersion`, `WithdrawAppVersion`, `SetDeviceStatus(status)`, `StartSyncSession`, `CompleteSyncSession(bytesSent, bytesReceived, recordsSent, recordsReceived)`, `FailSyncSession(errorMessage)`, `CancelSyncSession`, `TestBackendConnection`, `StartDeployment`, `CompleteDeployment(devicesSucceeded, devicesFailed)`, `RollbackDeployment`, `GenerateAppDefinition`, `ApplyTransaction`, `FailTransaction(errorMessage)`, `RetryTransaction`, `DiscardTransaction`, `SendPushMessage`.
@@ -192,6 +225,9 @@ Unbound actions (`POST`, JSON body with `id` plus parameters, returns the entity
 | `POST /auth/logout` | end the session |
 | `GET /api/v1/agentry/search?q=&top=` | central search over all objects the caller may see |
 | `GET /api/v1/agentry/notifications`, `POST …/notifications/read`, `DELETE …/notifications/:id` | notifications of the caller |
+| `POST /api/v1/agentry/files` | upload, `multipart/form-data` with `file` and optionally `folder`, `description`, `applicationId` |
+| `GET /api/v1/agentry/files/:id/content` | download; metadata at `/files`, `/files/:id` |
+| `GET /api/v1/agentry/monitoring` | request metrics and recent log |
 | `GET /api/v1/agentry/client/:deviceId` | configuration of a client: update, transmit configurations, data table revisions |
 
 ### vibe.d REST interface — `/rest/v1/agentry/app-definitions`
@@ -220,7 +256,7 @@ kubectl -n uim-platform create secret generic agentry-secret \
 
 For a local approuter see [approuter/README.md](approuter/README.md). The Fiori app can also run standalone with `cd frontend && npm start` (UI5 tooling); tests are under `/test/testsuite.qunit.html` of the running server.
 
-See [uml.md](uml.md) for diagrams and [nafv4.md](nafv4.md) for the architecture framework views.
+See [uml.md](uml.md) for diagrams and [naf.md](naf.md) for the architecture framework views.
 
 ## License
 

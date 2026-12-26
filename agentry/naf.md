@@ -69,7 +69,9 @@ Agentry
     ├── C1.9.1  Tenant isolation, onboarding, plans and offboarding
     ├── C1.9.2  Login, users, roles and audit log
     ├── C1.9.3  Notifications and central search
-    └── C1.9.4  Health monitoring
+    ├── C1.9.4  Health, request metrics and recent log
+    ├── C1.9.5  File storage with quotas per tenant
+    └── C1.9.6  Web console and Fiori app in six languages (en, de, fr, es, ja, tr)
 ```
 
 ### C2 – Enterprise Vision
@@ -104,6 +106,9 @@ Agentry
 | SVC-TENANT | Tenants (provider tenant only) | `/api/v1/agentry/tenants` | GET, POST, PUT, DELETE |
 | SVC-AUDIT | Audit Log | `/api/v1/agentry/audit-log` | GET |
 | SVC-NOTIFY / SVC-SEARCH | Notifications, Central Search | `/api/v1/agentry/notifications`, `/search` | GET, POST, DELETE |
+| SVC-FILE | File storage | `/api/v1/agentry/files`, `/files/{id}/content` | GET, POST (multipart), PUT, DELETE |
+| SVC-MONITOR | Request metrics, recent log (provider tenant only) | `/api/v1/agentry/monitoring` | GET |
+| SVC-CONSOLE | Web console (HTML, tabler.io + htmx) | `/ui/*` | GET, POST |
 | SVC-SESSION | Login, profile, password | `/auth/*` | GET, POST, PATCH |
 | SVC-SAAS | SaaS registry callbacks (SAP BTP) | `/callback/v1.0/*` | GET, PUT, DELETE |
 | SVC-HLTH | Health Check | `/api/v1/health` | GET |
@@ -192,6 +197,7 @@ PushMessage            applicationId, title, body, scope, target…, status, rec
 UserAccount            displayName, email, language, roles, locked, mustChangePassword
 Role                   name, scopes, builtIn
 Tenant                 name, plan, status, maxApplications, maxDevices, maxUsers
+StoredFile             name, folder, description, applicationId, mimeType, sizeBytes, sha256
 Notification           kind, priority, subject, detail, targetType, targetId, audience
 AuditEntry             actor, event, subject, detail, success
 ```
@@ -225,6 +231,7 @@ AuditEntry             actor, event, subject, detail, success
 │  │  Resources: 64Mi req / 256Mi limit        │                  │
 │  │  ReadOnlyRootFilesystem: true             │                  │
 │  │  RunAsNonRoot: true                       │                  │
+│  │  Volumes: /data (data, files), /tmp       │                  │
 │  └───────────────────────────────────────────┘                  │
 │                                                                  │
 │  ┌───────────────────────────────────────────┐                  │

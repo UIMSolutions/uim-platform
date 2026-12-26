@@ -6,6 +6,7 @@
 flowchart LR
   subgraph Clients
     Fiori[SAP Fiori 3 / UI5 app]
+    Browser[Browser · tabler.io + htmx]
     CLI[uim-agentry-cli]
     GUI[uim-agentry-gui · GtkD]
     Ext[REST clients]
@@ -15,6 +16,7 @@ flowchart LR
   Fiori --> AR
   AR --> Gate
   Fiori -->|/auth/login · session token| Gate
+  Browser -->|/ui · session cookie| Web
   Ext --> Gate
   BTP -->|/callback| Gate
 
@@ -22,8 +24,10 @@ flowchart LR
     Gate[infrastructure/security · SecurityGate]
     OData[presentation/odata]
     REST[presentation/http · rest]
+    Web[presentation/web · Diet views]
+    Mon[infrastructure/monitoring · RequestMetrics + RecentLog]
     CLIA[presentation/cli]
-    GUIA[presentation/gui]
+    GUIA[presentation/gtk]
     Ports((AgentryPorts))
     UC[application/usecases + statistics]
     Dom[domain · validator · lifecycle]
@@ -37,7 +41,10 @@ flowchart LR
   CLI --> CLIA
   GUI --> GUIA
   Gate --> OData & REST
-  OData & REST & CLIA & GUIA --> Ports --> UC --> Dom
+  Web -->|authenticate| Gate
+  Web & REST --> Mon
+  UC --> Files[(file storage · fileDir)]
+  Web & OData & REST & CLIA & GUIA --> Ports --> UC --> Dom
   UC --> Repo --> Store
   UC --> Probe --> SAP[(SAP backend)]
   UC --> Pub
@@ -70,6 +77,8 @@ classDiagram
   class TransmitConfiguration { applicationId; name; connectType: ConnectType; priority; pollingIntervalSeconds; timeoutSeconds }
   class ClientTransaction { deviceId; transactionName; operation; objectKey; payload; status: TransactionStatus; attempts }
   class PushMessage { applicationId; title; body; scope_: DeploymentScope; status: PushStatus; recipients; delivered }
+  class StoredFile { name; folder; mimeType; sizeBytes; sha256; applicationId }
+  MobileApplication "0..1" o-- "*" StoredFile
   AppDefinition "1" o-- "*" MetadataObject
   MobileApplication "1" o-- "*" DataTable
   MobileApplication "1" o-- "*" TransmitConfiguration
@@ -113,7 +122,20 @@ classDiagram
     IManageTenants tenants
     INotifications notifications
     ISearch search
+    IManageFiles files
   }
+  class WebSessionController { login(); logout(); switchLanguage(); pageOf() }
+  class WebConsoleController { list(); show(); save(); files(); rights(); toggleRight(); monitoring() }
+  class EntityOperations { rowsOf(); createEntity(); updateEntity(); deleteEntity(); invokeAction() }
+  WebSessionController <|-- WebConsoleController
+  WebSessionController --> SecurityGate
+  WebConsoleController --> EntityOperations
+  EntityOperations <|-- AgentryODataController
+  EntityOperations --> AgentryPorts
+  ManageFilesUseCase ..|> IManageFiles
+  ManageFilesUseCase --> IFileStorage
+  FilesystemFileStorage ..|> IFileStorage
+  MemoryFileStorage ..|> IFileStorage
   class ManageDeploymentsUseCase { createDeployment(); startDeployment(); completeDeployment(); rollbackDeployment() }
   ManageDeploymentsUseCase ..|> IManageDeploymentsUseCase
   ManageDeploymentsUseCase --> IDeploymentRepository

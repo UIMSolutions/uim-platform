@@ -1,0 +1,9 @@
+//- FactView[] of an object page
+dl.m-0
+  - foreach (fact; view.facts)
+    dt= fact.label
+    dd
+      - auto cell = fact.value;
+      include cell
+      - if (cell.sub.length)
+        .small.text-secondary= cell.sub

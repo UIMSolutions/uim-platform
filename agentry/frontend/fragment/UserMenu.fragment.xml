@@ -15,12 +15,14 @@
       <CustomListItem>
         <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiSmallMarginBeginEnd sapUiTinyMarginTopBottom">
           <Label text="{i18n>colLanguage}" labelFor="languageSwitch"/>
-          <SegmentedButton id="languageSwitch" width="7rem" selectedKey="{i18n>languageKey}" selectionChange=".onLanguageSelect">
-            <items>
-              <SegmentedButtonItem key="en" text="EN" tooltip="English"/>
-              <SegmentedButtonItem key="de" text="DE" tooltip="Deutsch"/>
-            </items>
-          </SegmentedButton>
+          <Select id="languageSwitch" width="9rem" selectedKey="{i18n>languageKey}" change=".onLanguageSelect">
+            <core:Item key="en" text="English"/>
+            <core:Item key="de" text="Deutsch"/>
+            <core:Item key="fr" text="Français"/>
+            <core:Item key="es" text="Español"/>
+            <core:Item key="ja" text="日本語"/>
+            <core:Item key="tr" text="Türkçe"/>
+          </Select>
         </HBox>
       </CustomListItem>
       <StandardListItem id="menuPassword" title="{i18n>changePassword}" icon="sap-icon://key" type="Active"

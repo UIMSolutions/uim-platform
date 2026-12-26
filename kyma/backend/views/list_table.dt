@@ -1,0 +1,30 @@
+- if (list.rows.length == 0)
+  .card-body.text-secondary= page.t(list.query.length || list.status.length ? "noHits" : "noData")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table.table-hover
+      thead
+        tr
+          - foreach (h; list.headers)
+            th(scope="col")= h
+      tbody
+        - foreach (row; list.rows)
+          tr
+            - foreach (i, cell; row.cells)
+              td
+                - if (i == 0)
+                  a.fw-bold.break(href=row.href)= cell.text.length ? cell.text : "–"
+                - else
+                  include cell
+                - if (cell.sub.length)
+                  .small.text-secondary.cell-sub= cell.sub
+  .card-footer.d-flex.align-items-center
+    span.text-secondary.me-auto= page.t("total", list.total.to!string)
+    - if (list.pages > 1)
+      - if (list.number > 1)
+        a.btn.btn-sm.btn-icon.me-2(href=list.self ~ list.filter ~ "&page=" ~ (list.number - 1).to!string, aria-label=page.t("previousPage"))
+          | !{page.icon("chevron-left")}
+      span #{list.number} / #{list.pages}
+      - if (list.number < list.pages)
+        a.btn.btn-sm.btn-icon.ms-2(href=list.self ~ list.filter ~ "&page=" ~ (list.number + 1).to!string, aria-label=page.t("nextPage"))
+          | !{page.icon("chevron-right")}

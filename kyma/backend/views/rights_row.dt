@@ -1,0 +1,16 @@
+tr
+  td
+    a.fw-bold.me-2(href=page.objectUrl("roles", role.id.value))= role.name
+    - if (role.builtIn)
+      span.badge.bg-secondary-lt= page.t("deliveredRole")
+    .small.text-secondary= page.roleText(role)
+  - foreach (s; page.scopes)
+    - bool granted = page.has(role.scopes, s);
+    td.text-center
+      - if (role.builtIn)
+        span(class=granted ? "text-green" : "text-secondary", title=page.t("builtInHint"))
+          | !{page.icon(granted ? "circle-check" : "circle")}
+          span.visually-hidden= page.t(granted ? "yes" : "no")
+      - else
+        button.btn.btn-icon.right-button(type="button", id="right-" ~ role.id.value ~ "-" ~ s, hx-post=page.base ~ "/rights/toggle", hx-vals=`{"role": "` ~ role.id.value ~ `", "scope": "` ~ s ~ `"}`, hx-target="closest tr", hx-swap="outerHTML", role="switch", aria-checked=granted ? "true" : "false", aria-label=role.name ~ ": " ~ page.t("scope_" ~ s))
+          | !{page.icon(granted ? "circle-check" : "circle", granted ? "text-green" : "text-secondary")}

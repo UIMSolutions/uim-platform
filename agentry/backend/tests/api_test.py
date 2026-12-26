@@ -241,45 +241,66 @@ class PushGateway(http.server.BaseHTTPRequestHandler):
         pass
 
 
-def main():
-    gateway = http.server.ThreadingHTTPServer(("127.0.0.1", 0), PushGateway)
-    threading.Thread(target=gateway.serve_forever, daemon=True).start()
-    with tempfile.TemporaryDirectory() as data:
-        env = dict(os.environ, AGENTRY_PORT=str(PORT), AGENTRY_HOST="127.0.0.1", AGENTRY_STORAGE="file", AGENTRY_DATA_DIR=data,
-                   AGENTRY_AUTH_MODE="jwt", AGENTRY_JWT_SECRET="only-for-this-test-0123456789abcdef", AGENTRY_ADMIN_PASSWORD=ADMIN_PW,
-                   AGENTRY_PASSWORD_ITERATIONS="20000", AGENTRY_PUSH_GATEWAY_URL="http://127.0.0.1:%d/" % gateway.server_port)
-        env.pop("VCAP_SERVICES", None)
+class Server:
+    """The service on a free port with its own data directory."""
 
-        def start():
-            log = open(os.path.join(data, "server.log"), "a")
-            p = subprocess.Popen([SERVER], cwd=ROOT, env=env, stdout=log, stderr=log)
-            for _ in range(100):
-                try:
-                    if call("GET", "/auth/config")[0] == 200:
-                        return p
-                except OSError:
-                    time.sleep(.1)
-            sys.exit("server did not start:\n" + open(log.name).read())
+    def __init__(self, data, **settings):
+        self.data = data
+        self.log = os.path.join(data, "server.log")
+        self.env = dict(os.environ, AGENTRY_PORT=str(PORT), AGENTRY_HOST="127.0.0.1", AGENTRY_STORAGE="file", AGENTRY_DATA_DIR=data,
+                        AGENTRY_AUTH_MODE="jwt", AGENTRY_JWT_SECRET="only-for-this-test-0123456789abcdef", AGENTRY_ADMIN_PASSWORD=ADMIN_PW,
+                        AGENTRY_PASSWORD_ITERATIONS="20000", **settings)
+        self.env.pop("VCAP_SERVICES", None)
 
-        process = start()
-        try:
-            admin = token_of("admin", ADMIN_PW)
-            test_gate(admin)
-            test_users(admin)
-            app = test_agentry(admin, PushGateway.received)
-            test_tenants(admin, app)
-            process.terminate()
-            process.wait(10)
-            process = start()
-            check("data and session survive a restart", call("GET", ODATA + "/MobileApplications('%s')" % app, token=admin)[0] == 200)
-            check("secrets are not logged", ADMIN_PW not in open(os.path.join(data, "server.log")).read())
-        finally:
-            process.terminate()
-            process.wait(10)
-            if failures:
-                print(open(os.path.join(data, "server.log")).read()[-1500:])
+    def start(self):
+        with open(self.log, "a") as log:
+            self.process = subprocess.Popen([SERVER], cwd=ROOT, env=self.env, stdout=log, stderr=log)
+        for _ in range(100):
+            try:
+                if call("GET", "/auth/config")[0] == 200:
+                    return
+            except OSError:
+                time.sleep(.1)
+        sys.exit("server did not start:\n" + self.output())
+
+    def stop(self):
+        self.process.terminate()
+        self.process.wait(10)
+
+    def output(self):
+        return open(self.log).read()
+
+    def __enter__(self):
+        self.start()
+        return self
+
+    def __exit__(self, *_):
+        self.stop()
+        if failures:
+            print(self.output()[-1500:])
+
+
+def finish():
     print("%d checks, %d failed" % (checks, failures))
     sys.exit(1 if failures else 0)
 
 
-main()
+def main():
+    gateway = http.server.ThreadingHTTPServer(("127.0.0.1", 0), PushGateway)
+    threading.Thread(target=gateway.serve_forever, daemon=True).start()
+    with tempfile.TemporaryDirectory() as data, \
+            Server(data, AGENTRY_PUSH_GATEWAY_URL="http://127.0.0.1:%d/" % gateway.server_port) as server:
+        admin = token_of("admin", ADMIN_PW)
+        test_gate(admin)
+        test_users(admin)
+        app = test_agentry(admin, PushGateway.received)
+        test_tenants(admin, app)
+        server.stop()
+        server.start()
+        check("data and session survive a restart", call("GET", ODATA + "/MobileApplications('%s')" % app, token=admin)[0] == 200)
+        check("secrets are not logged", ADMIN_PW not in server.output())
+    finish()
+
+
+if __name__ == "__main__":
+    main()

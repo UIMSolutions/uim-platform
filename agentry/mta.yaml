@@ -35,6 +35,8 @@ modules:
       # store before using this for production data.
       AGENTRY_STORAGE: file
       AGENTRY_DATA_DIR: data
+      # File storage per tenant, has to fit into disk-quota
+      AGENTRY_MAX_STORAGE_MB: "128"
       AGENTRY_FRONTEND_DIR: ""
       AGENTRY_WATCHDOG_INTERVAL: "15"
       AGENTRY_SYNC_TIMEOUT: "60"

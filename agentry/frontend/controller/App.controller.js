@@ -2,6 +2,7 @@ sap.ui.define([
   "uim/agentry/controller/BaseController",
   "sap/ui/core/Fragment",
   "sap/ui/Device",
+  "sap/m/ActionSheet",
   "sap/m/Button",
   "sap/m/MessageBox",
   "sap/m/MessageToast",
@@ -9,7 +10,7 @@ sap.ui.define([
   "uim/agentry/model/resources",
   "uim/agentry/model/notifications",
   "uim/agentry/model/settings"
-], function (BaseController, Fragment, Device, Button, MessageBox, MessageToast, api, resources, notifications, settings) {
+], function (BaseController, Fragment, Device, ActionSheet, Button, MessageBox, MessageToast, api, resources, notifications, settings) {
   "use strict";
 
   var GROUPS = [
@@ -61,7 +62,6 @@ sap.ui.define([
       }
       this._bLoginOpen = true;
       var oSession = this.getSession();
-      var sOther = settings.getLanguage() === "de" ? "en" : "de";
       return this.openForm({
         id: "loginDialog", title: this.getText("loginTitle"), icon: "sap-icon://log", width: "26rem", submit: this.getText("login"),
         cancel: false, intro: sIntro,
@@ -71,13 +71,8 @@ sap.ui.define([
           { f: "tenant", l: "colTenant", v: this._sLastTenant || oSession.defaultTenant }
         ],
         extra: [new Button({
-          text: this.getText("language_" + sOther), icon: "sap-icon://world", type: "Transparent",
-          press: function () {
-            try {
-              window.sessionStorage.setItem("uim.agentry.languagePicked", "1");
-            } catch (e) { /* private mode */ }
-            settings.switchLanguage(sOther);
-          }
+          text: this.getText("language_" + settings.getLanguage()), icon: "sap-icon://world", type: "Transparent",
+          tooltip: this.getText("colLanguage"), press: this._chooseLanguage.bind(this)
         })],
         onSubmit: function (oData) {
           return api.post("auth/login", oData).then(function (oResult) {
@@ -91,6 +86,26 @@ sap.ui.define([
         this._bLoginOpen = false;
         return this._applyProfileLanguage() ? undefined : this._enter();
       }.bind(this));
+    },
+
+    /** In the login dialog: the choice outlives the login. */
+    _chooseLanguage: function (oEvent) {
+      var oSheet = new ActionSheet({
+        placement: "Vertical",
+        buttons: settings.LANGUAGES.map(function (s) {
+          return new Button({
+            text: this.getText("language_" + s),
+            press: function () {
+              try {
+                window.sessionStorage.setItem("uim.agentry.languagePicked", "1");
+              } catch (e) { /* private mode */ }
+              settings.switchLanguage(s);
+            }
+          });
+        }, this),
+        afterClose: function () { oSheet.destroy(); }
+      });
+      oSheet.openBy(oEvent.getSource());
     },
 
     /** The language of the profile wins, unless it was just chosen in the login dialog. */
@@ -223,7 +238,7 @@ sap.ui.define([
           { f: "roles", l: "colRoles", t: "info" },
           { f: "displayName", l: "colDisplayName", req: true, focus: true },
           { f: "email", l: "colEmail", t: "email" },
-          { f: "language", l: "colLanguage", t: "select", options: ["en", "de"], labels: "language_" }
+          { f: "language", l: "colLanguage", t: "select", options: settings.LANGUAGES, labels: "language_" }
         ],
         onSubmit: function (oData) {
           return api.patch("auth/me", oData).then(function (oUser) {
@@ -237,7 +252,7 @@ sap.ui.define([
     },
 
     onLanguageSelect: function (oEvent) {
-      var sLanguage = oEvent.getParameter("item").getKey();
+      var sLanguage = oEvent.getParameter("selectedItem").getKey();
       var fnSwitch = function () { settings.switchLanguage(sLanguage); };
       if (this.getSession().localLogin) {
         api.patch("auth/me", { language: sLanguage }).then(fnSwitch, this.showError.bind(this));
@@ -380,8 +395,9 @@ sap.ui.define([
         if (iRequest !== this._iSearch) {
           return null;
         }
-        return aHits.map(function (h) {
-          var oResource = resources.byKey(h.type) || {};
+        // stored files are shown by the web console only
+        return aHits.filter(function (h) { return resources.byKey(h.type); }).map(function (h) {
+          var oResource = resources.byKey(h.type);
           return {
             key: h.type + "/" + h.id, title: h.title, type: this.getText("nav_" + h.type, null, true) || h.type,
             description: h.description, icon: oResource.icon

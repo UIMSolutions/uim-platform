@@ -1,0 +1,35 @@
+extends layout
+
+block content
+  .row.row-cards
+    .col-lg-6
+      .card.h-100
+        .card-header
+          h2.card-title= page.t("product")
+        .card-body
+          p.text-secondary= page.t("appDescription")
+          dl.m-0
+            - foreach (fact; product)
+              dt= fact.label
+              dd
+                - auto cell = fact.value;
+                include cell
+    .col-lg-6
+      .card
+        .card-header
+          h2.card-title= page.t("session")
+        .card-body
+          dl.m-0
+            - foreach (fact; session)
+              dt= fact.label
+              dd
+                - auto cell = fact.value;
+                include cell
+      .card.mt-3
+        .card-header
+          h2.card-title= page.t("interfaces")
+        .list-group.list-group-flush
+          - foreach (x; interfaces)
+            a.list-group-item.list-group-item-action.d-flex(href=x[1])
+              span.me-auto= x[0]
+              span.code.text-secondary= x[1]

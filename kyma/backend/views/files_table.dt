@@ -1,0 +1,25 @@
+- if (items.length == 0)
+  .card-body.text-secondary= page.t("noData")
+- else
+  .table-responsive
+    table.table.table-vcenter.card-table.table-hover
+      thead
+        tr
+          th(scope="col")= page.t("field_name")
+          th.text-end(scope="col")= page.t("size")
+          th(scope="col")= page.t("field_createdAt")
+          th(scope="col")
+            span.visually-hidden= page.t("actions")
+      tbody
+        - foreach (x; items)
+          tr
+            td
+              a.fw-bold.break(href=page.objectUrl("files", x.id.value))= x.path
+              .small.text-secondary.cell-sub= x.description
+            td.text-end.text-nowrap= page.size(x.sizeBytes)
+            td
+              time.text-nowrap(datetime=page.iso(x.createdAt.stdTime))= page.iso(x.createdAt.stdTime)
+              .small.text-secondary= x.createdBy.value
+            td.text-end
+              a.btn.btn-icon(href=page.objectUrl("files", x.id.value) ~ "/content", title=page.t("download"), aria-label=page.t("download") ~ ": " ~ x.name)
+                | !{page.icon("download")}

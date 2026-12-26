@@ -1,0 +1,12 @@
+extends layout
+//- The texts are markup of the embedded catalogs, never user input.
+
+block content
+  .row.row-cards
+    - foreach (x; topics)
+      .col-lg-6
+        .card.h-100
+          .card-header
+            h2.card-title= page.t("help" ~ x ~ "Title")
+          .card-body
+            | !{page.t("help" ~ x ~ "Text")}

@@ -1,0 +1,45 @@
+extends layout
+
+block actions
+  span.text-secondary
+    | #{page.t("since")}&nbsp;
+    time(datetime=started)= started
+
+block content
+  .card
+    .card-header
+      h2.card-title= page.t("requests")
+    .table-responsive
+      table.table.card-table
+        thead
+          tr
+            th(scope="col")= page.t("area")
+            th.text-end(scope="col")= page.t("requests")
+            th.text-end(scope="col") 4xx
+            th.text-end(scope="col") 5xx
+            th.text-end(scope="col") Ø ms
+            th.text-end(scope="col") max. ms
+        tbody
+          - foreach (a; areas)
+            tr
+              td= a.area
+              td.text-end= a.requests
+              td.text-end= a.clientErrors
+              td.text-end(class=a.serverErrors ? "text-red" : "")= a.serverErrors
+              td.text-end= page.number(a.averageMs)
+              td.text-end= page.number(a.maxMs)
+  .card.mt-3
+    .card-header
+      h2.card-title= page.t("recentLog")
+    .table-responsive
+      table.table.table-sm.card-table
+        tbody
+          - if (entries.length == 0)
+            tr
+              td.text-secondary= page.t("noData")
+          - foreach (e; entries)
+            tr
+              td.text-nowrap
+                time(datetime=page.iso(e.at))= page.iso(e.at)
+              td= e.level
+              td.code.break= e.text

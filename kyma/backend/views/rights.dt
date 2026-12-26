@@ -1,0 +1,68 @@
+extends layout
+
+block actions
+  a.btn.btn-primary(href=page.base ~ "/roles/new")
+    | !{page.icon("plus")}
+    | #{page.t("createRole")}
+
+block content
+  .card
+    .card-header
+      div
+        h2.card-title= page.t("rightsOfRoles")
+        .card-subtitle.m-0= page.t("rightsHint")
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th(scope="col")= page.t("type_role")
+            - foreach (s; page.scopes)
+              th.text-center.right-head(scope="col")= page.t("scope_" ~ s)
+        tbody
+          - foreach (role; roles)
+            include rights_row
+  .card.mt-3
+    .card-header
+      h2.card-title= page.t("rightsOfUsers")
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th(scope="col")= page.t("type_user")
+            th(scope="col")= page.t("roles")
+            - foreach (s; page.scopes)
+              th.text-center.right-head(scope="col")= page.t("scope_" ~ s)
+        tbody
+          - foreach (u; users)
+            tr
+              td
+                a.fw-bold(href=page.objectUrl("users", u.id.value))= u.displayName
+                .small.text-secondary
+                  | #{u.id.value}
+                  - if (u.locked)
+                    span.badge.bg-orange-lt.ms-2= page.t("locked")
+              td= page.join(u.roles)
+              - foreach (s; page.scopes)
+                - bool granted = page.has(scopesOf[u.id.value], s);
+                td.text-center(class=granted ? "text-green" : "text-secondary")
+                  | !{page.icon(granted ? "circle-check" : "circle")}
+                  span.visually-hidden= page.t(granted ? "yes" : "no")
+  .card.mt-3
+    .card-header
+      h2.card-title= page.t("neededRights")
+    .table-responsive
+      table.table.table-vcenter.card-table
+        thead
+          tr
+            th(scope="col")= page.t("area")
+            th(scope="col")= page.t("see")
+            th(scope="col")= page.t("change")
+        tbody
+          - foreach (r; needed)
+            - string seen = r[1] == "KymaUserAdmin" || r[1] == "KymaTenantAdmin" ? r[1] : "KymaViewer";
+            tr
+              td= page.t(r[0])
+              td
+                span.badge(class=page.scopeColor(seen))= page.t("scope_" ~ seen)
+              td
+                span.badge(class=page.scopeColor(r[1]))= page.t("scope_" ~ r[1])

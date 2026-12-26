@@ -1,0 +1,42 @@
+extends layout
+
+block actions
+  span.text-secondary= page.t("usage", usage.files.to!string, page.size(usage.bytes))
+  - if (usage.limitBytes > 0)
+    span.text-secondary= "· " ~ page.t("limit", page.size(usage.limitBytes))
+
+block content
+  .row.row-cards
+    - if (page.can("KymaDeveloper"))
+      .col-xl-4.order-xl-last
+        form.card(method="post", action=page.base ~ "/files", enctype="multipart/form-data")
+          .card-header
+            h2.card-title= page.t("uploadFile")
+          .card-body
+            .mb-3
+              label.form-label.required(for="file")= page.t("type_file")
+              input#file.form-control(type="file", name="file", required, data-max=maxBytes.to!string, data-too-large=page.t("fileTooLarge", page.size(maxBytes)))
+              .form-hint= page.t("maxSize", page.size(maxBytes))
+            .mb-3
+              label.form-label(for="folder")= page.t("folder")
+              input#folder.form-control(type="text", name="folder", value=folder, list="folders", maxlength="200")
+              datalist#folders
+                - foreach (x; folders)
+                  option(value=x)
+              .form-hint= page.t("folderHint")
+            div
+              label.form-label(for="description")= page.t("description")
+              textarea#description.form-control(name="description", rows="2", maxlength="1000")
+          .card-footer.text-end
+            button.btn.btn-primary(type="submit")
+              | !{page.icon("upload")}
+              | #{page.t("uploadFile")}
+    .col
+      .card
+        form.card-header(action=page.base ~ "/files", method="get", hx-get=page.base ~ "/files", hx-target="#files", hx-trigger="change", hx-push-url="true")
+          select.form-select.w-auto(name="folder", aria-label=page.t("folder"))
+            option(value="") #{page.t("folder")}: #{page.t("all")}
+            - foreach (x; folders)
+              option(value=x, selected=x == folder)= x
+        #files
+          include files_table

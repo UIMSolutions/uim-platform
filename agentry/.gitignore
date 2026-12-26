@@ -7,6 +7,8 @@ frontend/dist/
 # runtime data written by server / CLI / GUI
 backend/data/
 data/
+# Python bytecode of the tests
+__pycache__/
 # dub
 backend/.dub/
 # MTA build output

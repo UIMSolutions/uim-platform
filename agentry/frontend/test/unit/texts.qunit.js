@@ -10,22 +10,26 @@ sap.ui.define([
 
   QUnit.module("texts", {
     before: function () {
-      return Promise.all([Properties.create({ url: sUrl + ".properties", async: true }), Properties.create({ url: sUrl + "_de.properties", async: true })])
-        .then(function (a) {
-          this.en = a[0];
-          this.de = a[1];
-        }.bind(this));
+      this.bundles = {};
+      return Promise.all(settings.LANGUAGES.map(function (sLanguage) {
+        return Properties.create({ url: sUrl + (sLanguage === "en" ? "" : "_" + sLanguage) + ".properties", async: true })
+          .then(function (o) { this.bundles[sLanguage] = o; }.bind(this));
+      }, this));
     }
   });
 
-  QUnit.test("English and German have the same keys and placeholders", function (assert) {
-    var isEnum = function (k) { return k.indexOf("enum_") === 0; }; // English falls back to the formatted value
-    var aEn = this.en.getKeys();
-    var aDe = this.de.getKeys();
-    assert.deepEqual(aEn.filter(function (k) { return aDe.indexOf(k) < 0; }), [], "missing in German");
-    assert.deepEqual(aDe.filter(function (k) { return aEn.indexOf(k) < 0 && !isEnum(k); }), [], "missing in English");
-    var fnArgs = function (s) { return (s.match(/\{\d\}/g) || []).sort().join(); };
-    assert.deepEqual(aEn.filter(function (k) { return fnArgs(this.en.getProperty(k)) !== fnArgs(this.de.getProperty(k)); }, this), [], "placeholders");
+  settings.LANGUAGES.slice(1).forEach(function (sLanguage) {
+    QUnit.test("same keys and placeholders: " + sLanguage, function (assert) {
+      var isEnum = function (k) { return k.indexOf("enum_") === 0; }; // English falls back to the formatted value
+      var oEn = this.bundles.en;
+      var oOther = this.bundles[sLanguage];
+      var aEn = oEn.getKeys();
+      var aOther = oOther.getKeys();
+      assert.deepEqual(aEn.filter(function (k) { return aOther.indexOf(k) < 0; }), [], "missing");
+      assert.deepEqual(aOther.filter(function (k) { return aEn.indexOf(k) < 0 && !isEnum(k); }), [], "missing in English");
+      var fnArgs = function (s) { return (s.match(/\{\d\}/g) || []).sort().join(); };
+      assert.deepEqual(aEn.filter(function (k) { return fnArgs(oEn.getProperty(k)) !== fnArgs(oOther.getProperty(k)); }), [], "placeholders");
+    });
   });
 
   QUnit.test("all configured texts exist", function (assert) {
@@ -47,7 +51,7 @@ sap.ui.define([
       var sPrefix = { theme: "theme_", density: "density_", startPage: "nav_", pollSeconds: "poll_" }[k];
       settings.OPTIONS[k].forEach(function (s) { aKeys.push(sPrefix + s); });
     });
-    var aGerman = this.de.getKeys();
+    var aGerman = this.bundles.de.getKeys();
     assert.deepEqual(aKeys.filter(function (k) { return k && aGerman.indexOf(k) < 0; }), []);
   });
 });

@@ -347,7 +347,7 @@ sap.ui.define([], function () {
         { f: "id", l: "colUser", req: true, createOnly: true, hint: "userHint" },
         { f: "displayName", l: "colDisplayName" },
         { f: "email", l: "colEmail", t: "email" },
-        { f: "language", l: "colLanguage", t: "select", options: ["en", "de"], labels: "language_" },
+        { f: "language", l: "colLanguage", t: "select", options: ["en", "de", "fr", "es", "ja", "tr"], labels: "language_" },
         { f: "roles", l: "colRoles", t: "multi", set: "Roles", text: "name", req: true, v: ["viewer"] },
         { f: "password", l: "initialPassword", t: "password", req: true, optionalOnEdit: true, hint: "passwordHint" },
         { f: "mustChangePassword", l: "colMustChange", t: "bool", v: true },
