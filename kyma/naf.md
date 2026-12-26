@@ -53,9 +53,12 @@ Kyma Runtime
 │   ├── C1.9.1  Lifecycle reconciliation (simulated control plane)
 │   └── C1.9.2  Kubernetes custom resources for every workload
 └── C1.10 Cross-Cutting
-    ├── C1.10.1 Multi-tenancy (XSUAA zone / X-Tenant-Id)
+    ├── C1.10.1 Multi-tenancy (separated data, tenant administration, SaaS subscription)
     ├── C1.10.2 Statistics and health
-    └── C1.10.3 Four access channels: REST, OData v4 / Fiori, CLI, desktop GUI
+    ├── C1.10.3 Four access channels: REST, OData v4 / Fiori, CLI, desktop GUI
+    ├── C1.10.4 Identity: login, password change, users, roles (built-in or XSUAA)
+    ├── C1.10.5 Notifications and central search
+    └── C1.10.6 Personalization: profile, language (en, de), theme, density; help
 ```
 
 ### C2 – Enterprise Vision
@@ -93,6 +96,8 @@ Kyma Runtime Services
 ├── Reconciliation (POST /reconcile · Reconcile action · background worker)
 ├── Manifests (GET /<resource>/<id>/manifest)
 ├── Statistics (GET /statistics · Statistics singleton)
+├── Access (session · admin/users · admin/roles · admin/tenants · SaaS callbacks)
+├── Shell (search · notifications)
 └── Catalogue & Health (GET /resources · GET /health · $metadata)
 ```
 
@@ -113,6 +118,12 @@ Kyma Runtime Services
 | SVC-STAT | Statistics | `GET /api/v1/statistics` | `Statistics` | read |
 | SVC-CAT | Catalogue | `GET /api/v1/resources` | `$metadata` | read |
 | SVC-HLTH | Health | `GET /api/v1/health` | — | read |
+| SVC-SES | Session | `/api/v1/session` | — | read, login, logout, password, profile |
+| SVC-USR | Users and Roles | `/api/v1/admin/users`, `/admin/roles` | — | CRUD, reset password, unlock |
+| SVC-TEN | Tenants | `/api/v1/admin/tenants` | — | CRUD, suspend, activate |
+| SVC-SUB | Subscription | `/callback/v1.0/tenants/{id}` | — | subscribe, unsubscribe (SaaS registry) |
+| SVC-SRCH | Search | `GET /api/v1/search` | — | read |
+| SVC-NOT | Notifications | `/api/v1/notifications` | — | read, mark as read |
 
 ### NSOV-3 – Service Interfaces
 
@@ -143,6 +154,8 @@ Kyma Runtime Services
 | From | To | Information exchanged | Channel |
 |---|---|---|---|
 | Browser | Approuter | UI, user session | HTTPS, XSUAA login |
+| Browser | Kyma service (without approuter) | UI, requests | HTTPS, built-in login, session cookie |
+| SaaS registry | Kyma service | subscribe / unsubscribe | HTTPS, scope Callback |
 | Approuter | Kyma service | OData / REST requests + JWT | HTTPS (destination `kyma-srv`) |
 | CLI / GUI | Snapshot files | resource state | local file system |
 | Kyma service | Snapshot files | resource state | local file system |
@@ -155,7 +168,8 @@ Kyma Runtime Services
 2. **Prepare** a namespace, enable the modules the workloads need.
 3. **Deploy** functions, expose them with API rules, provision and bind services, subscribe to events.
 4. **Operate**: inspect statistics and manifests, pause subscriptions, stop/start runtimes.
-5. **Decommission**: delete namespaces or runtimes (cascading), trial runtimes expire.
+5. **Administer**: maintain users and roles per tenant; create, suspend and delete tenants.
+6. **Decommission**: delete namespaces or runtimes (cascading), trial runtimes expire.
 
 ---
 
@@ -174,6 +188,10 @@ Kyma Runtime Services
 | `ServiceInstance` | namespace | owns service bindings |
 | `ServiceBinding` | service instance | secret in the instance's namespace |
 | `EventSubscription` | namespace | `source`, `sinkUrl` |
+| `UserAccount` | tenant | `roles` → roles; preferences; password hash; security stamp |
+| `Role` | tenant | scopes; built-in roles are not stored |
+| `Notification` | tenant | refers to a resource, user, role or tenant; read state per user |
+| `TenantEntry` | — | directory of tenants (active, suspended), held by the provider tenant |
 
 Value objects: `KeyValue`, `ApiRuleEntry`, `AppApiEntry`, `AppEventEntry`, resource quantities.
 
@@ -183,10 +201,10 @@ Value objects: `KeyValue`, `ApiRuleEntry`, `AppApiEntry`, `AppEventEntry`, resou
 |---|---|
 | Domain | entities, enumerations, value types, validators (names, quotas, functions, API rules, subscriptions), environment policy (plans), module catalogue, lifecycle, manifests, exceptions |
 | Ports | driving: `IManageResource<…>` ×9, `IReconcileUseCase`, `IKymaStatisticsService`; driven: repositories ×9, `ISnapshotStorage`, `IKymaEventPublisher`, `IClusterGateway` |
-| Application | `ResourceUseCase<…>` interactors ×9, `ReconcileUseCase`, `KymaStatisticsService`, `CascadeDeleter`, DTO specs / requests |
+| Application | `ResourceUseCase<…>` interactors ×9, `ReconcileUseCase`, access use cases (authenticate, users, roles, tenants), `KymaStatisticsService`, search, notifications, `CascadeDeleter`, DTO specs / requests |
 | Persistence | repositories, `SnapshotTenantStore`, `JsonFileSnapshotStorage`, `MemorySnapshotStorage`, `RecordMapper<T>`, collections |
-| Infrastructure | `KymaConfig`, identity (XSUAA claims), logging, `RecordingClusterGateway`, `ReconcileWorker`, `Container` |
-| Presentation | `ResourceRegistry` / `ResourceAdapter<…>`, `KymaRestController`, `KymaODataController`, `KymaCli`, `KymaWindow`, `FrontendController` |
+| Infrastructure | `KymaConfig`, `SecurityGate` (sessions, XSUAA tokens), password hashing, event fan-out, logging, `RecordingClusterGateway`, `ReconcileWorker`, `Container` |
+| Presentation | `ResourceRegistry` / `ResourceAdapter<…>`, `KymaRestController`, `KymaODataController`, session / shell / administration / `SaasCallbackController`, `KymaCli`, `KymaWindow`, `FrontendController` |
 
 ### NLV-6 – State Transitions
 
@@ -200,6 +218,8 @@ Value objects: `KeyValue`, `ApiRuleEntry`, `AppApiEntry`, `AppEventEntry`, resou
 | Subscription | pending → active ⇒ paused ⇒ pending |
 | Module | installing → enabled ⇒ uninstalling → disabled ⇒ installing |
 | Application | disconnected ⇒ pairing → connected ⇒ disconnected |
+| User | initial password ⇒ active ⇒ locked ⇒ active; temporarily locked → active |
+| Tenant | active ⇒ suspended ⇒ active; suspended ⇒ deleted |
 
 ---
 
@@ -211,7 +231,8 @@ Value objects: `KeyValue`, `ApiRuleEntry`, `AppApiEntry`, `AppEventEntry`, resou
 SAP BTP subaccount — Cloud Foundry space            (mta.yaml: uim-kyma)
 ├── kyma-approuter   approuter.nodejs, 256M   Fiori app + routes /odata/v4/kyma, /api/v1
 ├── kyma-srv         binary_buildpack, 256M   uim-kyma-platform-service, health /api/v1/health
-├── kyma-xsuaa       xsuaa / application      roles KymaViewer, KymaDeveloper, KymaAdmin
+├── kyma-xsuaa       xsuaa / application      roles KymaViewer, KymaDeveloper, KymaAdmin, KymaTenantAdmin
+├── kyma-registry    saas-registry            subscriptions of other subaccounts
 └── kyma-config      user-provided            runtime overrides via VCAP_SERVICES
 
 Workstation
@@ -226,9 +247,10 @@ Workstation
 |---|---|---|
 | host / port | defaults → `config/default.json` → `KYMA_HOST` / `KYMA_PORT`, `PORT` → `VCAP_SERVICES` | 0.0.0.0 / 8095 |
 | storage / dataDir | … `KYMA_STORAGE` / `KYMA_DATA_DIR` | file / data |
-| reconcile | … `KYMA_RECONCILE_INTERVAL`, `KYMA_RECONCILE_TENANTS` | 10 s / default |
+| reconcile | … `KYMA_RECONCILE_INTERVAL`, `KYMA_RECONCILE_TENANTS` | 10 s / all active tenants |
 | OData root | … `KYMA_ODATA_PATH` | /odata/v4/kyma |
 | frontend | … `KYMA_FRONTEND_DIR` | ../frontend |
+| login | … `KYMA_AUTH_MODE`, `KYMA_JWT_SECRET`, `KYMA_ADMIN_PASSWORD`, … (see README) | jwt |
 
 ---
 
@@ -245,6 +267,7 @@ Workstation
   `eventing.kyma-project.io/v1alpha2 Subscription`, `v1 Namespace`, `operator.kyma-project.io/v1beta2 Kyma`.
 - **Events**: `kyma.<kind>.<verb>` with tenant, id, name, environment.
 - **Secrets**: binding credentials are never stored; only the secret name and credential keys.
+  User passwords are stored as PBKDF2 hashes, snapshot files are readable by their owner only.
 
 ### NIV-2 – Business Rules
 
@@ -261,6 +284,11 @@ Workstation
 | BR-9 | Service instances with bindings cannot be deleted | 409 |
 | BR-10 | Reserved namespaces (`kyma-system`, `kube-system`, …) cannot be created | 422 |
 | BR-11 | Deleting a runtime or namespace deletes all contained resources | — |
+| BR-12 | Data of a tenant is visible in this tenant only; suspended tenants cannot be used | 403 |
+| BR-13 | Initial passwords have to be changed before anything else | 403 |
+| BR-14 | Nobody can grant scopes they do not have | 403 |
+| BR-15 | A tenant keeps at least one active user administrator | 409 |
+| BR-16 | Tenants are maintained from the provider tenant; only suspended tenants can be deleted | 403 / 409 |
 
 ---
 
@@ -276,5 +304,8 @@ Workstation
 | AD-6 | Cluster gateway port with a recording adapter | Real kube-apiserver integration can be added without touching use cases |
 | AD-7 | JSON snapshot files with atomic rename and revision checks | Server, CLI and GUI share state with no database; single-writer scale |
 | AD-8 | OData v4 without `$batch`, unbound actions with `id` parameter | Simple server, UI5 `$direct` group |
-| AD-9 | XSUAA via approuter; backend decodes but does not verify JWTs | Standard BTP setup; direct exposure needs signature verification |
+| AD-9 | The backend verifies every token itself (XSUAA: RS256, audience, expiry) | No trust in the network path; safe without approuter |
 | AD-10 | Port 8095, env prefix `KYMA_` | Consistent with the previous version and platform port allocation |
+| AD-11 | Built-in login by default, XSUAA when bound | Usable without SAP BTP; no unprotected default |
+| AD-12 | Sessions are signed tokens, but user, roles and lock are read per request | Changes apply immediately, no session store |
+| AD-13 | Notifications store kind and arguments, the client translates | Language can change at any time |

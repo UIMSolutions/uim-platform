@@ -1,0 +1,17 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="tenantDialog" title="{= ${admin>/draft/isNew} ? ${i18n>createTenant} : ${i18n>rename} }" contentWidth="32rem">
+    <MessageStrip text="{admin>/draft/error}" type="Error" showIcon="true" visible="{= !!${admin>/draft/error} }" class="sapUiSmallMargin"/>
+    <form:SimpleForm editable="true" layout="ColumnLayout" columnsM="1" columnsL="1">
+      <Label text="{i18n>tenantId}" labelFor="draftTenantId" required="true"/>
+      <Input id="draftTenantId" value="{admin>/draft/id}" editable="{admin>/draft/isNew}" maxLength="64"/>
+      <Label text="{i18n>colName}" labelFor="draftTenantName"/>
+      <Input id="draftTenantName" value="{admin>/draft/name}" maxLength="128"/>
+      <Label text="{i18n>tenantAdmin}" labelFor="draftTenantAdmin" visible="{admin>/draft/withAdmin}" required="true"/>
+      <Input id="draftTenantAdmin" value="{admin>/draft/adminUser}" visible="{admin>/draft/withAdmin}"/>
+      <Label text="{i18n>initialPassword}" labelFor="draftTenantPassword" visible="{admin>/draft/withAdmin}"/>
+      <Input id="draftTenantPassword" type="Password" value="{admin>/draft/adminPassword}" placeholder="{i18n>generatedIfEmpty}" visible="{admin>/draft/withAdmin}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="saveTenant" text="{i18n>save}" type="Emphasized" press=".onSaveTenant"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,17 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <ResponsivePopover id="notificationsPopover" placement="Bottom" contentWidth="26rem" title="{i18n>notifications}">
+    <customHeader>
+      <Bar>
+        <contentLeft><Title text="{i18n>notifications}" level="H2"/></contentLeft>
+        <contentRight>
+          <Button id="markAllRead" text="{i18n>markAllRead}" type="Transparent" press=".onMarkAllRead"
+            enabled="{= ${ui>/notifications/unread} > 0 }"/>
+        </contentRight>
+      </Bar>
+    </customHeader>
+    <List id="notificationList" items="{ui>/notifications/items}" noDataText="{i18n>noNotifications}" growing="true" growingThreshold="20">
+      <NotificationListItem title="{ui>title}" datetime="{ui>time}" unread="{= !${ui>read} }" priority="{ui>priority}"
+        showCloseButton="false" truncate="false" type="Active" press=".onNotificationPress"/>
+    </List>
+  </ResponsivePopover>
+</core:FragmentDefinition>

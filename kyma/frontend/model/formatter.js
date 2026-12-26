@@ -1,4 +1,7 @@
-sap.ui.define([], function () {
+sap.ui.define([
+  "sap/base/strings/formatMessage",
+  "sap/ui/core/format/DateFormat"
+], function (formatMessage, DateFormat) {
   "use strict";
 
   var GOOD = ["running", "ready", "ok", "active", "enabled", "connected"];
@@ -52,6 +55,16 @@ sap.ui.define([], function () {
     /** "https://" + host */
     hostUrl: function (sHost) {
       return sHost ? "https://" + sHost : "";
+    },
+
+    /** ISO timestamp → local date and time. */
+    dateTime: function (sIso) {
+      return sIso ? DateFormat.getDateTimeInstance({ style: "medium" }).format(new Date(sIso)) : "";
+    },
+
+    /** Text with placeholders and its arguments. */
+    message: function (sText) {
+      return formatMessage(sText, Array.prototype.slice.call(arguments, 1));
     },
 
     /** Count of a collection. */

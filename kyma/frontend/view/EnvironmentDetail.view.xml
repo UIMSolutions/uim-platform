@@ -21,8 +21,8 @@
           <Button icon="sap-icon://decline" type="Transparent" tooltip="{i18n>close}" press=".onClose"/>
         </uxap:navigationActions>
         <uxap:actions>
-          <Button text="{i18n>start}" press=".onEnvironmentAction('StartEnvironment')" enabled="{= ${status} === 'stopped' }"/>
-          <Button text="{i18n>stop}" press=".onEnvironmentAction('StopEnvironment')" enabled="{= ${status} === 'running' }"/>
+          <Button text="{i18n>start}" press=".onEnvironmentAction('StartEnvironment')" visible="{session>/canAdmin}" enabled="{= ${path: 'status', targetType: 'any'} === 'stopped' }"/>
+          <Button text="{i18n>stop}" press=".onEnvironmentAction('StopEnvironment')" visible="{session>/canAdmin}" enabled="{= ${path: 'status', targetType: 'any'} === 'running' }"/>
         </uxap:actions>
       </uxap:ObjectPageDynamicHeaderTitle>
     </uxap:headerTitle>

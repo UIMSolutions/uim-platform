@@ -5,6 +5,10 @@ description: UIM Kyma Runtime — D/vibe.d backend (REST + OData v4), SAP Fiori 
 
 parameters:
   enable-parallel-deployments: true
+  # Subaccount this MTA is deployed to — set both in an .mtaext file. The tenant
+  # id marks the provider tenant, whose tenant administrators maintain all tenants.
+  provider-subdomain: my-provider
+  provider-tenant-id: 00000000-0000-0000-0000-000000000000
 
 modules:
   # ── D / vibe.d backend ────────────────────────────────────────────────────
@@ -35,12 +39,19 @@ modules:
       KYMA_DATA_DIR: data
       KYMA_FRONTEND_DIR: ""
       KYMA_RECONCILE_INTERVAL: "15"
+      # Files share the 512 MB disk with the program
+      KYMA_MAX_FILE_MB: "16"
+      KYMA_MAX_STORAGE_MB: "200"
+      KYMA_DEFAULT_TENANT: ${provider-tenant-id}
+      # Subscribers reach the app at https://<subdomain>-uim-kyma.<domain>
+      KYMA_SUBSCRIBER_URL_SUFFIX: "-uim-kyma.${default-domain}"
     provides:
       - name: kyma-srv-api
         properties:
           srv-url: ${default-url}
     requires:
-      - name: kyma-xsuaa
+      - name: kyma-registry
+      - name: kyma-xsuaa # selects authMode xsuaa
       - name: kyma-config
 
   # ── Approuter (serves the Fiori app from resources/) ──────────────────────
@@ -58,6 +69,12 @@ modules:
       memory: 256M
       disk-quota: 512M
       keep-existing-routes: true
+      # A wildcard route on a custom domain covers all subscribers; on the
+      # shared domain map one route per subscriber (cf map-route).
+      routes:
+        - route: ${provider-subdomain}-uim-kyma.${default-domain}
+    properties:
+      TENANT_HOST_PATTERN: "^(.*)-uim-kyma.${default-domain}"
     requires:
       - name: kyma-xsuaa
       - name: kyma-srv-api
@@ -77,12 +94,32 @@ resources:
       path: approuter/xs-security.json
       config:
         xsappname: uim-kyma-${space}
+        tenant-mode: shared
+
+  # Multi tenancy: subaccounts subscribe in the BTP cockpit; the registry calls
+  # /callback/v1.0/... of the backend with the Callback scope.
+  - name: kyma-registry
+    type: org.cloudfoundry.managed-service
+    requires:
+      - name: kyma-srv-api
+    parameters:
+      service: saas-registry
+      service-plan: application
+      config:
+        xsappname: uim-kyma-${space}
+        appName: uim-kyma-${space}
+        displayName: UIM Kyma Runtime
+        description: Manage Kyma runtimes, namespaces, functions, API rules, services and eventing
+        category: Runtime
+        appUrls:
+          getDependencies: ~{kyma-srv-api/srv-url}/callback/v1.0/dependencies
+          onSubscription: ~{kyma-srv-api/srv-url}/callback/v1.0/tenants/{tenantId}
 
   # Optional runtime overrides read from VCAP_SERVICES (credentials of the
-  # service named / tagged "kyma-config"), e.g. {"reconcileTenants": "t1,t2"}
+  # service named / tagged "kyma-config"), e.g. {"logLevel": "debug"}
   - name: kyma-config
     type: org.cloudfoundry.user-provided-service
     parameters:
       service-name: kyma-config
       config:
-        reconcileTenants: default
+        logLevel: info

@@ -1,15 +1,27 @@
 {
   "serviceName": "Kyma Runtime Service",
   "host": "0.0.0.0",
+  "httpEnabled": true,
   "port": 8095,
+  "httpsEnabled": false,
+  "httpsPort": 8443,
+  "tlsCertFile": "",
+  "tlsKeyFile": "",
   "logLevel": "info",
   "storage": "file",
   "dataDir": "data",
   "defaultTenant": "default",
   "odataPath": "/odata/v4/kyma",
   "reconcileIntervalSeconds": 10,
-  "reconcileTenants": [
-    "default"
-  ],
-  "frontendDir": "../frontend"
+  "frontendDir": "../frontend",
+  "consolePath": "/ui",
+  "fileDir": "",
+  "maxFileMb": 32,
+  "maxStorageMb": 1024,
+  "authMode": "jwt",
+  "sessionTtlMinutes": 480,
+  "adminUser": "admin",
+  "minPasswordLength": 10,
+  "maxFailedLogins": 5,
+  "lockMinutes": 15
 }

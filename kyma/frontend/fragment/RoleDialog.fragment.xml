@@ -1,0 +1,19 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="roleDialog" title="{= ${admin>/draft/isNew} ? ${i18n>createRole} : ${i18n>editRole} }" contentWidth="32rem">
+    <MessageStrip text="{admin>/draft/error}" type="Error" showIcon="true" visible="{= !!${admin>/draft/error} }" class="sapUiSmallMargin"/>
+    <form:SimpleForm editable="true" layout="ColumnLayout" columnsM="1" columnsL="1">
+      <Label text="{i18n>roleId}" labelFor="draftRoleId" required="true"/>
+      <Input id="draftRoleId" value="{admin>/draft/id}" editable="{admin>/draft/isNew}" maxLength="64"/>
+      <Label text="{i18n>colName}" labelFor="draftRoleName"/>
+      <Input id="draftRoleName" value="{admin>/draft/name}"/>
+      <Label text="{i18n>description}" labelFor="draftRoleDescription"/>
+      <Input id="draftRoleDescription" value="{admin>/draft/description}"/>
+      <Label text="{i18n>permissions}" labelFor="draftRoleScopes" required="true"/>
+      <MultiComboBox id="draftRoleScopes" selectedKeys="{admin>/draft/scopes}" items="{path: 'admin>/scopes', templateShareable: false}">
+        <core:Item key="{admin>key}" text="{admin>text}"/>
+      </MultiComboBox>
+    </form:SimpleForm>
+    <beginButton><Button id="saveRole" text="{i18n>save}" type="Emphasized" press=".onSaveRole"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

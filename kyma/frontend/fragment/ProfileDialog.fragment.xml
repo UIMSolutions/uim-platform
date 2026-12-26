@@ -1,0 +1,16 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="profileDialog" title="{i18n>profile}" contentWidth="30rem">
+    <form:SimpleForm editable="true" layout="ColumnLayout" columnsM="1" columnsL="1">
+      <Label text="{i18n>userName}"/><Text text="{session>/user/id}"/>
+      <Label text="{i18n>displayName}" labelFor="profileName"/>
+      <Input id="profileName" value="{ui>/profile/displayName}" editable="{session>/builtIn}" maxLength="128"/>
+      <Label text="{i18n>email}" labelFor="profileEmail"/>
+      <Input id="profileEmail" type="Email" value="{ui>/profile/email}" editable="{session>/builtIn}"/>
+      <Label text="{i18n>tenant}"/><Text text="{session>/tenant/name} ({session>/tenant/id})"/>
+      <Label text="{i18n>roles}"/><Text text="{path: 'session>/user/roles', formatter: '.formatter.joinList'}"/>
+      <Label text="{i18n>permissions}"/><Text text="{path: 'session>/scopes', formatter: '.formatter.joinList'}"/>
+    </form:SimpleForm>
+    <beginButton><Button id="saveProfile" text="{i18n>save}" type="Emphasized" press=".onSaveProfile" visible="{session>/builtIn}"/></beginButton>
+    <endButton><Button text="{i18n>close}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,7 +1,79 @@
 <mvc:View
   controllerName="uim.kyma.controller.App"
   xmlns:mvc="sap.ui.core.mvc"
-  xmlns="sap.m"
-  displayBlock="true">
-  <App id="app" busy="{ui>/busy}"/>
+  xmlns:f="sap.f"
+  xmlns:tnt="sap.tnt"
+  xmlns="sap.m" xmlns:core="sap.ui.core"
+  displayBlock="true"
+  height="100%">
+  <App id="root" busyIndicatorDelay="300">
+    <Page id="startPage" showHeader="false"/>
+
+    <!-- ── Login ──────────────────────────────────────────────────────── -->
+    <Page id="loginPage" showHeader="false" backgroundDesign="Solid">
+      <FlexBox alignItems="Center" justifyContent="Center" height="100%" direction="Column">
+        <Panel width="22rem" backgroundDesign="Solid">
+          <VBox class="sapUiSmallMargin">
+            <HBox justifyContent="SpaceBetween" alignItems="Center" class="sapUiSmallMarginBottom">
+              <Title text="{i18n>appTitle}" level="H1" titleStyle="H3"/>
+              <Select id="loginLanguage" selectedKey="{ui>/preferences/language}" change=".onLanguageChange" ariaLabelledBy="loginLanguageLabel">
+                <core:Item key="en" text="English"/>
+                <core:Item key="de" text="Deutsch"/>
+                <core:Item key="fr" text="Français"/>
+                <core:Item key="es" text="Español"/>
+                <core:Item key="ja" text="日本語"/>
+                <core:Item key="tr" text="Türkçe"/>
+              </Select>
+            </HBox>
+            <Label id="loginLanguageLabel" text="{i18n>language}" visible="false"/>
+            <MessageStrip id="loginError" text="{ui>/login/error}" type="Error" showIcon="true"
+              visible="{= !!${ui>/login/error} }" class="sapUiSmallMarginBottom"/>
+            <Label text="{i18n>tenant}" labelFor="loginTenant" required="true"/>
+            <Input id="loginTenant" value="{ui>/login/tenant}" submit=".onLogin"/>
+            <Label text="{i18n>userName}" labelFor="loginUser" required="true" class="sapUiTinyMarginTop"/>
+            <Input id="loginUser" value="{ui>/login/userName}" submit=".onLogin"/>
+            <Label text="{i18n>password}" labelFor="loginPassword" required="true" class="sapUiTinyMarginTop"/>
+            <Input id="loginPassword" type="Password" value="{ui>/login/password}" submit=".onLogin"/>
+            <Button id="loginButton" text="{i18n>login}" type="Emphasized" width="100%" press=".onLogin"
+              busy="{ui>/login/busy}" class="sapUiSmallMarginTop"/>
+          </VBox>
+        </Panel>
+      </FlexBox>
+    </Page>
+
+    <!-- ── Shell ──────────────────────────────────────────────────────── -->
+    <Page id="shellPage" showHeader="false" enableScrolling="false">
+      <tnt:ToolPage id="toolPage">
+        <tnt:header>
+          <f:ShellBar id="shellBar" title="{i18n>appTitle}" secondTitle="{session>/tenant/name}"
+            homeIcon="{ui>/logo}" homeIconTooltip="{i18n>home}" homeIconPressed=".onHome"
+            showNotifications="true"
+            notificationsNumber="{= ${ui>/notifications/unread} > 0 ? String(${ui>/notifications/unread}) : '' }"
+            notificationsPressed=".onNotifications" avatarPressed=".onUserMenu">
+            <f:searchManager>
+              <f:SearchManager id="searchManager" placeholder="{i18n>searchPlaceholder}" enableSuggestions="true"
+                suggest=".onSuggest" search=".onSearch"
+                suggestionItems="{path: 'ui>/search/hits', templateShareable: false}">
+                <f:suggestionItems>
+                  <SuggestionItem key="{ui>key}" text="{ui>name}" description="{ui>typeText}" icon="{ui>icon}"/>
+                </f:suggestionItems>
+              </f:SearchManager>
+            </f:searchManager>
+            <f:additionalContent>
+              <OverflowToolbarButton id="adminButton" icon="sap-icon://action-settings" text="{i18n>administration}"
+                tooltip="{i18n>administration}" type="Transparent" press=".onAdministration" visible="{session>/canAdministrate}"/>
+              <OverflowToolbarButton id="helpButton" icon="sap-icon://sys-help" text="{i18n>help}" tooltip="{i18n>help}"
+                type="Transparent" press=".onHelp"/>
+            </f:additionalContent>
+            <f:profile>
+              <Avatar id="avatar" initials="{session>/initials}" tooltip="{session>/user/displayName}"/>
+            </f:profile>
+          </f:ShellBar>
+        </tnt:header>
+        <tnt:mainContents>
+          <App id="app" busy="{ui>/busy}"/>
+        </tnt:mainContents>
+      </tnt:ToolPage>
+    </Page>
+  </App>
 </mvc:View>

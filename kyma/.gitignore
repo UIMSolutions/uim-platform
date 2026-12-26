@@ -11,3 +11,4 @@ data/
 mta_archives/
 .mta/
 *.mtar
+backend/build/

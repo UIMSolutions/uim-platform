@@ -149,6 +149,72 @@ classDiagram
 `*--` marks cascading deletion: deleting an environment or namespace removes everything inside it.
 A service instance with bindings cannot be deleted.
 
+## Class Diagram — Login and tenants
+
+```mermaid
+classDiagram
+    class TenantEntry {
+        +TenantEntryId id
+        +string name
+        +TenantStatus status
+    }
+    class UserAccount {
+        +UserAccountId id
+        +string displayName, email
+        +string language, theme, density
+        +string[] roles
+        +string passwordHash
+        +bool locked, mustChangePassword
+        +string securityStamp
+    }
+    class KymaRole {
+        +RoleId id
+        +string name, description
+        +string[] scopes
+    }
+    class KymaNotification {
+        +string kind
+        +string[] arguments
+        +string targetType, targetId
+    }
+    class KymaCaller {
+        +TenantId tenantId
+        +UserId userId
+        +string[] scopes
+    }
+    class SecurityGate {
+        +authenticate(request) KymaCaller
+    }
+    TenantEntry "1" --> "*" UserAccount
+    TenantEntry "1" --> "*" KymaRole
+    TenantEntry "1" --> "*" KymaNotification
+    UserAccount "*" --> "1..*" Role
+    SecurityGate ..> KymaCaller : creates
+    SecurityGate ..> UserAccount : reads per request
+```
+
+## Sequence Diagram — Login and first request
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant S as SessionController
+    participant A as Authenticate use case
+    participant G as SecurityGate
+    B->>S: POST /api/v1/session/login (tenant, user, password)
+    S->>A: login
+    A->>A: tenant active? user locked? verify PBKDF2 hash
+    A-->>S: user, scopes
+    S-->>B: session + cookie kyma_session (HttpOnly, SameSite=Strict)
+    opt initial password
+        B->>S: POST /api/v1/session/password
+        S-->>B: new cookie, older sessions end
+    end
+    B->>G: GET /odata/v4/kyma/… (cookie)
+    G->>G: verify signature and expiry, compare security stamp
+    G-->>B: data of the tenant, or 401 / 403
+```
+
 ## State Diagram — Lifecycles driven by the reconciler
 
 ```mermaid
@@ -198,11 +264,14 @@ flowchart LR
         CLI["cli · KymaCli"]
         GUI["gui · KymaWindow (GtkD)"]
         WEB["web · FrontendController<br/>Fiori app (local dev)"]
+        SH["http · session · search · notifications<br/>administration · SaaS callbacks"]
+        GATE["security · SecurityGate"]
         REG["resources · ResourceRegistry<br/>9 × ResourceAdapter"]
     end
     subgraph Core["Application core"]
         PORTS["ports · KymaPorts<br/>IManageResource&lt;…&gt; × 9<br/>IReconcileUseCase · IKymaStatisticsService"]
         UC["application · ResourceUseCase&lt;…&gt; × 9<br/>ReconcileUseCase · KymaStatisticsService<br/>CascadeDeleter"]
+        ACC["application · access<br/>authenticate · users · roles · tenants<br/>search · notifications"]
         DOM["domain · entities · validators<br/>environment policy · module catalogue<br/>lifecycle · manifests"]
     end
     subgraph Driven["Driven adapters"]
@@ -213,13 +282,19 @@ flowchart LR
     end
     INFRA["infrastructure · KymaConfig · identity · ReconcileWorker · Container"]
 
-    REST --> REG
-    OD --> REG
+    REST --> GATE
+    OD --> GATE
+    SH --> GATE
+    GATE --> REG
+    GATE --> ACC
     CLI --> REG
     GUI --> REG
     REG --> PORTS
     PORTS --> UC
     UC --> DOM
+    ACC --> DOM
+    ACC --> REPO
+    PUB -. events .-> ACC
     UC --> REPO
     UC --> GW
     UC --> PUB
@@ -383,7 +458,8 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     U[Browser] -->|HTTPS| AR["kyma-approuter<br/>@sap/approuter + Fiori app (resources/)"]
-    AR -->|login| X[(XSUAA kyma-xsuaa<br/>KymaViewer · KymaDeveloper · KymaAdmin)]
+    AR -->|login| X[(XSUAA kyma-xsuaa<br/>KymaViewer · KymaDeveloper · KymaAdmin · KymaTenantAdmin)]
+    SR[(SaaS registry kyma-registry)] -->|"/callback/v1.0/tenants"| S
     AR -->|"destination kyma-srv<br/>/odata/v4/kyma · /api/v1 + JWT"| S["kyma-srv<br/>binary_buildpack<br/>uim-kyma-platform-service"]
     S --> D[("data/*.json<br/>container disk")]
     C[(user-provided kyma-config)] -. VCAP_SERVICES .-> S

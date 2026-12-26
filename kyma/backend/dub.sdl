@@ -8,8 +8,9 @@ license "Apache-2.0"
 targetPath "build"
 sourcePaths "source"
 importPaths "source"
+stringImportPaths "views" // Diet templates, texts and static files of the web console
 
-// Core framework (brings uim-framework, vibe-d 0.10.x and gtk-d)
+// Core framework (uim.service: entities, stores, repositories, token verification)
 dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-foundation.git" version="~main"
 dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="~main"
 dependency "uim-domains" repository="git+https://github.com/UIMSolutions/uim-domains.git" version="~main"
@@ -51,6 +52,8 @@ configuration "gui" {
 // ── Libraries / unit tests ──────────────────────────────────────────────────
 configuration "defaultTest" {
 	targetType "library"
+	sourcePaths "tests"
+	importPaths "tests"
 	excludedSourceFiles "source/app.d" "source/cli.d" "source/gui.d"
 }
 

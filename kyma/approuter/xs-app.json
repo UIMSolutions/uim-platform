@@ -13,9 +13,51 @@
       "authenticationType": "xsuaa",
       "csrfProtection": true,
       "scope": {
-        "GET": ["$XSAPPNAME.KymaViewer", "$XSAPPNAME.KymaDeveloper", "$XSAPPNAME.KymaAdmin"],
-        "default": ["$XSAPPNAME.KymaDeveloper", "$XSAPPNAME.KymaAdmin"]
+        "GET": [
+          "$XSAPPNAME.KymaViewer",
+          "$XSAPPNAME.KymaDeveloper",
+          "$XSAPPNAME.KymaAdmin"
+        ],
+        "default": [
+          "$XSAPPNAME.KymaDeveloper",
+          "$XSAPPNAME.KymaAdmin"
+        ]
       }
+    },
+    {
+      "source": "^/ui(/.*)?$",
+      "target": "/ui$1",
+      "destination": "kyma-srv",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false,
+      "scope": [
+        "$XSAPPNAME.KymaViewer",
+        "$XSAPPNAME.KymaDeveloper",
+        "$XSAPPNAME.KymaAdmin"
+      ]
+    },
+    {
+      "source": "^/api/v1/(session|notifications)(.*)$",
+      "target": "/api/v1/$1$2",
+      "destination": "kyma-srv",
+      "authenticationType": "xsuaa",
+      "csrfProtection": true,
+      "scope": [
+        "$XSAPPNAME.KymaViewer",
+        "$XSAPPNAME.KymaDeveloper",
+        "$XSAPPNAME.KymaAdmin"
+      ]
+    },
+    {
+      "source": "^/api/v1/admin/(.*)$",
+      "target": "/api/v1/admin/$1",
+      "destination": "kyma-srv",
+      "authenticationType": "xsuaa",
+      "csrfProtection": true,
+      "scope": [
+        "$XSAPPNAME.KymaUserAdmin",
+        "$XSAPPNAME.KymaTenantAdmin"
+      ]
     },
     {
       "source": "^/api/v1/(.*)$",
@@ -24,8 +66,15 @@
       "authenticationType": "xsuaa",
       "csrfProtection": true,
       "scope": {
-        "GET": ["$XSAPPNAME.KymaViewer", "$XSAPPNAME.KymaDeveloper", "$XSAPPNAME.KymaAdmin"],
-        "default": ["$XSAPPNAME.KymaDeveloper", "$XSAPPNAME.KymaAdmin"]
+        "GET": [
+          "$XSAPPNAME.KymaViewer",
+          "$XSAPPNAME.KymaDeveloper",
+          "$XSAPPNAME.KymaAdmin"
+        ],
+        "default": [
+          "$XSAPPNAME.KymaDeveloper",
+          "$XSAPPNAME.KymaAdmin"
+        ]
       }
     },
     {
@@ -33,7 +82,11 @@
       "target": "$1",
       "localDir": "resources",
       "authenticationType": "xsuaa",
-      "scope": ["$XSAPPNAME.KymaViewer", "$XSAPPNAME.KymaDeveloper", "$XSAPPNAME.KymaAdmin"]
+      "scope": [
+        "$XSAPPNAME.KymaViewer",
+        "$XSAPPNAME.KymaDeveloper",
+        "$XSAPPNAME.KymaAdmin"
+      ]
     }
   ]
 }

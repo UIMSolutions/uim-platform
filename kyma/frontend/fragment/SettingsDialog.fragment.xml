@@ -1,0 +1,37 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="settingsDialog" title="{i18n>settings}" contentWidth="30rem">
+    <form:SimpleForm editable="true" layout="ColumnLayout" columnsM="1" columnsL="1">
+      <Label text="{i18n>language}" labelFor="settingLanguage"/>
+      <Select id="settingLanguage" selectedKey="{ui>/settings/language}">
+        <core:Item key="en" text="English"/>
+        <core:Item key="de" text="Deutsch"/>
+        <core:Item key="fr" text="Français"/>
+        <core:Item key="es" text="Español"/>
+        <core:Item key="ja" text="日本語"/>
+        <core:Item key="tr" text="Türkçe"/>
+      </Select>
+      <Label text="{i18n>theme}" labelFor="settingTheme"/>
+      <Select id="settingTheme" selectedKey="{ui>/settings/theme}">
+        <core:Item key="sap_horizon" text="{i18n>themeLight}"/>
+        <core:Item key="sap_horizon_dark" text="{i18n>themeDark}"/>
+        <core:Item key="sap_horizon_hcw" text="{i18n>themeContrastWhite}"/>
+        <core:Item key="sap_horizon_hcb" text="{i18n>themeContrastBlack}"/>
+      </Select>
+      <Label text="{i18n>density}" labelFor="settingDensity"/>
+      <Select id="settingDensity" selectedKey="{ui>/settings/density}">
+        <core:Item key="auto" text="{i18n>densityAuto}"/>
+        <core:Item key="compact" text="{i18n>densityCompact}"/>
+        <core:Item key="cozy" text="{i18n>densityCozy}"/>
+      </Select>
+      <Label text="{i18n>pollInterval}" labelFor="settingPoll"/>
+      <Select id="settingPoll" selectedKey="{ui>/settings/pollSeconds}">
+        <core:Item key="0" text="{i18n>pollOff}"/>
+        <core:Item key="30" text="{i18n>poll30}"/>
+        <core:Item key="60" text="{i18n>poll60}"/>
+        <core:Item key="300" text="{i18n>poll300}"/>
+      </Select>
+    </form:SimpleForm>
+    <beginButton><Button id="saveSettings" text="{i18n>save}" type="Emphasized" press=".onSaveSettings"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -3,10 +3,23 @@
   "sap.app": {
     "id": "uim.kyma",
     "type": "application",
-    "i18n": "i18n/i18n.properties",
+    "i18n": {
+      "bundleUrl": "i18n/i18n.properties",
+      "supportedLocales": [
+        "",
+        "de",
+        "fr",
+        "es",
+        "ja",
+        "tr"
+      ],
+      "fallbackLocale": ""
+    },
     "title": "{{appTitle}}",
     "description": "{{appDescription}}",
-    "applicationVersion": { "version": "1.0.0" },
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
     "dataSources": {
       "mainService": {
         "uri": "odata/v4/kyma/",
@@ -23,7 +36,10 @@
           "semanticObject": "KymaRuntime",
           "action": "manage",
           "title": "{{appTitle}}",
-          "signature": { "parameters": {}, "additionalParameters": "allowed" }
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
         }
       }
     }
@@ -31,7 +47,11 @@
   "sap.ui": {
     "technology": "UI5",
     "fullWidth": true,
-    "deviceTypes": { "desktop": true, "tablet": true, "phone": true }
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
   },
   "sap.ui5": {
     "rootView": {
@@ -46,14 +66,29 @@
         "sap.m": {},
         "sap.f": {},
         "sap.uxap": {},
-        "sap.ui.layout": {}
+        "sap.ui.layout": {},
+        "sap.tnt": {}
       }
     },
-    "contentDensities": { "compact": true, "cozy": true },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
     "models": {
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
-        "settings": { "bundleName": "uim.kyma.i18n.i18n", "supportedLocales": ["", "de"], "fallbackLocale": "" }
+        "settings": {
+          "bundleName": "uim.kyma.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de",
+            "fr",
+            "es",
+            "ja",
+            "tr"
+          ],
+          "fallbackLocale": ""
+        }
       },
       "": {
         "dataSource": "mainService",
@@ -77,12 +112,38 @@
         "async": true
       },
       "routes": [
-        { "pattern": ":tab:", "name": "main", "target": "main" },
-        { "pattern": "Environments/{id}", "name": "environment", "target": "environment" }
+        {
+          "pattern": "administration/:section:",
+          "name": "administration",
+          "target": "administration"
+        },
+        {
+          "pattern": "Environments/{id}",
+          "name": "environment",
+          "target": "environment"
+        },
+        {
+          "pattern": ":tab::?query:",
+          "name": "main",
+          "target": "main"
+        }
       ],
       "targets": {
-        "main": { "id": "main", "name": "Main", "level": 1 },
-        "environment": { "id": "environment", "name": "EnvironmentDetail", "level": 2 }
+        "main": {
+          "id": "main",
+          "name": "Main",
+          "level": 1
+        },
+        "environment": {
+          "id": "environment",
+          "name": "EnvironmentDetail",
+          "level": 2
+        },
+        "administration": {
+          "id": "administration",
+          "name": "Administration",
+          "level": 2
+        }
       }
     }
   }

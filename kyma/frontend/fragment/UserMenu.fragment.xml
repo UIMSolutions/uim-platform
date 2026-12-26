@@ -1,0 +1,35 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <ResponsivePopover id="userMenu" title="{i18n>userMenu}" showHeader="{device>/system/phone}" placement="Bottom" contentWidth="24rem">
+    <HBox class="sapUiSmallMargin" alignItems="Center">
+      <Avatar initials="{session>/initials}" displaySize="S" class="sapUiSmallMarginEnd"/>
+      <VBox>
+        <Title text="{session>/user/displayName}" level="H3" wrapping="true"/>
+        <Text text="{session>/user/id} · {session>/tenant/name}"/>
+      </VBox>
+    </HBox>
+    <List showSeparators="Inner">
+      <StandardListItem id="menuProfile" title="{i18n>profile}" icon="sap-icon://person-placeholder" type="Active" press=".onProfile"/>
+      <StandardListItem id="menuSettings" title="{i18n>settings}" icon="sap-icon://action-settings" type="Active" press=".onSettings"/>
+      <CustomListItem>
+        <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiSmallMarginBeginEnd sapUiTinyMarginTopBottom">
+          <Label id="menuLanguageLabel" text="{i18n>language}"/>
+          <Select id="menuLanguage" selectedKey="{ui>/preferences/language}" change=".onLanguageChange"
+            ariaLabelledBy="menuLanguageLabel" width="12rem">
+            <core:Item key="en" text="English"/>
+            <core:Item key="de" text="Deutsch"/>
+            <core:Item key="fr" text="Français"/>
+            <core:Item key="es" text="Español"/>
+            <core:Item key="ja" text="日本語"/>
+            <core:Item key="tr" text="Türkçe"/>
+          </Select>
+        </HBox>
+      </CustomListItem>
+      <StandardListItem id="menuFiles" title="{i18n>files}" icon="sap-icon://folder-blank" type="Active" press=".onFiles"
+        visible="{= ${session>/authenticated} &amp;&amp; !!${session>/consolePath} }"/>
+      <StandardListItem id="menuPassword" title="{i18n>changePassword}" icon="sap-icon://key" type="Active" press=".onPassword"
+        visible="{session>/builtIn}"/>
+      <StandardListItem id="menuLogout" title="{i18n>logout}" icon="sap-icon://log" type="Active" press=".onLogout"
+        visible="{session>/canLogout}"/>
+    </List>
+  </ResponsivePopover>
+</core:FragmentDefinition>

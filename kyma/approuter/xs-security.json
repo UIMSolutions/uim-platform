@@ -1,23 +1,29 @@
 {
   "xsappname": "uim-kyma",
-  "tenant-mode": "dedicated",
+  "tenant-mode": "shared",
   "description": "UIM Kyma Runtime service",
   "scopes": [
     { "name": "$XSAPPNAME.KymaViewer", "description": "Read runtimes, workloads and statistics" },
     { "name": "$XSAPPNAME.KymaDeveloper", "description": "Manage namespaces, functions, API rules, services and subscriptions" },
-    { "name": "$XSAPPNAME.KymaAdmin", "description": "Provision runtimes and manage modules and applications" }
+    { "name": "$XSAPPNAME.KymaAdmin", "description": "Provision runtimes and manage modules and applications" },
+    { "name": "$XSAPPNAME.KymaTenantAdmin", "description": "Maintain tenants (effective in the provider subaccount only)" },
+    { "name": "$XSAPPNAME.Callback", "description": "Subscription callbacks of the SaaS registry",
+      "grant-as-authority-to-apps": ["$XSAPPNAME(application,sap-provisioning,tenant-onboarding)"] }
   ],
   "role-templates": [
     { "name": "KymaViewer", "description": "Kyma viewer", "scope-references": ["$XSAPPNAME.KymaViewer"] },
     { "name": "KymaDeveloper", "description": "Kyma developer",
       "scope-references": ["$XSAPPNAME.KymaDeveloper", "$XSAPPNAME.KymaViewer"] },
     { "name": "KymaAdmin", "description": "Kyma administrator",
-      "scope-references": ["$XSAPPNAME.KymaAdmin", "$XSAPPNAME.KymaDeveloper", "$XSAPPNAME.KymaViewer"] }
+      "scope-references": ["$XSAPPNAME.KymaAdmin", "$XSAPPNAME.KymaDeveloper", "$XSAPPNAME.KymaViewer"] },
+    { "name": "KymaTenantAdmin", "description": "Kyma tenant administrator",
+      "scope-references": ["$XSAPPNAME.KymaTenantAdmin", "$XSAPPNAME.KymaViewer"] }
   ],
   "role-collections": [
     { "name": "UIM Kyma Viewer", "role-template-references": ["$XSAPPNAME.KymaViewer"] },
     { "name": "UIM Kyma Developer", "role-template-references": ["$XSAPPNAME.KymaDeveloper"] },
-    { "name": "UIM Kyma Administrator", "role-template-references": ["$XSAPPNAME.KymaAdmin"] }
+    { "name": "UIM Kyma Administrator", "role-template-references": ["$XSAPPNAME.KymaAdmin"] },
+    { "name": "UIM Kyma Tenant Administrator", "role-template-references": ["$XSAPPNAME.KymaTenantAdmin"] }
   ],
   "oauth2-configuration": {
     "redirect-uris": ["https://*.hana.ondemand.com/**", "http://localhost:5000/**"]

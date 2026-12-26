@@ -1,0 +1,126 @@
+<mvc:View
+  controllerName="uim.kyma.controller.Administration"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:f="sap.f"
+  xmlns="sap.m">
+  <f:DynamicPage id="administrationPage">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading><Title text="{i18n>administration}" level="H2"/></f:heading>
+        <f:actions>
+          <Button icon="sap-icon://refresh" type="Transparent" tooltip="{i18n>refresh}" press=".onRefresh"/>
+          <Button icon="sap-icon://decline" type="Transparent" tooltip="{i18n>close}" press=".onClose"/>
+        </f:actions>
+      </f:DynamicPageTitle>
+    </f:title>
+    <f:content>
+      <IconTabBar id="adminTabs" selectedKey="{admin>/section}" select=".onSectionSelect" expandable="false" headerMode="Inline"
+        busy="{admin>/busy}" class="sapUiResponsiveContentPadding">
+        <items>
+          <IconTabFilter key="users" icon="sap-icon://person-placeholder" text="{i18n>users}" visible="{session>/canMaintainUsers}">
+            <content>
+              <Table id="userTable" items="{admin>/users}" mode="SingleSelectLeft" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noData}"
+                selectionChange=".onSelectionChange" growing="true" growingThreshold="50">
+                <headerToolbar>
+                  <OverflowToolbar>
+                    <Title text="{i18n>users}" level="H3"/>
+                    <ToolbarSpacer/>
+                    <SearchField width="14rem" liveChange=".onFilter('userTable', $event)"/>
+                    <Button id="createUser" text="{i18n>create}" press=".onCreateUser"/>
+                    <Button id="editUser" text="{i18n>edit}" press=".onEditUser" enabled="{= !!${admin>/selected/users} }"/>
+                    <Button id="resetPassword" text="{i18n>resetPassword}" press=".onResetPassword" enabled="{= !!${admin>/selected/users} &amp;&amp; ${admin>/selected/users/id} !== ${session>/user/id} }"/>
+                    <Button id="unlockUser" text="{i18n>unlock}" press=".onUnlockUser" enabled="{= !!${admin>/selected/users/locked} || !!${admin>/selected/users/temporarilyLocked} }"/>
+                    <Button id="deleteUser" text="{i18n>delete}" press=".onDelete('users')" enabled="{= !!${admin>/selected/users} &amp;&amp; ${admin>/selected/users/id} !== ${session>/user/id} }"/>
+                  </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                  <Column><Text text="{i18n>colName}"/></Column>
+                  <Column><Text text="{i18n>roles}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>email}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>lastLogin}"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <ObjectIdentifier title="{admin>displayName}" text="{admin>id}"/>
+                      <Text text="{path: 'admin>roles', formatter: '.formatter.joinList'}"/>
+                      <Text text="{admin>email}"/>
+                      <ObjectStatus text="{parts: ['admin>locked', 'admin>temporarilyLocked', 'admin>mustChangePassword', 'i18n>userActive'], formatter: '.userStatus'}"
+                        state="{= ${admin>locked} || ${admin>temporarilyLocked} ? 'Error' : ${admin>mustChangePassword} ? 'Warning' : 'Success' }"/>
+                      <Text text="{path: 'admin>lastLoginAt', formatter: '.formatter.dateTime'}"/>
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </content>
+          </IconTabFilter>
+          <IconTabFilter key="roles" icon="sap-icon://role" text="{i18n>roles}" visible="{session>/canMaintainUsers}">
+            <content>
+              <Table id="roleTable" items="{admin>/roles}" mode="SingleSelectLeft" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noData}"
+                selectionChange=".onSelectionChange" growing="true" growingThreshold="50">
+                <headerToolbar>
+                  <OverflowToolbar>
+                    <Title text="{i18n>roles}" level="H3"/>
+                    <ToolbarSpacer/>
+                    <SearchField width="14rem" liveChange=".onFilter('roleTable', $event)"/>
+                    <Button id="createRole" text="{i18n>create}" press=".onCreateRole"/>
+                    <Button id="editRole" text="{i18n>edit}" press=".onEditRole" enabled="{= !!${admin>/selected/roles} &amp;&amp; !${admin>/selected/roles/builtIn} }"/>
+                    <Button id="deleteRole" text="{i18n>delete}" press=".onDelete('roles')" enabled="{= !!${admin>/selected/roles} &amp;&amp; !${admin>/selected/roles/builtIn} }"/>
+                  </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                  <Column><Text text="{i18n>colName}"/></Column>
+                  <Column><Text text="{i18n>description}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>permissions}"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <ObjectIdentifier title="{admin>name}" text="{= ${admin>builtIn} ? ${i18n>deliveredRole} : ${admin>id} }"/>
+                      <Text text="{parts: ['admin>id', 'admin>builtIn', 'admin>description', 'i18n>description'], formatter: '.roleDescription'}"/>
+                      <Text text="{path: 'admin>scopes', formatter: '.formatter.joinList'}"/>
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </content>
+          </IconTabFilter>
+          <IconTabFilter key="tenants" icon="sap-icon://building" text="{i18n>tenants}" visible="{session>/canMaintainTenants}">
+            <content>
+              <Table id="tenantTable" items="{admin>/tenants}" mode="SingleSelectLeft" sticky="ColumnHeaders,HeaderToolbar" noDataText="{i18n>noData}"
+                selectionChange=".onSelectionChange" growing="true" growingThreshold="50">
+                <headerToolbar>
+                  <OverflowToolbar>
+                    <Title text="{i18n>tenants}" level="H3"/>
+                    <ToolbarSpacer/>
+                    <SearchField width="14rem" liveChange=".onFilter('tenantTable', $event)"/>
+                    <Button id="createTenant" text="{i18n>create}" press=".onCreateTenant"/>
+                    <Button id="renameTenant" text="{i18n>rename}" press=".onRenameTenant" enabled="{= !!${admin>/selected/tenants} }"/>
+                    <Button id="suspendTenant" text="{i18n>suspend}" press=".onTenantStatus('suspend')" enabled="{= ${admin>/selected/tenants/status} === 'active' &amp;&amp; !${admin>/selected/tenants/provider} }"/>
+                    <Button id="activateTenant" text="{i18n>activate}" press=".onTenantStatus('activate')" enabled="{= ${admin>/selected/tenants/status} === 'suspended' }"/>
+                    <Button id="deleteTenant" text="{i18n>delete}" press=".onDelete('tenants')" enabled="{= ${admin>/selected/tenants/status} === 'suspended' }"/>
+                  </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                  <Column><Text text="{i18n>colName}"/></Column>
+                  <Column><Text text="{i18n>colStatus}"/></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>createdAt}"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <ObjectIdentifier title="{admin>name}" text="{= ${admin>provider} ? ${admin>id} + ' · ' + ${i18n>providerTenant} : ${admin>id} }"/>
+                      <ObjectStatus text="{= ${admin>status} === 'active' ? ${i18n>tenantActive} : ${i18n>tenantSuspended} }" state="{= ${admin>status} === 'active' ? 'Success' : 'Warning' }"/>
+                      <Text text="{path: 'admin>createdAt', formatter: '.formatter.dateTime'}"/>
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </content>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>

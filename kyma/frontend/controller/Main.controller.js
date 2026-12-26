@@ -1,6 +1,5 @@
 sap.ui.define([
   "uim/kyma/controller/BaseController",
-  "sap/ui/core/Fragment",
   "sap/ui/core/Item",
   "sap/ui/model/Filter",
   "sap/ui/model/FilterOperator",
@@ -13,99 +12,93 @@ sap.ui.define([
   "sap/m/Select",
   "sap/m/Switch",
   "sap/m/Dialog",
-  "sap/m/Button"
-], function (BaseController, Fragment, Item, Filter, FilterOperator, MessageBox, MessageToast,
-  VBox, Label, Input, TextArea, Select, Switch, Dialog, Button) {
+  "sap/m/Button",
+  "uim/kyma/model/api",
+  "uim/kyma/model/catalog"
+], function (BaseController, Item, Filter, FilterOperator, MessageBox, MessageToast,
+  VBox, Label, Input, TextArea, Select, Switch, Dialog, Button, api, catalog) {
   "use strict";
 
-  /** Entity set → table id and REST path. */
-  var SETS = {
-    Environments: { table: "environmentTable", rest: "environments", tab: "environments", type: "Environment" },
-    Namespaces: { table: "namespaceTable", rest: "namespaces", tab: "namespaces", type: "Namespace" },
-    Functions: { table: "functionTable", rest: "functions", tab: "functions", type: "Function" },
-    ApiRules: { table: "apiRuleTable", rest: "api-rules", tab: "apiRules", type: "API Rule" },
-    ServiceInstances: { table: "serviceInstanceTable", rest: "service-instances", tab: "serviceInstances", type: "Service Instance" },
-    ServiceBindings: { table: "serviceBindingTable", rest: "service-bindings", tab: "serviceBindings", type: "Service Binding" },
-    EventSubscriptions: { table: "subscriptionTable", rest: "event-subscriptions", tab: "subscriptions", type: "Subscription" },
-    Modules: { table: "moduleTable", rest: "modules", tab: "modules", type: "Module" },
-    Applications: { table: "applicationTable", rest: "applications", tab: "applications", type: "Application" }
-  };
+  /** Type (see model/catalog) whose property has the value. */
+  function typeBy(sProperty, sValue) {
+    return Object.keys(catalog).filter(function (sType) { return catalog[sType][sProperty] === sValue; })[0];
+  }
 
-  /** Fields of the generic create dialog (type: text|number|textarea|switch|select|parent|list|pairs). */
+  /** Fields of the generic create dialog; labels are i18n keys (type: text|number|textarea|switch|select|parent|list|pairs). */
   var CREATE_FIELDS = {
     Environments: [
-      { name: "name", label: "Name", required: true },
-      { name: "description", label: "Description" },
-      { name: "plan", label: "Plan", type: "select", value: "aws", options: ["aws", "azure", "gcp", "sapConvergedCloud", "trial", "free"] },
-      { name: "region", label: "Region (empty = plan default)" },
-      { name: "autoScalerMax", label: "Max. Nodes (0 = default)", type: "number", value: "0" },
-      { name: "administrators", label: "Administrators (comma separated)", type: "list" }
+      { name: "name", label: "field_name", required: true },
+      { name: "description", label: "field_description" },
+      { name: "plan", label: "field_plan", type: "select", value: "aws", options: ["aws", "azure", "gcp", "sapConvergedCloud", "trial", "free"] },
+      { name: "region", label: "field_region" },
+      { name: "autoScalerMax", label: "field_autoScalerMax", type: "number", value: "0" },
+      { name: "administrators", label: "field_administrators", type: "list" }
     ],
     Namespaces: [
-      { name: "environmentId", label: "Environment", type: "parent", parentSet: "Environments", required: true },
-      { name: "name", label: "Name", required: true },
-      { name: "description", label: "Description" },
-      { name: "cpuLimit", label: "CPU Limit (e.g. 4)" },
-      { name: "memoryLimit", label: "Memory Limit (e.g. 8Gi)" },
-      { name: "istioInjection", label: "Istio Sidecar Injection", type: "switch", value: true },
-      { name: "labels", label: "Labels (key=value, …)", type: "pairs" }
+      { name: "environmentId", label: "field_environmentId", type: "parent", parentSet: "Environments", required: true },
+      { name: "name", label: "field_name", required: true },
+      { name: "description", label: "field_description" },
+      { name: "cpuLimit", label: "field_cpuLimit" },
+      { name: "memoryLimit", label: "field_memoryLimit" },
+      { name: "istioInjection", label: "field_istioInjection", type: "switch", value: true },
+      { name: "labels", label: "field_labels", type: "pairs" }
     ],
     Functions: [
-      { name: "namespaceId", label: "Namespace", type: "parent", parentSet: "Namespaces", required: true },
-      { name: "name", label: "Name", required: true },
-      { name: "runtime", label: "Runtime", type: "select", value: "nodejs20", options: ["nodejs20", "nodejs22", "python312"] },
-      { name: "sourceCode", label: "Source Code", type: "textarea", required: true,
+      { name: "namespaceId", label: "field_namespaceId", type: "parent", parentSet: "Namespaces", required: true },
+      { name: "name", label: "field_name", required: true },
+      { name: "runtime", label: "field_runtime", type: "select", value: "nodejs20", options: ["nodejs20", "nodejs22", "python312"] },
+      { name: "sourceCode", label: "field_sourceCode", type: "textarea", required: true,
         value: "module.exports = {\n  main: function (event, context) {\n    return 'Hello from Kyma';\n  }\n};" },
-      { name: "dependencies", label: "Dependencies (package.json / requirements.txt)", type: "textarea" },
-      { name: "minReplicas", label: "Min. Replicas", type: "number", value: "1" },
-      { name: "maxReplicas", label: "Max. Replicas", type: "number", value: "5" },
-      { name: "envVars", label: "Environment Variables (KEY=value, …)", type: "pairs" }
+      { name: "dependencies", label: "field_dependencies", type: "textarea" },
+      { name: "minReplicas", label: "field_minReplicas", type: "number", value: "1" },
+      { name: "maxReplicas", label: "field_maxReplicas", type: "number", value: "5" },
+      { name: "envVars", label: "field_envVars", type: "pairs" }
     ],
     ApiRules: [
-      { name: "namespaceId", label: "Namespace", type: "parent", parentSet: "Namespaces", required: true },
-      { name: "name", label: "Name", required: true },
-      { name: "serviceName", label: "Service Name", required: true },
-      { name: "servicePort", label: "Service Port", type: "number", value: "80" },
-      { name: "host", label: "Host (empty = <name>.<cluster domain>)" },
-      { name: "rules", label: "Access Rules (JSON)", type: "textarea",
+      { name: "namespaceId", label: "field_namespaceId", type: "parent", parentSet: "Namespaces", required: true },
+      { name: "name", label: "field_name", required: true },
+      { name: "serviceName", label: "field_serviceName", required: true },
+      { name: "servicePort", label: "field_servicePort", type: "number", value: "80" },
+      { name: "host", label: "field_host" },
+      { name: "rules", label: "field_rules", type: "textarea",
         value: "[{\"path\": \"/*\", \"methods\": [\"GET\"], \"accessStrategy\": \"noAuth\"}]" }
     ],
     ServiceInstances: [
-      { name: "namespaceId", label: "Namespace", type: "parent", parentSet: "Namespaces", required: true },
-      { name: "name", label: "Name", required: true },
-      { name: "serviceOfferingName", label: "Service Offering (e.g. xsuaa)", required: true },
-      { name: "servicePlanName", label: "Service Plan (e.g. application)", required: true },
-      { name: "parametersJson", label: "Parameters (JSON)", type: "textarea" }
+      { name: "namespaceId", label: "field_namespaceId", type: "parent", parentSet: "Namespaces", required: true },
+      { name: "name", label: "field_name", required: true },
+      { name: "serviceOfferingName", label: "field_serviceOfferingName", required: true },
+      { name: "servicePlanName", label: "field_servicePlanName", required: true },
+      { name: "parametersJson", label: "field_parametersJson", type: "textarea" }
     ],
     ServiceBindings: [
-      { name: "serviceInstanceId", label: "Service Instance", type: "parent", parentSet: "ServiceInstances", required: true },
-      { name: "name", label: "Name", required: true },
-      { name: "secretName", label: "Secret Name (empty = name)" }
+      { name: "serviceInstanceId", label: "field_serviceInstanceId", type: "parent", parentSet: "ServiceInstances", required: true },
+      { name: "name", label: "field_name", required: true },
+      { name: "secretName", label: "field_secretName" }
     ],
     EventSubscriptions: [
-      { name: "namespaceId", label: "Namespace", type: "parent", parentSet: "Namespaces", required: true },
-      { name: "name", label: "Name", required: true },
-      { name: "source", label: "Source (application)", required: true },
-      { name: "eventTypes", label: "Event Types (comma separated)", type: "list", required: true },
-      { name: "sinkServiceName", label: "Sink Service" },
-      { name: "sinkUrl", label: "Sink URL (instead of a service)" },
-      { name: "typeEncoding", label: "Type Matching", type: "select", value: "exact", options: ["exact", "prefix"] }
+      { name: "namespaceId", label: "field_namespaceId", type: "parent", parentSet: "Namespaces", required: true },
+      { name: "name", label: "field_name", required: true },
+      { name: "source", label: "field_source", required: true },
+      { name: "eventTypes", label: "field_eventTypes", type: "list", required: true },
+      { name: "sinkServiceName", label: "field_sinkServiceName" },
+      { name: "sinkUrl", label: "field_sinkUrl" },
+      { name: "typeEncoding", label: "field_typeEncoding", type: "select", value: "exact", options: ["exact", "prefix"] }
     ],
     Modules: [
-      { name: "environmentId", label: "Environment", type: "parent", parentSet: "Environments", required: true },
-      { name: "moduleType", label: "Module", type: "select", value: "serverless",
+      { name: "environmentId", label: "field_environmentId", type: "parent", parentSet: "Environments", required: true },
+      { name: "moduleType", label: "field_moduleType", type: "select", value: "serverless",
         options: ["istio", "api-gateway", "btp-operator", "serverless", "eventing", "nats", "telemetry", "keda",
           "connectivity-proxy", "application-connector", "custom"] },
-      { name: "name", label: "Name (custom modules only)" },
-      { name: "channel", label: "Channel", type: "select", value: "regular", options: ["regular", "fast"] }
+      { name: "name", label: "field_customModuleName" },
+      { name: "channel", label: "field_channel", type: "select", value: "regular", options: ["regular", "fast"] }
     ],
     Applications: [
-      { name: "environmentId", label: "Environment", type: "parent", parentSet: "Environments", required: true },
-      { name: "name", label: "Name", required: true },
-      { name: "description", label: "Description" },
-      { name: "registrationType", label: "Registers", type: "select", value: "apiAndEvents", options: ["api", "events", "apiAndEvents"] },
-      { name: "apis", label: "APIs (JSON)", type: "textarea" },
-      { name: "events", label: "Events (JSON)", type: "textarea" }
+      { name: "environmentId", label: "field_environmentId", type: "parent", parentSet: "Environments", required: true },
+      { name: "name", label: "field_name", required: true },
+      { name: "description", label: "field_description" },
+      { name: "registrationType", label: "field_registrationType", type: "select", value: "apiAndEvents", options: ["api", "events", "apiAndEvents"] },
+      { name: "apis", label: "field_apis", type: "textarea" },
+      { name: "events", label: "field_events", type: "textarea" }
     ]
   };
 
@@ -116,10 +109,23 @@ sap.ui.define([
     },
 
     _onRouteMatched: function (oEvent) {
-      var sTab = (oEvent.getParameter("arguments") || {}).tab;
-      if (sTab) {
-        this.getModel("ui").setProperty("/selectedTab", sTab);
+      var mArguments = oEvent.getParameter("arguments") || {};
+      this.getModel("ui").setProperty("/selectedTab", mArguments.tab || "overview");
+      var sType = typeBy("tab", mArguments.tab);
+      if (sType && mArguments["?query"] && mArguments["?query"].name) {
+        this._filterTable(catalog[sType].table, mArguments["?query"].name);
       }
+    },
+
+    /** Filter a table by name and show the term in its search field. */
+    _filterTable: function (sTableId, sName) {
+      var oTable = this.byId(sTableId);
+      oTable.getHeaderToolbar().getContent().forEach(function (oControl) {
+        if (oControl.isA("sap.m.SearchField")) {
+          oControl.setValue(sName);
+        }
+      });
+      oTable.getBinding("items").filter(sName ? [new Filter({ path: "name", operator: FilterOperator.Contains, value1: sName, caseSensitive: false })] : []);
     },
 
     // ── Navigation & refresh ────────────────────────────────────────────
@@ -129,7 +135,7 @@ sap.ui.define([
     },
 
     onTile: function (oEvent) {
-      this.getModel("ui").setProperty("/selectedTab", oEvent.getSource().data("tab"));
+      this.getRouter().navTo("main", { tab: oEvent.getSource().data("tab") });
     },
 
     onRefresh: function () {
@@ -143,9 +149,7 @@ sap.ui.define([
     },
 
     onSearch: function (sTableId, oEvent) {
-      var sQuery = (oEvent.getParameter("query") || "").trim();
-      var aFilters = sQuery ? [new Filter({ path: "name", operator: FilterOperator.Contains, value1: sQuery, caseSensitive: false })] : [];
-      this.byId(sTableId).getBinding("items").filter(aFilters);
+      this._filterTable(sTableId, (oEvent.getParameter("query") || "").trim());
     },
 
     /** Run the reconciler (POST /Reconcile) and refresh everything. */
@@ -164,25 +168,16 @@ sap.ui.define([
     onCreate: function (sSet) {
       var aFields = CREATE_FIELDS[sSet].map(function (f) {
         return Object.assign({ type: "text", value: "", required: false, options: [] }, f, {
+          label: this.getText(f.label),
           options: (f.options || []).map(function (o) { return { key: o }; })
         });
-      });
+      }, this);
       this.getModel("ui").setProperty("/create", {
         set: sSet,
-        title: this.getText("createTitle", [SETS[sSet].type]),
+        title: this.getText("createTitle", [this.getText("type_" + typeBy("set", sSet))]),
         fields: aFields
       });
-      if (!this._pCreateDialog) {
-        this._pCreateDialog = Fragment.load({
-          id: this.getView().getId(),
-          name: "uim.kyma.fragment.CreateDialog",
-          controller: this
-        }).then(function (oDialog) {
-          this.getView().addDependent(oDialog);
-          return oDialog;
-        }.bind(this));
-      }
-      this._pCreateDialog.then(function (oDialog) { oDialog.open(); });
+      this.openDialog("CreateDialog");
     },
 
     /** Factory of the create dialog: label + control bound to ui>value. */
@@ -237,10 +232,10 @@ sap.ui.define([
         MessageBox.warning(this.getText("required", [aMissing.join(", ")]));
         return;
       }
-      var mSet = SETS[oDraft.set];
-      var oContext = this.byId(mSet.table).getBinding("items").create(oData);
+      var sType = typeBy("set", oDraft.set);
+      var oContext = this.byId(catalog[sType].table).getBinding("items").create(oData);
       oContext.created().then(function () {
-        MessageToast.show(this.getText("created", [mSet.type]));
+        MessageToast.show(this.getText("created", [this.getText("type_" + sType)]));
         this.refreshStatistics();
       }.bind(this), function (oError) {
         if (!oError.canceled) {
@@ -271,8 +266,7 @@ sap.ui.define([
         return;
       }
       var sName = oContext.getProperty("name");
-      var sType = Object.keys(SETS).map(function (k) { return SETS[k]; })
-        .filter(function (m) { return m.table === sTableId; })[0].type;
+      var sType = this.getText("type_" + typeBy("table", sTableId));
       MessageBox.confirm(this.getText("confirmDelete", [sType, sName]), {
         emphasizedAction: MessageBox.Action.OK,
         onClose: function (sAction) {
@@ -310,7 +304,7 @@ sap.ui.define([
       var oDialog = new Dialog({
         title: this.getText("bindNamespace"),
         content: [oInput.addStyleClass("sapUiSmallMargin")],
-        beginButton: new Button({ text: "OK", type: "Emphasized", press: function () {
+        beginButton: new Button({ text: this.getText("ok"), type: "Emphasized", press: function () {
           mParameters.namespace = oInput.getValue().trim();
           oDialog.close();
           fnRun();
@@ -328,31 +322,11 @@ sap.ui.define([
       if (!oContext) {
         return;
       }
-      var sRest = Object.keys(SETS).map(function (k) { return SETS[k]; })
-        .filter(function (m) { return m.tab === sTab; })[0].rest;
-      fetch("api/v1/" + sRest + "/" + encodeURIComponent(oContext.getProperty("id")) + "/manifest", {
-        headers: { Accept: "application/json" }, credentials: "same-origin"
-      }).then(function (oResponse) {
-        return oResponse.json().then(function (oJson) {
-          if (!oResponse.ok) {
-            throw new Error((oJson.error && oJson.error.message) || oResponse.statusText);
-          }
-          return oJson;
-        });
-      }).then(function (oManifest) {
-        this.getModel("ui").setProperty("/manifest", JSON.stringify(oManifest, null, 2));
-        if (!this._pManifestDialog) {
-          this._pManifestDialog = Fragment.load({
-            id: this.getView().getId(),
-            name: "uim.kyma.fragment.ManifestDialog",
-            controller: this
-          }).then(function (oDialog) {
-            this.getView().addDependent(oDialog);
-            return oDialog;
-          }.bind(this));
-        }
-        return this._pManifestDialog.then(function (oDialog) { oDialog.open(); });
-      }.bind(this)).catch(this.showError.bind(this));
+      api.get(catalog[typeBy("tab", sTab)].rest + "/" + encodeURIComponent(oContext.getProperty("id")) + "/manifest")
+        .then(function (oManifest) {
+          this.getModel("ui").setProperty("/manifest", JSON.stringify(oManifest, null, 2));
+          return this.openDialog("ManifestDialog");
+        }.bind(this)).catch(this.showError.bind(this));
     },
 
     onCloseManifest: function () {

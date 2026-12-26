@@ -1,0 +1,32 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="userDialog" title="{= ${admin>/draft/isNew} ? ${i18n>createUser} : ${i18n>editUser} }" contentWidth="32rem">
+    <MessageStrip text="{admin>/draft/error}" type="Error" showIcon="true" visible="{= !!${admin>/draft/error} }" class="sapUiSmallMargin"/>
+    <form:SimpleForm editable="true" layout="ColumnLayout" columnsM="1" columnsL="1">
+      <Label text="{i18n>userName}" labelFor="draftUserId" required="true"/>
+      <Input id="draftUserId" value="{admin>/draft/id}" editable="{admin>/draft/isNew}" maxLength="64"/>
+      <Label text="{i18n>displayName}" labelFor="draftUserName"/>
+      <Input id="draftUserName" value="{admin>/draft/displayName}" maxLength="128"/>
+      <Label text="{i18n>email}" labelFor="draftUserEmail"/>
+      <Input id="draftUserEmail" type="Email" value="{admin>/draft/email}"/>
+      <Label text="{i18n>language}" labelFor="draftUserLanguage"/>
+      <Select id="draftUserLanguage" selectedKey="{admin>/draft/language}">
+        <core:Item key="en" text="English"/>
+        <core:Item key="de" text="Deutsch"/>
+        <core:Item key="fr" text="Français"/>
+        <core:Item key="es" text="Español"/>
+        <core:Item key="ja" text="日本語"/>
+        <core:Item key="tr" text="Türkçe"/>
+      </Select>
+      <Label text="{i18n>roles}" labelFor="draftUserRoles" required="true"/>
+      <MultiComboBox id="draftUserRoles" selectedKeys="{admin>/draft/roles}" items="{path: 'admin>/roles', templateShareable: false}">
+        <core:Item key="{admin>id}" text="{admin>name}"/>
+      </MultiComboBox>
+      <Label text="{i18n>initialPassword}" labelFor="draftUserPassword" visible="{admin>/draft/isNew}"/>
+      <Input id="draftUserPassword" type="Password" value="{admin>/draft/password}" placeholder="{i18n>generatedIfEmpty}" visible="{admin>/draft/isNew}"/>
+      <Label text="{i18n>locked}" labelFor="draftUserLocked" visible="{= !${admin>/draft/isNew} }"/>
+      <Switch id="draftUserLocked" state="{admin>/draft/locked}" visible="{= !${admin>/draft/isNew} }" customTextOn=" " customTextOff=" "/>
+    </form:SimpleForm>
+    <beginButton><Button id="saveUser" text="{i18n>save}" type="Emphasized" press=".onSaveUser"/></beginButton>
+    <endButton><Button text="{i18n>cancel}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

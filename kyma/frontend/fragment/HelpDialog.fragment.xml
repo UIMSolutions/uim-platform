@@ -1,0 +1,24 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="helpDialog" title="{i18n>help}" contentWidth="44rem" contentHeight="30rem" resizable="true" draggable="true">
+    <IconTabBar id="helpTabs" selectedKey="{ui>/helpTopic}" expandable="false" stretchContentHeight="true" headerMode="Inline">
+      <items>
+        <IconTabFilter key="start" text="{i18n>helpStartTitle}">
+          <FormattedText htmlText="{i18n>helpStartText}"/>
+        </IconTabFilter>
+        <IconTabFilter key="workloads" text="{i18n>helpWorkloadsTitle}">
+          <FormattedText htmlText="{i18n>helpWorkloadsText}"/>
+        </IconTabFilter>
+        <IconTabFilter key="status" text="{i18n>helpStatusTitle}">
+          <FormattedText htmlText="{i18n>helpStatusText}"/>
+        </IconTabFilter>
+        <IconTabFilter key="shell" text="{i18n>helpShellTitle}">
+          <FormattedText htmlText="{i18n>helpShellText}"/>
+        </IconTabFilter>
+        <IconTabFilter key="access" text="{i18n>helpAccessTitle}">
+          <FormattedText htmlText="{i18n>helpAccessText}"/>
+        </IconTabFilter>
+      </items>
+    </IconTabBar>
+    <endButton><Button text="{i18n>close}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

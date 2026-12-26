@@ -1,0 +1,8 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:form="sap.ui.layout.form">
+  <Dialog id="searchDialog" title="{i18n>searchResults}" contentWidth="40rem" resizable="true" draggable="true">
+    <List id="searchList" items="{ui>/search/hits}" noDataText="{i18n>noHits}" headerText="{ui>/search/summary}">
+      <StandardListItem title="{ui>name}" description="{ui>details}" icon="{ui>icon}" info="{ui>typeText}" type="Navigation" press=".onHitPress"/>
+    </List>
+    <endButton><Button text="{i18n>close}" press=".onCloseDialog"/></endButton>
+  </Dialog>
+</core:FragmentDefinition>

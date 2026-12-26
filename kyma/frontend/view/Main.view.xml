@@ -16,7 +16,7 @@
           <Text text="{i18n>appDescription}"/>
         </f:snappedContent>
         <f:actions>
-          <Button id="reconcileButton" text="{i18n>reconcile}" icon="sap-icon://synchronize" type="Emphasized" press=".onReconcile"/>
+          <Button id="reconcileButton" text="{i18n>reconcile}" icon="sap-icon://synchronize" type="Emphasized" press=".onReconcile" visible="{session>/canDevelop}"/>
           <Button icon="sap-icon://refresh" type="Transparent" tooltip="{i18n>refresh}" press=".onRefresh"/>
         </f:actions>
       </f:DynamicPageTitle>
@@ -111,11 +111,11 @@
                   <Title text="{i18n>tabEnvironments}" level="H3"/>
                   <ToolbarSpacer/>
                   <SearchField width="14rem" search=".onSearch('environmentTable', $event)"/>
-                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('Environments')"/>
-                  <Button text="{i18n>start}" press=".onAction('environmentTable', 'StartEnvironment', false)"/>
-                  <Button text="{i18n>stop}" press=".onAction('environmentTable', 'StopEnvironment', false)"/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('Environments')" visible="{session>/canAdmin}"/>
+                  <Button text="{i18n>start}" press=".onAction('environmentTable', 'StartEnvironment', false)" visible="{session>/canAdmin}"/>
+                  <Button text="{i18n>stop}" press=".onAction('environmentTable', 'StopEnvironment', false)" visible="{session>/canAdmin}"/>
                   <Button text="{i18n>manifest}" icon="sap-icon://source-code" press=".onManifest('environmentTable', 'environments')"/>
-                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('environmentTable')"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('environmentTable')" visible="{session>/canAdmin}"/>
                 </OverflowToolbar>
               </headerToolbar>
               <columns>
@@ -152,9 +152,9 @@
                   <Title text="{i18n>tabNamespaces}" level="H3"/>
                   <ToolbarSpacer/>
                   <SearchField width="14rem" search=".onSearch('namespaceTable', $event)"/>
-                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('Namespaces')"/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('Namespaces')" visible="{session>/canDevelop}"/>
                   <Button text="{i18n>manifest}" icon="sap-icon://source-code" press=".onManifest('namespaceTable', 'namespaces')"/>
-                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('namespaceTable')"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('namespaceTable')" visible="{session>/canDevelop}"/>
                 </OverflowToolbar>
               </headerToolbar>
               <columns>
@@ -187,9 +187,9 @@
                   <Title text="{i18n>tabFunctions}" level="H3"/>
                   <ToolbarSpacer/>
                   <SearchField width="14rem" search=".onSearch('functionTable', $event)"/>
-                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('Functions')"/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('Functions')" visible="{session>/canDevelop}"/>
                   <Button text="{i18n>manifest}" icon="sap-icon://source-code" press=".onManifest('functionTable', 'functions')"/>
-                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('functionTable')"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('functionTable')" visible="{session>/canDevelop}"/>
                 </OverflowToolbar>
               </headerToolbar>
               <columns>
@@ -224,9 +224,9 @@
                   <Title text="{i18n>tabApiRules}" level="H3"/>
                   <ToolbarSpacer/>
                   <SearchField width="14rem" search=".onSearch('apiRuleTable', $event)"/>
-                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('ApiRules')"/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('ApiRules')" visible="{session>/canDevelop}"/>
                   <Button text="{i18n>manifest}" icon="sap-icon://source-code" press=".onManifest('apiRuleTable', 'apiRules')"/>
-                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('apiRuleTable')"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('apiRuleTable')" visible="{session>/canDevelop}"/>
                 </OverflowToolbar>
               </headerToolbar>
               <columns>
@@ -259,9 +259,9 @@
                   <Title text="{i18n>tabServiceInstances}" level="H3"/>
                   <ToolbarSpacer/>
                   <SearchField width="14rem" search=".onSearch('serviceInstanceTable', $event)"/>
-                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('ServiceInstances')"/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('ServiceInstances')" visible="{session>/canDevelop}"/>
                   <Button text="{i18n>manifest}" icon="sap-icon://source-code" press=".onManifest('serviceInstanceTable', 'serviceInstances')"/>
-                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('serviceInstanceTable')"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('serviceInstanceTable')" visible="{session>/canDevelop}"/>
                 </OverflowToolbar>
               </headerToolbar>
               <columns>
@@ -294,9 +294,9 @@
                   <Title text="{i18n>tabServiceBindings}" level="H3"/>
                   <ToolbarSpacer/>
                   <SearchField width="14rem" search=".onSearch('serviceBindingTable', $event)"/>
-                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('ServiceBindings')"/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('ServiceBindings')" visible="{session>/canDevelop}"/>
                   <Button text="{i18n>manifest}" icon="sap-icon://source-code" press=".onManifest('serviceBindingTable', 'serviceBindings')"/>
-                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('serviceBindingTable')"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('serviceBindingTable')" visible="{session>/canDevelop}"/>
                 </OverflowToolbar>
               </headerToolbar>
               <columns>
@@ -327,11 +327,11 @@
                   <Title text="{i18n>tabSubscriptions}" level="H3"/>
                   <ToolbarSpacer/>
                   <SearchField width="14rem" search=".onSearch('subscriptionTable', $event)"/>
-                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('EventSubscriptions')"/>
-                  <Button text="{i18n>pause}" press=".onAction('subscriptionTable', 'PauseEventSubscription', false)"/>
-                  <Button text="{i18n>resume}" press=".onAction('subscriptionTable', 'ResumeEventSubscription', false)"/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('EventSubscriptions')" visible="{session>/canDevelop}"/>
+                  <Button text="{i18n>pause}" press=".onAction('subscriptionTable', 'PauseEventSubscription', false)" visible="{session>/canDevelop}"/>
+                  <Button text="{i18n>resume}" press=".onAction('subscriptionTable', 'ResumeEventSubscription', false)" visible="{session>/canDevelop}"/>
                   <Button text="{i18n>manifest}" icon="sap-icon://source-code" press=".onManifest('subscriptionTable', 'subscriptions')"/>
-                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('subscriptionTable')"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('subscriptionTable')" visible="{session>/canDevelop}"/>
                 </OverflowToolbar>
               </headerToolbar>
               <columns>
@@ -364,11 +364,11 @@
                   <Title text="{i18n>tabModules}" level="H3"/>
                   <ToolbarSpacer/>
                   <SearchField width="14rem" search=".onSearch('moduleTable', $event)"/>
-                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('Modules')"/>
-                  <Button text="{i18n>enable}" press=".onAction('moduleTable', 'EnableModule', false)"/>
-                  <Button text="{i18n>disable}" press=".onAction('moduleTable', 'DisableModule', false)"/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('Modules')" visible="{session>/canAdmin}"/>
+                  <Button text="{i18n>enable}" press=".onAction('moduleTable', 'EnableModule', false)" visible="{session>/canAdmin}"/>
+                  <Button text="{i18n>disable}" press=".onAction('moduleTable', 'DisableModule', false)" visible="{session>/canAdmin}"/>
                   <Button text="{i18n>manifest}" icon="sap-icon://source-code" press=".onManifest('moduleTable', 'modules')"/>
-                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('moduleTable')"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('moduleTable')" visible="{session>/canAdmin}"/>
                 </OverflowToolbar>
               </headerToolbar>
               <columns>
@@ -401,12 +401,12 @@
                   <Title text="{i18n>tabApplications}" level="H3"/>
                   <ToolbarSpacer/>
                   <SearchField width="14rem" search=".onSearch('applicationTable', $event)"/>
-                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('Applications')"/>
-                  <Button text="{i18n>connect}" press=".onAction('applicationTable', 'ConnectApplication', false)"/>
-                  <Button text="{i18n>disconnect}" press=".onAction('applicationTable', 'DisconnectApplication', false)"/>
-                  <Button text="{i18n>bindNamespace}" press=".onAction('applicationTable', 'BindApplication', true)"/>
+                  <Button text="{i18n>create}" icon="sap-icon://add" press=".onCreate('Applications')" visible="{session>/canAdmin}"/>
+                  <Button text="{i18n>connect}" press=".onAction('applicationTable', 'ConnectApplication', false)" visible="{session>/canAdmin}"/>
+                  <Button text="{i18n>disconnect}" press=".onAction('applicationTable', 'DisconnectApplication', false)" visible="{session>/canAdmin}"/>
+                  <Button text="{i18n>bindNamespace}" press=".onAction('applicationTable', 'BindApplication', true)" visible="{session>/canAdmin}"/>
                   <Button text="{i18n>manifest}" icon="sap-icon://source-code" press=".onManifest('applicationTable', 'applications')"/>
-                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('applicationTable')"/>
+                  <Button text="{i18n>delete}" icon="sap-icon://delete" press=".onDelete('applicationTable')" visible="{session>/canAdmin}"/>
                 </OverflowToolbar>
               </headerToolbar>
               <columns>
