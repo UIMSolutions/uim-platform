@@ -16,10 +16,11 @@ mixin(ShowModule!());
 
 class CatalogSyncWorker {
   protected ISyncBrokerCatalog sync;
-  protected string[] tenants;
+  protected string[] delegate() @safe tenants;
   protected Timer timer;
 
-  this(ISyncBrokerCatalog sync, string[] tenants) {
+  /// tenants: evaluated per round, so tenants onboarded later are included.
+  this(ISyncBrokerCatalog sync, string[] delegate() @safe tenants) {
     this.sync = sync;
     this.tenants = tenants;
   }
@@ -39,7 +40,12 @@ class CatalogSyncWorker {
 
   /// One sync round over all configured tenants.
   void tick() nothrow {
-    foreach (t; tenants) {
+    string[] all;
+    try
+      all = tenants();
+    catch (Exception)
+      return;
+    foreach (t; all) {
       try {
         auto results = sync.syncAll(TenantId(t), UserId("catalog-sync"));
         auto failed = results.count!(r => !r.succeeded);

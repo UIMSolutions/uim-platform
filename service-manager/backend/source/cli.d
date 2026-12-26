@@ -7,6 +7,7 @@
 ///
 ///   dub run --config=cli -- help
 ///   ./build/uim-service-manager-cli seed
+///   ./build/uim-service-manager-cli passwd admin < password.txt
 ///   ./build/uim-service-manager-cli list ServiceInstances --filter="status eq 'created'"
 module cli;
 
@@ -33,6 +34,7 @@ version (unittest) {
       stderr.writeln("error: ", e.msg);
       return 1;
     }
+    container.audit.log = false; // the audit log is stored, not printed
     return buildServiceManagerCli(container).run(argv[1 .. $]);
   }
 }

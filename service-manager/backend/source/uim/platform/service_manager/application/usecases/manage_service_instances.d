@@ -20,10 +20,11 @@ class ManageServiceInstancesUseCase : IManageServiceInstances {
   protected IServiceBindingRepository bindings;
   protected ILabelRepository labels;
   protected OperationTracker tracker;
+  protected QuotaGuard quotas; /// null: unlimited
 
   this(IServiceInstanceRepository instances, IServicePlanRepository plans, IServiceOfferingRepository offerings,
     IServiceBrokerRepository brokers, IPlatformRepository platforms, IServiceBindingRepository bindings,
-    ILabelRepository labels, OperationTracker tracker) {
+    ILabelRepository labels, OperationTracker tracker, QuotaGuard quotas = null) {
     this.instances = instances;
     this.plans = plans;
     this.offerings = offerings;
@@ -32,6 +33,7 @@ class ManageServiceInstancesUseCase : IManageServiceInstances {
     this.bindings = bindings;
     this.labels = labels;
     this.tracker = tracker;
+    this.quotas = quotas;
   }
 
   ServiceInstance[] listInstances(TenantId tenantId) {
@@ -52,6 +54,8 @@ class ManageServiceInstancesUseCase : IManageServiceInstances {
     Platform platform;
     if (r.platformId.strip.length > 0)
       platform = platforms.findById(t, PlatformId(r.platformId)).required("Platform '" ~ r.platformId ~ "'");
+    if (quotas !is null)
+      quotas.requireInstance(t, instances.countAll(t));
     ProvisioningPolicy.checkProvisionable(broker, offering, plan, instances.findByPlan(t, plan.id).length, platform);
 
     ServiceInstance inst;

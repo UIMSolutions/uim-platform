@@ -17,4 +17,7 @@ public {
   import uim.platform.service_manager.application.dtos.label;
   import uim.platform.service_manager.application.dtos.statistics;
   import uim.platform.service_manager.application.dtos.catalog_sync;
+  import uim.platform.service_manager.application.dtos.changes;
+  import uim.platform.service_manager.application.dtos.inputs;
+  import uim.platform.service_manager.application.dtos.access;
 }

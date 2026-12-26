@@ -8,7 +8,9 @@ module uim.platform.service_manager.infrastructure;
 public {
   import uim.platform.service_manager.infrastructure.configuration;
   import uim.platform.service_manager.infrastructure.logging;
+  import uim.platform.service_manager.infrastructure.monitoring;
   import uim.platform.service_manager.infrastructure.security;
+  import uim.platform.service_manager.infrastructure.i18n;
   import uim.platform.service_manager.infrastructure.clients;
   import uim.platform.service_manager.infrastructure.workers;
   import uim.platform.service_manager.infrastructure.container;

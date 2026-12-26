@@ -24,4 +24,14 @@ struct ServiceManagerPorts {
   IManageLabels labels;
   ISyncBrokerCatalog catalogSync;
   IServiceManagerStatistics statistics;
+
+  // administration and header of the UI
+  IAuthenticate authentication;
+  IManageUsers users;
+  IManageRoles roles;
+  IManageTenants tenants;
+  IAuditLog auditLog;
+  IManageFiles files;
+  INotifications notifications;
+  ISearch search;
 }

@@ -7,4 +7,5 @@ module uim.platform.service_manager.domain.exceptions;
 
 public {
   import uim.platform.service_manager.domain.exceptions.service_manager;
+  import uim.platform.service_manager.domain.exceptions.messages;
 }

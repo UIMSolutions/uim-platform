@@ -8,4 +8,5 @@ module uim.platform.service_manager.persistence.repositories;
 public {
   import uim.platform.service_manager.persistence.repositories.document;
   import uim.platform.service_manager.persistence.repositories.repositories;
+  import uim.platform.service_manager.persistence.repositories.access;
 }

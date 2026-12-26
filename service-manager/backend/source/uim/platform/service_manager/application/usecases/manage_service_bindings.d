@@ -19,9 +19,10 @@ class ManageServiceBindingsUseCase : IManageServiceBindings {
   protected IServiceBrokerRepository brokers;
   protected ILabelRepository labels;
   protected OperationTracker tracker;
+  protected QuotaGuard quotas; /// null: unlimited
 
   this(IServiceBindingRepository bindings, IServiceInstanceRepository instances, IServicePlanRepository plans,
-    IServiceOfferingRepository offerings, IServiceBrokerRepository brokers, ILabelRepository labels, OperationTracker tracker) {
+    IServiceOfferingRepository offerings, IServiceBrokerRepository brokers, ILabelRepository labels, OperationTracker tracker, QuotaGuard quotas = null) {
     this.bindings = bindings;
     this.instances = instances;
     this.plans = plans;
@@ -29,6 +30,7 @@ class ManageServiceBindingsUseCase : IManageServiceBindings {
     this.brokers = brokers;
     this.labels = labels;
     this.tracker = tracker;
+    this.quotas = quotas;
   }
 
   ServiceBinding[] listBindings(TenantId tenantId) {
@@ -48,6 +50,8 @@ class ManageServiceBindingsUseCase : IManageServiceBindings {
     auto offering = offerings.findById(t, inst.offeringId).required("Service offering '" ~ inst.offeringId.value ~ "'");
     ProvisioningPolicy.checkBindable(inst, offering, plan);
 
+    if (quotas !is null)
+      quotas.requireBinding(t, bindings.countAll(t));
     ServiceBinding b;
     stampCreated!(ServiceBinding, ServiceBindingId)(b, t, r.actor, r.id);
     if (bindings.existsById(t, b.id))

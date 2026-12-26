@@ -15,5 +15,5 @@ mixin(ShowModule!());
 enum string logComponent = "uim-service-manager";
 
 void logServiceEvent(string level, string message, Json fields = Json(null)) {
-  logStructured(level, logComponent, message, fields);
+  logStructured(level == "warning" ? "warn" : level, logComponent, message, fields);
 }

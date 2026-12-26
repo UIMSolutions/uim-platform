@@ -12,27 +12,58 @@ mixin(ShowModule!());
 
 @safe:
 
-EntitySetException toEntitySetException(ServiceManagerException e) pure nothrow {
-  final switch (e.kind) {
+/// HTTP status of an error kind.
+int statusOf(ServiceManagerErrorKind kind) pure nothrow {
+  final switch (kind) {
   case ServiceManagerErrorKind.invalid:
-    return new EntitySetException(400, "BadRequest", e.msg);
+    return 400;
+  case ServiceManagerErrorKind.unauthorized:
+    return 401;
+  case ServiceManagerErrorKind.forbidden:
+    return 403;
   case ServiceManagerErrorKind.notFound:
-    return new EntitySetException(404, "NotFound", e.msg);
+    return 404;
   case ServiceManagerErrorKind.conflict:
-    return new EntitySetException(409, "Conflict", e.msg);
+    return 409;
   case ServiceManagerErrorKind.ruleViolation:
-    return new EntitySetException(422, "BusinessRuleViolation", e.msg);
+    return 422;
   case ServiceManagerErrorKind.gateway:
-    return new EntitySetException(502, "BadGateway", e.msg);
+    return 502;
   }
 }
 
-/// Run dg, translating ServiceManagerException.
+string codeOf(ServiceManagerErrorKind kind) pure nothrow {
+  final switch (kind) {
+  case ServiceManagerErrorKind.invalid:
+    return "BadRequest";
+  case ServiceManagerErrorKind.unauthorized:
+    return "Unauthorized";
+  case ServiceManagerErrorKind.forbidden:
+    return "Forbidden";
+  case ServiceManagerErrorKind.notFound:
+    return "NotFound";
+  case ServiceManagerErrorKind.conflict:
+    return "Conflict";
+  case ServiceManagerErrorKind.ruleViolation:
+    return "BusinessRuleViolation";
+  case ServiceManagerErrorKind.gateway:
+    return "BadGateway";
+  }
+}
+
+/// With the message in the caller's language.
+EntitySetException toEntitySetException(ServiceManagerException e) {
+  return new EntitySetException(statusOf(e.kind), codeOf(e.kind), localizedMessage(e));
+}
+
+/// Run dg, translating ServiceManagerException (and localizing engine errors).
 T translated(T)(scope T delegate() @safe dg) {
   try
     return dg();
   catch (ServiceManagerException e)
     throw toEntitySetException(e);
+  catch (EntitySetException e)
+    throw new EntitySetException(e.status, e.code, localizedMessage(e));
 }
 
 ///

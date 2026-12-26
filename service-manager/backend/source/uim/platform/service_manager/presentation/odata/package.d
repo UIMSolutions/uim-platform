@@ -6,10 +6,11 @@
 module uim.platform.service_manager.presentation.odata;
 
 public {
-  import uim.platform.service.presentation.odata;
   import uim.platform.service_manager.presentation.odata.model;
   import uim.platform.service_manager.presentation.odata.errors;
   import uim.platform.service_manager.presentation.odata.serializers;
   import uim.platform.service_manager.presentation.odata.payloads;
+  import uim.platform.service_manager.presentation.odata.access_payloads;
+  import uim.platform.service_manager.presentation.odata.access_rows;
   import uim.platform.service_manager.presentation.odata.engine;
 }

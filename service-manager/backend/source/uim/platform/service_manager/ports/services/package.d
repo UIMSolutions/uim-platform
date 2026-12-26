@@ -7,4 +7,6 @@ module uim.platform.service_manager.ports.services;
 
 public {
   import uim.platform.service_manager.ports.services.statistics;
+  import uim.platform.service_manager.ports.services.notifications;
+  import uim.platform.service_manager.ports.services.search;
 }

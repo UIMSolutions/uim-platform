@@ -20,15 +20,15 @@ bool boolField(Json d, string key, bool fallback = false) {
   return key in d && d[key].type == Json.Type.bool_ ? d[key].get!bool : fallback;
 }
 
-long longField(Json d, string key) {
+long longField(Json d, string key, long fallback = 0) {
   if (key !in d)
-    return 0;
+    return fallback;
   auto v = d[key];
   if (v.type == Json.Type.int_)
     return v.get!long;
   if (v.type == Json.Type.float_)
     return cast(long) v.get!double;
-  return 0;
+  return fallback;
 }
 
 string[] textsField(Json d, string key) @trusted {

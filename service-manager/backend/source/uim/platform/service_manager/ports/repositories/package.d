@@ -15,4 +15,6 @@ public {
   import uim.platform.service_manager.ports.repositories.service_bindings;
   import uim.platform.service_manager.ports.repositories.operations;
   import uim.platform.service_manager.ports.repositories.labels;
+  import uim.platform.service_manager.ports.repositories.access;
+  import uim.platform.service_manager.ports.repositories.bundle;
 }

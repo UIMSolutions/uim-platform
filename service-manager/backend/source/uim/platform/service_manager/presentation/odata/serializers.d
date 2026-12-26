@@ -32,7 +32,7 @@ Json auditRow(E)(const E e) {
   return j;
 }
 
-private Json texts(const string[] values) {
+Json texts(const string[] values) {
   auto a = Json.emptyArray;
   foreach (v; values)
     a ~= Json(v);
@@ -163,7 +163,7 @@ Json statisticsRow(const ServiceManagerStatistics s) {
   j["tenantId"] = s.tenantId.value;
   static foreach (name; ["platforms", "activePlatforms", "brokers", "activeBrokers", "failedBrokers", "offerings",
       "availableOfferings", "plans", "instances", "readyInstances", "pendingInstances", "failedInstances",
-      "bindings", "operations", "runningOperations", "failedOperations", "labels"])
+      "bindings", "operations", "runningOperations", "failedOperations", "labels", "instanceQuota", "bindingQuota"])
     j[name] = __traits(getMember, s, name);
   return j;
 }

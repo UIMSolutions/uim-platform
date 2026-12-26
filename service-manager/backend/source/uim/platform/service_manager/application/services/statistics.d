@@ -20,10 +20,11 @@ class StatisticsService : IServiceManagerStatistics {
   protected IServiceBindingRepository bindings;
   protected IOperationRepository operations;
   protected ILabelRepository labels;
+  protected QuotaGuard quotas;
 
   this(IPlatformRepository platforms, IServiceBrokerRepository brokers, IServiceOfferingRepository offerings,
     IServicePlanRepository plans, IServiceInstanceRepository instances, IServiceBindingRepository bindings,
-    IOperationRepository operations, ILabelRepository labels) {
+    IOperationRepository operations, ILabelRepository labels, QuotaGuard quotas = null) {
     this.platforms = platforms;
     this.brokers = brokers;
     this.offerings = offerings;
@@ -32,6 +33,7 @@ class StatisticsService : IServiceManagerStatistics {
     this.bindings = bindings;
     this.operations = operations;
     this.labels = labels;
+    this.quotas = quotas;
   }
 
   ServiceManagerStatistics compute(TenantId tenantId) {
@@ -78,6 +80,11 @@ class StatisticsService : IServiceManagerStatistics {
         s.failedOperations++;
     }
     s.labels = labels.countAll(tenantId);
+    if (quotas !is null) {
+      auto quota = quotas.quotaOf(tenantId);
+      s.instanceQuota = quota.instances;
+      s.bindingQuota = quota.bindings;
+    }
     return s;
   }
 }

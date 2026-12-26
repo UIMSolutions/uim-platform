@@ -7,4 +7,6 @@ module uim.platform.service_manager.persistence.storages;
 
 public {
   import uim.platform.service_manager.persistence.storages.factory;
+  import uim.platform.service_manager.persistence.storages.batching;
+  import uim.platform.service_manager.persistence.storages.files;
 }

@@ -14,14 +14,16 @@ mixin(ShowModule!());
 
 @safe:
 
+/// The stores are also the unit of work (IServiceManagerUnitOfWork): inside a
+/// batch the file store writes its snapshot once.
 IDocumentStore createDocumentStore(string kind, string dataFile) {
   switch (kind.toLower) {
   case "memory":
-    return new MemoryDocumentStore;
+    return new BatchingMemoryDocumentStore;
   case "file":
     if (dataFile.strip.length == 0)
       throw new Exception("storage 'file' needs a dataFile");
-    return new FileDocumentStore(dataFile);
+    return new BatchingFileDocumentStore(dataFile);
   default:
     throw new Exception("Unknown storage '" ~ kind ~ "' (allowed: memory, file)");
   }

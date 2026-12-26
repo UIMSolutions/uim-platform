@@ -7,4 +7,5 @@ module uim.platform.service_manager.infrastructure.workers;
 
 public {
   import uim.platform.service_manager.infrastructure.workers.catalog_sync;
+  import uim.platform.service_manager.infrastructure.workers.log_retention;
 }

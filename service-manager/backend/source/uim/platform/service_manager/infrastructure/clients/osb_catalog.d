@@ -9,6 +9,8 @@ module uim.platform.service_manager.infrastructure.clients.osb_catalog;
 import core.time : seconds;
 import uim.platform.service_manager;
 
+import vibe.stream.operations : readAllUTF8;
+
 mixin(ShowModule!());
 
 @safe:

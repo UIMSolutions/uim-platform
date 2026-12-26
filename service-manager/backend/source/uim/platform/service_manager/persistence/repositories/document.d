@@ -61,10 +61,13 @@ class DocumentRepository(TEntity, TId, alias toRecord, alias fromRecord) : IEnti
     return result;
   }
 
+  /// Any entity matching a predicate (used for unique attributes; unordered).
   protected TEntity first(TenantId tenantId, scope bool delegate(const TEntity) @safe predicate) {
-    foreach (e; findAll(tenantId))
+    foreach (doc; store.all(collection, tenantId.value)) {
+      auto e = fromRecord(doc);
       if (predicate(e))
         return e;
+    }
     return TEntity.init;
   }
 }

@@ -6,6 +6,6 @@
 module uim.platform.service_manager.presentation.cli;
 
 public {
-  import uim.platform.service.presentation.cli;
+  import uim.service.presentation.cli;
   import uim.platform.service_manager.presentation.cli.commands;
 }

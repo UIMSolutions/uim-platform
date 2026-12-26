@@ -9,4 +9,7 @@ public {
   import uim.platform.service_manager.domain.types.ids;
   import uim.platform.service_manager.domain.types.time;
   import uim.platform.service_manager.domain.types.catalog;
+  import uim.platform.service_manager.domain.types.scopes;
+  import uim.platform.service_manager.domain.types.languages;
+  import uim.platform.service_manager.domain.types.texts;
 }

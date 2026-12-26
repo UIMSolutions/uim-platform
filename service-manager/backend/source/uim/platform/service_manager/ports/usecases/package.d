@@ -17,4 +17,9 @@ public {
   import uim.platform.service_manager.ports.usecases.manage_operations;
   import uim.platform.service_manager.ports.usecases.manage_labels;
   import uim.platform.service_manager.ports.usecases.sync_broker_catalog;
+  import uim.platform.service_manager.ports.usecases.resources;
+  import uim.platform.service_manager.ports.usecases.access;
+  import uim.platform.service_manager.ports.usecases.tenants;
+  import uim.platform.service_manager.ports.usecases.logging;
+  import uim.platform.service_manager.ports.usecases.files;
 }

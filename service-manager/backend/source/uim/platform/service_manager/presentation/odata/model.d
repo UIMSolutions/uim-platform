@@ -7,11 +7,11 @@
 /// OData v4 endpoint ($metadata incl. Fiori UI annotations), the REST
 /// adapter, the CLI and the GtkD GUI.
 ///
-/// Scopes: Read (all reads), Write (instances, bindings, labels),
-///         Admin (platforms, brokers, catalog, operations, actions).
+/// Scopes: Read (all reads), Write (instances, bindings, labels, files),
+///         Admin (platforms, brokers, catalog, operations, actions, users,
+///         roles, the audit log and the tenant registry).
 module uim.platform.service_manager.presentation.odata.model;
 
-import uim.platform.service.presentation.odata;
 import uim.platform.service_manager;
 
 mixin(ShowModule!());
@@ -99,7 +99,8 @@ ODataServiceModel serviceManagerModel() {
     .property("schemas", Edm.string_, "Schemas (JSON)")
     .property("metadata", Edm.string_, "Metadata (JSON)")
     .property("instanceCount", Edm.int32, "Instances")
-    .computed("free", "instanceCount")
+    .property("offeringName", Edm.string_, "Offering Name")
+    .computed("free", "instanceCount", "offeringName")
     .immutableProps("offeringId", "catalogId")
     .writable()
     .titled("Service Plan", "Service Plans", "name", "description")
@@ -121,7 +122,11 @@ ODataServiceModel serviceManagerModel() {
     .property("usable", Edm.boolean, "Usable")
     .property("lastOperationId", Edm.string_, "Last Operation")
     .property("bindingCount", Edm.int32, "Bindings")
-    .computed("offeringId", "status", "dashboardUrl", "lastOperationId", "bindingCount")
+    .property("planName", Edm.string_, "Plan Name")
+    .property("offeringName", Edm.string_, "Offering Name")
+    .property("platformName", Edm.string_, "Platform Name")
+    .computed("offeringId", "status", "dashboardUrl", "lastOperationId", "bindingCount", "planName", "offeringName",
+      "platformName")
     .immutableProps("platformId")
     .writable()
     .titled("Service Instance", "Service Instances", "name", "status")
@@ -139,7 +144,8 @@ ODataServiceModel serviceManagerModel() {
     .property("bindResource", Edm.string_, "Bind Resource (JSON)")
     .property("context", Edm.string_, "Context (JSON)")
     .property("lastOperationId", Edm.string_, "Last Operation")
-    .computed("status", "lastOperationId")
+    .property("instanceName", Edm.string_, "Instance Name")
+    .computed("status", "lastOperationId", "instanceName")
     .writable(true, false, true)
     .titled("Service Binding", "Service Bindings", "name", "status")
     .columns("name", "instanceId", "status", "createdAt")
@@ -176,6 +182,24 @@ ODataServiceModel serviceManagerModel() {
     .filters("resourceType", "resourceId", "key")
     .scopes("Read", "Write");
 
+  m.entitySet("Files", "File")
+    .tenantAware()
+    .property("name", Edm.string_, "Name", false)
+    .property("folder", Edm.string_, "Folder")
+    .property("description", Edm.string_, "Description")
+    .property("instanceId", Edm.string_, "Service Instance")
+    .property("instanceName", Edm.string_, "Instance Name")
+    .property("path", Edm.string_, "Path")
+    .property("mimeType", Edm.string_, "Type")
+    .property("sizeBytes", Edm.int64, "Size (Bytes)")
+    .property("sha256", Edm.string_, "SHA-256")
+    .computed("instanceName", "path", "mimeType", "sizeBytes", "sha256")
+    .writable(false, true, true)
+    .titled("File", "Files", "name", "folder")
+    .columns("name", "folder", "sizeBytes", "createdAt", "createdBy")
+    .filters("name", "folder", "instanceId")
+    .scopes("Read", "Write");
+
   m.singletonSet("Statistics", "Statistic")
     .keyed("tenantId")
     .property("tenantId", Edm.string_, "Tenant", false)
@@ -196,6 +220,8 @@ ODataServiceModel serviceManagerModel() {
     .property("runningOperations", Edm.int32, "Running Operations")
     .property("failedOperations", Edm.int32, "Failed Operations")
     .property("labels", Edm.int32, "Labels")
+    .property("instanceQuota", Edm.int32, "Instance Quota")
+    .property("bindingQuota", Edm.int32, "Binding Quota")
     .titled("Statistic", "Statistics", "tenantId")
     .scopes("Read", "");
 
@@ -227,7 +253,108 @@ ODataServiceModel serviceManagerModel() {
     .parameter("errorMessage", Edm.string_)
     .labelled("Finish an in-progress operation (broker callback)")
     .requires("Admin");
+
+  m.complexType("DemoDataResult")
+    .property("platforms", Edm.int32, "Platforms")
+    .property("brokers", Edm.int32, "Brokers")
+    .property("offerings", Edm.int32, "Offerings")
+    .property("plans", Edm.int32, "Plans")
+    .property("instances", Edm.int32, "Instances")
+    .property("bindings", Edm.int32, "Bindings")
+    .property("labels", Edm.int32, "Labels");
+  m.action("SeedDemoData", "DemoDataResult")
+    .labelled("Load demo platforms, a broker, catalog, an instance and a binding into an empty tenant")
+    .requires("Admin");
+  administrationModel(m);
   return m;
+}
+
+/// A new entity with a chosen key (user name, role, tenant): id is writable, the audit members are computed.
+private ODataEntitySetDef keyedByName(ODataEntitySetDef set, string label) {
+  return set.property("id", Edm.string_, label, false)
+    .property("tenantId", Edm.string_, "Tenant")
+    .property("createdAt", Edm.dateTimeOffset, "Created At")
+    .property("createdBy", Edm.string_, "Created By")
+    .property("updatedAt", Edm.dateTimeOffset, "Changed At")
+    .property("updatedBy", Edm.string_, "Changed By")
+    .computed("tenantId", "createdAt", "createdBy", "updatedAt", "updatedBy");
+}
+
+/// A list valued attribute and its computed text form ("roles" + "rolesText").
+private ODataEntitySetDef listed(ODataEntitySetDef set, string name, string label) {
+  return set.collection(name, Edm.string_, label).property(name ~ "Text", Edm.string_, label).computed(name ~ "Text");
+}
+
+/// Users, roles, tenants (multi tenancy) and the audit log. Passwords are write-only.
+private void administrationModel(ODataServiceModel m) {
+  keyedByName(m.entitySet("Tenants", "Tenant"), "Tenant")
+    .property("name", Edm.string_, "Name")
+    .property("description", Edm.string_, "Description")
+    .property("plan", Edm.string_, "Plan")
+    .property("status", Edm.string_, "Status")
+    .property("adminUser", Edm.string_, "Administrator")
+    .property("adminPassword", Edm.string_, "Administrator Password")
+    .property("contactEmail", Edm.string_, "Contact E-Mail")
+    .property("maxInstances", Edm.int32, "Max. Service Instances")
+    .property("maxBindings", Edm.int32, "Max. Bindings")
+    .property("maxUsers", Edm.int32, "Max. Users")
+    .property("instanceQuota", Edm.int32, "Instance Quota")
+    .property("bindingQuota", Edm.int32, "Binding Quota")
+    .property("userQuota", Edm.int32, "User Quota")
+    .property("instanceCount", Edm.int32, "Service Instances")
+    .property("userCount", Edm.int32, "Users")
+    .computed("instanceQuota", "bindingQuota", "userQuota", "instanceCount", "userCount")
+    .writable()
+    .titled("Tenant", "Tenants", "name", "id")
+    .columns("id", "name", "plan", "status", "instanceCount", "userCount")
+    .filters("plan", "status")
+    .scopes(adminScope, adminScope);
+
+  listed(listed(keyedByName(m.entitySet("Users", "User"), "User")
+      .property("displayName", Edm.string_, "Name")
+      .property("email", Edm.string_, "E-Mail")
+      .property("language", Edm.string_, "Language")
+      .property("password", Edm.string_, "Password"), "roles", "Roles"), "scopes", "Scopes")
+    .property("locked", Edm.boolean, "Locked")
+    .property("temporarilyLocked", Edm.boolean, "Temporarily Locked")
+    .property("failedLogins", Edm.int32, "Failed Logins")
+    .property("lastLoginAt", Edm.dateTimeOffset, "Last Login")
+    .computed("scopes", "temporarilyLocked", "failedLogins", "lastLoginAt")
+    .writable()
+    .titled("User", "Users", "id", "displayName")
+    .columns("id", "displayName", "email", "rolesText", "locked", "lastLoginAt")
+    .filters("locked", "language")
+    .scopes(adminScope, adminScope);
+
+  listed(keyedByName(m.entitySet("Roles", "Role"), "Role")
+      .property("name", Edm.string_, "Name")
+      .property("description", Edm.string_, "Description"), "scopes", "Scopes")
+    .property("builtIn", Edm.boolean, "Built-in")
+    .property("userCount", Edm.int32, "Users")
+    .computed("builtIn", "userCount")
+    .writable()
+    .titled("Role", "Roles", "name", "description")
+    .columns("id", "name", "scopesText", "builtIn", "userCount")
+    .filters("builtIn")
+    .scopes(adminScope, adminScope);
+
+  keyedByName(m.entitySet("LogEntries", "LogEntry"), "Entry")
+    .property("category", Edm.string_, "Category")
+    .property("severity", Edm.string_, "Severity")
+    .property("eventType", Edm.string_, "Event")
+    .property("subject", Edm.string_, "Subject")
+    .property("actor", Edm.string_, "User")
+    .property("message", Edm.string_, "Message")
+    .property("details", Edm.string_, "Details")
+    .writable(false, false, false)
+    .titled("Log Entry", "Audit Log", "message", "eventType")
+    .columns("createdAt", "severity", "category", "eventType", "actor", "message")
+    .filters("category", "severity", "eventType", "actor", "subject")
+    .scopes(adminScope, adminScope);
+
+  m.complexType("PurgeResult").property("entries", Edm.int32, "Entries");
+  m.action("UnlockUser", "User").parameter("id", Edm.string_, false).labelled("Unlock").requires(adminScope);
+  m.action("PurgeLogs", "PurgeResult").labelled("Purge Old Entries").requires(adminScope);
 }
 
 ///

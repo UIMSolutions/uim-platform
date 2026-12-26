@@ -43,6 +43,33 @@ bool isHttpUrl(string url) {
   return false;
 }
 
+/// "" or a plausible e-mail address (one @, a dot in the domain, no spaces).
+void requireEmail(string email) {
+  auto e = email.strip;
+  auto at = e.indexOf('@');
+  if (e.length && (at <= 0 || at != e.lastIndexOf('@') || !e[at + 1 .. $].canFind('.') || e.canFind(' ')
+      || e[$ - 1] == '.' || e.length > 254))
+    throw ServiceManagerException.invalid("error.invalidEmail", email);
+}
+
+/// Throw invalid if a required text is empty (field: catalog key, e.g. "name").
+void requireText(string value, string field) {
+  if (value.strip.length == 0)
+    throw ServiceManagerException.invalid("error.required", "@field." ~ field);
+}
+
+/// Throw invalid if a text is longer than max characters.
+void requireMaxLength(string value, size_t max, string field) {
+  if (value.length > max)
+    throw ServiceManagerException.invalid("error.tooLong", "@field." ~ field, max.to!string);
+}
+
+/// Throw invalid if a number is outside [min, max].
+void requireRange(long value, long min, long max, string field) {
+  if (value < min || value > max)
+    throw ServiceManagerException.invalid("error.range", "@field." ~ field, min.to!string, max.to!string);
+}
+
 /// Label keys: 1..63 of [A-Za-z0-9._/-], starting with a letter or digit.
 bool isValidLabelKey(string key) {
   if (key.length == 0 || key.length > 63 || !isAlphaNum(key[0]))

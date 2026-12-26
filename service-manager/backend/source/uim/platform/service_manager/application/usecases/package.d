@@ -15,4 +15,8 @@ public {
   import uim.platform.service_manager.application.usecases.manage_operations;
   import uim.platform.service_manager.application.usecases.manage_labels;
   import uim.platform.service_manager.application.usecases.sync_broker_catalog;
+  import uim.platform.service_manager.application.usecases.access;
+  import uim.platform.service_manager.application.usecases.tenants;
+  import uim.platform.service_manager.application.usecases.logging;
+  import uim.platform.service_manager.application.usecases.files;
 }

@@ -8,4 +8,5 @@ module uim.platform.service_manager.persistence.mappers;
 public {
   import uim.platform.service_manager.persistence.mappers.fields;
   import uim.platform.service_manager.persistence.mappers.entities;
+  import uim.platform.service_manager.persistence.mappers.generic;
 }

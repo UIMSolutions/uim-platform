@@ -14,4 +14,5 @@ public {
   import uim.platform.service_manager.domain.enumerations.binding;
   import uim.platform.service_manager.domain.enumerations.operation;
   import uim.platform.service_manager.domain.enumerations.resource;
+  import uim.platform.service_manager.domain.enumerations.tenancy;
 }

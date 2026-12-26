@@ -4,14 +4,14 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// GtkD (GTK 3) desktop adapter: the model driven entity browser of
-/// uim-platform:service on top of the service manager engine — a page per
+/// uim.service (uim-framework) on top of the service manager engine — a page per
 /// entity set ($filter/$search, create/edit/delete forms generated from the
 /// EDM types), the Statistics sheet and a runner for SyncBrokerCatalog and
 /// CompleteOperation. Only compiled with --config=gui (version Have_gtk_d).
-module uim.platform.service_manager.presentation.gui;
+module uim.platform.service_manager.presentation.gtk;
 
 version (Have_gtk_d) {
-  public import uim.platform.service.presentation.gui;
+  public import uim.service.presentation.gui;
   import uim.platform.service_manager;
 
   /// Run the GUI main loop (blocks). autoRefreshSeconds > 0 reloads the

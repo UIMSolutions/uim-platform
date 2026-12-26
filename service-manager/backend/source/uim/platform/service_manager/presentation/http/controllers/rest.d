@@ -14,6 +14,13 @@
 ///   GET    <root>/statistics
 ///   POST   <root>/service-brokers/:id/sync
 ///   POST   <root>/operations/:id/complete   {"succeeded": bool, "errorMessage": "..."}
+///   GET    <root>/notifications                                            → {items, totalCount} for the caller
+///   GET    <root>/search?q=...&top=...                                     → {items, totalCount}, best first
+///   POST   <root>/users/:id/unlock
+///   POST   <root>/logs/purge
+///
+/// Files are uploaded and downloaded by the FileController (<root>/files, <root>/files/:id/content).
+/// Administration (Admin): tenants (provider tenant), users, roles, logs (read only).
 ///
 /// Errors: {"error": {"code": "...", "message": "..."}} with the HTTP status.
 module uim.platform.service_manager.presentation.http.controllers.rest;
@@ -21,33 +28,88 @@ module uim.platform.service_manager.presentation.http.controllers.rest;
 import vibe.http.router : URLRouter;
 import vibe.http.server : HTTPServerRequest, HTTPServerResponse;
 import vibe.stream.operations : readAllUTF8;
-import uim.platform.service.presentation.odata;
 import uim.platform.service_manager;
 
 mixin(ShowModule!());
 
 @safe:
 
+/// Deepest accepted nesting of a request body.
+enum size_t maxJsonDepth = 64;
+
+/// Nesting depth of objects and arrays in a JSON text (brackets in strings do not count).
+size_t nestingDepth(string text) pure nothrow @nogc {
+  size_t depth, deepest;
+  bool quoted, escaped;
+  foreach (char c; text) {
+    if (escaped)
+      escaped = false;
+    else if (quoted) {
+      if (c == '\\')
+        escaped = true;
+      else if (c == '"')
+        quoted = false;
+    } else if (c == '"')
+      quoted = true;
+    else if (c == '{' || c == '[') {
+      if (++depth > deepest)
+        deepest = depth;
+    } else if ((c == '}' || c == ']') && depth > 0)
+      depth--;
+  }
+  return deepest;
+}
+
+///
+unittest {
+  assert(nestingDepth(`{"a":[1,{"b":"[[["}]}`) == 3 && nestingDepth("") == 0);
+}
+
 /// REST path segment → entity set.
 immutable string[2][] restResources = [
   ["platforms", "Platforms"], ["service-brokers", "ServiceBrokers"],
   ["service-offerings", "ServiceOfferings"], ["service-plans", "ServicePlans"],
   ["service-instances", "ServiceInstances"], ["service-bindings", "ServiceBindings"],
-  ["operations", "Operations"], ["labels", "Labels"]
+  ["operations", "Operations"], ["labels", "Labels"], ["files", "Files"],
+  ["tenants", "Tenants"], ["users", "Users"], ["roles", "Roles"], ["logs", "LogEntries"]
 ];
 
 class ServiceManagerRestController {
   protected ODataEngine engine;
+  protected ServiceManagerPorts ports;
   protected SecuritySetup security;
   protected string root;
+  protected size_t maxBody;
 
-  this(ODataEngine engine, SecuritySetup security, string root = "/api/v1/service-manager") {
+  this(ODataEngine engine, ServiceManagerPorts ports, SecuritySetup security, string root = "/api/v1/service-manager",
+    size_t maxBody = 4 * 1024 * 1024) {
     this.engine = engine;
+    this.ports = ports;
+    this.maxBody = maxBody;
     this.security = security;
     this.root = "/" ~ root.strip("/");
   }
 
   void registerRoutes(URLRouter router) {
+    router.get(root ~ "/notifications", (HTTPServerRequest req, HTTPServerResponse res) {
+      handle(req, res, 200, (const RequestContext ctx) => listed(ports.notifications.list(tenantOf(ctx),
+          security.callerOf(ctx), currentLanguage).map!(n => notificationRow(n)).array));
+    });
+    router.get(root ~ "/search", (HTTPServerRequest req, HTTPServerResponse res) {
+      size_t top;
+      try
+        top = req.query.get("top", "0").to!size_t;
+      catch (Exception) { // not a number: the default
+      }
+      handle(req, res, 200, (const RequestContext ctx) => listed(ports.search.search(tenantOf(ctx), req.query.get("q", ""), top,
+          security.callerOf(ctx)).map!(h => searchHitRow(h)).array));
+    });
+    router.post(root ~ "/users/:id/unlock", (HTTPServerRequest req, HTTPServerResponse res) {
+      handle(req, res, 200, (const RequestContext ctx) => engine.invoke(ctx, "UnlockUser", Json(["id": Json(req.params["id"])])));
+    });
+    router.post(root ~ "/logs/purge", (HTTPServerRequest req, HTTPServerResponse res) {
+      handle(req, res, 200, (const RequestContext ctx) => engine.invoke(ctx, "PurgeLogs", Json.emptyObject));
+    });
     foreach (r; restResources)
       mount(router, r[0], r[1]);
 
@@ -70,6 +132,10 @@ class ServiceManagerRestController {
         return engine.invoke(ctx, "CompleteOperation", p);
       });
     });
+  }
+
+  protected static Json listed(Json[] rows) {
+    return Json(["items": Json(rows), "totalCount": Json(rows.length)]);
   }
 
   protected void mount(URLRouter router, string segment, string set) {
@@ -115,17 +181,29 @@ class ServiceManagerRestController {
     return options;
   }
 
-  static Json bodyOf(HTTPServerRequest req) @trusted {
-    auto text = req.bodyReader.readAllUTF8(false, 4 * 1024 * 1024);
+  Json bodyOf(HTTPServerRequest req) @trusted {
+    return readJsonBody(req, maxBody);
+  }
+
+  /// The JSON object of a request body ({} if empty). Refuses bodies that are
+  /// too large (413) or nested too deeply (the parser is recursive).
+  static Json readJsonBody(HTTPServerRequest req, size_t maxBytes) @trusted {
+    string text;
+    try
+      text = req.bodyReader.readAllUTF8(false, maxBytes);
+    catch (Exception)
+      throw new EntitySetException(413, "PayloadTooLarge", "The request body exceeds " ~ maxBytes.to!string ~ " bytes");
     if (text.strip.length == 0)
       return Json.emptyObject;
+    if (nestingDepth(text) > maxJsonDepth)
+      throw ServiceManagerException.invalid("error.jsonDepth", "JSON", maxJsonDepth.to!string);
     Json j;
     try
       j = parseJsonString(text);
-    catch (Exception e)
-      throw EntitySetException.invalid("Request body is not valid JSON: " ~ e.msg);
+    catch (Exception)
+      throw ServiceManagerException.invalid("error.requestJson");
     if (!j.isObject)
-      throw EntitySetException.invalid("Request body must be a JSON object");
+      throw ServiceManagerException.invalid("error.requestObject");
     return j;
   }
 
@@ -137,7 +215,7 @@ class ServiceManagerRestController {
       auto ctx = security.resolve(req, "rest");
       if (security.requireAuthentication && !ctx.authenticated) {
         status = 401;
-        body = errorBody("Unauthorized", "A valid bearer token is required");
+        body = errorBody("Unauthorized", localizedMessage(new Exception("A valid bearer token is required")));
       } else
         body = action(ctx);
     } catch (EntitySetException e) {
@@ -152,11 +230,12 @@ class ServiceManagerRestController {
       body = errorBody("BadRequest", "Invalid query: " ~ e.msg);
     } catch (Exception e) {
       status = 500;
-      body = errorBody("InternalError", "Internal error");
+      body = errorBody("InternalError", localizedMessage(new Exception("Internal error")));
       logServiceEvent("error", "unhandled REST error", Json([
             "path": Json(req.requestPath.toString), "error": Json(e.msg)
           ]));
     }
+    res.headers["Cache-Control"] = "no-store";
     if (status == 204) {
       res.statusCode = 204;
       res.writeVoidBody();

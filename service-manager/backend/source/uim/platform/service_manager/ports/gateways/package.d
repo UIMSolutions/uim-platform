@@ -7,4 +7,6 @@ module uim.platform.service_manager.ports.gateways;
 
 public {
   import uim.platform.service_manager.ports.gateways.broker_catalog;
+  import uim.platform.service_manager.ports.gateways.clock;
+  import uim.platform.service_manager.ports.gateways.credentials;
 }

@@ -7,6 +7,10 @@ module uim.platform.service_manager.application.services;
 
 public {
   import uim.platform.service_manager.application.services.support;
+  import uim.platform.service_manager.application.services.interactor;
+  import uim.platform.service_manager.application.services.quota_guard;
+  import uim.platform.service_manager.application.services.notifications;
+  import uim.platform.service_manager.application.services.search;
   import uim.platform.service_manager.application.services.operation_tracker;
   import uim.platform.service_manager.application.services.resource_directory;
   import uim.platform.service_manager.application.services.statistics;

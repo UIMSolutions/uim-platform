@@ -9,7 +9,7 @@
 module gui;
 
 import uim.platform.service_manager;
-import uim.platform.service_manager.presentation.gui;
+import uim.platform.service_manager.presentation.gtk;
 
 version (unittest) {
 } else {

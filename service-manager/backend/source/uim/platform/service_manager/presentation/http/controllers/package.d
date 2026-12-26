@@ -7,5 +7,8 @@ module uim.platform.service_manager.presentation.http.controllers;
 
 public {
   import uim.platform.service_manager.presentation.http.controllers.rest;
+  import uim.platform.service_manager.presentation.http.controllers.auth;
   import uim.platform.service_manager.presentation.http.controllers.health;
+  import uim.platform.service_manager.presentation.http.controllers.files;
+  import uim.platform.service_manager.presentation.http.controllers.monitoring;
 }

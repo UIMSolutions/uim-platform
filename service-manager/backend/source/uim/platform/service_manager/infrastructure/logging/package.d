@@ -7,4 +7,5 @@ module uim.platform.service_manager.infrastructure.logging;
 
 public {
   import uim.platform.service_manager.infrastructure.logging.events;
+  import uim.platform.service_manager.infrastructure.logging.audit;
 }

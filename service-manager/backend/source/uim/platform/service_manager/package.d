@@ -12,7 +12,7 @@
 module uim.platform.service_manager;
 
 public {
-  import uim.platform.service;
+  import uim.platform.service_manager.base;
 
   import uim.platform.service_manager.domain;
   import uim.platform.service_manager.ports;

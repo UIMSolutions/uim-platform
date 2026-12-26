@@ -7,4 +7,5 @@ module uim.platform.service_manager.infrastructure.clients;
 
 public {
   import uim.platform.service_manager.infrastructure.clients.osb_catalog;
+  import uim.platform.service_manager.infrastructure.clients.clock;
 }

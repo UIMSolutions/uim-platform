@@ -10,4 +10,7 @@ public {
   import uim.platform.service_manager.domain.services.lifecycle;
   import uim.platform.service_manager.domain.services.provisioning;
   import uim.platform.service_manager.domain.services.catalog_reconciler;
+  import uim.platform.service_manager.domain.services.roles;
+  import uim.platform.service_manager.domain.services.quotas;
+  import uim.platform.service_manager.domain.services.files;
 }

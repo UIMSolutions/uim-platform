@@ -22,5 +22,20 @@ enum Collections : string {
   serviceInstances = "sm.serviceInstances",
   serviceBindings = "sm.serviceBindings",
   operations = "sm.operations",
-  labels = "sm.labels"
+  labels = "sm.labels",
+  tenants = "sm.tenants",
+  roles = "sm.roles",
+  users = "sm.users",
+  logs = "sm.logs",
+  files = "sm.files"
 }
+
+/// Every collection (offboarding a tenant purges all of them).
+enum string[] allCollections = () {
+  import std.traits : EnumMembers;
+
+  string[] names;
+  foreach (c; EnumMembers!Collections)
+    names ~= c;
+  return names;
+}();

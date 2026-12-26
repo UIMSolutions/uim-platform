@@ -22,4 +22,5 @@ struct ServiceManagerStatistics {
   size_t bindings;
   size_t operations, runningOperations, failedOperations;
   size_t labels;
+  long instanceQuota, bindingQuota; /// limits of the plan (0: unlimited)
 }
