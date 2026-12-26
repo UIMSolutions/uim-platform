@@ -64,7 +64,8 @@ class SecurityGate {
       auto isRead = req.method == HTTPMethod.GET || req.method == HTTPMethod.HEAD;
       auto resource = restResource(path);
       if (resource.length) {
-        auto needed = isRead ? accessTo(resource).read : accessTo(resource).write;
+        auto access = accessTo(resource);
+        auto needed = isRead ? access.read : req.method == HTTPMethod.DELETE ? access.remove : access.write;
         if (!identity.has(needed))
           return writeErrorBody(res, 403, "Forbidden", "The scope " ~ needed ~ " is required");
       }
@@ -81,8 +82,11 @@ class SecurityGate {
     };
   }
 
-  /// Identify the caller; false with an error code if this fails.
-  protected bool authenticate(HTTPServerRequest req, out RequestIdentity identity, out string code, out string message) {
+  /// Identify the caller; false with an error code if this fails. fallbackToken is
+  /// used without an Authorization header: only the web console passes one (its
+  /// cookie), because only the console checks a CSRF token with every change.
+  bool authenticate(HTTPServerRequest req, out RequestIdentity identity, out string code, out string message,
+    string fallbackToken = "") {
     if (config.authMode == "open") {
       identity.tenantId = tenantIdOf(req.headers.get("X-Tenant-Id", config.defaultTenant));
       if (identity.tenantId.isNull)
@@ -95,9 +99,9 @@ class SecurityGate {
     code = "Unauthorized";
     message = "Log in first";
     auto header = req.headers.get("Authorization", "");
-    if (header.length < 8 || header[0 .. 7].toLower != "bearer ")
+    auto token = header.length >= 8 && header[0 .. 7].toLower == "bearer " ? header[7 .. $].strip : fallbackToken;
+    if (token.length == 0)
       return false;
-    auto token = header[7 .. $].strip;
 
     if (config.authMode == "xsuaa") {
       Json claims;

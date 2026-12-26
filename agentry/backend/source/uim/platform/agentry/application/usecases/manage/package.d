@@ -23,3 +23,4 @@ public:
     import uim.platform.agentry.application.usecases.manage.roles;
     import uim.platform.agentry.application.usecases.manage.tenants;
     import uim.platform.agentry.application.usecases.manage.audit_log;
+    import uim.platform.agentry.application.usecases.manage.files;

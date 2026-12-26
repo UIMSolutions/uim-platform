@@ -12,6 +12,7 @@ public {
   import uim.platform.agentry.infrastructure.logging;
   import uim.platform.agentry.infrastructure.security;
   import uim.platform.agentry.infrastructure.clients;
+  import uim.platform.agentry.infrastructure.monitoring;
   import uim.platform.agentry.infrastructure.workers;
   import uim.platform.agentry.infrastructure.container;
 }

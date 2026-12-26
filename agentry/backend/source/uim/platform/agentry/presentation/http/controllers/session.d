@@ -44,7 +44,7 @@ class SessionController {
   void settings(HTTPServerRequest req, HTTPServerResponse res) {
     send(res, 200, Json.emptyObject.set("mode", config.authMode).set("loginRequired", config.authMode == "jwt")
         .set("defaultTenant", config.defaultTenant).set("minPasswordLength", config.minPasswordLength)
-        .set("languages", textsToJson(["en", "de"])));
+        .set("languages", textsToJson(supportedLanguages)));
   }
 
   void login(HTTPServerRequest req, HTTPServerResponse res) {

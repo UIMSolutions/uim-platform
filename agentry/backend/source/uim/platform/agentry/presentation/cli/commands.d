@@ -7,7 +7,7 @@
 /// driving ports (AgentryPorts) — exactly like the HTTP/OData/GUI adapters.
 module uim.platform.agentry.presentation.cli.commands;
 
-import std.file : readText;
+import std.file : exists, getSize, isFile, read, readText, write;
 import uim.platform.agentry;
 import uim.platform.agentry.presentation.cli.args;
 import uim.platform.agentry.presentation.tabular;
@@ -80,6 +80,11 @@ Resources and commands:
 
   users reset-password <id> [--password=P]    unlocks the user, prints the new password
 
+  files list [--folder=F] | get <id> | usage | delete <id>
+  files upload <path> [--folder=F] [--name=N] [--app=ID] [--description=D]
+  files download <id> [--to=PATH]             default: the stored name in the working directory
+  files update <id> --body=JSON               name, folder, description, applicationId
+
   <resource> list | get <id> | delete <id>
   <resource> create --body=JSON | update <id> --body=JSON
       resource: metadata, tables, transmit, transactions, push, users, roles, tenants, audit (read only)
@@ -133,7 +138,7 @@ shared static this() {
   genericResources = [
     "metadata": "MetadataObjects", "tables": "DataTables", "transmit": "TransmitConfigurations",
     "transactions": "ClientTransactions", "push": "PushMessages", "users": "Users", "roles": "Roles",
-    "tenants": "Tenants", "audit": "AuditLog"
+    "tenants": "Tenants", "audit": "AuditLog", "files": "Files"
   ];
 }
 
@@ -188,6 +193,8 @@ class AgentryCli {
         if (a.arg(1) == "reset-password")
           return resetPassword(a);
         goto default;
+      case "files":
+        return files(a);
       default:
         if (auto name = a.arg(0) in genericResources)
           return generic(a, resourceAdapters(ports)[*name]);
@@ -250,6 +257,52 @@ class AgentryCli {
     if (r.isSuccess && !json)
       output("New password of '" ~ r.id ~ "' (to be changed at the next login): " ~ r.data["password"].get!string ~ "\n");
     return r.isSuccess && !json ? 0 : r.isSuccess ? emit(r.data, "") : emitResult(r);
+  }
+
+  protected int files(const CliArgs a) {
+    auto p = ports.files;
+    switch (command(a)) {
+    case "list":
+      auto folder = normalizeFolder(a.opt("folder"));
+      auto items = p.list(tenant).filter!(f => folder.length == 0 || f.folder == folder || f.folder.startsWith(folder ~ "/")).array;
+      string text;
+      auto rows = Json.emptyArray;
+      foreach (f; items) {
+        text ~= f.id.value ~ "\t" ~ f.path ~ "\t" ~ formatBytes(f.sizeBytes) ~ "\n";
+        rows ~= entityToPayload(f);
+      }
+      return emit(rows, text ~ "%d record(s)\n".format(items.length));
+    case "usage":
+      auto u = p.usage(tenant);
+      return emit(Json.emptyObject.set("files", cast(long) u.files).set("bytes", u.bytes).set("limitBytes", u.limitBytes),
+        "%d file(s), %s of %s\n".format(u.files, formatBytes(u.bytes), u.limitBytes ? formatBytes(u.limitBytes) : "unlimited"));
+    case "upload":
+      auto path = a.requireArg(2, "path");
+      if (!exists(path) || !isFile(path))
+        throw new CliUsageError("'" ~ path ~ "' is not a file");
+      FileUpload upload;
+      upload.tenantId = tenant;
+      upload.name = a.opt("name", baseFileName(path));
+      upload.folder = a.opt("folder");
+      upload.description = a.opt("description");
+      if (a.has("app"))
+        upload.applicationId = MobileApplicationId(a.opt("app"));
+      // one byte over the limit is enough to be refused
+      upload.content = (() @trusted => cast(const(ubyte)[]) read(path, cast(size_t) min(getSize(path), p.maxFileBytes + 1)))();
+      return emitResult(p.upload(upload, user));
+    case "download":
+      auto id = a.requireArg(2, "id");
+      auto content = p.content(tenant, id);
+      if (content is null)
+        throw new BusinessRuleException("'" ~ id ~ "' not found");
+      auto target = a.opt("to", p.get(tenant, id).name);
+      if (exists(target))
+        throw new BusinessRuleException("'" ~ target ~ "' already exists");
+      write(target, content);
+      return emit(Json.emptyObject.set("path", target), target ~ "\n");
+    default:
+      return generic(a, resourceAdapters(ports)["Files"]);
+    }
   }
 
   // ── resources ──────────────────────────────────────────────────────────
@@ -628,6 +681,30 @@ unittest {
   out_ = "";
   assert(cli.run(["stats", "--json"]) == 0);
   assert(parseJsonString(out_)["publishedDefinitions"].get!long == 1);
+
+  // files: up and down again
+  {
+    import std.file : mkdirRecurse, rmdirRecurse, tempDir;
+    import std.path : buildPath;
+    import std.uuid : randomUUID;
+
+    auto dir = buildPath(tempDir, "agentry-cli-" ~ (() @trusted => randomUUID.toString)());
+    mkdirRecurse(dir);
+    scope (exit)
+      (() @trusted => rmdirRecurse(dir))();
+    auto source = buildPath(dir, "notes.txt");
+    write(source, "Hello");
+    assert(cli.run(["files", "upload", source, "--folder=docs/2026", "--app=" ~ appId]) == 0);
+    assert(cli.run(["files", "upload", buildPath(dir, "missing")]) == 2);
+    auto stored = c.ports.files.list(TenantId("default"))[0];
+    assert(stored.path == "docs/2026/notes.txt" && stored.sizeBytes == 5);
+    auto copy = "--to=" ~ buildPath(dir, "copy.txt");
+    assert(cli.run(["files", "download", stored.id.value, copy]) == 0 && readText(buildPath(dir, "copy.txt")) == "Hello");
+    assert(cli.run(["files", "download", stored.id.value, copy]) == 1); // never overwrites
+    out_ = "";
+    assert(cli.run(["files", "list", "--folder=docs"]) == 0 && out_.canFind("notes.txt"));
+    assert(cli.run(["files", "delete", stored.id.value]) == 0 && cli.run(["files", "usage"]) == 0);
+  }
 
   // users, roles, tenants, metadata
   c.ports.access.bootstrapTenant(TenantId("default"), "admin", "First-pass-2026", "", false);

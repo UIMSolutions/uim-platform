@@ -351,6 +351,9 @@ ODataServiceModel agentryODataModel() {
   m.entitySets ~= resourceSet!TransmitConfiguration("TransmitConfigurations", "TransmitConfiguration");
   m.entitySets ~= resourceSet!ClientTransaction("ClientTransactions", "ClientTransaction");
   m.entitySets ~= resourceSet!PushMessage("PushMessages", "PushMessage");
+  auto files = resourceSet!StoredFile("Files", "StoredFile");
+  files.insertable = false; // POST {apiPath}/files uploads
+  m.entitySets ~= files;
   m.entitySets ~= resourceSet!UserAccount("Users", "User");
   m.entitySets ~= resourceSet!Role("Roles", "Role");
   m.entitySets ~= resourceSet!TenantEntry("Tenants", "Tenant");

@@ -3,9 +3,10 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Suel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// Desktop GUI integration (GtkD 3). Only available in the "gui" dub configuration.
-module uim.platform.agentry.presentation.gui;
+/// Request metrics and the recent technical log.
+module uim.platform.agentry.infrastructure.monitoring;
 
-version (Have_gtk_d) {
-  public import uim.platform.agentry.presentation.gui.window;
+public {
+  import uim.platform.agentry.infrastructure.monitoring.metrics;
+  import uim.platform.agentry.infrastructure.monitoring.recent_log;
 }

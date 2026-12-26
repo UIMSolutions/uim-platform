@@ -64,6 +64,15 @@ struct AgentryConfig {
   string pushGatewayToken;
   /// Host suffix of subscriber URLs (SaaS registry), e.g. "-agentry.cfapps.eu10.hana.ondemand.com".
   string tenantUrlSuffix;
+  /// File storage: directory ("" = <dataDir>/files), largest file and space of a tenant (0 = unlimited).
+  string fileDir;
+  int maxFileMb = 32;
+  int maxStorageMb = 1024;
+  /// Web console (tabler.io, htmx) at this path ("" = off).
+  string consolePath = "/ui";
+  /// Serve HTTPS with this certificate chain and private key (PEM files).
+  string tlsCertFile;
+  string tlsKeyFile;
   /// From the XSUAA binding.
   string xsuaaVerificationKey;
   string xsuaaAppName;
@@ -107,6 +116,12 @@ struct AgentryConfig {
     if (auto v = "minPasswordLength" in values) minPasswordLength = asInt(*v);
     if (auto v = "maxFailedLogins" in values) maxFailedLogins = asInt(*v);
     if (auto v = "lockMinutes" in values) lockMinutes = asInt(*v);
+    if (auto v = "fileDir" in values) fileDir = v.get!string;
+    if (auto v = "maxFileMb" in values) maxFileMb = asInt(*v);
+    if (auto v = "maxStorageMb" in values) maxStorageMb = asInt(*v);
+    if (auto v = "consolePath" in values) consolePath = v.get!string;
+    if (auto v = "tlsCertFile" in values) tlsCertFile = v.get!string;
+    if (auto v = "tlsKeyFile" in values) tlsKeyFile = v.get!string;
     if (auto v = "watchdogTenants" in values) {
       if (v.type == Json.Type.array) {
         watchdogTenants = null;
@@ -126,6 +141,14 @@ struct AgentryConfig {
 
   private static string masked(string secret) {
     return secret.length ? "***" : "";
+  }
+
+  string fileStorageDir() const {
+    return fileDir.length ? fileDir : buildPath(dataDir, "files");
+  }
+
+  bool usesTls() const {
+    return tlsCertFile.length > 0;
   }
 
   bool usesFileStorage() const {
@@ -168,6 +191,12 @@ struct AgentryConfig {
       .set("pushGatewayUrl", pushGatewayUrl)
       .set("pushGatewayToken", masked(pushGatewayToken))
       .set("tenantUrlSuffix", tenantUrlSuffix)
+      .set("fileDir", fileStorageDir)
+      .set("maxFileMb", maxFileMb)
+      .set("maxStorageMb", maxStorageMb)
+      .set("consolePath", consolePath)
+      .set("tlsCertFile", tlsCertFile)
+      .set("tlsKeyFile", tlsKeyFile)
       .set("sources", origins);
   }
 }
@@ -197,6 +226,12 @@ AgentryConfig loadConfig() {
       env[key] = value;
   }
 
+  /// For settings where "" means off.
+  void fromEnvOrOff(string variable, string key) {
+    if (variable in environment)
+      env[key] = environment.get(variable, "");
+  }
+
   fromEnv("AGENTRY_SERVICE_NAME", "serviceName");
   fromEnv("AGENTRY_HOST", "host");
   fromEnv("AGENTRY_PORT", "port");
@@ -206,7 +241,7 @@ AgentryConfig loadConfig() {
   fromEnv("AGENTRY_DATA_DIR", "dataDir");
   fromEnv("AGENTRY_DEFAULT_TENANT", "defaultTenant");
   fromEnv("AGENTRY_ODATA_PATH", "odataPath");
-  fromEnv("AGENTRY_FRONTEND_DIR", "frontendDir");
+  fromEnvOrOff("AGENTRY_FRONTEND_DIR", "frontendDir");
   fromEnv("AGENTRY_PROBE_TIMEOUT", "probeTimeoutSeconds");
   fromEnv("AGENTRY_WATCHDOG_INTERVAL", "watchdogIntervalMinutes");
   fromEnv("AGENTRY_SYNC_TIMEOUT", "syncTimeoutMinutes");
@@ -224,6 +259,12 @@ AgentryConfig loadConfig() {
   fromEnv("AGENTRY_PUSH_GATEWAY_URL", "pushGatewayUrl");
   fromEnv("AGENTRY_PUSH_GATEWAY_TOKEN", "pushGatewayToken");
   fromEnv("AGENTRY_TENANT_URL_SUFFIX", "tenantUrlSuffix");
+  fromEnv("AGENTRY_FILE_DIR", "fileDir");
+  fromEnv("AGENTRY_MAX_FILE_MB", "maxFileMb");
+  fromEnv("AGENTRY_MAX_STORAGE_MB", "maxStorageMb");
+  fromEnvOrOff("AGENTRY_CONSOLE_PATH", "consolePath");
+  fromEnv("AGENTRY_TLS_CERT_FILE", "tlsCertFile");
+  fromEnv("AGENTRY_TLS_KEY_FILE", "tlsKeyFile");
   try {
     if (env.length > 0)
       config.apply(env, "environment");
@@ -267,6 +308,10 @@ void validateConfig(const AgentryConfig c) {
   enforce(c.jwtSecret.length == 0 || c.jwtSecret.length >= 32, "jwtSecret needs at least 32 characters");
   enforce(c.minPasswordLength >= 8, "minPasswordLength must be at least 8");
   enforce(c.maxFailedLogins >= 1 && c.lockMinutes >= 1, "maxFailedLogins and lockMinutes must be positive");
+  enforce(c.maxFileMb >= 1 && c.maxFileMb <= 1024 && c.maxStorageMb >= 0, "maxFileMb must be 1 to 1024, maxStorageMb not negative");
+  enforce((c.tlsCertFile.length > 0) == (c.tlsKeyFile.length > 0), "tlsCertFile and tlsKeyFile belong together");
+  enforce(c.consolePath.length == 0 || (c.consolePath.length > 1 && c.consolePath[0] == '/' && c.consolePath[$ - 1] != '/'),
+    "consolePath must look like /ui");
 }
 
 /// Find the credentials of a bound service by instance name, binding name or tag.

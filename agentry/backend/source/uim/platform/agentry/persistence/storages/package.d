@@ -9,5 +9,6 @@ module uim.platform.agentry.persistence.storages;
 public {
   import uim.platform.agentry.persistence.storages.json_file;
   import uim.platform.agentry.persistence.storages.memory;
+  import uim.platform.agentry.persistence.storages.files;
   import uim.platform.agentry.persistence.storages.snapshot_store;
 }

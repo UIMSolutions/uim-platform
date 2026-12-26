@@ -66,6 +66,7 @@ IResourceAdapter[string] resourceAdapters(AgentryPorts ports) {
   a["TransmitConfigurations"] = new ResourceAdapter!TransmitConfiguration(ports.transmitConfigurations);
   a["ClientTransactions"] = new ResourceAdapter!ClientTransaction(ports.clientTransactions);
   a["PushMessages"] = new ResourceAdapter!PushMessage(ports.pushMessages);
+  a["Files"] = new ResourceAdapter!StoredFile(ports.files);
   a["Users"] = new ResourceAdapter!UserAccount(ports.users);
   a["Roles"] = new ResourceAdapter!Role(ports.roles);
   a["Tenants"] = new ResourceAdapter!TenantEntry(ports.tenants);

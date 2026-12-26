@@ -16,4 +16,5 @@ public {
   import uim.platform.agentry.ports.usecases.deployments;
   import uim.platform.agentry.ports.usecases.resources;
   import uim.platform.agentry.ports.usecases.access;
+  import uim.platform.agentry.ports.usecases.files;
 }

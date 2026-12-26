@@ -29,6 +29,7 @@ struct AgentryPorts {
   IManageResource!TransmitConfiguration transmitConfigurations;
   IManageClientTransactions clientTransactions;
   IManagePushMessages pushMessages;
+  IManageFiles files;
   IClientConfigurationService clientConfiguration;
 
   // access, tenancy, header services

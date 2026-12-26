@@ -3,10 +3,11 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Suel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-/// HTTP server entry point (composition root): REST /api/v1, vibe.d REST
-/// interface /rest/v1, OData v4 and the Fiori app.
+/// HTTP server entry point (composition root): web console /ui, REST /api/v1,
+/// vibe.d REST interface /rest/v1, OData v4 and the Fiori app.
 module app;
 
+import vibe.stream.tls : createTLSContext, TLSContextKind;
 import uim.platform.agentry;
 
 @safe:
@@ -29,10 +30,23 @@ version (unittest) {
       logWarn("agentry: created administrator '%s' in tenant '%s' with the initial password %s (to be changed at the first login)",
         config.adminUser, config.provider, initialPassword);
 
+    // After the bootstrap: the log on the monitoring page must not show the initial password.
+    auto recentLog = RecentLog.attach();
+    auto metrics = new RequestMetrics([["console", config.consolePath], ["rest", config.apiPath], ["rest", config.restPath],
+        ["odata", config.odataPath], ["login", "/auth"], ["health", "/api/v1/health"]]);
+
     // Everything registered on `api` is only reachable through the security gate.
     auto api = new URLRouter();
     auto router = new URLRouter();
     auto gate = container.gate;
+
+    // ── Small requests everywhere but for uploads ─────────────────────────
+    auto uploadLimit = (config.maxFileMb + 1) * 1024L * 1024;
+    router.any("*", bodyLimiter((string path) @safe {
+        if (path == config.apiPath ~ "/files" || (config.consolePath.length && path == config.consolePath ~ "/files"))
+          return uploadLimit;
+        return path == "/auth/login" || path == config.consolePath ~ "/login" ? loginBodyLimit : defaultBodyLimit;
+      }));
 
     // ── REST driving adapters (/api/v1/agentry) ───────────────────────────
     new MobileApplicationController(ports.mobileApplications, config.apiPath).registerRoutes(api);
@@ -42,6 +56,8 @@ version (unittest) {
     new SyncSessionController(ports.syncSessions, config.apiPath).registerRoutes(api);
     new BackendConnectionController(ports.backendConnections, config.apiPath).registerRoutes(api);
     new DeploymentController(ports.deployments, config.apiPath).registerRoutes(api);
+    new FileController(ports.files, config.apiPath).registerRoutes(api);
+    new MonitoringController(metrics, recentLog, ports.tenants, config.apiPath).registerRoutes(api);
     foreach (name, adapter; resourceAdapters(ports))
       new ResourceController(adapter, config.apiPath, restSegment(name)).registerRoutes(api);
     new ShellController(ports, config.apiPath).registerRoutes(api);
@@ -68,8 +84,15 @@ version (unittest) {
       router.any(root.stripRight("/") ~ "/*", gate.protect(api));
     }
 
-    // ── Fiori app for local development (approuter serves it on CF) ───────
+    // ── Web console (tabler.io, htmx) and the Fiori app ───────────────────
+    // On SAP BTP the approuter serves the Fiori app.
     auto frontend = new FrontendController(config.frontendDir);
+    if (config.consolePath.length) {
+      auto fioriUrl = frontend.available || config.authMode == "xsuaa" ? "/index.html" : "";
+      new WebConsoleController(ports, config, gate, metrics, recentLog, fioriUrl).registerRoutes(router);
+      if (!frontend.available)
+        router.get("/", (HTTPServerRequest req, HTTPServerResponse res) @safe { res.redirect(config.consolePath); });
+    }
     frontend.registerRoutes(router);
 
     // ── Background worker ─────────────────────────────────────────────────
@@ -79,13 +102,21 @@ version (unittest) {
     auto settings = new HTTPServerSettings();
     settings.port = config.port;
     settings.bindAddresses = [config.host];
-    auto listener = listenHTTP(settings, router);
+    settings.maxRequestSize = uploadLimit; // bodyLimiter keeps all other requests small
+    if (config.usesTls) {
+      settings.tlsContext = createTLSContext(TLSContextKind.server);
+      settings.tlsContext.useCertificateChainFile(config.tlsCertFile);
+      settings.tlsContext.usePrivateKeyFile(config.tlsKeyFile);
+    }
+    auto listener = listenHTTP(settings, metrics.measured(router));
     scope (exit)
       listener.stopListening();
 
-    logInfo("%s listening on %s:%d (storage=%s, config from %s)", config.serviceName,
-      config.host, config.port, config.storage, config.sources.join(" → "));
+    logInfo("%s listening on %s://%s:%d (storage=%s, config from %s)", config.serviceName,
+      config.usesTls ? "https" : "http", config.host, config.port, config.storage, config.sources.join(" → "));
     logInfo("  Login  %s", config.authMode);
+    if (config.consolePath.length)
+      logInfo("  Web    %s", config.consolePath);
     logInfo("  REST   %s/{mobile-applications,app-definitions,app-versions,devices,sync-sessions,backend-connections,deployments,…}",
       config.apiPath);
     logInfo("  REST   %s/app-definitions  (vibe.d REST interface)", config.restPath);

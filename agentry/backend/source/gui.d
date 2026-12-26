@@ -9,7 +9,7 @@
 module gui;
 
 import uim.platform.agentry;
-import uim.platform.agentry.presentation.gui;
+import uim.platform.agentry.presentation.gtk;
 
 version (unittest) {
 } else {

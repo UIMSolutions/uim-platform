@@ -8,7 +8,7 @@
 /// through the configured snapshot storage.
 ///
 /// Only compiled when gtk-d is a dependency (dub --config=gui).
-module uim.platform.agentry.presentation.gui.window;
+module uim.platform.agentry.presentation.gtk.window;
 
 version (Have_gtk_d):
 

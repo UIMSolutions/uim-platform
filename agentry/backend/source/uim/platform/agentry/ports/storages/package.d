@@ -7,4 +7,5 @@ module uim.platform.agentry.ports.storages;
 
 public {
   import uim.platform.agentry.ports.storages.snapshot;
+  import uim.platform.agentry.ports.storages.files;
 }

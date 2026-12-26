@@ -17,4 +17,6 @@ public {
     import uim.platform.agentry.presentation.http.controllers.session;
     import uim.platform.agentry.presentation.http.controllers.shell;
     import uim.platform.agentry.presentation.http.controllers.saas_callback;
+    import uim.platform.agentry.presentation.http.controllers.file;
+    import uim.platform.agentry.presentation.http.controllers.monitoring;
 }

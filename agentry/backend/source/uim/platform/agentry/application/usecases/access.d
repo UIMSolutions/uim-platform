@@ -138,8 +138,8 @@ class AccessUseCase : IAccess {
       return notFound("User", userName);
     if (email.length && !AgentryValidator.isEmail(email))
       return invalid("email is not a valid e-mail address");
-    if (!["en", "de"].canFind(language))
-      return invalid("language must be one of en, de");
+    if (!supportedLanguages.canFind(language))
+      return invalid("language must be one of " ~ supportedLanguages.join(", "));
     user.displayName = displayName.strip.length ? displayName.strip : userName;
     user.email = email;
     user.language = language;

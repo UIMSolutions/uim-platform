@@ -23,4 +23,5 @@ public {
     import uim.platform.agentry.domain.entities.tenant_entry;
     import uim.platform.agentry.domain.entities.notification;
     import uim.platform.agentry.domain.entities.audit_entry;
+    import uim.platform.agentry.domain.entities.stored_file;
 }

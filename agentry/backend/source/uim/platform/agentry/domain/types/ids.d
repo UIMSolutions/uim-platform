@@ -96,6 +96,11 @@ struct AuditEntryId {
     mixin(IdStringTemplate);
 }
 
+/// Strongly-typed identifier for a stored file.
+struct StoredFileId {
+    mixin(IdStringTemplate);
+}
+
 /// The text of an identifier, "" if it is unassigned (the framework's typed
 /// TenantId / UserId throw on access to an unassigned value).
 string idText(TId)(const TId id) {

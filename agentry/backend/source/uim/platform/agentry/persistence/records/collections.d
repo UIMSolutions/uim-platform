@@ -30,6 +30,7 @@ enum AgentryCollections : string {
   tenants = "tenants",
   notifications = "notifications",
   auditLog = "audit_log",
+  files = "files",
 }
 
 /// Version of the snapshot record layout. Increment on breaking changes.

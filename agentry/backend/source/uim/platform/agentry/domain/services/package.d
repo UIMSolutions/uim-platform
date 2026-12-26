@@ -11,4 +11,6 @@ public {
   import uim.platform.agentry.domain.services.authorization;
   import uim.platform.agentry.domain.services.credentials;
   import uim.platform.agentry.domain.services.metadata_model;
+  import uim.platform.agentry.domain.services.languages;
+  import uim.platform.agentry.domain.services.files;
 }

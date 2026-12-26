@@ -48,8 +48,8 @@ class ManageUsersUseCase : ResourceUseCase!UserAccount {
       next.displayName = name;
     if (next.email.length && !AgentryValidator.isEmail(next.email))
       errors ~= "email is not a valid e-mail address";
-    if (!["en", "de"].canFind(next.language))
-      errors ~= "language must be one of en, de";
+    if (!supportedLanguages.canFind(next.language))
+      errors ~= "language must be one of " ~ supportedLanguages.join(", ");
     if (next.roles.length == 0)
       errors ~= "at least one role is required";
     foreach (r; next.roles)

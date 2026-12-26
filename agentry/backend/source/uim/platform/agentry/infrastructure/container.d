@@ -37,6 +37,8 @@ class Container {
   EntityRepository!TenantEntry tenantRepo;
   EntityRepository!Notification notificationRepo;
   EntityRepository!AuditEntry auditRepo;
+  EntityRepository!StoredFile fileRepo;
+  IFileStorage fileStorage;
   CompositeEventPublisher publisher;
   IPushGateway pushGateway;
   SessionTokens tokens;
@@ -56,6 +58,7 @@ class Container {
   IManageResource!TransmitConfiguration manageTransmitConfigurations;
   IManageClientTransactions manageClientTransactions;
   IManagePushMessages managePushMessages;
+  IManageFiles manageFiles;
   IClientConfigurationService clientConfiguration;
   IAccess access;
   IManageResource!UserAccount manageUsers;
@@ -89,6 +92,7 @@ class Container {
     p.transmitConfigurations = manageTransmitConfigurations;
     p.clientTransactions = manageClientTransactions;
     p.pushMessages = managePushMessages;
+    p.files = manageFiles;
     p.clientConfiguration = clientConfiguration;
     p.access = access;
     p.users = manageUsers;
@@ -145,6 +149,9 @@ class Container {
     tenantRepo = make!(EntityRepository!TenantEntry, TenantEntry)(AgentryCollections.tenants);
     notificationRepo = make!(EntityRepository!Notification, Notification)(AgentryCollections.notifications);
     auditRepo = make!(EntityRepository!AuditEntry, AuditEntry)(AgentryCollections.auditLog);
+    fileRepo = make!(EntityRepository!StoredFile, StoredFile)(AgentryCollections.files);
+    fileStorage = config.usesFileStorage ? cast(IFileStorage) new FilesystemFileStorage(config.fileStorageDir)
+      : cast(IFileStorage) new MemoryFileStorage;
   }
 
   /// Offboarding: delete every record of a tenant.
@@ -171,6 +178,8 @@ class Container {
     purge(roleRepo);
     purge(notificationRepo);
     purge(auditRepo);
+    purge(fileRepo);
+    fileStorage.removeTenant(tenantId);
   }
 
   /// Name of an object shown in notifications, by navigation target.
@@ -243,6 +252,8 @@ class Container {
     manageClientTransactions = new ManageClientTransactionsUseCase(clientTransactionRepo, deviceRepo, publisher);
     managePushMessages = new ManagePushMessagesUseCase(pushMessageRepo, mobileApplicationRepo, deviceRepo, pushGateway,
       publisher);
+    manageFiles = new ManageFilesUseCase(fileRepo, fileStorage, mobileApplicationRepo, config.maxFileMb * 1024L * 1024,
+      config.maxStorageMb * 1024L * 1024);
     clientConfiguration = new ClientConfigurationService(deviceRepo, appVersionRepo, deploymentRepo,
       transmitConfigurationRepo, dataTableRepo);
     search = wireSearch();
@@ -268,6 +279,8 @@ class Container {
     s.add!ClientTransaction("transactions", "ClientTransactions", t => clientTransactionRepo.findByTenant(t),
       e => e.transactionName, e => (e.objectType ~ " " ~ e.objectKey).strip);
     s.add!PushMessage("pushMessages", "PushMessages", t => pushMessageRepo.findByTenant(t), e => e.title, e => e.body_);
+    s.add!StoredFile("files", "Files", t => fileRepo.findByTenant(t), e => e.name,
+      e => (e.folder ~ " " ~ e.description).strip);
     s.add!UserAccount("users", "Users", t => userRepo.findByTenant(t), e => e.displayName, e => e.email);
     s.add!Role("roles", "Roles", t => roleRepo.findByTenant(t), e => e.name, e => e.description);
     s.add!TenantEntry("tenants", "Tenants", t => manageTenants.list(t), e => e.name, e => e.contactEmail);

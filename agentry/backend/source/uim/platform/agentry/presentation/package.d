@@ -12,6 +12,7 @@ public {
   import uim.platform.agentry.presentation.payloads;
   import uim.platform.agentry.presentation.entities;
   import uim.platform.agentry.presentation.resources;
+  import uim.platform.agentry.presentation.operations;
   import uim.platform.agentry.presentation.tabular;
   import uim.platform.agentry.presentation.http;
   import uim.platform.agentry.presentation.rest;
